@@ -10,13 +10,22 @@ Read it after every `git pull`; add an entry (and update the open lists) before 
 - [x] Android build of the Flutter app: APK builds, checked on the emulator.
 - [x] Android release signing key (on the PC only, outside the repo).
 - [x] Android release: `PokeTracker-Android-X.Y.Z.apk` on the `vX.Y.Z` release (0.3.2 done).
-- [ ] Keep Windows in step with each new iOS version (0.4.0 Pokédex next).
+- [ ] Keep Windows in step with each new iOS version (next: 0.3.3 update notice, 0.4.0 sync, 0.5.0 Pokédex; design in `CLAUDE.md` Roadmap).
 
 ## Open for Mac
 - [x] Odds tables, method and game lists moved from Swift into `shared/data/odds.json`.
-- [ ] 0.4.0: Pokédex (layout in `CLAUDE.md`).
+- [ ] 0.3.3: update notice + What's New.
+- [ ] 0.4.0: local sync (write the protocol in `shared/formats/` first).
+- [ ] 0.5.0: Pokédex (layout in `CLAUDE.md`).
 
 
+
+## 2026-12-20 · Mac (plan: updates and sync)
+- Decided with the user (details in `CLAUDE.md` → Roadmap): **0.3.3** update notice + What's New,
+  **0.4.0** local sync (Bonjour discovery behind a Find Devices switch, 6-digit linking, sync group,
+  choose-what-to-keep on conflicts, server later as a member marked Sync Server), **0.5.0** Pokédex.
+- Releases only ever happen through GitHub.
+- For PC: nothing to build yet; 0.3.3 on iOS comes first, then port it.
 ## 2026-12-20 · Mac (odds tables shared)
 - **`shared/data/odds.json`** now defines every game (name, generation, base odds, charm rolls,
   methods in order) and method (name, Overworld name, chain label per game, chain can break, step),

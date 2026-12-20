@@ -67,6 +67,27 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - App icon is chosen in Settings from bundled alternate icons (iOS can't use downloaded images as icons).
 
 ## Roadmap
+- **Releases only ever happen through GitHub Releases** (user's rule, 2026-12-20). No stores.
+- **0.3.3: update notice + What's New** (all platforms), decided:
+  - On launch, ask the GitHub API for the latest (non-pre-)release; if it's newer than the app **and
+    has this platform's file** (IPA / Windows zip / APK), show a pop-up with **Open Release**
+    (release page) and **Later**.
+  - First launch after an update: pop-up with that version's changelog section, **bundled** in the app.
+  - Settings switch **Check for Updates** (default on; off = no network call).
+- **0.4.0: local sync** (all platforms), decided so far:
+  - Devices announce/find each other with Bonjour/mDNS (`_poketracker._tcp`). **Find Devices is a
+    switch in Settings**: only needed to link a new device, once per device. Linked devices keep
+    syncing with it off. Also a **Connect by IP address** fallback.
+  - Linking: tap a device, same 6-digit code on both, confirm on the other one. Devices form one
+    **sync group** (shared group key, encrypted traffic); a joining device gets the member list, so
+    every linked device syncs with every other, and changes travel through the chain.
+  - Merge: per-item version counters per device + delete markers. One-sided changes apply; items
+    changed on both sides open a **choose what to keep** screen (This Device / Other / Both).
+    Encounter counts: keep the higher automatically. Sprites and per-device settings don't sync.
+  - The future Docker server joins as a member **marked as Sync Server** (always on, reached by
+    address, not by discovery).
+  - Protocol, pairing and merge rules get written in `shared/formats/` first; iOS and Flutter build
+    against it; tested Mac ↔ PC on the home network.
 - **Windows and Android apps: at parity with iOS 0.3.2** (Flutter, `flutter/`; zip and APK on the `v0.3.2` release). Next on the PC: porting each new iOS version. Hand-over notes: `docs/windows-start.md`.
 - **Route plans: shipped in 0.3.0.** Design kept for reference:
   - The app exports a **plan request**: game + the missing Pokémon (ids, names) only. **No encounter
@@ -80,7 +101,7 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   - **Allowed games** (0.3.1): the request lists other games the route may use (default: the game's
     counterparts, e.g. AS → OR, FR → LG). Nothing outside them gets planned; it's listed as Not available.
   - In-app generation with an API key: maybe later.
-- **0.4.0: Pokédex**, decided layout:
+- **0.5.0: Pokédex** (moved back from 0.4.0), decided layout:
   - Tabs: Hunts · Collection · **Dex** · Stats (4 tabs). Settings already lives behind the gear on
     Hunts (since 0.2.1).
   - One shared Pokémon page everywhere: sprite (normal/shiny toggle), dex no., types, your catches,
