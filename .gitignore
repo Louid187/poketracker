@@ -13,3 +13,6 @@ password.txt
 
 # IPAs are attached to GitHub Releases, not committed
 ipas/
+
+# Personal route plans stay local
+plans/

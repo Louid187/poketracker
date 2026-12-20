@@ -438,6 +438,8 @@ final class BundledPlanTests: XCTestCase {
     func testSoulSilverPlanLoads() throws {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("plans/Gen 1-2 SoulSilver Plan.json")
+        // plans/ is local only (not in git): skip on a fresh clone.
+        try XCTSkipUnless(FileManager.default.fileExists(atPath: url.path), "plans/ not present")
         let file = try PlanImport.load(Data(contentsOf: url))
         XCTAssertEqual(file.gameValue, .soulSilver)
         XCTAssertGreaterThan(PlanProgress(file: file, checked: [], caught: []).count().total, 80)
@@ -446,6 +448,8 @@ final class BundledPlanTests: XCTestCase {
     func testAlphaSapphirePlanLoadsWithAllGen3() throws {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("plans/Gen 3 Alpha Sapphire Plan.json")
+        // plans/ is local only (not in git): skip on a fresh clone.
+        try XCTSkipUnless(FileManager.default.fileExists(atPath: url.path), "plans/ not present")
         let file = try PlanImport.load(Data(contentsOf: url))
         XCTAssertEqual(file.gameChoices, [.alphaSapphire, .omegaRuby])
         XCTAssertEqual(PlanProgress(file: file, checked: [], caught: []).dexPokemon(), Set(252...386))

@@ -11,7 +11,7 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - **Git:** https://github.com/Louid187/poketracker, branch `main`. Set up at 0.3.1.
   Repo is **public** (since 0.3.1). `ipas/` is **not** in git: every version gets a GitHub Release
   (tag `vX.Y.Z`) with the IPA attached and **that version's CHANGELOG section as the release notes**
-  (always). `README.md` (top level) has the feature list: keep it current when features change.
+  (always). `plans/` (personal route plans) is git-ignored too. `README.md` (top level) has the feature list: keep it current when features change.
 
 ## User preferences
 - Sprites come from https://github.com/PokeAPI/sprites and are **not bundled**: the app downloads
