@@ -185,24 +185,37 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
       from the sprites repo (`sprite` in `shared/data/balls.json`).
 - **Later: game logos.** The user wants real game logos eventually; PokeAPI has none. Find a source
   that's fine to use in a public repo before adding them; until then the box-art Pokémon stand in.
-- **0.6.0:** nothing planned yet.
+- **0.6.0** (rated **Now** by the user, 2026-12-20, ideas board round 2):
+  - **Shiny bingo** and **Wishlist** (the wishlist gets a customizable bingo card beside the list).
+  - **Odds calculator**: game, method and bonuses → odds and expected encounters, without a hunt.
+  - **Version exclusive hints**: missing Pokémon your game can't get are marked with the counterpart that has them.
+  - **Tags**: your own labels on catches, usable as filters.
+  - **Themes**: start with theming **only the hunt screen**; the rest of the app later.
+- **After 0.6.0 (rated Next):** achievements (with visuals and haptic effects), milestones, sessions
+  ("more like a done-today view"), encounter data for newer games (BDSP, Legends: Arceus, SV, Z-A:
+  hand-kept and sourced, PokeAPI has none).
 
-### Ideas board (rated by the user 2026-12-20)
+### Ideas board (round 2, rated by the user 2026-12-20, after 0.5.0)
 Ratings, priorities and feedback live in the user's page
-https://claude.ai/artifact/Swkj6N9wf1gouPAvPxMjfS (read it with the artifacts tools, collection `ideas`).
-No idea is rated **Now**. Star ratings: Pokédex 4★, macOS app 2★, sync server 2★.
-- **Later**, in no fixed order (user notes in quotes): macOS app; sync server ("low priority"); Lock
-  Screen counter ("maybe later"); Windows hotkey and mini overlay; Siri/Shortcuts/Action button ("low
-  prio"); Apple Watch app; several hunts on one screen; milestones; sessions ("more like a done-today
-  view"); odds calculator; Living Dex box view; wishlist ("add beside the list a customizable bingo
-  card"); tags; compare with a friend; automatic backups; trash with undo; CSV import; share card;
-  collection to Obsidian; CSV/Excel export; achievements ("with visuals and haptic effects"); themes;
-  other languages; shiny bingo; completion goals; hunting calendar; phase timeline; hunt presets;
-  normal vs shiny viewer; HOME transfer paths; version exclusive hints; Pokémon GO collection; event
-  and gift tracker. (Regional Dex was rated Later, then planned into 0.5.0 as Game profiles.)
+https://claude.ai/artifact/Swkj6N9wf1gouPAvPxMjfS (read it with the artifacts tools, collection `ideas`;
+`before` holds the round-1 choice). Shipped in 0.5.0: Pokédex, shiny-lock warning, best method,
+ball and gender, luck, Year in Shinies, odds curve, game profiles.
+- **Now / Next:** see 0.6.0 and After 0.6.0 above.
+- **Later**, in no fixed order (user notes in quotes): Apple Watch app ("let's discuss this before we
+  continue": talk it through with the user before any work); macOS app; sync server ("low priority");
+  Lock Screen counter ("maybe later"); Windows hotkey and mini overlay; Siri/Shortcuts/Action button
+  ("low prio"); several hunts on one screen; hunt presets; phase timeline; hunting calendar; Living Dex
+  box view; completion goals; normal vs shiny viewer; HOME transfer paths; marks and ribbons; Dex
+  filters; game logos; Pokémon GO collection; event and gift tracker; compare with a friend; automatic
+  backups; trash with undo; share card; collection to Obsidian; CSV/Excel export; other languages;
+  themes beyond the hunt screen.
 - **No** (don't build or suggest again unless the user asks): accessibility pass, auto-counter,
   GitHub Actions CI, Discord webhook, keyboard keys ("maybe sometime"), photo of the shiny, Report a
-  Problem, global search, spares and trades, collection web page, Home Screen widget.
+  Problem, global search, spares and trades, collection web page, Home Screen widget, **CSV import**
+  (was Later in round 1).
+- **Design rule** (user's feedback on "Hunt the missing from a profile", 2026-12-20): **hunts are only
+  for shinies.** Missing normal Pokémon are handled by route plans, which already exist; don't add
+  ways to hunt normal Pokémon.
 
 ## Data
 - Encounters: `shared/data/encounters/<game>.json` (downloaded by the apps, built by

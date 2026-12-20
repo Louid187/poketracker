@@ -40,6 +40,12 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 
 
 
+
+## 2026-12-20 · Mac · Claude (Opus 5.5)
+- Ideas board round 2 read into `AGENTS.md` → Roadmap: **0.6.0 = shiny bingo, wishlist, odds
+  calculator, version exclusive hints, tags, themes (hunt screen first)**. CSV import is now No.
+  New design rule: hunts are only for shinies.
+- Unreleased on iOS: Collection Shiny/Normal switch no longer overlaps its buttons (goes into the next release).
 ## 2026-12-20 · Mac · Claude (Opus 5.5)
 - Wrote `docs/port-0.5.0.md` for the PC: what to read, shared data copies, each feature with its Swift
   reference, tests, and how to attach the zip and APK to the existing `v0.5.0` release. The prompt
