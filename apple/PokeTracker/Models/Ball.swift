@@ -146,7 +146,7 @@ struct GameImage: View {
 
     var body: some View {
         if let id = game.mascot {
-            SpriteView(id: id)
+            SpriteView(id: id, shiny: false)
         } else {
             Image(systemName: "gamecontroller.fill").foregroundStyle(.secondary)
         }

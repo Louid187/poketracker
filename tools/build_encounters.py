@@ -32,6 +32,9 @@ VERSIONS = {
     "the-isle-of-armor-sword": "sword", "the-isle-of-armor-shield": "shield",
     "the-crown-tundra-sword": "sword", "the-crown-tundra-shield": "shield",
 }
+# PokeAPI rows that are wrong (game, location identifier): checked 2026-12-20.
+# Tornadus/Thundurus roam Unova (not Kalos' Team Flare HQ); Sun has no New Mauville.
+EXCLUDE = {("black", "team-flare-secret-hq"), ("white", "team-flare-secret-hq"), ("sun", "new-mauville")}
 # Encounter methods with a random pick from a table: these get rates. Others (gift, static…) only levels.
 RANDOM = {"walk", "old-rod", "good-rod", "super-rod", "surf", "rock-smash", "headbutt", "dark-grass",
           "grass-spots", "cave-spots", "bridge-spots", "super-rod-spots", "surf-spots", "yellow-flowers",
@@ -57,6 +60,11 @@ def read(d, name):
 
 def english(rows, key, field="name"):
     return {r[key]: r[field] for r in rows if r["local_language_id"] == ENGLISH}
+
+
+def natural(text):
+    """"Route 3" before "Route 10"."""
+    return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", text)]
 
 
 def clean_area(name, loc):
@@ -88,6 +96,7 @@ def main():
         cond_map[r["encounter_id"]].append(r["encounter_condition_value_id"])
     loc_names = english(read(d, "location_names.csv"), "location_id")
     areas = {r["id"]: r for r in read(d, "location_areas.csv")}
+    loc_ids = {r["id"]: r["identifier"] for r in read(d, "locations.csv")}
     area_names = english(read(d, "location_area_prose.csv"), "location_area_id")
 
     def group_of(cid):
@@ -105,6 +114,8 @@ def main():
         if not game or pid not in dex_ids:
             continue
         area = areas[e["location_area_id"]]
+        if (game, loc_ids[area["location_id"]]) in EXCLUDE:
+            continue
         loc = loc_names.get(area["location_id"])
         if not loc:
             continue
@@ -130,9 +141,9 @@ def main():
     for game, locs in sorted(games.items()):
         used = set()
         locations = []
-        for loc in sorted(locs):
+        for loc in sorted(locs, key=natural):
             area_list = []
-            for area in sorted(locs[loc]):
+            for area in sorted(locs[loc], key=natural):
                 tables = []
                 for method in sorted(locs[loc][area], key=lambda m: next(int(k) for k, v in methods.items() if v == m)):
                     entries = sorted(locs[loc][area][method], key=lambda x: (x.get("s", 0), x["p"], x.get("c", [])))
