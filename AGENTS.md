@@ -147,7 +147,8 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
       hunting method** it can be hunted with, with the odds (from `odds.json`), best first.
 - **0.6.0 (rated Next):** **Ball and gender** per catch (with filters; adds optional fields to the
   backup/sync payload, so update `shared/formats/` and port to Flutter), **Luck rating** per hunt and
-  overall, **Year in Shinies** recap.
+  overall, **Year in Shinies** recap, **Odds curve** per hunt (chance of having found it by each
+  encounter count, where you are now, chance within the next 500 / 1,000).
 
 ### Ideas board (rated by the user 2026-12-20)
 Ratings, priorities and feedback live in the user's page
@@ -159,7 +160,9 @@ No idea is rated **Now**. Star ratings: Pokédex 4★, macOS app 2★, sync serv
   view"); odds calculator; Living Dex box view; wishlist ("add beside the list a customizable bingo
   card"); tags; compare with a friend; automatic backups; trash with undo; CSV import; share card;
   collection to Obsidian; CSV/Excel export; achievements ("with visuals and haptic effects"); themes;
-  other languages.
+  other languages; shiny bingo; completion goals; hunting calendar; phase timeline; hunt presets;
+  normal vs shiny viewer; HOME transfer paths; version exclusive hints; Pokémon GO collection; event
+  and gift tracker. (Regional Dex progress was rated Later, then planned on its own: see below.)
 - **No** (don't build or suggest again unless the user asks): accessibility pass, auto-counter,
   GitHub Actions CI, Discord webhook, keyboard keys ("maybe sometime"), photo of the shiny, Report a
   Problem, global search, spares and trades, collection web page, Home Screen widget.
