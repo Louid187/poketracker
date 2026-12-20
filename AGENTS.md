@@ -86,6 +86,12 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - App icon is chosen in Settings from bundled alternate icons (iOS can't use downloaded images as icons).
 
 ## Roadmap
+- **0.4.1 live sync (approved option A, 2026-12-20)**. Sync all saved hunts, timer starts
+  and stops, catches, plans, saved filters, per-game Shiny Charm, hunt preferences and Stats
+  game choices. Each device keeps its own navigation, collection view, active filters, sprites,
+  icon, update and discovery settings. See `shared/formats/sync.md` for the rollout plan.
+  Implement iOS first, then Flutter. Coordinate all three builds for this protocol change.
+  Offline checks only. The user handles device linking.
 - **Releases only ever happen through GitHub Releases** (user's rule, 2026-12-20). No stores.
 - **0.3.3: update notice + What's New** (all platforms), decided:
   - On launch, ask the GitHub API for the latest (non-pre-)release; if it's newer than the app **and

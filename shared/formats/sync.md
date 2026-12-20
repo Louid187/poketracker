@@ -1,5 +1,8 @@
 # Sync protocol (protocol 1)
 
+The released 0.4.0 format is documented below. The [0.4.1 plan](#041-live-sync-plan)
+does not change protocol 1.
+
 Up to date as of 0.4.0. How PokeTracker apps on one network find each other,
 link, and keep hunts, caught Pokémon and route plans the same. iOS (Swift) and Windows/Android
 (Flutter) implement exactly this; a later sync server is just another member.
@@ -138,3 +141,48 @@ they can; otherwise it behaves like any member.
   iOS asks for local network access once. Syncs only while the app is open.
 - Flutter: `bonsoir` (Android NSD, Windows DNS-SD), `dart:io` sockets, `cryptography`. Windows asks
   once to allow the app on private networks; Android may need a multicast lock while browsing.
+
+## 0.4.1 live sync plan
+
+Approved scope (option A). Aim for one second from a saved action to the visible change
+on each connected, foreground device. Each device stays on its own screen.
+
+### Shared state
+
+- Hunts include counters, chain, increment, bonuses, targets, area slots, phases, timers,
+  hold, completion and reopening. Send related changes together, including the catch and
+  hunt changes when recording a shiny. Refresh open counters, collection and Stats.
+- Sync individual catches, mass edits, deletes, plans, imports and checklist changes.
+  Derive catch ticks, progress, odds and statistics locally from the resulting data.
+- Share Shiny Charm and Stats chance-game choices per game, saved filters by ID, and
+  hunt preferences. Changing a default must not rewrite existing hunts.
+- Keep navigation, current selection, collection mode/layout, active filters, sprites and
+  style, app icon, update checks, What's New history and Find Devices local.
+
+### Timers and edits
+
+- Send accumulated seconds and a nullable UTC start instant as one atomic value. A start
+  instant means running. Display accumulated seconds plus time since start, computed locally.
+  A tick never increments a version or sends a change. Persist the same start across restarts.
+- Stop once on the acting device, fold elapsed time into the total and clear the start.
+  Receivers use that total directly. A time correction while running rebases the start.
+  Hold and completion stop the timer. Preserve time since the last shiny for phase calculations.
+- Apply newer edits exactly, including intentional decrements and resets. Merge independent
+  edits (for example a stop and a notes edit). Keep the higher count for concurrent increases.
+  Surface incompatible concurrent edits, including reset versus increase, for resolution.
+  Never treat a received change as a fresh local edit.
+- Persist offline changes, forward them to other peers, and reconcile on reconnect. A stale
+  running snapshot cannot restart a timer after a newer stop. Duplicate delivery is harmless.
+
+### Implementation and acceptance
+
+1. Before coding, specify the next wire version, field-level change tracking, timestamp
+   precision, clock skew handling, preferences and migration fixtures. Keep backup v2 separate.
+   Preserve existing identities and memberships. Show an update prompt for incompatible peers
+   before exchanging data, so older apps cannot silently discard timer state.
+2. Implement iOS first, then Windows and Android against the same fixtures. Coordinate release
+   on all three platforms. Keep physical linking and LAN checks with the user.
+3. Use offline tests with controlled clocks. Start at 14:00 on A, stop at 14:08 on B,
+   resume at 14:10 on C and verify 10 minutes everywhere at 14:12. Cover delayed delivery,
+   relaunch, reconnect, conflicting offline edits, deletion, preference isolation, and A to B
+   to C forwarding without feedback loops.

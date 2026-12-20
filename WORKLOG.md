@@ -8,6 +8,7 @@ or `## 2026-12-21 · PC · Codex (GPT-5)`. **Every AI writes its own name** (and
 so the user can tell who did what. Entries before 2026-12-20 evening were all Claude.
 
 ## Open for PC
+- [ ] Port 0.4.1 live timers and shared preferences after the iOS reference is ready.
 - [x] Port 0.4.0 sync to Flutter and package the Windows zip and Android APK for v0.4.0.
 - [x] Include the 0.3.3 update notice, What's New and Check for Updates switch.
 - [x] Read the shared odds table and pass the shared vectors.
@@ -20,12 +21,18 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [ ] Keep Windows in step with each new iOS version (next: 0.5.0 Pokédex; design in `AGENTS.md` Roadmap).
 
 ## Open for Mac
+- [ ] Finalize the next sync wire format and fixtures, then implement 0.4.1 on iOS first.
 - [x] Odds tables, method and game lists moved from Swift into `shared/data/odds.json`.
 - [x] 0.3.3: update notice + What's New.
 - [x] 0.4.0: protocol, SwiftData sync metadata and merge logic, encrypted frame helpers.
 - [x] 0.4.0: device identity, signed membership, discovery, live sessions, Settings and conflict UI.
 - [ ] Physical device linking and LAN sync checks by the user.
 - [ ] 0.5.0: Pokédex (layout in `AGENTS.md`).
+
+## 2026-12-20 · PC · Codex (GPT-6)
+- User approved option A for 0.4.1. See the live sync plan in shared/formats/sync.md.
+  Sync timer actions and shared preferences while leaving each device's interface independent.
+  Planning only. Protocol 1 and released apps are unchanged. Mac takes the next implementation step.
 
 ## 2026-12-20 · PC · Codex (GPT-6)
 - Ported 0.3.3 updates and 0.4.0 encrypted sync to Windows and Android, including discovery,
