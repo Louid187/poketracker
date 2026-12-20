@@ -5,11 +5,25 @@ Read it after every `git pull`; add an entry (and update the open lists) before 
 
 ## Open for PC
 - [x] Choose the Windows stack: **Flutter**, in `flutter/`.
-- [ ] Windows at iOS 0.3.2 parity (1:1 copy: collection, hunts, stats, route plans, settings, backups), tests, portable zip on the `v0.3.2` release. Start: collection + backup import.
+- [x] Windows at iOS 0.3.2 parity (1:1 copy: collection, hunts, stats, route plans, settings, backups), tests, portable zip on the `v0.3.2` release.
+- [ ] Android build of the Flutter app (needs the Android SDK on the PC).
+- [ ] Keep Windows in step with each new iOS version (0.4.0 Pokédex next).
 
 ## Open for Mac
 - [ ] Before a second app needs them: move odds tables, method and game lists from Swift into `shared/data/` as JSON.
 - [ ] 0.4.0: Pokédex (layout in `CLAUDE.md`).
+
+## 2026-12-20 · PC (Windows at 0.3.2 parity)
+- Ported everything else from iOS 0.3.2 to `flutter/`: Hunts (New Hunt incl. Area and carry-over,
+  counter, Area grid, Edit Hunt, Found Shiny, On Hold), route plans (checklist, request, paste,
+  import, Obsidian export), Stats, Chance Games, Add/Edit Pokémon, mass edit.
+- Odds, hunt and plan models are Dart ports of the Swift ones. Every case of `OddsTests.swift` and
+  `CollectionTests.swift` has a Dart twin (`flutter/test/odds_test.dart`, `parity_test.dart`), plus a
+  smoke test that opens every screen. 79 tests pass.
+- `PokeTracker-Windows-0.3.2.zip` goes on the `v0.3.2` release next to the IPA.
+- For the Mac: when a Swift model, odds table or screen changes, note it here so the PC can port it.
+  The odds tables now exist twice (Swift and Dart); moving them to `shared/data/` would stop that.
+- Not on Windows on purpose: App Icon picker. Share sheets are Save/Open dialogs.
 
 ## 2026-12-20 · PC (Windows Preview 1)
 - Released **PokeTracker for Windows – Preview 1** as a pre-release (`v0.3.2-windows-preview.1`,

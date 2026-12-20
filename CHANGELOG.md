@@ -10,6 +10,18 @@
   fossils, version legendaries): each option goes in the game where it's obtained, and an option no
   allowed game provides goes under Not available.
 
+### Windows
+- **First Windows release**, with everything the iPhone app has in 0.3.2: Hunts (single and Area
+  Hunts, counter, timer, chains, odds, Found Shiny, On Hold), Collection (Shiny and Normal, grid and
+  list, filters and saved filters, add, edit, mass edit), route plans (request, paste, import,
+  checklist, Obsidian export), Stats, and Settings (sprites, Chance Games, backup).
+- Same odds as iOS, checked by the same test cases.
+- Backups move both ways between iPhone and Windows.
+- Ships as a portable zip: unzip and run `poketracker.exe`.
+- Not on Windows: the App Icon picker (a Windows program can't change its own icon). Files are saved
+  and opened with Save/Open dialogs instead of the share sheet, and plans are opened with + → Import
+  Plan File instead of from Files.
+
 ## [0.3.1] – 2026-12-20
 
 ### Added

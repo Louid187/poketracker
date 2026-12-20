@@ -8,6 +8,12 @@ everything you've caught, and turns a living-Dex route plan into a checklist.
 The IPA is unsigned: install it with a sideloading tool such as AltStore, SideStore or Flarestore.
 iPhone only, iOS 18 or later.
 
+**Windows** (since 0.3.2): the same app, screen for screen. Download `PokeTracker-Windows-X.Y.Z.zip`
+from the same release, unzip it anywhere and run `poketracker.exe` (no installer, no admin rights;
+if Windows warns about an unsigned app: More info → Run anyway). Your data is kept in
+`%APPDATA%\app.louid\poketracker`. Move your data between iPhone and PC with Settings → Export /
+Import Backup.
+
 ## Features
 
 ### Shiny hunts
@@ -64,6 +70,8 @@ cd apple
 xcodegen generate
 open PokeTracker.xcodeproj
 ```
+
+Windows (and later Android) is a Flutter app in `flutter/`: see [flutter/README.md](flutter/README.md).
 
 Repo layout and how the Mac and the Windows PC share the work: [docs/dev-setup.md](docs/dev-setup.md).
 File formats any other app must follow: [shared/formats](shared/formats/README.md).
