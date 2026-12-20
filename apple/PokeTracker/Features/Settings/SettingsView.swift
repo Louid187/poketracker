@@ -21,6 +21,7 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 SpriteSettingsSection()
+                EncounterDataSection()
                 Section("Stats") {
                     NavigationLink {
                         RandomShinyGamesView()
@@ -193,6 +194,36 @@ struct SpriteSettingsSection: View {
     }
 
     private func refresh() { downloaded = SpriteStore.shared.downloadedCount(style: style) }
+}
+
+/// Encounter data for the Dex (downloaded per game from the repo).
+struct EncounterDataSection: View {
+    private let store = EncounterStore.shared
+    @State private var confirmingDelete = false
+    @State private var refresh = 0
+
+    var body: some View {
+        let count = store.downloadedCount
+        let total = EncounterStore.games.count
+        Section("Encounter Data") {
+            LabeledContent("Downloaded", value: "\(count) / \(total) games")
+            if store.downloadingAll {
+                HStack { ProgressView(); Text("Downloading…") }
+            } else if count < total {
+                Button("Download All", systemImage: "arrow.down.circle") {
+                    Task { await store.downloadAll(); refresh += 1 }
+                }
+            }
+            if count > 0 && !store.downloadingAll {
+                Button("Delete Encounter Data", role: .destructive) { confirmingDelete = true }
+            }
+        }
+        .id(refresh)
+        .confirmationDialog("Delete all downloaded encounter data?", isPresented: $confirmingDelete,
+                            titleVisibility: .visible) {
+            Button("Delete", role: .destructive) { store.deleteAll(); refresh += 1 }
+        }
+    }
 }
 
 /// Alternate app icons bundled in the asset catalog (AppIcon-<pokemon id>).

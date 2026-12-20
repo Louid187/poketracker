@@ -26,6 +26,7 @@ struct RootView: View {
         TabView(selection: $tab) {
             Tab("Hunts", systemImage: "scope", value: 0) { HuntsView() }
             Tab("Collection", systemImage: "sparkles", value: 1) { CollectionView() }
+            Tab("Dex", systemImage: "book.closed", value: 3) { DexView() }
             Tab("Stats", systemImage: "chart.bar", value: 2) { StatsView() }
         }
         .environment(sync)

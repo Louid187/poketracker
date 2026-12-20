@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Sheet to set up a new hunt: target, game, method and odds modifiers.
 struct NewHuntView: View {
+    var prefill: HuntPrefill? = nil
     var onCreate: (Hunt) -> Void = { _ in }
 
     @Environment(\.modelContext) private var context
@@ -21,6 +22,7 @@ struct NewHuntView: View {
     @State private var settings = HuntSettings()
     @State private var loaded = false
     @State private var profileID: UUID?
+    @State private var lockWarning: String?
     @Query(sort: \GameProfile.createdAt) private var profiles: [GameProfile]
 
     var body: some View {
@@ -84,11 +86,17 @@ struct NewHuntView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Start") { create() }
+                    Button("Start") { start() }
                         .disabled(isArea ? slots.isEmpty : pokemonID == nil)
                 }
             }
             .onAppear(perform: loadDefaults)
+            .alert("Shiny Locked", isPresented: Binding(get: { lockWarning != nil }, set: { if !$0 { lockWarning = nil } })) {
+                Button("Start Anyway") { create() }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text(lockWarning ?? "")
+            }
             .onChange(of: game) { _, newGame in
                 if !newGame.methods.contains(method) { method = newGame.methods[0] }
                 settings.shinyCharm = charmGames.contains(newGame.rawValue)
@@ -114,6 +122,24 @@ struct NewHuntView: View {
         preselectProfile()
         method = game.methods[0]
         settings.shinyCharm = charmGames.contains(game.rawValue)
+        if let p = prefill {
+            if let g = p.game { game = g; preselectProfile() }
+            if let m = p.method, game.methods.contains(m) { method = m } else { method = game.methods[0] }
+            settings.shinyCharm = charmGames.contains(game.rawValue)
+            pokemonID = p.pokemonID
+            if !p.slots.isEmpty {
+                isArea = true
+                slots = p.slots
+                areaName = p.areaName ?? ""
+            }
+        }
+    }
+
+    /// Warns first when the Pokémon is shiny locked in this game.
+    private func start() {
+        let ids = isArea ? slots.filter(\.isTarget).map(\.pokemonID) : [pokemonID].compactMap { $0 }
+        let warnings = ids.compactMap { ShinyLocks.shared.warning($0, in: game) }
+        if warnings.isEmpty { create() } else { lockWarning = warnings.joined(separator: "\n") }
     }
 
     private func create() {

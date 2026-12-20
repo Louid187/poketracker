@@ -133,3 +133,71 @@ final class LuckTests: XCTestCase {
         XCTAssertEqual(r.longest?.pokemonID, 6)
     }
 }
+
+final class EncounterTests: XCTestCase {
+    private let json = """
+    {"game":"diamond","methods":{"walk":{"name":"Walking","random":true},"gift":{"name":"Gift","random":false}},
+     "conditions":{"time-day":{"name":"During the day","group":"Time","default":true},
+                   "time-night":{"name":"At night","group":"Time","default":false},
+                   "swarm-yes":{"name":"During a swarm","group":"Swarm","default":false},
+                   "trade-ditto":{"name":"Give Ditto in a Trade","group":"Trade","default":true}},
+     "locations":[{"name":"Route 201","areas":[{"name":"","tables":[
+       {"method":"walk","entries":[
+         {"p":396,"min":2,"max":3,"s":1,"r":50},
+         {"p":399,"min":2,"max":2,"s":2,"r":30,"c":["time-day"]},
+         {"p":403,"min":3,"max":3,"s":2,"r":30,"c":["time-night"]},
+         {"p":200,"min":3,"max":3,"s":3,"r":20,"c":["swarm-yes"]},
+         {"p":396,"min":4,"max":4,"s":3,"r":20}]},
+       {"method":"gift","entries":[{"p":132,"min":5,"max":5,"c":["trade-ditto"]}]}]}]}]}
+    """
+
+    private func file() throws -> EncounterFile {
+        try JSONDecoder().decode(EncounterFile.self, from: Data(json.utf8))
+    }
+
+    func testChoicesAndRates() throws {
+        let f = try file()
+        let walk = f.locations[0].areas[0].tables[0]
+        let choices = f.choices(for: walk)
+        XCTAssertEqual(choices.map(\.group), ["Swarm", "Time"])
+        XCTAssertEqual(choices[0].options, [nil, "swarm-yes"])      // lone condition gets "None"
+        XCTAssertEqual(choices[1].initial, "time-day")
+        // Default: day, no swarm → Starly 50 + 20 (slot 3 without swarm), Bidoof 30.
+        let day = f.rows(for: walk, chosen: f.defaultChoice(for: walk))
+        XCTAssertEqual(day.map(\.pokemonID), [396, 399])
+        XCTAssertEqual(try XCTUnwrap(day[0].rate), 70, accuracy: 0.01)
+        XCTAssertEqual(day[0].levels, "Lv. 2–4")
+        // Night with swarm: slot 3 has two entries, split.
+        let night = f.rows(for: walk, chosen: ["Time": "time-night", "Swarm": "swarm-yes"])
+        XCTAssertEqual(Set(night.map(\.pokemonID)), [396, 403, 200])
+        XCTAssertEqual(try XCTUnwrap(night.first { $0.pokemonID == 200 }?.rate), 10, accuracy: 0.01)
+        // Gift: no rate; a default-only condition (trade) never hides it.
+        let gift = f.locations[0].areas[0].tables[1]
+        XCTAssertTrue(f.choices(for: gift).isEmpty)
+        XCTAssertNil(f.rows(for: gift, chosen: [:]).first?.rate)
+        // Places of a Pokémon.
+        XCTAssertEqual(f.places(of: 403).first?.conditions, ["At night"])
+        XCTAssertEqual(f.places(of: 396).first?.title, "Route 201")
+    }
+
+    func testShinyLocksAndBestOdds() {
+        let locks = ShinyLocks(data: Data("""
+        {"always":[891],"games":{"sword":[{"id":810,"where":"Starter, Postwick"}]}}
+        """.utf8))
+        XCTAssertTrue(locks.neverShiny(891))
+        XCTAssertEqual(locks.locks(810, in: .sword), ["Starter, Postwick"])
+        XCTAssertTrue(locks.locks(810, in: .shield).isEmpty)
+        XCTAssertNotNil(locks.warning(810, in: .sword))
+        XCTAssertNil(locks.warning(25, in: .sword))
+        // Bundled list resolves.
+        XCTAssertFalse(ShinyLocks.shared.locks(643, in: .black).isEmpty)       // Reshiram
+        // Masuda + charm in Gen 6+ is 1/512.
+        XCTAssertEqual(OddsCalculator.bestOdds(game: .scarlet, method: .masuda).oneIn, 512, accuracy: 1)
+        XCTAssertEqual(HuntMethod.from(encounterMethod: "sos", game: .sun), .sosChain)
+        XCTAssertEqual(HuntMethod.from(encounterMethod: "walk", game: .black), .randomEncounter)
+    }
+
+    func testEveryGameHasAMascot() {
+        for g in Game.allCases { XCTAssertNotNil(g.mascot, g.rawValue) }
+    }
+}

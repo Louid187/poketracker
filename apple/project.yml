@@ -22,6 +22,8 @@ targets:
         buildPhase: resources
       - path: ../shared/data/regional-dexes.json
         buildPhase: resources
+      - path: ../shared/data/shiny-locks.json
+        buildPhase: resources
       - path: ../shared/data/balls.json
         buildPhase: resources
       - path: ../CHANGELOG.md

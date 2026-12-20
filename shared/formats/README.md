@@ -103,3 +103,33 @@ A profile is one save file of one game. Rules every app follows:
 
 ## Balls (`shared/data/balls.json`)
 `balls[]`: `id`, `name`, `sprite` (path in github.com/PokeAPI/sprites, downloaded with the sprites), in picker order. Ids are stored on records; unknown ids show as the raw id.
+
+## Encounters (`shared/data/encounters/<game>.json`, 0.5.0)
+Where each Pokémon appears, per game. Built by `tools/build_encounters.py` from PokeAPI's CSVs
+(Gen 2–8 incl. Sword/Shield DLC; ORAS thin; Colosseum/XD minimal). **No file** for Brilliant Diamond/
+Shining Pearl, Legends: Arceus, Scarlet/Violet, Legends: Z-A. Not bundled: apps download a game's file
+from `https://raw.githubusercontent.com/Louid187/poketracker/main/shared/data/encounters/<game>.json`
+when it is first needed (or all at once from Settings → Encounter Data) and keep it.
+
+- `game`, `source`.
+- `methods`: PokeAPI method id → `{name, random}`. `random` = a random pick from a table (grass,
+  fishing, SOS…): these tables get rates. Others (gift, static, trade…) only list Pokémon and levels.
+- `conditions`: condition id → `{name, group, default}` (only the ones the file uses).
+- `locations[]`: `{name, areas[]}`; area `{name, tables[]}` (`name` "" = the whole location);
+  table `{method, entries[]}`; entry `{p, min, max, s?, r?, c?}`: Pokémon id, levels, slot and its
+  rarity (random tables only), conditions that must all hold.
+
+Evaluating a table:
+1. **Choices**: a condition group is a choice when one of its used conditions has `default: false`.
+   Options are the group's used conditions; a group with a single, non-default condition also gets
+   "None". Start value: the default condition, else "None" if offered, else the first.
+2. An entry applies when each of its conditions is in a non-choice group or is the chosen value.
+3. Rates (random tables): group the applying entries by slot; each slot adds its rarity to the total
+   and splits it evenly between its entries. Rate = Pokémon's share / total × 100.
+4. Levels: min and max over the applying entries.
+
+## Shiny locks (`shared/data/shiny-locks.json`, 0.5.0)
+Built by `tools/build_shiny_locks.py` from its hand-kept list (source: Serebii's shiny page; date in
+`checked`). `always`: Pokémon ids that can never be shiny. `games`: game id → `[{id, where}]`, the
+shiny-locked encounters of that game. Apps warn when a hunt starts for a locked Pokémon (target) in
+that game, or for one in `always`; the user may start anyway (another encounter may not be locked).

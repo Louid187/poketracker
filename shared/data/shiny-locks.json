@@ -1,0 +1,1043 @@
+{
+ "about": "Shiny-locked encounters per game, and Pokémon that can never be shiny. Built by tools/build_shiny_locks.py. Format: shared/formats/README.md#shiny-locks.",
+ "source": "https://www.serebii.net/games/shiny.shtml",
+ "checked": "2026-12-20",
+ "always": [
+  494,
+  720,
+  789,
+  790,
+  801,
+  802,
+  891,
+  892,
+  893,
+  896,
+  897,
+  898,
+  1009,
+  1010,
+  1014,
+  1015,
+  1016,
+  1017,
+  1020,
+  1021,
+  1022,
+  1023,
+  1024,
+  1025,
+  10191,
+  10272
+ ],
+ "games": {
+  "alphaSapphire": [
+   {
+    "id": 382,
+    "where": "Cave of Origin"
+   },
+   {
+    "id": 384,
+    "where": "Sky Pillar"
+   },
+   {
+    "id": 386,
+    "where": "Sky Pillar"
+   }
+  ],
+  "black": [
+   {
+    "id": 494,
+    "where": "Liberty Garden"
+   },
+   {
+    "id": 643,
+    "where": "N's Castle, Dragonspiral Tower"
+   }
+  ],
+  "black2": [
+   {
+    "id": 644,
+    "where": "Dragonspiral Tower"
+   }
+  ],
+  "brilliantDiamond": [
+   {
+    "id": 151,
+    "where": "Gift, Floaroma Town"
+   },
+   {
+    "id": 385,
+    "where": "Gift, Floaroma Town"
+   }
+  ],
+  "legendsArceus": [
+   {
+    "id": 155,
+    "where": "Gift, Jubilife Village"
+   },
+   {
+    "id": 480,
+    "where": "Lake Acuity"
+   },
+   {
+    "id": 481,
+    "where": "Lake Verity"
+   },
+   {
+    "id": 482,
+    "where": "Lake Valor"
+   },
+   {
+    "id": 483,
+    "where": "Temple of Sinnoh"
+   },
+   {
+    "id": 484,
+    "where": "Temple of Sinnoh"
+   },
+   {
+    "id": 485,
+    "where": "Lava Dome Sanctum"
+   },
+   {
+    "id": 486,
+    "where": "Snowpoint Temple"
+   },
+   {
+    "id": 487,
+    "where": "Turnback Cave"
+   },
+   {
+    "id": 488,
+    "where": "Moonbreak Arena"
+   },
+   {
+    "id": 489,
+    "where": "Seaside Hollow"
+   },
+   {
+    "id": 490,
+    "where": "Seaside Hollow"
+   },
+   {
+    "id": 491,
+    "where": "Clamberclaw Cliffs"
+   },
+   {
+    "id": 492,
+    "where": "Floaro Garden"
+   },
+   {
+    "id": 493,
+    "where": "Temple of Sinnoh"
+   },
+   {
+    "id": 501,
+    "where": "Gift, Jubilife Village"
+   },
+   {
+    "id": 641,
+    "where": "Bonechill Wastes"
+   },
+   {
+    "id": 642,
+    "where": "Cobalt Coastlands"
+   },
+   {
+    "id": 645,
+    "where": "Ramanas Island"
+   },
+   {
+    "id": 722,
+    "where": "Gift, Jubilife Village"
+   },
+   {
+    "id": 905,
+    "where": "Scarlet Bog"
+   },
+   {
+    "id": 10103,
+    "where": "Gift, Whiteout Valley"
+   }
+  ],
+  "legendsZA": [
+   {
+    "id": 1,
+    "where": "Gift, Lumiose City"
+   },
+   {
+    "id": 4,
+    "where": "Gift, Lumiose City"
+   },
+   {
+    "id": 7,
+    "where": "Gift, Lumiose City"
+   },
+   {
+    "id": 150,
+    "where": "Lumiose City"
+   },
+   {
+    "id": 152,
+    "where": "Gift, Lumiose City"
+   },
+   {
+    "id": 158,
+    "where": "Gift, Lumiose City"
+   },
+   {
+    "id": 359,
+    "where": "Rogue Mega Evolution, Lumiose City"
+   },
+   {
+    "id": 382,
+    "where": "Hyperspace Lumiose"
+   },
+   {
+    "id": 383,
+    "where": "Hyperspace Lumiose"
+   },
+   {
+    "id": 384,
+    "where": "Hyperspace Lumiose"
+   },
+   {
+    "id": 448,
+    "where": "Gift, Lumiose City"
+   },
+   {
+    "id": 485,
+    "where": "Hyperspace Lumiose"
+   },
+   {
+    "id": 491,
+    "where": "Hyperspace Lumiose"
+   },
+   {
+    "id": 498,
+    "where": "Gift, Lumiose City"
+   },
+   {
+    "id": 618,
+    "where": "Gift, Lumiose City"
+   },
+   {
+    "id": 647,
+    "where": "Hyperspace Lumiose"
+   },
+   {
+    "id": 648,
+    "where": "Hyperspace Lumiose"
+   },
+   {
+    "id": 649,
+    "where": "Hyperspace Lumiose"
+   },
+   {
+    "id": 670,
+    "where": "Lumiose City"
+   },
+   {
+    "id": 716,
+    "where": "Lumiose City"
+   },
+   {
+    "id": 717,
+    "where": "Lumiose City"
+   },
+   {
+    "id": 718,
+    "where": "Lumiose City"
+   },
+   {
+    "id": 719,
+    "where": "Lumiose City"
+   },
+   {
+    "id": 720,
+    "where": "Hyperspace Lumiose"
+   },
+   {
+    "id": 721,
+    "where": "Lumiose City"
+   },
+   {
+    "id": 801,
+    "where": "Hyperspace Lumiose"
+   },
+   {
+    "id": 802,
+    "where": "Hyperspace Lumiose"
+   },
+   {
+    "id": 807,
+    "where": "Hyperspace Lumiose"
+   },
+   {
+    "id": 808,
+    "where": "Lumiose City"
+   },
+   {
+    "id": 809,
+    "where": "Hyperspace Lumiose"
+   },
+   {
+    "id": 999,
+    "where": "Gift, Lumiose City"
+   }
+  ],
+  "letsGoEevee": [
+   {
+    "id": 133,
+    "where": "Partner, Pallet Town"
+   }
+  ],
+  "letsGoPikachu": [
+   {
+    "id": 25,
+    "where": "Partner, Pallet Town"
+   }
+  ],
+  "moon": [
+   {
+    "id": 785,
+    "where": "Ruins of Conflict"
+   },
+   {
+    "id": 786,
+    "where": "Ruins of Life"
+   },
+   {
+    "id": 787,
+    "where": "Ruins of Abundance"
+   },
+   {
+    "id": 788,
+    "where": "Ruins of Hope"
+   },
+   {
+    "id": 792,
+    "where": "Altar of the Moone"
+   },
+   {
+    "id": 793,
+    "where": "Diglett's Tunnel, Wela Volcano Park"
+   },
+   {
+    "id": 795,
+    "where": "Verdant Cavern"
+   },
+   {
+    "id": 796,
+    "where": "Lush Jungle, Memorial Hill"
+   },
+   {
+    "id": 797,
+    "where": "Malie Garden"
+   },
+   {
+    "id": 799,
+    "where": "Resolution Cave"
+   },
+   {
+    "id": 800,
+    "where": "Melemele Island"
+   }
+  ],
+  "omegaRuby": [
+   {
+    "id": 383,
+    "where": "Cave of Origin"
+   },
+   {
+    "id": 384,
+    "where": "Sky Pillar"
+   },
+   {
+    "id": 386,
+    "where": "Sky Pillar"
+   }
+  ],
+  "scarlet": [
+   {
+    "id": 144,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 145,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 146,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 192,
+    "where": "Artazon"
+   },
+   {
+    "id": 243,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 244,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 245,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 249,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 250,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 380,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 381,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 382,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 383,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 384,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 387,
+    "where": "Gift, Reveler's Road"
+   },
+   {
+    "id": 390,
+    "where": "Gift, Reveler's Road"
+   },
+   {
+    "id": 393,
+    "where": "Gift, Reveler's Road"
+   },
+   {
+    "id": 638,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 639,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 640,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 643,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 644,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 646,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 648,
+    "where": "Coastal Biome"
+   },
+   {
+    "id": 791,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 792,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 800,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 906,
+    "where": "Starter, Cabo Poco"
+   },
+   {
+    "id": 909,
+    "where": "Starter, Cabo Poco"
+   },
+   {
+    "id": 912,
+    "where": "Starter, Cabo Poco"
+   },
+   {
+    "id": 950,
+    "where": "Titan, South Province Area Three"
+   },
+   {
+    "id": 962,
+    "where": "Titan, West Province Area One"
+   },
+   {
+    "id": 968,
+    "where": "Titan, East Province Area Three"
+   },
+   {
+    "id": 978,
+    "where": "Titan, Casseroya Lake"
+   },
+   {
+    "id": 984,
+    "where": "Titan, Asado Desert"
+   },
+   {
+    "id": 999,
+    "where": "Paldea"
+   },
+   {
+    "id": 1001,
+    "where": "West Province Area One"
+   },
+   {
+    "id": 1002,
+    "where": "South Province Area One"
+   },
+   {
+    "id": 1003,
+    "where": "Socarrat Trail"
+   },
+   {
+    "id": 1004,
+    "where": "North Province Area Two"
+   },
+   {
+    "id": 1007,
+    "where": "Gift & wild, Area Zero"
+   },
+   {
+    "id": 1008,
+    "where": "Gift & wild, Area Zero"
+   },
+   {
+    "id": 10229,
+    "where": "Gift, Mossui Town"
+   },
+   {
+    "id": 10272,
+    "where": "Timeless Forest"
+   }
+  ],
+  "shield": [
+   {
+    "id": 1,
+    "where": "Gift, Master Dojo"
+   },
+   {
+    "id": 4,
+    "where": "Gift, Postwick"
+   },
+   {
+    "id": 7,
+    "where": "Gift, Master Dojo"
+   },
+   {
+    "id": 137,
+    "where": "Gift, Master Dojo"
+   },
+   {
+    "id": 647,
+    "where": "Ballimere Lake"
+   },
+   {
+    "id": 772,
+    "where": "Battle Tower"
+   },
+   {
+    "id": 803,
+    "where": "Gift, Max Lair"
+   },
+   {
+    "id": 810,
+    "where": "Starter, Postwick"
+   },
+   {
+    "id": 813,
+    "where": "Starter, Postwick"
+   },
+   {
+    "id": 816,
+    "where": "Starter, Postwick"
+   },
+   {
+    "id": 848,
+    "where": "Gift, Route 5"
+   },
+   {
+    "id": 889,
+    "where": "Energy Plant"
+   },
+   {
+    "id": 890,
+    "where": "Energy Plant"
+   },
+   {
+    "id": 10164,
+    "where": "Wedgehurst"
+   },
+   {
+    "id": 10169,
+    "where": "Crown Tundra"
+   },
+   {
+    "id": 10170,
+    "where": "Wild Area"
+   },
+   {
+    "id": 10171,
+    "where": "Isle of Armor"
+   }
+  ],
+  "shiningPearl": [
+   {
+    "id": 151,
+    "where": "Gift, Floaroma Town"
+   },
+   {
+    "id": 385,
+    "where": "Gift, Floaroma Town"
+   }
+  ],
+  "sun": [
+   {
+    "id": 785,
+    "where": "Ruins of Conflict"
+   },
+   {
+    "id": 786,
+    "where": "Ruins of Life"
+   },
+   {
+    "id": 787,
+    "where": "Ruins of Abundance"
+   },
+   {
+    "id": 788,
+    "where": "Ruins of Hope"
+   },
+   {
+    "id": 791,
+    "where": "Altar of the Sunne"
+   },
+   {
+    "id": 793,
+    "where": "Diglett's Tunnel, Wela Volcano Park"
+   },
+   {
+    "id": 794,
+    "where": "Melemele Meadow"
+   },
+   {
+    "id": 796,
+    "where": "Lush Jungle, Memorial Hill"
+   },
+   {
+    "id": 798,
+    "where": "Malie Garden"
+   },
+   {
+    "id": 799,
+    "where": "Resolution Cave"
+   },
+   {
+    "id": 800,
+    "where": "Melemele Island"
+   }
+  ],
+  "sword": [
+   {
+    "id": 1,
+    "where": "Gift, Master Dojo"
+   },
+   {
+    "id": 4,
+    "where": "Gift, Postwick"
+   },
+   {
+    "id": 7,
+    "where": "Gift, Master Dojo"
+   },
+   {
+    "id": 137,
+    "where": "Gift, Master Dojo"
+   },
+   {
+    "id": 647,
+    "where": "Ballimere Lake"
+   },
+   {
+    "id": 772,
+    "where": "Battle Tower"
+   },
+   {
+    "id": 803,
+    "where": "Gift, Max Lair"
+   },
+   {
+    "id": 810,
+    "where": "Starter, Postwick"
+   },
+   {
+    "id": 813,
+    "where": "Starter, Postwick"
+   },
+   {
+    "id": 816,
+    "where": "Starter, Postwick"
+   },
+   {
+    "id": 848,
+    "where": "Gift, Route 5"
+   },
+   {
+    "id": 888,
+    "where": "Energy Plant"
+   },
+   {
+    "id": 890,
+    "where": "Energy Plant"
+   },
+   {
+    "id": 10164,
+    "where": "Wedgehurst"
+   },
+   {
+    "id": 10169,
+    "where": "Crown Tundra"
+   },
+   {
+    "id": 10170,
+    "where": "Wild Area"
+   },
+   {
+    "id": 10171,
+    "where": "Isle of Armor"
+   }
+  ],
+  "ultraMoon": [
+   {
+    "id": 718,
+    "where": "Resolution Cave"
+   },
+   {
+    "id": 785,
+    "where": "Ruins of Conflict"
+   },
+   {
+    "id": 786,
+    "where": "Ruins of Life"
+   },
+   {
+    "id": 787,
+    "where": "Ruins of Abundance"
+   },
+   {
+    "id": 788,
+    "where": "Ruins of Hope"
+   },
+   {
+    "id": 792,
+    "where": "Mahalo Trail"
+   },
+   {
+    "id": 800,
+    "where": "Mount Lanakila"
+   }
+  ],
+  "ultraSun": [
+   {
+    "id": 718,
+    "where": "Resolution Cave"
+   },
+   {
+    "id": 785,
+    "where": "Ruins of Conflict"
+   },
+   {
+    "id": 786,
+    "where": "Ruins of Life"
+   },
+   {
+    "id": 787,
+    "where": "Ruins of Abundance"
+   },
+   {
+    "id": 788,
+    "where": "Ruins of Hope"
+   },
+   {
+    "id": 791,
+    "where": "Mahalo Trail"
+   },
+   {
+    "id": 800,
+    "where": "Mount Lanakila"
+   }
+  ],
+  "violet": [
+   {
+    "id": 144,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 145,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 146,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 192,
+    "where": "Artazon"
+   },
+   {
+    "id": 243,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 244,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 245,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 249,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 250,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 380,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 381,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 382,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 383,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 384,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 387,
+    "where": "Gift, Reveler's Road"
+   },
+   {
+    "id": 390,
+    "where": "Gift, Reveler's Road"
+   },
+   {
+    "id": 393,
+    "where": "Gift, Reveler's Road"
+   },
+   {
+    "id": 638,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 639,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 640,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 643,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 644,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 646,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 648,
+    "where": "Coastal Biome"
+   },
+   {
+    "id": 791,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 792,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 800,
+    "where": "Paldea (Indigo Disk)"
+   },
+   {
+    "id": 906,
+    "where": "Starter, Cabo Poco"
+   },
+   {
+    "id": 909,
+    "where": "Starter, Cabo Poco"
+   },
+   {
+    "id": 912,
+    "where": "Starter, Cabo Poco"
+   },
+   {
+    "id": 950,
+    "where": "Titan, South Province Area Three"
+   },
+   {
+    "id": 962,
+    "where": "Titan, West Province Area One"
+   },
+   {
+    "id": 968,
+    "where": "Titan, East Province Area Three"
+   },
+   {
+    "id": 978,
+    "where": "Titan, Casseroya Lake"
+   },
+   {
+    "id": 990,
+    "where": "Titan, Asado Desert"
+   },
+   {
+    "id": 999,
+    "where": "Paldea"
+   },
+   {
+    "id": 1001,
+    "where": "West Province Area One"
+   },
+   {
+    "id": 1002,
+    "where": "South Province Area One"
+   },
+   {
+    "id": 1003,
+    "where": "Socarrat Trail"
+   },
+   {
+    "id": 1004,
+    "where": "North Province Area Two"
+   },
+   {
+    "id": 1007,
+    "where": "Gift & wild, Area Zero"
+   },
+   {
+    "id": 1008,
+    "where": "Gift & wild, Area Zero"
+   },
+   {
+    "id": 10229,
+    "where": "Gift, Mossui Town"
+   },
+   {
+    "id": 10272,
+    "where": "Timeless Forest"
+   }
+  ],
+  "white": [
+   {
+    "id": 494,
+    "where": "Liberty Garden"
+   },
+   {
+    "id": 644,
+    "where": "N's Castle, Dragonspiral Tower"
+   }
+  ],
+  "white2": [
+   {
+    "id": 643,
+    "where": "Dragonspiral Tower"
+   }
+  ],
+  "x": [
+   {
+    "id": 144,
+    "where": "Sea Spirit's Den"
+   },
+   {
+    "id": 145,
+    "where": "Sea Spirit's Den"
+   },
+   {
+    "id": 146,
+    "where": "Sea Spirit's Den"
+   },
+   {
+    "id": 150,
+    "where": "Unknown Dungeon"
+   },
+   {
+    "id": 716,
+    "where": "Team Flare HQ"
+   },
+   {
+    "id": 718,
+    "where": "Terminus Cave"
+   }
+  ],
+  "y": [
+   {
+    "id": 144,
+    "where": "Sea Spirit's Den"
+   },
+   {
+    "id": 145,
+    "where": "Sea Spirit's Den"
+   },
+   {
+    "id": 146,
+    "where": "Sea Spirit's Den"
+   },
+   {
+    "id": 150,
+    "where": "Unknown Dungeon"
+   },
+   {
+    "id": 717,
+    "where": "Team Flare HQ"
+   },
+   {
+    "id": 718,
+    "where": "Terminus Cave"
+   }
+  ]
+ }
+}
