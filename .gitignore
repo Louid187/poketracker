@@ -16,3 +16,6 @@ ipas/
 
 # Personal route plans stay local
 plans/
+
+# Machine-specific Claude notes
+CLAUDE.local.md

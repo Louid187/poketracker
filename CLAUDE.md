@@ -5,9 +5,8 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 
 - **App name:** PokeTracker
 - **Bundle ID:** `app.louid.poketracker` (never change: iOS would treat it as a new app with no data)
-- **Simulator:** iPhone 17 Pro Max (`2BDEE2A4-5AD7-4FF9-B403-3DDFFF8B626B`); iPhone only, portrait
-- **Derived data:** `~/Library/Caches/PokeTracker/`
-- **Project folder:** still `~/Documents/XCode/ShinyTracker` (sources in `PokeTracker/`)
+- **Devices:** iPhone only, portrait. Machine-specific notes (simulator, build folders) are in
+  `CLAUDE.local.md`, which is git-ignored.
 - **Git:** https://github.com/Louid187/poketracker, branch `main`. Set up at 0.3.1.
   Repo is **public** (since 0.3.1). `ipas/` is **not** in git: every version gets a GitHub Release
   (tag `vX.Y.Z`) with the IPA attached and **that version's CHANGELOG section as the release notes**
