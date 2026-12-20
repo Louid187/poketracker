@@ -1,0 +1,124 @@
+// The app's data: records, hunts and plans in the backup format (data.json), plus settings
+// (settings.json, the iOS app's UserDefaults/AppStorage values), in the app support folder.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+
+import '../models/backup.dart';
+import '../models/caught_record.dart';
+import '../models/collection_filter.dart';
+import '../models/game.dart';
+
+class AppStore extends ChangeNotifier {
+  AppStore(this.folder, {Backup? data, Map<String, dynamic>? settings})
+      : data = data ?? Backup(),
+        _settings = settings ?? {};
+
+  /// Loads from [folder], creating nothing until the first save.
+  static Future<AppStore> open(Directory folder) async {
+    final dataFile = File('${folder.path}${Platform.pathSeparator}data.json');
+    final settingsFile = File('${folder.path}${Platform.pathSeparator}settings.json');
+    final data = await dataFile.exists() ? Backup.load(await dataFile.readAsString()) : null;
+    final settings = await settingsFile.exists()
+        ? jsonDecode(await settingsFile.readAsString()) as Map<String, dynamic>
+        : null;
+    return AppStore(folder, data: data, settings: settings);
+  }
+
+  final Directory folder;
+  final Backup data;
+  final Map<String, dynamic> _settings;
+
+  List<CaughtRecord> get records => data.shinies;
+
+  File _file(String name) => File('${folder.path}${Platform.pathSeparator}$name');
+
+  /// Writes data.json (atomically) and notifies listeners.
+  Future<void> save() async {
+    notifyListeners();
+    await folder.create(recursive: true);
+    data.exportedAt = DateTime.now();
+    await _writeAtomic(_file('data.json'), data.encode());
+  }
+
+  Future<void> _saveSettings() async {
+    notifyListeners();
+    await folder.create(recursive: true);
+    await _writeAtomic(_file('settings.json'), const JsonEncoder.withIndent('  ').convert(_settings));
+  }
+
+  static Future<void> _writeAtomic(File file, String text) async {
+    final tmp = File('${file.path}.tmp');
+    await tmp.writeAsString(text, flush: true);
+    await tmp.rename(file.path);
+  }
+
+  // MARK: Records
+
+  Future<void> add(CaughtRecord r) async {
+    data.shinies.add(r);
+    await save();
+  }
+
+  Future<void> delete(CaughtRecord r) async {
+    data.shinies.removeWhere((x) => x.id == r.id);
+    await save();
+  }
+
+  /// Merges a backup; returns how many items were added.
+  Future<int> restore(Backup incoming) async {
+    final added = data.restore(incoming);
+    await save();
+    return added;
+  }
+
+  /// A backup of everything now.
+  String exportBackup() => Backup(
+        hunts: data.hunts,
+        shinies: data.shinies,
+        plans: data.plans,
+      ).encode();
+
+  // MARK: Settings (iOS AppStorage keys)
+
+  T _get<T>(String key, T fallback) => _settings[key] is T ? _settings[key] as T : fallback;
+
+  Future<void> _set(String key, Object? value) async {
+    if (value == null) {
+      _settings.remove(key);
+    } else {
+      _settings[key] = value;
+    }
+    await _saveSettings();
+  }
+
+  Game get lastGame => Game.fromRaw(_get<String>('lastGame', '')) ?? Game.scarlet;
+  set lastGame(Game g) => _set('lastGame', g.raw);
+
+  CollectionMode get collectionMode =>
+      _get<String>('collectionMode', 'shiny') == 'normal' ? CollectionMode.normal : CollectionMode.shiny;
+  set collectionMode(CollectionMode m) => _set('collectionMode', m.name);
+
+  /// "grid" or "list".
+  String get collectionLayout => _get<String>('collectionLayout', 'grid');
+  set collectionLayout(String v) => _set('collectionLayout', v);
+
+  String get spriteStyle => _get<String>('spriteStyle', 'home');
+  set spriteStyle(String v) => _set('spriteStyle', v);
+
+  CollectionFilter filter(CollectionMode mode) {
+    final raw = _settings['filter.${mode.name}'];
+    return raw is Map<String, dynamic> ? CollectionFilter.fromJson(raw) : CollectionFilter();
+  }
+
+  void setFilter(CollectionMode mode, CollectionFilter f) =>
+      _set('filter.${mode.name}', f.isEmpty ? null : f.toJson());
+
+  List<SavedFilter> get savedFilters => [
+        for (final s in _settings['savedFilters'] as List? ?? const [])
+          SavedFilter.fromJson(s as Map<String, dynamic>),
+      ];
+  set savedFilters(List<SavedFilter> list) =>
+      _set('savedFilters', [for (final s in list) s.toJson()]);
+}

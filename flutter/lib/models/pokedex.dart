@@ -1,0 +1,100 @@
+// Port of apple/PokeTracker/Models/Pokedex.swift. Data: shared/data/pokedex.json.
+import 'dart:convert';
+
+/// One huntable Pokémon or form. `id` is the PokeAPI Pokémon id, which also names its sprite files.
+class PokemonEntry {
+  const PokemonEntry({
+    required this.id,
+    required this.dex,
+    required this.name,
+    this.form,
+    required this.generation,
+    this.types = const [],
+    this.from,
+  });
+
+  final int id;
+  final int dex;
+  final String name;
+  final String? form;
+  final int generation;
+  final List<String> types;
+
+  /// National dex number of the species it evolves from.
+  final int? from;
+
+  factory PokemonEntry.fromJson(Map<String, dynamic> j) => PokemonEntry(
+        id: j['id'] as int,
+        dex: j['dex'] as int,
+        name: j['name'] as String,
+        form: j['form'] as String?,
+        generation: j['generation'] as int,
+        types: [for (final t in (j['types'] as List? ?? const [])) t as String],
+        from: j['from'] as int?,
+      );
+
+  String get displayName {
+    final f = form;
+    if (f == null) return name;
+    return '$name (${f.replaceAll(' Form', '').replaceAll(' Forme', '')})';
+  }
+
+  String get dexLabel => '#${dex.toString().padLeft(4, '0')}';
+
+  @override
+  bool operator ==(Object other) => other is PokemonEntry && other.id == id;
+
+  @override
+  int get hashCode => id;
+}
+
+/// Every Pokémon and huntable form.
+class Pokedex {
+  Pokedex(this.entries)
+      : _byID = {for (final e in entries.reversed) e.id: e},
+        _parentOf = {
+          for (final e in entries.reversed)
+            if (e.from != null) e.dex: e.from!,
+        };
+
+  factory Pokedex.fromJsonString(String json) => Pokedex([
+        for (final e in jsonDecode(json) as List) PokemonEntry.fromJson(e as Map<String, dynamic>),
+      ]);
+
+  /// Set once at startup from the bundled asset.
+  static Pokedex shared = Pokedex(const []);
+
+  final List<PokemonEntry> entries;
+  final Map<int, PokemonEntry> _byID;
+  final Map<int, int> _parentOf;
+
+  PokemonEntry? entry(int id) => _byID[id];
+
+  /// Every Pokémon (all forms) that the given one can evolve into, directly or later.
+  List<PokemonEntry> evolutions(int id) {
+    final start = _byID[id]?.dex;
+    if (start == null) return const [];
+    return entries.where((e) {
+      var dex = _parentOf[e.dex];
+      while (dex != null) {
+        if (dex == start) return true;
+        dex = _parentOf[dex];
+      }
+      return false;
+    }).toList();
+  }
+
+  String name(int id) => _byID[id]?.displayName ?? '#$id';
+
+  /// Entries whose name, form or dex number matches the search text.
+  List<PokemonEntry> search(String text) {
+    final q = text.trim();
+    if (q.isEmpty) return entries;
+    final n = int.tryParse(q.replaceAll('#', ''));
+    if (n != null) return entries.where((e) => e.dex == n).toList();
+    final lower = q.toLowerCase();
+    return entries.where((e) => e.displayName.toLowerCase().contains(lower)).toList();
+  }
+
+  static const generations = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+}

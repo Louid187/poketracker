@@ -1,0 +1,287 @@
+// Port of apple/PokeTracker/Features/Collection/CollectionView.swift.
+import 'package:material_ui/material_ui.dart';
+
+import '../models/caught_record.dart';
+import '../models/collection_filter.dart';
+import '../models/pokedex.dart';
+import 'filter_sheet.dart';
+import 'pokemon_records_screen.dart';
+import 'scope.dart';
+import 'sprite_view.dart';
+
+/// The dex: every Pokémon, caught ones in colour. Shiny and normal collections are separate.
+class CollectionScreen extends StatefulWidget {
+  const CollectionScreen({super.key});
+
+  @override
+  State<CollectionScreen> createState() => _CollectionScreenState();
+}
+
+class _CollectionScreenState extends State<CollectionScreen> {
+  String _search = '';
+
+  static Color tint(CollectionMode mode) => mode.isShiny ? Colors.amber : Colors.green;
+
+  @override
+  Widget build(BuildContext context) {
+    final store = AppScope.of(context);
+    final mode = store.collectionMode;
+    final filter = store.filter(mode);
+    final records = store.records.where((r) => r.isShiny == mode.isShiny).toList()
+      ..sort((a, b) => b.date.compareTo(a.date));
+    final byPokemon = <int, List<CaughtRecord>>{};
+    for (final r in records) {
+      (byPokemon[r.currentPokemonID] ??= []).add(r);
+    }
+    final entries = filter.entries(Pokedex.shared.search(_search), byPokemon);
+    final isList = store.collectionLayout == 'list';
+    final active = filter.activeCount;
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          tooltip: active > 0 ? 'Filter ($active)' : 'Filter',
+          icon: Badge(
+            isLabelVisible: active > 0,
+            label: Text('$active'),
+            child: Icon(active > 0 ? Icons.filter_alt : Icons.filter_alt_outlined),
+          ),
+          onPressed: () => showFilterSheet(context, mode),
+        ),
+        centerTitle: true,
+        title: SegmentedButton<CollectionMode>(
+          segments: [
+            for (final m in CollectionMode.values) ButtonSegment(value: m, label: Text(m.displayName)),
+          ],
+          selected: {mode},
+          showSelectedIcon: false,
+          onSelectionChanged: (s) => store.collectionMode = s.first,
+        ),
+        actions: [
+          PopupMenuButton<String>(
+            tooltip: 'View',
+            icon: Icon(isList ? Icons.view_list : Icons.grid_view),
+            initialValue: store.collectionLayout,
+            onSelected: (v) => store.collectionLayout = v,
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'grid', child: ListTile(leading: Icon(Icons.grid_view), title: Text('Grid'))),
+              PopupMenuItem(value: 'list', child: ListTile(leading: Icon(Icons.view_list), title: Text('List'))),
+            ],
+          ),
+        ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(56),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+            child: SearchBar(
+              hintText: 'Name or number',
+              leading: const Icon(Icons.search),
+              elevation: const WidgetStatePropertyAll(0),
+              onChanged: (v) => setState(() => _search = v),
+            ),
+          ),
+        ),
+      ),
+      body: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(child: _progress(filter, byPokemon, mode)),
+          if (isList)
+            SliverList.builder(
+              itemCount: entries.length,
+              itemBuilder: (context, i) {
+                final e = entries[i];
+                return DexListRow(
+                  entry: e,
+                  shiny: mode.isShiny,
+                  records: byPokemon[e.id] ?? const [],
+                  onTap: () => _open(e, mode),
+                  onQuickAdd: () => _quickAdd(e, mode),
+                );
+              },
+            )
+          else
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              sliver: SliverGrid.builder(
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 92,
+                  mainAxisSpacing: 8,
+                  crossAxisSpacing: 8,
+                  childAspectRatio: 0.85,
+                ),
+                itemCount: entries.length,
+                itemBuilder: (context, i) {
+                  final e = entries[i];
+                  final recs = byPokemon[e.id] ?? const <CaughtRecord>[];
+                  return DexCell(
+                    entry: e,
+                    shiny: mode.isShiny,
+                    isCaught: recs.isNotEmpty,
+                    needsEvolution: recs.any((r) => r.needsEvolution),
+                    onTap: () => _open(e, mode),
+                  );
+                },
+              ),
+            ),
+          const SliverToBoxAdapter(child: SizedBox(height: 16)),
+        ],
+      ),
+    );
+  }
+
+  void _open(PokemonEntry e, CollectionMode mode) => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => PokemonRecordsScreen(entry: e, mode: mode)),
+      );
+
+  /// Normal: caught in the last game. Shiny: found by chance in the last game.
+  void _quickAdd(PokemonEntry e, CollectionMode mode) {
+    final store = AppScope.of(context);
+    store.add(CaughtRecord(
+      pokemonID: e.id,
+      isShiny: mode.isShiny,
+      gameRaw: store.lastGame.raw,
+      foundByChance: mode.isShiny,
+    ));
+  }
+
+  Widget _progress(CollectionFilter filter, Map<int, List<CaughtRecord>> byPokemon, CollectionMode mode) {
+    final (have, total) = filter.progress(Pokedex.shared.entries, byPokemon);
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          Text(
+            '$have / $total',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+          ),
+          const SizedBox(height: 6),
+          LinearProgressIndicator(
+            value: total == 0 ? 0 : have / total,
+            color: tint(mode),
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class DexCell extends StatelessWidget {
+  const DexCell({
+    super.key,
+    required this.entry,
+    required this.shiny,
+    required this.isCaught,
+    this.needsEvolution = false,
+    this.onTap,
+  });
+
+  final PokemonEntry entry;
+  final bool shiny;
+  final bool isCaught;
+  final bool needsEvolution;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final bg = isCaught
+        ? (shiny ? Colors.amber : Colors.green).withValues(alpha: 0.15)
+        : scheme.surfaceContainerHighest.withValues(alpha: 0.5);
+    return Material(
+      color: bg,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: Tooltip(
+          message: entry.displayName,
+          waitDuration: const Duration(milliseconds: 600),
+          child: Stack(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SpriteView(id: entry.id, shiny: shiny && isCaught, dimmed: !isCaught, size: 64),
+                    const SizedBox(height: 2),
+                    Text(
+                      entry.dexLabel,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                        color: isCaught ? scheme.onSurface : scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (needsEvolution)
+                const Positioned(
+                  top: 4,
+                  right: 4,
+                  child: Icon(Icons.arrow_circle_up, color: Colors.orange, size: 18),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class DexListRow extends StatelessWidget {
+  const DexListRow({
+    super.key,
+    required this.entry,
+    this.shiny = false,
+    required this.records,
+    this.onTap,
+    required this.onQuickAdd,
+  });
+
+  final PokemonEntry entry;
+  final bool shiny;
+  final List<CaughtRecord> records;
+  final VoidCallback? onTap;
+  final VoidCallback onQuickAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final secondary = Theme.of(context).colorScheme.onSurfaceVariant;
+    return ListTile(
+      onTap: onTap,
+      leading: SpriteView(id: entry.id, shiny: shiny && records.isNotEmpty, dimmed: records.isEmpty, size: 44),
+      title: Text(entry.displayName),
+      subtitle: Text(
+        [
+          entry.dexLabel,
+          if (records.isNotEmpty) records.first.gameLabel,
+          if (shiny && records.length > 1) '×${records.length}',
+        ].join('   '),
+        style: TextStyle(fontSize: 12, color: secondary),
+      ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (records.any((r) => r.needsEvolution)) const Icon(Icons.arrow_circle_up, color: Colors.orange),
+          if (records.isEmpty)
+            IconButton(
+              tooltip: 'Add ${entry.displayName}',
+              icon: const Icon(Icons.add_circle_outline),
+              onPressed: onQuickAdd,
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: Icon(Icons.check_circle, color: shiny ? Colors.amber : Colors.green),
+            ),
+        ],
+      ),
+    );
+  }
+}

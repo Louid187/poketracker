@@ -16,4 +16,6 @@ flutter build windows --release   # output: build\windows\x64\runner\Release\
 
 Needs the Flutter SDK (stable) and the Visual Studio C++ build tools. Android needs the Android SDK.
 
-Versions: own line starting at 0.1.0 (`pubspec.yaml`), tags `windows-vX.Y.Z`.
+Versions: the same number as the iOS app (`pubspec.yaml`). Releases: `tools/package_windows.ps1` makes
+`PokeTracker-Windows-X.Y.Z.zip` (portable: unzip and run `poketracker.exe`), attached to the iOS
+app's `vX.Y.Z` GitHub Release.
