@@ -28,6 +28,11 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 
 
 
+
+## 2026-12-20 · Mac · Claude (Opus 5.5)
+- 0.4.0 sync started: **draft protocol in `shared/formats/sync.md`** (discovery, linking with a
+  6-digit code, encrypted sessions, version vectors, tombstones, merge rules, conflicts). Not built
+  yet; open choices are being agreed with the user. Don't implement on the PC until it's marked final.
 ## 2026-12-20 · Mac · Claude (Opus 5.5)
 - Repo is now agent-neutral: the instructions moved from `CLAUDE.md` to **`AGENTS.md`** (read by
   Codex, Cursor, Copilot, Gemini, …); `CLAUDE.md` only imports it. The general workflow (versions,
