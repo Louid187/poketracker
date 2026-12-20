@@ -10,6 +10,18 @@ struct PokemonEntry: Codable, Identifiable, Hashable {
     var types: [String] = []
     /// National dex number of the species it evolves from.
     var from: Int? = nil
+    /// nil = male or female, "m" / "f" = only that gender, "n" = genderless.
+    var gender: String? = nil
+
+    /// The genders this Pokémon can have.
+    var genders: [Gender] {
+        switch gender {
+        case "m": [.male]
+        case "f": [.female]
+        case "n": [.genderless]
+        default: [.male, .female]
+        }
+    }
 
     var displayName: String {
         guard let form else { return name }

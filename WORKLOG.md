@@ -35,6 +35,15 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 
 
 
+
+## 2026-12-20 · Mac · Claude (Opus 5.5)
+- 0.5.0 ball and gender on iOS (not released): Ball picker with images (downloaded from the sprites
+  repo, also with Settings → Sprites download) and Gender picker (limited by species) in catch detail,
+  Add, Found Shiny (both) and mass edit; ♂/♀ and ball icon on catch rows; Ball and Gender filters
+  (saved filter keys `balls`/`genders`, see sync.md protocol 3). Fixed Show Catches → catch in profiles.
+- `shared/data/pokedex.json` gained `gender` ("m"/"f"/"n", absent = both) from `tools/build_pokedex.py`;
+  the tool also refreshed `flutter/assets/pokedex.json` (identical copy, only the new field). PC: the
+  Flutter Pokédex model should read `gender`. 96 tests pass.
 ## 2026-12-20 · Mac · Claude (Opus 5.5)
 - 0.5.0 game profiles on iOS (not released): Collection gamepad menu (Global / profiles / New Profile),
   profile Dex screen (regional sections, Owned / Registered / missing, tap → Add Catch / Mark as

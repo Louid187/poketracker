@@ -233,7 +233,8 @@ fields and could not decode the new kind).
 - New kind `profile`: id = profile UUID, payload = the backup Profile `{id, game, name, createdAt,
   registered}`. `registered` is encoded sorted and is a single field (concurrent different edits
   conflict). Profiles support Keep This Device / Keep Other, not Keep Both.
-- Record payloads may carry `profileID`, `ball`, `gender`; hunt payloads `profileID`. Field-level
+- Record payloads may carry `profileID`, `ball`, `gender`; hunt payloads `profileID`. Saved filters may
+  carry `balls` and `genders` (sorted string arrays, omitted when empty; `"none"` = not set). Field-level
   stamps as in protocol 2.
 - Deleting a profile sends its tombstone and the edited records (profileID cleared) in one batch.
 - Upgrading from 2 keeps everything; no payload changes until a field is set.

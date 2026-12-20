@@ -10,13 +10,14 @@ enum CollectionScope {
 struct ProfileDexView: View {
     let profile: GameProfile
     let mode: CollectionMode
+    /// Opens a Pokémon's catches (pushed by the screen that owns the navigation path).
+    var show: (PokemonEntry) -> Void = { _ in }
 
     @Environment(\.modelContext) private var context
     @Query private var allRecords: [CaughtRecord]
     @AppStorage("profileMissingOnly") private var missingOnly = false
     @State private var search = ""
     @State private var picked: Int?
-    @State private var showing: PokemonEntry?
 
     private let columns = [GridItem(.adaptive(minimum: 76), spacing: 8)]
 
@@ -76,7 +77,6 @@ struct ProfileDexView: View {
                             titleVisibility: .visible, presenting: picked) { s in
             actions(species: s, progress: progress, records: bySpecies[s] ?? [])
         }
-        .navigationDestination(item: $showing) { PokemonRecordsView(entry: $0, mode: mode) }
     }
 
     private func header(_ p: ProfileProgress) -> some View {
@@ -116,7 +116,7 @@ struct ProfileDexView: View {
             Button("Mark as Registered") { setRegistered(species, true) }
         }
         if !records.isEmpty, let entry = Pokedex.shared.entry(records[0].currentPokemonID) {
-            Button("Show Catches") { showing = entry }
+            Button("Show Catches") { show(entry) }
         }
     }
 

@@ -28,6 +28,7 @@ struct CollectionView: View {
     @State private var selection = Set<Int>()
     @State private var editMode: EditMode = .inactive
     @State private var showingMassEdit = false
+    @State private var path = NavigationPath()
     @AppStorage(CollectionScope.key) private var scopeRaw = ""
     @Query(sort: \GameProfile.createdAt) private var profiles: [GameProfile]
     @State private var creatingProfile = false
@@ -61,20 +62,22 @@ struct CollectionView: View {
         let records = allRecords.filter { $0.isShiny == mode.isShiny }
         let byPokemon = Dictionary(grouping: records, by: \.currentPokemonID)
         let entries = filter.wrappedValue.entries(Pokedex.shared.search(search), byPokemon: byPokemon)
-        NavigationStack {
+        NavigationStack(path: $path) {
             if let profile {
                 profileScreen(profile)
             } else {
                 globalScreen(entries: entries, byPokemon: byPokemon)
             }
         }
+        .onChange(of: scopeRaw) { _, _ in path = NavigationPath() }
     }
 
     private func profileScreen(_ profile: GameProfile) -> some View {
-        ProfileDexView(profile: profile, mode: mode)
+        ProfileDexView(profile: profile, mode: mode) { path.append($0) }
             .navigationTitle(profile.displayName)
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
+            .navigationDestination(for: PokemonEntry.self) { PokemonRecordsView(entry: $0, mode: mode) }
             .toolbar {
                 ToolbarItem(placement: .principal) { modePicker }
                 ToolbarItem(placement: .topBarLeading) {

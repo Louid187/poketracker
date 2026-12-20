@@ -70,12 +70,19 @@ struct CollectionFilter: Codable, Equatable {
     var dateTo: Date?
     var minEncounters: Int?
     var maxEncounters: Int?
+    /// Ball ids; "none" = no ball set (0.5.0).
+    var balls: Set<String> = []
+    /// Gender raw values; "none" = not known (0.5.0).
+    var genders: Set<String> = []
+
+    /// Stands for "not set" in `balls` and `genders`.
+    static let notSet = "none"
 
     init() {}
 
     private enum CodingKeys: String, CodingKey {
         case status, generations, includeForms, types, caughtIn, currentlyIn, foundBy, methods, flags
-        case dateFrom, dateTo, minEncounters, maxEncounters
+        case dateFrom, dateTo, minEncounters, maxEncounters, balls, genders
     }
 
     // Set iteration order differs between installations. Keep saved filters stable for sync.
@@ -94,6 +101,8 @@ struct CollectionFilter: Codable, Equatable {
         try c.encodeIfPresent(dateTo, forKey: .dateTo)
         try c.encodeIfPresent(minEncounters, forKey: .minEncounters)
         try c.encodeIfPresent(maxEncounters, forKey: .maxEncounters)
+        if !balls.isEmpty { try c.encode(balls.sorted(), forKey: .balls) }
+        if !genders.isEmpty { try c.encode(genders.sorted(), forKey: .genders) }
     }
 
     // Missing keys fall back to defaults, so saved filters survive new sections.
@@ -112,18 +121,22 @@ struct CollectionFilter: Codable, Equatable {
         dateTo = try c.decodeIfPresent(Date.self, forKey: .dateTo)
         minEncounters = try c.decodeIfPresent(Int.self, forKey: .minEncounters)
         maxEncounters = try c.decodeIfPresent(Int.self, forKey: .maxEncounters)
+        balls = try c.decodeIfPresent(Set<String>.self, forKey: .balls) ?? []
+        genders = try c.decodeIfPresent(Set<String>.self, forKey: .genders) ?? []
     }
 
     var hasRecordFilters: Bool {
         !caughtIn.isEmpty || !currentlyIn.isEmpty || foundBy != .any || !methods.isEmpty || !flags.isEmpty
             || dateFrom != nil || dateTo != nil || minEncounters != nil || maxEncounters != nil
+            || !balls.isEmpty || !genders.isEmpty
     }
 
     /// How many sections are set (for the filter button).
     var activeCount: Int {
         [status != .all, !generations.isEmpty, !includeForms, !types.isEmpty, !caughtIn.isEmpty,
          !currentlyIn.isEmpty, foundBy != .any, !methods.isEmpty, !flags.isEmpty,
-         dateFrom != nil || dateTo != nil, minEncounters != nil || maxEncounters != nil]
+         dateFrom != nil || dateTo != nil, minEncounters != nil || maxEncounters != nil,
+         !balls.isEmpty, !genders.isEmpty]
             .filter { $0 }.count
     }
 
@@ -148,6 +161,8 @@ struct CollectionFilter: Codable, Equatable {
             if !methods.isEmpty && !methods.contains(r.methodRaw ?? Self.noMethod) { return false }
         }
         if !flags.allSatisfy({ $0.matches(r) }) { return false }
+        if !balls.isEmpty && !balls.contains(r.ballRaw ?? Self.notSet) { return false }
+        if !genders.isEmpty && !genders.contains(r.gender?.rawValue ?? Self.notSet) { return false }
         if dateFrom != nil || dateTo != nil {
             if r.dateUnknown { return false }
             let day = Calendar.current.startOfDay(for: r.date)
@@ -290,6 +305,10 @@ struct FilterSheet: View {
                             .filter { mode.isShiny || ($0 != .phase && $0 != .shinyCharm && $0 != .noDuration) }
                             .map { ($0.rawValue, $0.name) })],
                         matchAll: true)
+                    MultiSelectLink(title: "Ball", selection: $filter.balls,
+                                    groups: [("", [(CollectionFilter.notSet, "None")] + Ball.all.map { ($0.id, $0.name) })])
+                    MultiSelectLink(title: "Gender", selection: $filter.genders,
+                                    groups: [("", [(CollectionFilter.notSet, "Not Set")] + Gender.allCases.map { ($0.rawValue, $0.name) })])
                 }
                 Section("Date") {
                     OptionalDateRow(title: "From", date: $filter.dateFrom)

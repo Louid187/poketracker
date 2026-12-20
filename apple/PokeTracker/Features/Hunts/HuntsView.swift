@@ -103,11 +103,14 @@ struct HuntsView: View {
             .navigationDestination(for: Hunt.self) { HuntCounterView(hunt: $0) }
             .navigationDestination(for: RoutePlan.self) { PlanView(plan: $0) }
             .navigationDestination(for: GameProfile.self) { p in
-                ProfileDexView(profile: p, mode: CollectionMode(rawValue: modeRaw) ?? .shiny)
+                ProfileDexView(profile: p, mode: CollectionMode(rawValue: modeRaw) ?? .shiny) { path.append($0) }
                     .navigationTitle(p.displayName)
                     .navigationBarTitleDisplayMode(.inline)
             }
             .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
+            .navigationDestination(for: PokemonEntry.self) {
+                PokemonRecordsView(entry: $0, mode: CollectionMode(rawValue: modeRaw) ?? .shiny)
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button { showingSettings = true } label: { Label("Settings", systemImage: "gearshape") }

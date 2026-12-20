@@ -118,6 +118,13 @@ final class CaughtRecord {
     var currentPokemonID: Int { evolvedToPokemonID ?? pokemonID }
 
     var displayName: String { nickname.isEmpty ? pokemonName : nickname }
+
+    /// The chosen gender, or the only one the caught Pokémon can have.
+    var gender: Gender? {
+        if let g = genderRaw.flatMap(Gender.init(rawValue:)) { return g }
+        let options = Pokedex.shared.entry(pokemonID)?.genders ?? []
+        return options.count == 1 ? options[0] : nil
+    }
 }
 
 /// Where a caught Pokémon is kept: a game, or Pokémon HOME.

@@ -178,6 +178,7 @@ final class SpriteDownloader {
                     _ = addNext()
                 }
             }
+            await BallImages.shared.downloadAll()
             runningStyle = nil
             task = nil
         }

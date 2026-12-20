@@ -11,6 +11,8 @@ struct FoundShinyView: View {
     @State private var phasePokemonID: Int?
     @State private var nickname = ""
     @State private var notes = ""
+    @State private var ballID: String?
+    @State private var genderRaw: String?
 
     var body: some View {
         NavigationStack {
@@ -46,6 +48,8 @@ struct FoundShinyView: View {
                     LabeledContent("Odds", value: hunt.odds.label)
                 }
                 Section {
+                    BallPicker(ballID: $ballID)
+                    GenderPicker(pokemonID: shownID, genderRaw: $genderRaw)
                     TextField("Nickname", text: $nickname)
                     TextField("Notes", text: $notes, axis: .vertical)
                 }
@@ -69,6 +73,8 @@ struct FoundShinyView: View {
         let record = hunt.recordShiny(pokemonID: shownID, isTarget: isTarget,
                                       nickname: nickname.trimmingCharacters(in: .whitespaces),
                                       notes: notes.trimmingCharacters(in: .whitespacesAndNewlines))
+        record.ballRaw = ballID
+        record.genderRaw = genderRaw
         context.insert(record)
         try? context.save()
         dismiss()
@@ -85,6 +91,8 @@ struct AreaFoundShinyView: View {
     @State private var complete = false
     @State private var nickname = ""
     @State private var notes = ""
+    @State private var ballID: String?
+    @State private var genderRaw: String?
     @State private var picking: Int?
 
     var body: some View {
@@ -125,6 +133,8 @@ struct AreaFoundShinyView: View {
                         .pickerStyle(.segmented)
                     }
                     Section {
+                        BallPicker(ballID: $ballID)
+                        GenderPicker(pokemonID: pokemonID, genderRaw: $genderRaw)
                         TextField("Nickname", text: $nickname)
                         TextField("Notes", text: $notes, axis: .vertical)
                     }
@@ -160,6 +170,8 @@ struct AreaFoundShinyView: View {
         let record = hunt.recordShiny(pokemonID: pokemonID, isTarget: isTarget(pokemonID), complete: complete,
                                       nickname: nickname.trimmingCharacters(in: .whitespaces),
                                       notes: notes.trimmingCharacters(in: .whitespacesAndNewlines))
+        record.ballRaw = ballID
+        record.genderRaw = genderRaw
         context.insert(record)
         try? context.save()
         dismiss()

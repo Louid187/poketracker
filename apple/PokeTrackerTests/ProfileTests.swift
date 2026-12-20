@@ -51,3 +51,42 @@ final class ProfileTests: XCTestCase {
         XCTAssertTrue(RegionalDexes.shared.mythical.contains(151))
     }
 }
+
+final class BallGenderTests: XCTestCase {
+    func testBallsLoadWithSprites() {
+        XCTAssertEqual(Ball.all.count, 38)
+        XCTAssertEqual(Ball.named("premier")?.name, "Premier Ball")
+        XCTAssertEqual(Ball.named("jet")?.remoteURL.absoluteString,
+                       "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/lajet-ball.png")
+        XCTAssertEqual(Ball.name("mystery"), "mystery")
+    }
+
+    func testGenderFromDexWhenFixed() {
+        // Bundled Pokédex: Magnemite genderless, Tauros male only, Nidoran♀ female only, Pikachu both.
+        XCTAssertEqual(Pokedex.shared.entry(81)?.genders, [.genderless])
+        XCTAssertEqual(Pokedex.shared.entry(128)?.genders, [.male])
+        XCTAssertEqual(Pokedex.shared.entry(29)?.genders, [.female])
+        XCTAssertEqual(Pokedex.shared.entry(25)?.genders, [.male, .female])
+        let tauros = CaughtRecord(pokemonID: 128, game: .scarlet, method: nil)
+        XCTAssertEqual(tauros.gender, .male)
+        let pikachu = CaughtRecord(pokemonID: 25, game: .scarlet, method: nil)
+        XCTAssertNil(pikachu.gender)
+        pikachu.genderRaw = "female"
+        XCTAssertEqual(pikachu.gender, .female)
+    }
+
+    func testFilterByBallAndGenderSurvivesCoding() throws {
+        var f = CollectionFilter()
+        f.balls = ["premier", CollectionFilter.notSet]
+        f.genders = ["female"]
+        let back = try JSONDecoder().decode(CollectionFilter.self, from: JSONEncoder().encode(f))
+        XCTAssertEqual(back, f)
+        let r = CaughtRecord(pokemonID: 25, game: .scarlet, method: nil)
+        r.genderRaw = "female"
+        XCTAssertTrue(f.matches(r))          // no ball set counts as "none"
+        r.ballRaw = "ultra"
+        XCTAssertFalse(f.matches(r))
+        // Older saved filters without the keys still load.
+        XCTAssertEqual(try JSONDecoder().decode(CollectionFilter.self, from: Data("{}".utf8)).balls, [])
+    }
+}

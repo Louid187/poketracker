@@ -59,6 +59,10 @@ struct RecordRow: View {
                 }
                 if record.needsEvolution { Badge(text: "Needs Evolution", color: .orange) }
                 if record.shinyCharm { Badge(text: "Charm", color: .yellow) }
+                if let g = record.gender, g != .genderless {
+                    Text(g.symbol).font(.headline).foregroundStyle(g.color)
+                }
+                if let b = Ball.named(record.ballRaw) { BallImage(ball: b).frame(width: 22, height: 22) }
                 if let to = record.evolvedToPokemonID {
                     Badge(text: "Evolved to \(Pokedex.shared.name(to))", color: .green)
                 }
@@ -171,6 +175,10 @@ struct RecordDetailView: View {
                 }
             }
             Section {
+                BallPicker(ballID: $record.ballRaw)
+                GenderPicker(pokemonID: record.pokemonID, genderRaw: $record.genderRaw)
+            }
+            Section {
                 TextField("Nickname", text: $record.nickname)
                 TextField("Notes", text: $record.notes, axis: .vertical)
             }
@@ -267,6 +275,8 @@ struct AddPokemonView: View {
     @State private var loaded = false
     @State private var profileID: UUID?
     @Query private var allProfiles: [GameProfile]
+    @State private var ballID: String?
+    @State private var genderRaw: String?
 
     var body: some View {
         NavigationStack {
@@ -321,6 +331,10 @@ struct AddPokemonView: View {
                     if shiny && game.hasShinyCharm {
                         Toggle("Shiny Charm", isOn: $shinyCharm)
                     }
+                }
+                Section {
+                    BallPicker(ballID: $ballID)
+                    GenderPicker(pokemonID: selected, genderRaw: $genderRaw)
                 }
                 Section {
                     TextField("Nickname", text: $nickname)
@@ -381,6 +395,8 @@ struct AddPokemonView: View {
             record.oddsLabel = OddsCalculator.odds(game: game, method: method, settings: settings, chain: 0).label
         }
         record.phaseOfPokemonID = shiny && isPhase ? phaseOf : nil
+        record.ballRaw = ballID
+        record.genderRaw = genderRaw
         record.profileID = allProfiles.contains { $0.id == profileID && $0.game == game } ? profileID : nil
         context.insert(record)
         try? context.save()
@@ -465,7 +481,8 @@ struct DurationField: View {
 struct MassEditView: View {
     enum Field: String, CaseIterable, Identifiable {
         case caught = "Caught", game = "Game", currentlyIn = "Currently In",
-             needsEvolution = "Needs Evolution", date = "Date", profile = "Profile"
+             needsEvolution = "Needs Evolution", date = "Date", profile = "Profile",
+             ball = "Ball", gender = "Gender"
         var id: String { rawValue }
     }
 
@@ -489,6 +506,8 @@ struct MassEditView: View {
     @State private var location: String?
     @State private var profileID: UUID?
     @Query(sort: \GameProfile.createdAt) private var profiles: [GameProfile]
+    @State private var ballID: String?
+    @State private var genderRaw: String?
 
     var body: some View {
         let selected = allRecords.filter { $0.isShiny == isShiny && pokemonIDs.contains($0.currentPokemonID) }
@@ -517,6 +536,10 @@ struct MassEditView: View {
                         LocationPicker(raw: $location)
                     case .needsEvolution:
                         Toggle("Needs Evolution", isOn: $needsEvolution)
+                    case .ball:
+                        BallPicker(ballID: $ballID)
+                    case .gender:
+                        GenderPicker(pokemonID: nil, genderRaw: $genderRaw)
                     case .profile:
                         Picker("Profile", selection: $profileID) {
                             Text("None").tag(UUID?.none)
@@ -573,6 +596,14 @@ struct MassEditView: View {
             selected.forEach {
                 if $0.game != game { $0.profileID = nil }
                 $0.game = game
+            }
+        case .ball:
+            selected.forEach { $0.ballRaw = ballID }
+        case .gender:
+            // Pokémon that can't have the chosen gender keep theirs.
+            for r in selected {
+                let options = Pokedex.shared.entry(r.pokemonID)?.genders ?? [.male, .female]
+                if genderRaw == nil || options.contains(where: { $0.rawValue == genderRaw }) { r.genderRaw = genderRaw }
             }
         case .profile:
             // Only catches from the profile's game can join it.

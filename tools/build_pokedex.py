@@ -88,6 +88,16 @@ def main(csv_dir, repo, out_dir):
             "generation": int(sp["generation_id"]),
             "types": types_of.get(pid, []),
         })
+        # Gender: absent = male or female; "m"/"f" = only that one; "n" = genderless.
+        # Forms that are one gender (Indeedee, Meowstic, Basculegion, Oinkologne) carry it in the name.
+        rate = int(sp["gender_rate"])
+        gender = {-1: "n", 0: "m", 8: "f"}.get(rate)
+        if ident.endswith("-female"):
+            gender = "f"
+        elif ident.endswith("-male"):
+            gender = "m"
+        if gender:
+            entries[-1]["gender"] = gender
         if sp["evolves_from_species_id"]:
             # Species it evolves from (national dex number), for the Evolved To picker.
             entries[-1]["from"] = int(sp["evolves_from_species_id"])
