@@ -103,6 +103,10 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
     Encounter counts: keep the higher automatically. Sprites and per-device settings don't sync.
   - The future Docker server joins as a member **marked as Sync Server** (always on, reached by
     address, not by discovery).
+  - Agreed 2026-12-20: **live** sync while both apps are open (changes within ~1 s); linking a device
+    that's already in another group is refused until it unlinks; **removing a device revokes it**
+    (per-device identity keys, signed membership); counters: hunting happens on one device at a time,
+    so the higher count wins automatically. Protocol: `shared/formats/sync.md`.
   - Protocol, pairing and merge rules get written in `shared/formats/` first; iOS and Flutter build
     against it; tested Mac ↔ PC on the home network.
 - **Windows and Android apps: at parity with iOS 0.3.2** (Flutter, `flutter/`; zip and APK on the `v0.3.2` release). Next on the PC: porting each new iOS version. Hand-over notes: `docs/windows-start.md`.

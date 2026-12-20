@@ -1,6 +1,6 @@
-# Sync protocol (draft, protocol 1)
+# Sync protocol (protocol 1)
 
-Up to date as of 0.4.0 (draft, not built yet). How PokeTracker apps on one network find each other,
+Up to date as of 0.4.0 (agreed with the user, being built on iOS). How PokeTracker apps on one network find each other,
 link, and keep hunts, caught Pokémon and route plans the same. iOS (Swift) and Windows/Android
 (Flutter) implement exactly this; a later sync server is just another member.
 
@@ -40,7 +40,8 @@ Not synced: sprites, settings, app icon, saved filters, the sync group itself (e
   port (the port is in the service record). **Connect by IP** uses `host:47652`.
 - TXT record, always: `v=1` (protocol), `d=<dataVersion>` (backup format version, now 2).
 - A device in a group also sets `g=<groupTag>`: hex of the first 8 bytes of
-  HMAC-SHA256(groupKey, "poketracker group tag"). Only members can tell which group it is.
+  SHA-256("poketracker group tag" + groupId). `groupId` is a random UUID only members know, so only
+  they can tell which group it is.
 - **Find Devices** on (Settings switch): also `pair=1`, `name=<device name>`, `platform=ios|macos|windows|android`,
   and the service instance name is the device name. Off: instance name `PokeTracker-<4 random hex>`,
   no name or platform. Without a group and with Find Devices off, the app doesn't advertise.
@@ -54,35 +55,54 @@ objects with a `type` field. After the handshake, payloads are encrypted with
 frame counter (starts at 0, +1 per frame); the frame is ciphertext + 16-byte tag. Binary values in
 JSON are base64 (standard, padded). Keys come from **HKDF-SHA256** (32 bytes).
 
+## Identity
+Every device makes an **Ed25519 identity key pair** once (private key in the OS keychain/secure
+storage). The group is a list of members, each with its identity public key. A member is trusted
+when its key is in the list and it isn't `removed`; nothing else is secret. Removing a device cuts it
+off from everyone who has heard about the removal, without handing out new keys.
+
+Member entry:
+```
+{"deviceId", "name", "platform", "identityKey": b64(Ed25519 public key), "addedAt",
+ "addedBy": deviceId, "cert": b64(signature by addedBy over "poketracker member" + groupId + deviceId + identityKey),
+ "removed"?: {"at", "by": deviceId, "identityKey": the revoked key, "sig": b64(signature by `by` over "poketracker remove" + groupId + deviceId + identityKey)},
+ "server"?: true, "address"?: "host:port"}
+```
+The first member's `cert` is self-signed. Members merge by `deviceId`: a valid `removed` wins over
+the same `identityKey`; an entry with a different `identityKey` and a later `addedAt` replaces a
+removed one (that's a re-link).
+A device accepts a member it doesn't know yet if the `cert` verifies with the key of a member it
+trusts (so a new device introduced by A is trusted by B before A and B meet again).
+
 ## Linking (pairing)
 A = the device where the user tapped, B = the device that was tapped. B must have Find Devices on.
 
-1. A→B `{"type":"pair-hello","protocol":1,"dataVersion":2,"deviceId","name","platform","appVersion","commit":b64(SHA256(pkA))}`
+1. A→B `{"type":"pair-hello","protocol":1,"dataVersion":2,"deviceId","name","platform","appVersion","identityKey","commit":b64(SHA256(pkA))}`
    (`pkA`: a fresh X25519 public key, 32 bytes).
    B answers `{"type":"pair-error","reason":…}` and closes if `protocol`/`dataVersion` differ
    (`"version"`), or B is already in a group with other members (`"already-linked"`).
-2. B→A `{"type":"pair-key","deviceId","name","platform","appVersion","publicKey":b64(pkB)}`
+2. B→A `{"type":"pair-key","deviceId","name","platform","appVersion","identityKey","publicKey":b64(pkB)}`
 3. A→B `{"type":"pair-reveal","publicKey":b64(pkA)}`. B checks SHA256(pkA) = `commit`, else stops.
 4. Both: `shared = X25519(own private key, other public key)`;
-   `code = UInt32BE(HKDF(shared, salt=commit, info="poketracker pair code")[0..<4]) mod 1000000`,
+   `code = UInt32BE(HKDF(shared, salt=commit, info="poketracker pair code" + both identityKeys, A first)[0..<4]) mod 1000000`,
    shown as 6 digits on both screens. Pair keys: `HKDF(shared, salt=commit, info="pair a2b" / "pair b2a")`.
    From here frames are encrypted with the pair keys.
 5. B shows the code with **Link** / **Cancel**; A shows the same code and waits. Each sends
    `{"type":"pair-confirm","accept":true|false}`. The user checks the codes match (that's what stops
    a stranger on the network).
-6. Both accepted: A sends `{"type":"group","groupId","groupKey":b64(32 random bytes),"members":[…]}`.
-   A creates the group first if it has none. `members` includes A and B. B stores it and answers
-   `{"type":"pair-done"}`; both close and start a normal sync session.
-
-Member entry: `{"deviceId","name","platform","addedAt","removed"?:true,"server"?:true,"address"?:"host:port"}`.
-Members are merged by `deviceId`; `removed` wins. The group key is stored in the OS keychain/secure storage.
+6. Both accepted: A sends `{"type":"group","groupId","members":[…]}`, with B added (`addedBy` = A,
+   `cert` signed by A). A creates the group first if it has none (random `groupId`, itself as the
+   first member). B stores it and answers `{"type":"pair-done"}`; both close and start a normal
+   sync session. The code check in step 5 is what makes B's and A's identity keys trustworthy.
 
 ## Sync session
-1. Plaintext, both ways: `{"type":"hello","protocol":1,"dataVersion":2,"deviceId","groupTag","nonce":b64(16 random bytes)}`.
+1. Plaintext, both ways: `{"type":"hello","protocol":1,"dataVersion":2,"deviceId","groupTag","ephemeralKey":b64(fresh X25519 public key),"nonce":b64(16 random bytes)}`.
    Different `protocol`/`dataVersion`: close and show "Update PokeTracker on <device>".
-2. Keys: `HKDF(groupKey, salt = initiatorNonce + responderNonce, info="sync i2r" / "sync r2i")`.
-   The first encrypted frame each way is `{"type":"auth","deviceId"}`; if it doesn't decrypt, close
-   (wrong group).
+2. Keys: `HKDF(X25519(own ephemeral, other ephemeral), salt = initiatorNonce + responderNonce,
+   info="sync i2r" / "sync r2i")`. The first encrypted frame each way is
+   `{"type":"auth","deviceId","sig":b64(Ed25519 signature over "poketracker session" + SHA-256(initiator hello bytes + responder hello bytes)),"member"?:entry}`.
+   Close unless the signature verifies with a trusted member's `identityKey` (the optional `member`
+   entry lets a device introduce itself through its `cert`).
 3. Both send `{"type":"summary","members":[…],"items":{"hunt:<id>":vector,…},"tombstones":{"record:<id>":vector,…}}`.
 4. Each side sends what the other doesn't have or has older:
    `{"type":"items","items":[{"kind","id","version","payload"}],"tombstones":[{"kind","id","version"}]}`.
@@ -92,10 +112,14 @@ Members are merged by `deviceId`; `removed` wins. The group key is stored in the
    `{"type":"ping"}` every 30 s; no frame for 90 s = connection gone.
 6. Changes travel through the chain: whatever a device received is in its own summary next time.
 
-## Leaving
-**Unlink** on a device: it sends `{"type":"leave"}` to connected members, marks itself `removed`,
-and deletes the group key. Others drop it from their list. Protocol 1 doesn't rotate the group key,
-so an unlinked device could still sync if it kept the key; the apps never do. Key rotation: later.
+## Removing a device
+- **Remove** a device from the list on any member, or **Unlink This Device** on the device itself:
+  the member entry gets a signed `removed`, which spreads with the next summaries.
+- Every device that knows of the removal refuses the removed device's sessions from then on: its
+  identity key stops working, which is the key rotation. Devices that were offline learn it on their
+  next sync and don't need re-linking.
+- The unlinked device deletes its group data and makes a **new identity key**; its own items stay on
+  it. Linking it again (with a code) adds it with the new key; the revoked key never works again.
 
 ## Sync server (later)
 A member with `"server":true` and an `address`. Members connect to it directly (no discovery) whenever
