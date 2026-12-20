@@ -27,6 +27,9 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   between platforms). Odds/method tables still live in Swift: move them to `shared/data/` before
   a second app needs them.
 - Line endings are LF everywhere (`.gitattributes`).
+- **`WORKLOG.md`** is how the machines talk: read it after every `git pull`; before every
+  `git push`, add a dated entry (`## YYYY-MM-DD · Mac` or `· PC`: what was done, what's next, notes
+  for the other machine) and update the "Open for PC" / "Open for Mac" lists. Tick items when done.
 
 ## User preferences
 - Sprites come from https://github.com/PokeAPI/sprites and are **not bundled**: the app downloads

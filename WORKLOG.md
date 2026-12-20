@@ -1,0 +1,20 @@
+# Worklog
+
+How the Mac and the Windows PC talk to each other. Newest entry first.
+Read it after every `git pull`; add an entry (and update the open lists) before every `git push`.
+
+## Open for PC
+- [ ] First setup: clone, `git config core.autocrlf false`, create `CLAUDE.local.md` (see `docs/dev-setup.md`).
+- [ ] When Windows/Android work starts: choose the stack (options: Kotlin + Compose Multiplatform, .NET MAUI, Flutter).
+
+## Open for Mac
+- [ ] Release 0.3.2: Shiny Charm toggle in New Hunt and the hunt's Edit screen; plan instruction rule for "pick one of" choices.
+- [ ] Before a second app needs them: move odds tables, method and game lists from Swift into `shared/data/` as JSON.
+- [ ] 0.4.0: Pokédex (layout in `CLAUDE.md`).
+
+## 2026-12-20 · Mac
+- Repo restructured for two machines: iOS project in `apple/`, Pokédex in `shared/data/`,
+  file formats in `shared/formats/`, `.gitattributes` for LF line endings.
+- Git set up; 0.3.1 published as the first GitHub Release.
+- Note for PC: `shared/formats/README.md` is the contract for backups and plans; keep it in sync
+  with any reader/writer you build.

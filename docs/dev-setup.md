@@ -28,10 +28,11 @@ Not in git: `ipas/` (builds go on GitHub Releases), `plans/` (personal route pla
 | Windows PC | Windows, Android, later the sync server (Docker) | Git, gh, Python 3; the rest depends on the chosen stack |
 
 ## Working on either machine
-1. `git pull` before starting.
+1. `git pull` before starting, then read `WORKLOG.md`.
 2. Change only your own platform folder, plus shared files when needed (`shared/`, `tools/`, `docs/`,
    `README.md`, `CHANGELOG.md`, `CLAUDE.md`). Commit shared changes on their own.
-3. Commit and push when done, so the other machine starts from the latest state.
+3. Add an entry to `WORKLOG.md` and update its open lists, then commit and push, so the other
+   machine starts from the latest state.
 4. Put machine-specific values (simulator ID, SDK paths, build folders) in `CLAUDE.local.md`.
 
 ## First setup on the Windows PC
