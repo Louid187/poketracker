@@ -3,7 +3,7 @@
 Up to date as of 0.3.1
 
 ## Architecture
-- SwiftUI, iOS 18+, iPhone only, portrait. Project defined in `project.yml` (XcodeGen).
+- SwiftUI, iOS 18+, iPhone only, portrait. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
 - Storage: SwiftData, two models, local only (a Flarestore re-signed app can't rely on CloudKit):
   - `Hunt`: target, game, method, `HuntSettings` (stored as JSON data), encounters, phase start,
     chain, step, timer (`elapsedSeconds` + `timerStartedAt`), completion date, notes,
@@ -37,13 +37,13 @@ Up to date as of 0.3.1
   backups import (as shiny).
 
 ## Data build
-`tools/build_pokedex.py` builds `PokeTracker/Resources/pokedex.json` (the only bundled data):
+`tools/build_pokedex.py` builds `shared/data/pokedex.json` (the only bundled data; `apple/project.yml` adds it to the app):
 
 1. Blobless-clone https://github.com/PokeAPI/sprites (`git clone --filter=blob:none --sparse`);
    only its file list is read.
 2. Download `pokemon`, `pokemon_species`, `pokemon_species_names`, `pokemon_forms`,
    `pokemon_form_names`, `pokemon_types`, `types` CSVs from https://github.com/PokeAPI/pokeapi `data/v2/csv`.
-3. `python3 -I tools/build_pokedex.py <csv dir> <sprites clone> PokeTracker/Resources`
+3. `python3 -I tools/build_pokedex.py <csv dir> <sprites clone> shared/data`
 
 It keeps every default species plus non-default forms that aren't battle-only (no Mega,
 Gigantamax, Totem, cap Pikachu, etc.) and that have normal and shiny sprites in both HOME and pixel
@@ -119,6 +119,7 @@ Pokémon GO, Pokémon Quest, event/gift Pokémon, shiny locks (no warning when a
 
 ## Testing
 ```bash
+cd apple
 xcodegen generate
 xcodebuild build-for-testing -project PokeTracker.xcodeproj -scheme PokeTracker -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max'
 perl -e 'alarm 240; exec @ARGV' xcodebuild test-without-building -project PokeTracker.xcodeproj -scheme PokeTracker -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max'

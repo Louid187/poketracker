@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the app's bundled Pokédex (names + forms): PokeTracker/Resources/pokedex.json.
+"""Build the app's bundled Pokédex (names + forms): shared/data/pokedex.json.
 
 Usage:
     python3 -I tools/build_pokedex.py <pokeapi-csv-dir> <sprites-repo> <app-resources-dir>
@@ -9,7 +9,7 @@ Usage:
                      (from github.com/PokeAPI/pokeapi, data/v2/csv)
 <sprites-repo>       a clone of github.com/PokeAPI/sprites (a blobless clone is enough: only the
                      file list is read, to keep Pokémon that have HOME and pixel sprites)
-<app-resources-dir>  PokeTracker/Resources
+<out-dir>  shared/data
 
 Sprites are not bundled: the app downloads them from the sprites repo (see SpriteStore.swift).
 """

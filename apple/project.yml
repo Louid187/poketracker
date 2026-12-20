@@ -16,6 +16,8 @@ targets:
     platform: iOS
     sources:
       - path: PokeTracker
+      - path: ../shared/data/pokedex.json
+        buildPhase: resources
     info:
       path: PokeTracker/Info.plist
       properties:

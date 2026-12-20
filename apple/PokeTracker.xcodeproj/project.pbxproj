@@ -18,10 +18,10 @@
 		5C7AA242B41415B369CC4A4F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 68DD255C8C54DD7CCF8B0E51 /* Assets.xcassets */; };
 		6D77171A939E927445BE5A4D /* RoutePlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98323FF195E234C11A848D44 /* RoutePlan.swift */; };
 		8D13814B33F54FD8A212813E /* Backup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C89D778AF0898F83786BB0B /* Backup.swift */; };
-		913C65E921B6F33A992D15DC /* pokedex.json in Resources */ = {isa = PBXBuildFile; fileRef = F187DE32F5A178BB68B4E844 /* pokedex.json */; };
 		961D11EB07B0DB12B742A30A /* PokemonPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98293B286BACEBB3A595BA90 /* PokemonPickerView.swift */; };
 		AFAD189A3C809FE5BDE4B6FD /* CaughtRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33411127ABB481DAF0A997B8 /* CaughtRecord.swift */; };
 		B62D7B7F740D199E24913007 /* PlanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7D8E726F795F7246B9B547C /* PlanView.swift */; };
+		B88ABD86AEF224EB8FEE451A /* pokedex.json in Resources */ = {isa = PBXBuildFile; fileRef = 30FEBA54141F5D8E065F6619 /* pokedex.json */; };
 		B9E3AD764AB7447826A3C9BE /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 951EF5D83E1BC60B1DD7AA67 /* SettingsView.swift */; };
 		D0883CB58AEBF37986DB8800 /* HuntEditView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09F5F357FC6C6928145C8170 /* HuntEditView.swift */; };
 		D476CBD49D4F6E89413134DA /* CollectionFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A95A911C4BFA1E02FACD2D9D /* CollectionFilter.swift */; };
@@ -54,6 +54,7 @@
 		16002F16D549C23B3793C1C8 /* DataMigration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataMigration.swift; sourceTree = "<group>"; };
 		21F12D01F2ED1F4CD8CA2AF6 /* OddsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OddsTests.swift; sourceTree = "<group>"; };
 		2BBBBBD5678C2FD6A9F328F9 /* Odds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Odds.swift; sourceTree = "<group>"; };
+		30FEBA54141F5D8E065F6619 /* pokedex.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = pokedex.json; sourceTree = "<group>"; };
 		325F781B59F4B84999C2F3D0 /* PokeTrackerTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PokeTrackerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		33411127ABB481DAF0A997B8 /* CaughtRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaughtRecord.swift; sourceTree = "<group>"; };
 		374AE45CB5CBA86900AF0F44 /* Pokedex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pokedex.swift; sourceTree = "<group>"; };
@@ -78,7 +79,6 @@
 		DF5EC4BA6E94AD620CC91F49 /* CollectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionTests.swift; sourceTree = "<group>"; };
 		E29DFA2F6EDFE86A2C7F3ECE /* HuntsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HuntsView.swift; sourceTree = "<group>"; };
 		E6EC7A6F9CB66D21E1156403 /* RecordViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordViews.swift; sourceTree = "<group>"; };
-		F187DE32F5A178BB68B4E844 /* pokedex.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = pokedex.json; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -108,6 +108,14 @@
 			path = PokeTracker;
 			sourceTree = "<group>";
 		};
+		2FD0D488EF0BACECD1881190 /* shared */ = {
+			isa = PBXGroup;
+			children = (
+				50176C251F7C42B62450162C /* data */,
+			);
+			path = shared;
+			sourceTree = "<group>";
+		};
 		4CE53169180CAA2BD592EB47 /* Models */ = {
 			isa = PBXGroup;
 			children = (
@@ -124,6 +132,14 @@
 			path = Models;
 			sourceTree = "<group>";
 		};
+		50176C251F7C42B62450162C /* data */ = {
+			isa = PBXGroup;
+			children = (
+				30FEBA54141F5D8E065F6619 /* pokedex.json */,
+			);
+			path = data;
+			sourceTree = "<group>";
+		};
 		5312D52E559235EBCCB42D94 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
@@ -137,7 +153,6 @@
 			isa = PBXGroup;
 			children = (
 				68DD255C8C54DD7CCF8B0E51 /* Assets.xcassets */,
-				F187DE32F5A178BB68B4E844 /* pokedex.json */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -165,6 +180,15 @@
 				21F12D01F2ED1F4CD8CA2AF6 /* OddsTests.swift */,
 			);
 			path = PokeTrackerTests;
+			sourceTree = "<group>";
+		};
+		A76F285A190B1C3C5C7AD6FB /* ShinyTracker */ = {
+			isa = PBXGroup;
+			children = (
+				2FD0D488EF0BACECD1881190 /* shared */,
+			);
+			name = ShinyTracker;
+			path = ..;
 			sourceTree = "<group>";
 		};
 		AA89102BE26C1B96CFC9D37F /* Plans */ = {
@@ -210,6 +234,7 @@
 			children = (
 				0F4987D3064C871678596885 /* PokeTracker */,
 				A504DC5CF99C38EE1262694D /* PokeTrackerTests */,
+				A76F285A190B1C3C5C7AD6FB /* ShinyTracker */,
 				FF9C864D08DBE76D870B19C5 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -306,7 +331,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				5C7AA242B41415B369CC4A4F /* Assets.xcassets in Resources */,
-				913C65E921B6F33A992D15DC /* pokedex.json in Resources */,
+				B88ABD86AEF224EB8FEE451A /* pokedex.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

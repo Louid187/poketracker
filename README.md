@@ -60,9 +60,13 @@ iPhone only, iOS 18 or later.
 SwiftUI + SwiftData, project generated with [XcodeGen](https://github.com/yonaskolb/XcodeGen):
 
 ```bash
+cd apple
 xcodegen generate
 open PokeTracker.xcodeproj
 ```
+
+Repo layout and how the Mac and the Windows PC share the work: [docs/dev-setup.md](docs/dev-setup.md).
+File formats any other app must follow: [shared/formats](shared/formats/README.md).
 
 Pokémon and all related names are trademarks of Nintendo, Game Freak and The Pokémon Company.
 This is an unofficial fan project and isn't affiliated with them.

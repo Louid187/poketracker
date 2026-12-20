@@ -1,7 +1,7 @@
 """Turn a living-Dex plan note (Obsidian Markdown with nested checkboxes) into a PokeTracker plan JSON.
 
 usage: python3 tools/md_plan_to_json.py <plan.md> <game raw value> <out.json>
-Pokémon names are matched against PokeTracker/Resources/pokedex.json.
+Pokémon names are matched against shared/data/pokedex.json.
 """
 import json, re, sys, unicodedata
 
@@ -9,7 +9,7 @@ def key(s):
     s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9]", "", s)
 
-dex = json.load(open("PokeTracker/Resources/pokedex.json"))
+dex = json.load(open("shared/data/pokedex.json"))
 ids = {}
 for e in dex:
     if e.get("form"): continue

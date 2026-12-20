@@ -436,7 +436,7 @@ final class RoutePlanTests: XCTestCase {
 
 final class BundledPlanTests: XCTestCase {
     func testSoulSilverPlanLoads() throws {
-        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("plans/Gen 1-2 SoulSilver Plan.json")
         // plans/ is local only (not in git): skip on a fresh clone.
         try XCTSkipUnless(FileManager.default.fileExists(atPath: url.path), "plans/ not present")
@@ -446,7 +446,7 @@ final class BundledPlanTests: XCTestCase {
     }
 
     func testAlphaSapphirePlanLoadsWithAllGen3() throws {
-        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("plans/Gen 3 Alpha Sapphire Plan.json")
         // plans/ is local only (not in git): skip on a fresh clone.
         try XCTSkipUnless(FileManager.default.fileExists(atPath: url.path), "plans/ not present")

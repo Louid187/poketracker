@@ -1,0 +1,10 @@
+# Same line endings on the Mac and the Windows PC
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+*.png binary
+*.jpg binary
+*.ipa binary
+*.zip binary
