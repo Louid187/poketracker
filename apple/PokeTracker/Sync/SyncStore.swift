@@ -10,6 +10,9 @@ final class SyncMeta {
     var vectorData: Data
     var digest: Data?
     var pending: Data?
+    var previous: Data?
+    var fieldData: Data?
+    var decreaseData: Data?
 
     init(_ item: SyncItem) {
         key = item.key
@@ -30,6 +33,9 @@ final class SyncMeta {
     }
 
     func update(_ item: SyncItem) throws {
+        previous = item.payload
+        fieldData = try Backup.encoder.encode(item.fields)
+        decreaseData = try Backup.encoder.encode(item.decreases)
         vectorData = try Backup.encoder.encode(item.version)
         digest = item.payload.map { Data(SHA256.hash(data: $0)) }
         if pending != nil {
@@ -44,12 +50,18 @@ final class SyncStore {
     private let context: ModelContext
     private let device: UUID
 
-    init(context: ModelContext, device: UUID) {
+    private let defaults: UserDefaults?
+    private var lastPreferences: [String: String] = [:]
+    var preferencesChanged: Bool { SyncPreferences.read(defaults) != lastPreferences }
+
+    init(context: ModelContext, device: UUID, defaults: UserDefaults? = nil) {
+        self.defaults = defaults
         self.context = context
         self.device = device
     }
 
     private struct Snapshot {
+        var preferences: SyncPreferences
         var items: [String: SyncItem] = [:]
         var metadata: [String: SyncMeta] = [:]
         var hunts: [UUID: Hunt] = [:]
@@ -58,7 +70,7 @@ final class SyncStore {
     }
 
     private func scan() throws -> Snapshot {
-        var state = Snapshot()
+        var state = try Snapshot(preferences: SyncPreferences(defaults))
         for meta in try context.fetch(FetchDescriptor<SyncMeta>()) {
             state.metadata[meta.key] = meta
         }
@@ -74,7 +86,15 @@ final class SyncStore {
             guard state.items[item.key] == nil else { throw SyncError.duplicateID }
             state.items[item.key] = item
         }
-        for h in backup.hunts { try add(.hunt, h.id, h) }
+        for var h in backup.hunts {
+            guard let hunt = state.hunts[h.id] else { throw SyncError.invalidItem }
+            h.elapsedSeconds = hunt.elapsedSeconds
+            h.timerStartedAtMS = hunt.timerStartedAt.map { Int64(($0.timeIntervalSince1970 * 1000).rounded()) }
+            try add(.hunt, h.id, h)
+        }
+        let known = Set(state.metadata.values.filter { $0.kindRaw == "preference" }.map(\.itemID))
+        for pref in state.preferences.preferences(known: known) { try add(.preference, pref.id, pref) }
+        for filter in state.preferences.filters { try add(.filter, filter.id, filter) }
         for r in backup.shinies { try add(.record, r.id, r) }
         for p in backup.plans ?? [] { try add(.plan, p.id, p) }
         for meta in state.metadata.values where state.items[meta.key] == nil {
@@ -89,8 +109,18 @@ final class SyncStore {
             } else {
                 item.version = try Backup.decoder.decode(VersionVector.self, from: meta.vectorData)
             }
+            if let data = meta.fieldData {
+                item.fields = try Backup.decoder.decode([String: VersionVector].self, from: data)
+            }
+            if let data = meta.decreaseData {
+                item.decreases = try Backup.decoder.decode([String: VersionVector].self, from: data)
+            }
             if meta.digest != item.payload.map({ Data(SHA256.hash(data: $0)) }) {
                 try item.version.advance(device)
+                try item.stamp(previous: meta.previous)
+                try meta.update(item)
+            } else if meta.fieldData == nil {
+                try item.stamp(previous: nil, all: true)
                 try meta.update(item)
             }
             state.items[key] = item
@@ -103,8 +133,13 @@ final class SyncStore {
         if context.hasChanges { try context.save() }
         do {
             var state = try scan()
+            let original = state.preferences.raw
             let value = try body(&state)
             if context.hasChanges { try context.save() }
+            for (key, raw) in state.preferences.raw where original[key] != raw {
+                defaults?.set(raw, forKey: key)
+            }
+            lastPreferences = state.preferences.raw
             return value
         } catch {
             context.rollback()
@@ -147,11 +182,17 @@ final class SyncStore {
             else { throw SyncError.staleConflict }
             if choice == .both {
                 guard local.payload != nil else { throw SyncError.invalidItem }
-                try apply(stored.copyAsNew(on: device), to: &state)
+                var copy = try stored.copyAsNew(on: device)
+                try copy.stamp(previous: nil)
+                try apply(copy, to: &state)
             }
+            let before = local.payload
             if choice == .other { local.payload = stored.payload }
             local.version.merge(stored.version, uniquingKeysWith: max)
             try local.version.advance(device)
+            local.fields.merge(stored.fields) { $0.merging($1, uniquingKeysWith: max) }
+            local.decreases.merge(stored.decreases) { $0.merging($1, uniquingKeysWith: max) }
+            try local.stamp(previous: before, all: true)
             try apply(local, to: &state)
         }
     }
@@ -160,6 +201,10 @@ final class SyncStore {
         let id = item.id
         if let payload = item.payload {
             switch item.kind {
+            case .preference:
+                state.preferences.apply(try Backup.decoder.decode(SyncPreference.self, from: payload))
+            case .filter:
+                state.preferences.filter(id, try Backup.decoder.decode(SavedFilter.self, from: payload))
             case .hunt:
                 let dto = try Backup.decoder.decode(Backup.HuntDTO.self, from: payload)
                 let h = state.hunts[id] ?? Hunt(pokemonID: dto.pokemonID, game: .scarlet,
@@ -185,6 +230,8 @@ final class SyncStore {
             }
         } else {
             switch item.kind {
+            case .preference: throw SyncError.invalidItem
+            case .filter: state.preferences.filter(id, nil)
             case .hunt: if let h = state.hunts.removeValue(forKey: id) { context.delete(h) }
             case .record: if let r = state.records.removeValue(forKey: id) { context.delete(r) }
             case .plan: if let p = state.plans.removeValue(forKey: id) { context.delete(p) }

@@ -41,12 +41,9 @@ extension SyncService {
     func tick() {
         let now = Date()
         if online.count < others.count { discover() }
-        if !online.isEmpty {
+        if group != nil {
             do {
-                if snapshot.values.contains(where: { $0.kind == .hunt }),
-                   let context, try context.fetch(FetchDescriptor<Hunt>()).contains(where: { $0.isTimerRunning }) {
-                    dirty = true
-                }
+                if store?.preferencesChanged == true { dirty = true }
                 try refresh()
             } catch { problem = error.localizedDescription; return }
         }
@@ -166,7 +163,10 @@ extension SyncInventory {
     }
 
     mutating func note(_ item: SyncItem) {
-        items[item.key] = item.payload == nil ? nil : item.version
-        tombstones[item.key] = item.payload == nil ? item.version : nil
+        // A concurrent reply must not erase the revision already sent on this connection.
+        let previous = items[item.key] ?? tombstones[item.key] ?? [:]
+        let seen = previous.merging(item.version, uniquingKeysWith: max)
+        items[item.key] = item.payload == nil ? nil : seen
+        tombstones[item.key] = item.payload == nil ? seen : nil
     }
 }

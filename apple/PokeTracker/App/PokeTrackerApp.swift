@@ -5,7 +5,11 @@ import SwiftUI
 struct PokeTrackerApp: App {
     var body: some Scene {
         WindowGroup {
+            #if DEBUG
+            if NSClassFromString("XCTestCase") == nil { RootView() }
+            #else
             RootView()
+            #endif
         }
         .modelContainer(for: [Hunt.self, CaughtRecord.self, RoutePlan.self, SyncMeta.self])
     }

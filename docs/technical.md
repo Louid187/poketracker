@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.4.0
+Up to date as of 0.4.1
 
 ## Architecture
 - SwiftUI, iOS 18+, iPhone only, portrait. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -185,3 +185,15 @@ exchanging summaries. `SyncStore` compares canonical backup DTOs to saved digest
 batches in one SwiftData save. A missing payload digest marks a deletion. Sync metadata stays
 out of exported backups. `SyncSessionTests` checks the previous schema and uses in-memory frames.
 The optional `SyncSettingsUI` scheme checks Settings navigation. Device linking is tested manually.
+
+## Live sync (0.4.1)
+
+Protocol 2 keeps the existing Keychain identity, roster, item vectors and backup v2 format.
+`SyncFields` compares canonical payloads and stores per-field versions and decrease history
+on `SyncMeta`. The timer is one value consisting of accumulated seconds and an optional UTC
+millisecond start. Only actions change its version. The foreground tick checks for local saves
+and changes to the allowlisted defaults even when all other devices are offline.
+`SyncPreferences` stages defaults until the SwiftData save succeeds. Saved filters use their
+own UUIDs. Active filters never enter the sync payload. See [protocol 2](../shared/formats/sync.md#protocol-2-041)
+and [shared fixtures](../shared/formats/sync-v2.json). `LiveSyncTests` uses isolated stores
+and injected times without opening network connections.

@@ -73,6 +73,29 @@ struct CollectionFilter: Codable, Equatable {
 
     init() {}
 
+    private enum CodingKeys: String, CodingKey {
+        case status, generations, includeForms, types, caughtIn, currentlyIn, foundBy, methods, flags
+        case dateFrom, dateTo, minEncounters, maxEncounters
+    }
+
+    // Set iteration order differs between installations. Keep saved filters stable for sync.
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(status, forKey: .status)
+        try c.encode(includeForms, forKey: .includeForms)
+        try c.encode(foundBy, forKey: .foundBy)
+        try c.encode(generations.sorted(), forKey: .generations)
+        try c.encode(types.sorted(), forKey: .types)
+        try c.encode(caughtIn.sorted(), forKey: .caughtIn)
+        try c.encode(currentlyIn.sorted(), forKey: .currentlyIn)
+        try c.encode(methods.sorted(), forKey: .methods)
+        try c.encode(flags.sorted { $0.rawValue < $1.rawValue }, forKey: .flags)
+        try c.encodeIfPresent(dateFrom, forKey: .dateFrom)
+        try c.encodeIfPresent(dateTo, forKey: .dateTo)
+        try c.encodeIfPresent(minEncounters, forKey: .minEncounters)
+        try c.encodeIfPresent(maxEncounters, forKey: .maxEncounters)
+    }
+
     // Missing keys fall back to defaults, so saved filters survive new sections.
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)

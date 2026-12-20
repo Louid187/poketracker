@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.4.0
+Up to date as of 0.4.1
 
 ## Hunts
 
@@ -131,6 +131,9 @@ Open Settings with the **gear** at the top left of the Hunts screen.
 
 ## Local sync
 
+Update all linked devices to **0.4.1**. Existing links stay in place. A device running 0.4.0
+cannot sync with 0.4.1 and will need the update. Skip linking if you are already linked.
+
 1. Open **Hunts → gear → Sync** on both devices on the same local network. Turn on **Find Devices**
    and allow local network access. The app advertises its device name while this switch is on.
 2. On the device already in your group, tap the new device under **Nearby**. If it is missing, use
@@ -141,8 +144,17 @@ Open Settings with the **gear** at the top left of the Hunts screen.
    **Connected** or **Offline** status beside each device. Changes usually arrive within a second.
    Reopen both apps to catch up after working offline.
 
-Hunts, catches, route plans and deletions sync. Sprites and settings stay on each device.
-Count on one device at a time. When only counters or times differ, each higher value wins.
+Start, pause or resume a hunt timer on any linked device. Each device shows the elapsed time
+using its own clock. Keep automatic date and time enabled. **Edit Hunt → Time** corrects the
+elapsed time and keeps a running timer running. Holding or completing a hunt stops it.
+
+Hunts, catches, route plans, deletions, saved filters, Shiny Charm per game, the last game
+used and Stats chance games sync. Changing a default leaves existing hunts alone. Navigation,
+collection mode, layout, active filters, sprites, icon, updates and discovery stay local.
+
+Count on one device at a time. Independent edits merge automatically. Concurrent increases
+use the higher count. A newer reset or decrease applies exactly. A reset on one device and
+an independent increase on another require a choice.
 For other simultaneous edits, go to **Sync → Conflicts**. **Keep This Device** and **Keep Other**
 choose one version, including a deletion. **Keep Both** saves the other version as a new hunt or
 catch when neither version was deleted. Your current version stays in use until you choose.

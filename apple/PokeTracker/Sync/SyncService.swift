@@ -30,6 +30,14 @@ final class SyncService {
     var settingsVisible = false
     var pairing: SyncPeer?
     var problem: String?
+    var updateNotice: String?
+    @ObservationIgnored private var warned = Set<String>()
+
+    func warnVersion(_ name: String) {
+        let message = LinkError.version(name).localizedDescription
+        problem = message
+        if warned.insert(message).inserted { updateNotice = message }
+    }
     var online = Set<UUID>()
     var nearby: [String: NWEndpoint] = [:]
     var active = false
@@ -89,14 +97,14 @@ final class SyncService {
         guard active, let context else { return }
         if !finding && group == nil {
             if let id = defaults.string(forKey: "sync.device").flatMap(UUID.init(uuidString:)) {
-                store = SyncStore(context: context, device: id)
+                store = SyncStore(context: context, device: id, defaults: defaults)
             }
             return
         }
         do {
             let me = try SyncIdentity.load()
             identity = me
-            store = SyncStore(context: context, device: me.id)
+            store = SyncStore(context: context, device: me.id, defaults: defaults)
             if let group, group.active(me.id)?.identityKey != me.publicKey {
                 try persist(nil)
                 problem = "The device key changed. Link this iPhone again."
@@ -127,7 +135,7 @@ final class SyncService {
     private func listen(_ port: NWEndpoint.Port) throws {
         let server = try NWListener(using: .tcp, on: port)
         listener = server
-        var txt = ["v": "1", "d": "2"]
+        var txt = ["v": "2", "d": "2"]
         if let group { txt["g"] = group.tag }
         if finding {
             txt["pair"] = "1"
@@ -197,6 +205,10 @@ final class SyncService {
                 visible[label] = result.endpoint
             }
             guard let group, fields["g"] == group.tag, !others.isEmpty else { continue }
+            if fields["v"] != "2" || fields["d"] != "2" {
+                warnVersion(fields["name"] ?? "the other device")
+                continue
+            }
             connect(result.endpoint)
         }
         let addresses = defaults.dictionary(forKey: "sync.addresses") as? [String: String] ?? [:]
@@ -231,12 +243,13 @@ final class SyncService {
             if let id = peer.remoteID, !self.peers.values.contains(where: { $0.remoteID == id && $0.phase == .live }) {
                 self.online.remove(id)
             }
+            if let error = error as? LinkError, case .version(let name) = error {
+                self.warnVersion(name)
+            }
             if self.pairing === peer {
                 self.pairing = nil
                 self.prompt = nil
                 if let error { self.problem = error.localizedDescription }
-            } else if let error = error as? LinkError, case .version = error {
-                self.problem = error.localizedDescription
             }
         }
         peer.start()

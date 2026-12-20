@@ -19,10 +19,12 @@ enum SyncError: Error {
 }
 
 struct SyncItem: Codable {
-    enum Kind: String, Codable { case hunt, record, plan }
+    enum Kind: String, Codable { case hunt, record, plan, filter, preference }
     var kind: Kind
     var id: UUID
     var version: VersionVector
+    var fields: [String: VersionVector] = [:]
+    var decreases: [String: VersionVector] = [:]
     // Canonical backup JSON, embedded as an object on the wire.
     var payload: Data?
     var key: String { kind.rawValue + ":" + id.uuidString }
@@ -34,15 +36,19 @@ struct SyncItem: Codable {
         self.payload = payload
     }
 
-    private enum CodingKeys: CodingKey { case kind, id, version, payload }
+    private enum CodingKeys: CodingKey { case kind, id, version, payload, fields, decreases }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         kind = try c.decode(Kind.self, forKey: .kind)
         id = try c.decode(UUID.self, forKey: .id)
         version = try c.decode(VersionVector.self, forKey: .version)
+        fields = try c.decodeIfPresent([String: VersionVector].self, forKey: .fields) ?? [:]
+        decreases = try c.decodeIfPresent([String: VersionVector].self, forKey: .decreases) ?? [:]
         if c.contains(.payload) {
             switch kind {
+            case .filter: payload = try Backup.encoder.encode(c.decode(SavedFilter.self, forKey: .payload))
+            case .preference: payload = try Backup.encoder.encode(c.decode(SyncPreference.self, forKey: .payload))
             case .hunt: payload = try Backup.encoder.encode(c.decode(Backup.HuntDTO.self, forKey: .payload))
             case .record: payload = try Backup.encoder.encode(c.decode(Backup.ShinyDTO.self, forKey: .payload))
             case .plan: payload = try Backup.encoder.encode(c.decode(Backup.PlanDTO.self, forKey: .payload))
@@ -56,8 +62,12 @@ struct SyncItem: Codable {
         try c.encode(kind, forKey: .kind)
         try c.encode(id, forKey: .id)
         try c.encode(version, forKey: .version)
+        try c.encode(fields, forKey: .fields)
+        try c.encode(decreases, forKey: .decreases)
         guard let payload else { return }
         switch kind {
+        case .filter: try c.encode(Backup.decoder.decode(SavedFilter.self, from: payload), forKey: .payload)
+        case .preference: try c.encode(Backup.decoder.decode(SyncPreference.self, from: payload), forKey: .payload)
         case .hunt: try c.encode(Backup.decoder.decode(Backup.HuntDTO.self, from: payload), forKey: .payload)
         case .record: try c.encode(Backup.decoder.decode(Backup.ShinyDTO.self, from: payload), forKey: .payload)
         case .plan: try c.encode(Backup.decoder.decode(Backup.PlanDTO.self, from: payload), forKey: .payload)
@@ -68,10 +78,25 @@ struct SyncItem: Codable {
         guard !version.isEmpty, version.allSatisfy({
             UUID(uuidString: $0.key) != nil && $0.value > 0 && $0.value < Int.max
         }) else { throw SyncError.invalidVersion }
+        for stamp in Array(fields.values) + Array(decreases.values) {
+            guard stamp.values.allSatisfy({ $0 > 0 }), version.covers(stamp) else {
+                throw SyncError.invalidVersion
+            }
+        }
         guard let payload else { return }
         let embedded: UUID
         switch kind {
-        case .hunt: embedded = try Backup.decoder.decode(Backup.HuntDTO.self, from: payload).id
+        case .filter: embedded = try Backup.decoder.decode(SavedFilter.self, from: payload).id
+        case .preference:
+            let pref = try Backup.decoder.decode(SyncPreference.self, from: payload)
+            try pref.validate()
+            embedded = pref.id
+        case .hunt:
+            let h = try Backup.decoder.decode(Backup.HuntDTO.self, from: payload)
+            guard h.timerStartedAtMS == nil || (h.completedAt == nil && h.onHoldSince == nil) else {
+                throw SyncError.invalidItem
+            }
+            embedded = h.id
         case .record: embedded = try Backup.decoder.decode(Backup.ShinyDTO.self, from: payload).id
         case .plan: embedded = try Backup.decoder.decode(Backup.PlanDTO.self, from: payload).id
         }
@@ -91,38 +116,11 @@ struct SyncItem: Codable {
             var record = try Backup.decoder.decode(Backup.ShinyDTO.self, from: payload)
             record.id = newID
             data = try Backup.encoder.encode(record)
-        case .plan: throw SyncError.invalidItem
+        case .plan, .filter, .preference: throw SyncError.invalidItem
         }
         return SyncItem(kind: kind, id: newID, version: [device.uuidString: 1], payload: data)
     }
 
-    /// A deterministic join needs no local increment. Both peers can compute it independently.
-    func joining(_ other: SyncItem) throws -> SyncItem? {
-        var result = self
-        result.version.merge(other.version, uniquingKeysWith: max)
-        if payload == other.payload { return result }
-        guard kind == .hunt, let payload, let remote = other.payload else { return nil }
-        var a = try Backup.decoder.decode(Backup.HuntDTO.self, from: payload)
-        var b = try Backup.decoder.decode(Backup.HuntDTO.self, from: remote)
-        guard a.slots?.count == b.slots?.count else { return nil }
-        a.encounters = max(a.encounters, b.encounters)
-        a.chain = max(a.chain, b.chain)
-        a.elapsedSeconds = max(a.elapsedSeconds, b.elapsedSeconds)
-        a.lastEncounterAt = [a.lastEncounterAt, b.lastEncounterAt].compactMap { $0 }.max()
-        a.lastShinyElapsed = [a.lastShinyElapsed, b.lastShinyElapsed].compactMap { $0 }.max()
-        b.encounters = a.encounters
-        b.chain = a.chain
-        b.elapsedSeconds = a.elapsedSeconds
-        b.lastEncounterAt = a.lastEncounterAt
-        b.lastShinyElapsed = a.lastShinyElapsed
-        for i in (a.slots ?? []).indices {
-            let count = max(a.slots![i].count, b.slots![i].count)
-            a.slots?[i].count = count
-            b.slots?[i].count = count
-        }
-        result.payload = try Backup.encoder.encode(a)
-        return try result.payload == Backup.encoder.encode(b) ? result : nil
-    }
 }
 
 /// The item portion of a session summary. Membership is handled by the session.

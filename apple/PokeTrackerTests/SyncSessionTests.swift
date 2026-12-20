@@ -102,7 +102,7 @@ final class SyncSessionTests: XCTestCase {
         }
         wire()
         a.pairing = left
-        try left.send(SyncMessage(type: "pair-hello", protocol: 1, dataVersion: 2, deviceId: me.id,
+        try left.send(SyncMessage(type: "pair-hello", protocol: 2, dataVersion: 2, deviceId: me.id,
                                   name: "A", platform: "ios", appVersion: "0.4.0", identityKey: me.publicKey,
                                   commit: left.handshake.commitment))
         try drain()

@@ -1,9 +1,10 @@
-# Sync protocol (protocol 1)
+# Sync protocol
 
-The released 0.4.0 format is documented below. The [0.4.1 plan](#041-live-sync-plan)
-does not change protocol 1.
+Up to date as of 0.4.1. [Protocol 2](#protocol-2-041) extends the 0.4.0 baseline below.
 
-Up to date as of 0.4.0. How PokeTracker apps on one network find each other,
+## Protocol 1 baseline (0.4.0)
+
+How PokeTracker apps on one network find each other,
 link, and keep hunts, caught Pokémon and route plans the same. iOS (Swift) and Windows/Android
 (Flutter) implement exactly this; a later sync server is just another member.
 
@@ -186,3 +187,38 @@ on each connected, foreground device. Each device stays on its own screen.
    resume at 14:10 on C and verify 10 minutes everywhere at 14:12. Cover delayed delivery,
    relaunch, reconnect, conflicting offline edits, deletion, preference isolation, and A to B
    to C forwarding without feedback loops.
+
+## Protocol 2 (0.4.1)
+
+Use protocol 2 for TXT v, hello and pair-hello, dataVersion 2. Require both versions before
+sync. Keep protocol 1 framing, credentials, membership and inventory. Backup v2 stays unchanged.
+The following rules supersede protocol 1 merge and payload rules.
+
+- Hunt payload elapsedSeconds is the accumulated base, never a clock sample. timerStartedAtMS
+  is an optional signed integer UTC Unix millisecond timestamp (absent or null = stopped).
+  Use base + max(0, nowMS - startMS)/1000. Save a stop once, preserve the base on receipt.
+  Use wall time only for display and folding, never for causality. Correcting a running
+  timer replaces the base and rebases its start to now. Hold and completion clear the start.
+- Each live item carries fields, a map from top-level payload key to version vector. Use
+  elapsedSeconds for both timer fields. Treat nested values as units. Retain stamps for
+  removed keys. On creation stamp all present keys. On local edits increment the item
+  vector once and copy it to changed keys only. Keep the last canonical payload locally.
+  Also carry decreases, a map of vectors recording the most recent decreases to encounters,
+  chain or slots (any slot count reduced). Missing maps are empty for old conflicts.
+- Dominating revisions apply exactly. For concurrent live revisions choose the dominating
+  field stamp independently. Equal values coalesce. Concurrent increases to encounters,
+  chain and corresponding slots take maxima only if both sides have seen all decreases
+  (each item vector covers the other side's decrease stamp). Require identical non-count
+  slot data for that join. Take the later concurrent lastEncounterAt. Otherwise conflict,
+  including incompatible timer states, reset vs increase, and edit vs delete. Join all
+  vectors by componentwise maximum. Explicit conflict resolution stamps every field.
+- Kind filter carries a SavedFilter with its UUID, name and filter. Encode set arrays sorted,
+  dates UTC whole seconds. Kind preference carries {id,key,value}, all strings. Keys are
+  lastGame (game raw value, the current saved hunt default), charmGames/GAME and
+  randomShinyExcludedGames/GAME (GAME = raw game, values "1" or "0"). ID = first 16 bytes
+  of SHA256 of the UTF-8 key formatted directly as an uppercase UUID without bit changes.
+  Omit untouched defaults. Once shared, send explicit changes back to defaults.
+- On upgrade keep vectors, tombstones, pending conflicts, installation ID and group.
+  Seed each existing payload's fields from its version. Advance once for a changed digest
+  or a running timer. Legacy pending snapshots are stopped. Backups keep elapsed snapshots.
+  Shared acceptance examples are in sync-v2.json.

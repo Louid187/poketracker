@@ -1,0 +1,40 @@
+{
+  "protocol": 2,
+  "dataVersion": 2,
+  "start": 1797775200000,
+  "stop": 1797775680000,
+  "resume": 1797775800000,
+  "check": 1797775920000,
+  "elapsed": 600,
+  "preferences": {
+    "lastGame": "60C606C3-9BC6-504C-6826-D67F3654D829",
+    "charmGames/scarlet": "EF999C96-D9E9-CD1E-44EA-8ECF2269C4E6",
+    "randomShinyExcludedGames/scarlet": "A6CD0037-5EE3-6866-305E-21BCFCDC9377"
+  },
+  "migration": [
+    {
+      "oldVersion": 3,
+      "running": false,
+      "newVersion": 3
+    },
+    {
+      "oldVersion": 3,
+      "running": true,
+      "newVersion": 4
+    }
+  ],
+  "counters": [
+    [
+      10,
+      12,
+      13,
+      13
+    ],
+    [
+      10,
+      0,
+      13,
+      null
+    ]
+  ]
+}

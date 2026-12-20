@@ -15,7 +15,7 @@ extension SyncService {
         pairing = peer
         attach(peer)
         var message = introduction("pair-hello", identity)
-        message.protocol = 1
+        message.protocol = 2
         message.dataVersion = 2
         message.commit = peer.handshake.commitment
         do { try peer.send(message) } catch { peer.end(error) }
@@ -75,8 +75,8 @@ extension SyncService {
         switch peer.phase {
         case .incoming:
             guard m.type == "pair-hello", m.commit?.count == 32 else { throw LinkError.invalid }
-            if m.protocol != 1 || m.dataVersion != 2 || group != nil {
-                let reason = m.protocol != 1 || m.dataVersion != 2 ? "version" : "already-linked"
+            if m.protocol != 2 || m.dataVersion != 2 || group != nil {
+                let reason = m.protocol != 2 || m.dataVersion != 2 ? "version" : "already-linked"
                 try peer.send(SyncMessage(type: "pair-error", reason: reason), finish: true)
                 return
             }

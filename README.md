@@ -20,10 +20,12 @@ keep your data.
 
 ## Features
 
-### Local sync (0.4.0)
+### Local sync (0.4.1)
 Open **Settings → Sync** on both devices, turn on **Find Devices** and compare the six-digit
 code before linking. Hunts, catches and route plans update over your local network while both
-apps are open. You can turn discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync).
+apps are open. Version 0.4.1 adds live timers, saved filters, Shiny Charm per game, the last
+game used and Stats chance games. Update every linked device to 0.4.1 together. You can turn
+discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync).
 
 ### Shiny hunts
 - **Every hunting method with accurate odds**, from Gold/Silver to Legends: Z-A: random encounters,

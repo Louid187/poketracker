@@ -139,17 +139,19 @@ final class SyncPeer: Identifiable {
 
     func hello(_ identity: SyncIdentity, group: SyncGroup) throws {
         localNonce = SymmetricKey(size: .bits128).withUnsafeBytes { Data($0) }
-        localHello = try send(SyncMessage(type: "hello", protocol: 1, dataVersion: 2, deviceId: identity.id,
+        localHello = try send(SyncMessage(type: "hello", protocol: 2, dataVersion: 2, deviceId: identity.id,
                                           groupTag: group.tag, ephemeralKey: handshake.publicKey, nonce: localNonce))
+    }
+
+    static func checkVersion(_ message: SyncMessage, name: String) throws {
+        guard message.protocol == 2, message.dataVersion == 2 else { throw LinkError.version(name) }
     }
 
     func authenticate(_ message: SyncMessage, bytes: Data, identity: SyncIdentity, group: SyncGroup) throws {
         guard message.type == "hello", let id = message.deviceId, id != identity.id,
               message.groupTag == group.tag, let key = message.ephemeralKey, let nonce = message.nonce
         else { throw LinkError.invalid }
-        guard message.protocol == 1, message.dataVersion == 2 else {
-            throw LinkError.version(group.active(id)?.name ?? "the other device")
-        }
+        try Self.checkVersion(message, name: group.active(id)?.name ?? "the other device")
         remote = message
         if !outgoing { try hello(identity, group: group) }
         channel = try handshake.session(role: outgoing ? .initiator : .responder, peer: key,

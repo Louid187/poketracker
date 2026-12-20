@@ -197,7 +197,7 @@ final class Hunt {
     func carryOver(encounters: Int, seconds: Double) {
         self.encounters = max(encounters, 0)
         if chainLabel != nil { chain = 0 }
-        elapsedSeconds = max(seconds, 0)
+        correctTime(seconds)
     }
 
     func addSlot(_ pokemonID: Int) {
@@ -213,7 +213,7 @@ final class Hunt {
     var phaseEncounters: Int { encounters - phaseStartEncounters }
 
     func elapsed(at now: Date = Date()) -> Double {
-        elapsedSeconds + (timerStartedAt.map { now.timeIntervalSince($0) } ?? 0)
+        elapsedSeconds + (timerStartedAt.map { max(0, now.timeIntervalSince($0)) } ?? 0)
     }
 
     var isTimerRunning: Bool { timerStartedAt != nil }
@@ -228,11 +228,19 @@ final class Hunt {
 
     func breakChain() { chain = 0 }
 
-    func startTimer() { if timerStartedAt == nil { timerStartedAt = Date() } }
+    func startTimer(at now: Date = Date()) {
+        guard timerStartedAt == nil, isActive, !isOnHold else { return }
+        timerStartedAt = now
+    }
 
-    func pauseTimer() {
+    func correctTime(_ seconds: Double, at now: Date = Date()) {
+        elapsedSeconds = max(seconds, 0)
+        if isTimerRunning { timerStartedAt = now }
+    }
+
+    func pauseTimer(at now: Date = Date()) {
         guard let start = timerStartedAt else { return }
-        elapsedSeconds += Date().timeIntervalSince(start)
+        elapsedSeconds += max(0, now.timeIntervalSince(start))
         timerStartedAt = nil
     }
 

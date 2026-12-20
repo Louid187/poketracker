@@ -17,6 +17,12 @@ struct PairPrompt: ViewModifier {
             Text(prompt.incoming ? "Does this code match the one on \(prompt.name)?"
                  : "Compare codes and tap Link on \(prompt.name).")
         }
+        .alert("Sync Update Required", isPresented: Binding(
+            get: { sync.updateNotice != nil && sync.settingsVisible == settings },
+            set: { if !$0 { sync.updateNotice = nil } }
+        )) {
+            Button("OK") { sync.updateNotice = nil }
+        } message: { Text(sync.updateNotice ?? "") }
     }
 }
 
@@ -139,7 +145,7 @@ struct SyncConflicts: View {
                             }
                             Button("Keep This Device") { resolve(other, .local) }
                             Button("Keep Other") { resolve(other, .other) }
-                            if item.kind != .plan && item.payload != nil && other.payload != nil {
+                            if (item.kind == .hunt || item.kind == .record) && item.payload != nil && other.payload != nil {
                                 Button("Keep Both") { resolve(other, .both) }
                             }
                         } header: {
@@ -222,6 +228,11 @@ struct SyncConflicts: View {
             } else {
                 result[label] = String(describing: value)
             }
+        }
+        if let key = values["key"] as? String { result["Name"] = key }
+        if let name = values["name"] as? String { result["Name"] = name }
+        if let ms = values.removeValue(forKey: "timerStartedAtMS") as? Int64 {
+            result["Running Since"] = Date(timeIntervalSince1970: Double(ms) / 1000).formatted()
         }
         describe(values, label: "")
         return result

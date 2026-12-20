@@ -1,6 +1,6 @@
 # Starting the Windows app (on the PC)
 
-Up to date as of 0.4.0. For the coding agent on the Windows PC (Claude Code, Codex, Cursor, …), and for you.
+Up to date as of 0.4.1. For the coding agent on the Windows PC (Claude Code, Codex, Cursor, …), and for you.
 
 ## 1. Set up the PC (once)
 
@@ -47,6 +47,9 @@ Write the choice into `AGENTS.md` (two-machine section) and `WORKLOG.md`.
   Read the iOS code in `apple/PokeTracker/` for exact behaviour.
 - **Odds must match iOS exactly.** Use `shared/data/odds.json` and check every vector in
   `shared/data/odds-vectors.json`.
+- **0.4.1** requires protocol 2. Use `shared/formats/sync-v2.json` and the Swift
+  `LiveSyncTests` as acceptance examples. Keep backup v2 unchanged. Coordinate publication
+  with the iOS build so users can upgrade every linked device together.
 - **0.4.0** includes the 0.3.3 update prompts and local sync. Follow `shared/formats/sync.md`
   and the iOS reference in `apple/PokeTracker/Sync/`. Test interoperability before attaching builds.
 - **Pokédex:** use `shared/data/pokedex.json` (id, dex, name, form, generation, types, `from` = pre-evolution).

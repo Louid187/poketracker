@@ -8,7 +8,6 @@ struct HuntEditView: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @State private var settings = HuntSettings()
     @State private var confirmingDelete = false
     @State private var confirmingReset = false
 
@@ -44,12 +43,15 @@ struct HuntEditView: View {
                 }
                 Section("Counter") {
                     numberField("Encounters", value: $hunt.encounters)
+                    DurationField(title: "Time", seconds: Binding(
+                        get: { hunt.elapsed() }, set: { hunt.correctTime($0) }
+                    ))
                     if let label = hunt.chainLabel {
                         numberField(label, value: $hunt.chain)
                     }
                     Stepper("Step: \(hunt.increment)", value: $hunt.increment, in: 1...100)
                 }
-                HuntSettingsEditor(game: hunt.game, method: hunt.method, settings: $settings)
+                HuntSettingsEditor(game: hunt.game, method: hunt.method, settings: $hunt.settings)
                 Section("Notes") {
                     TextField("Notes", text: $hunt.notes, axis: .vertical)
                 }
@@ -64,8 +66,6 @@ struct HuntEditView: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
-            .onAppear { settings = hunt.settings }
-            .onChange(of: settings) { _, new in hunt.settings = new }
             .confirmationDialog("Reset encounters, chain and timer to zero?", isPresented: $confirmingReset,
                                 titleVisibility: .visible) {
                 Button("Reset", role: .destructive) {

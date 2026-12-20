@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.4.1] – 2026-12-20
+
+### Added
+- **Live timers** start, pause and resume across linked devices. Update all linked devices to 0.4.1 to sync.
+- **Shared preferences** include saved filters, Shiny Charm per game, the last game used and Stats chance games. Each device keeps its own screen and active filters.
+
+### Fixed
+- Independent edits merge automatically. Counter resets and decreases are preserved, with conflicting offline edits sent to Conflicts.
+
 ## [0.4.0] – 2026-12-20
 
 ### Added

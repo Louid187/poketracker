@@ -25,6 +25,7 @@ struct Backup: Codable {
         var areaName: String?
         var slots: [AreaSlot]?
         var onHoldSince: Date?
+        var timerStartedAtMS: Int64? // Only populated for sync, never for backup export.
     }
 
     struct ShinyDTO: Codable {

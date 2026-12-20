@@ -13,7 +13,7 @@ extension Backup.HuntDTO {
         hunt.startedAt = startedAt
         hunt.lastEncounterAt = lastEncounterAt
         hunt.elapsedSeconds = elapsedSeconds
-        if hunt.isTimerRunning { hunt.timerStartedAt = Date() }
+        hunt.timerStartedAt = timerStartedAtMS.map { Date(timeIntervalSince1970: Double($0) / 1000) }
         hunt.completedAt = completedAt
         hunt.notes = notes
         hunt.lastShinyElapsed = lastShinyElapsed ?? 0

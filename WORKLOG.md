@@ -8,7 +8,8 @@ or `## 2026-12-21 · PC · Codex (GPT-5)`. **Every AI writes its own name** (and
 so the user can tell who did what. Entries before 2026-12-20 evening were all Claude.
 
 ## Open for PC
-- [ ] Port 0.4.1 live timers and shared preferences after the iOS reference is ready.
+- [ ] Port 0.4.1 live timers and shared preferences from the iOS reference. Attach the Windows
+  zip and Android APK to the same draft as the IPA. Publish together after offline checks.
 - [x] Port 0.4.0 sync to Flutter and package the Windows zip and Android APK for v0.4.0.
 - [x] Include the 0.3.3 update notice, What's New and Check for Updates switch.
 - [x] Read the shared odds table and pass the shared vectors.
@@ -21,13 +22,26 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [ ] Keep Windows in step with each new iOS version (next: 0.5.0 Pokédex; design in `AGENTS.md` Roadmap).
 
 ## Open for Mac
-- [ ] Finalize the next sync wire format and fixtures, then implement 0.4.1 on iOS first.
+- [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
+- [ ] Coordinate public 0.4.1 release with Windows and Android.
 - [x] Odds tables, method and game lists moved from Swift into `shared/data/odds.json`.
 - [x] 0.3.3: update notice + What's New.
 - [x] 0.4.0: protocol, SwiftData sync metadata and merge logic, encrypted frame helpers.
 - [x] 0.4.0: device identity, signed membership, discovery, live sessions, Settings and conflict UI.
 - [ ] Physical device linking and LAN sync checks by the user.
 - [ ] 0.5.0: Pokédex (layout in `AGENTS.md`).
+
+## 2026-12-20 · Mac · Codex (GPT-6)
+- iOS 0.4.1 reference and unsigned IPA ready for coordinated rollout. Keep v0.4.1 a draft
+  until the Windows zip and Android APK are ready. Protocol 1 peers cannot exchange data with 2.
+- PC: follow shared/formats/sync.md protocol 2 and shared/formats/sync-v2.json. Match
+  LiveSyncTests.swift. Preserve groups, identity, vectors, pending conflicts and backup v2.
+  Live timer state is the base in elapsedSeconds plus nullable timerStartedAtMS. No clock ticks
+  on the wire. Share named filters, charmGames and randomShinyExcludedGames per game and lastGame.
+  Keep navigation, active filters, layout, sprite, icon, update and discovery choices local.
+- 87 selected offline tests passed including migration, A → B → C timers, conflict handling and
+  preference isolation. 2,890 odds vectors matched. Skipped the two pairing checks and UI tests.
+  User handles device linking and LAN checks. Flutter code untouched.
 
 ## 2026-12-20 · PC · Codex (GPT-6)
 - User approved option A for 0.4.1. See the live sync plan in shared/formats/sync.md.
