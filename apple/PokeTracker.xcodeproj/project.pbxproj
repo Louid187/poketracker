@@ -34,10 +34,12 @@
 		DC2B9FC5FB88C0EA5520BB40 /* Pokedex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 374AE45CB5CBA86900AF0F44 /* Pokedex.swift */; };
 		DDB33530AF47A91985139E08 /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD14587657590A1E7D0380A1 /* StatsView.swift */; };
 		E0710A6F8FF98D3F00645450 /* FoundShinyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F8F0EBB5901242D76AC8DED /* FoundShinyView.swift */; };
+		E8F7307DCE3B31A81202D509 /* CHANGELOG.md in Resources */ = {isa = PBXBuildFile; fileRef = CE6F0BEC0C758A6AF1CEC69E /* CHANGELOG.md */; };
 		EEA61E21DE785DA600F27012 /* PokeTrackerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1569E6BB165AF14D5E17B08 /* PokeTrackerApp.swift */; };
 		F3A60D4519BB713BDC0A7B2E /* Odds.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BBBBBD5678C2FD6A9F328F9 /* Odds.swift */; };
 		F58C294EF00B5A7B3203E30F /* HuntsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E29DFA2F6EDFE86A2C7F3ECE /* HuntsView.swift */; };
 		FB5A6C143DF30E83B9EE59A7 /* SpriteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4033CA8F848EC2AE9AEAE0A2 /* SpriteView.swift */; };
+		FC1A0BEA8B0D7F3E056A205B /* Updates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 179DEA57BB886DD3BEF3542B /* Updates.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -57,6 +59,7 @@
 		0F8F0EBB5901242D76AC8DED /* FoundShinyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoundShinyView.swift; sourceTree = "<group>"; };
 		12EB79F72BA93D7EFA2CAC43 /* odds.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = odds.json; sourceTree = "<group>"; };
 		16002F16D549C23B3793C1C8 /* DataMigration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataMigration.swift; sourceTree = "<group>"; };
+		179DEA57BB886DD3BEF3542B /* Updates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updates.swift; sourceTree = "<group>"; };
 		21F12D01F2ED1F4CD8CA2AF6 /* OddsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OddsTests.swift; sourceTree = "<group>"; };
 		2BBBBBD5678C2FD6A9F328F9 /* Odds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Odds.swift; sourceTree = "<group>"; };
 		30FEBA54141F5D8E065F6619 /* pokedex.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = pokedex.json; sourceTree = "<group>"; };
@@ -80,6 +83,7 @@
 		BBF684008161422536406B41 /* HuntCounterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HuntCounterView.swift; sourceTree = "<group>"; };
 		BD14587657590A1E7D0380A1 /* StatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
 		BDCD6FBE1A3DE0267D08B2A8 /* CollectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionView.swift; sourceTree = "<group>"; };
+		CE6F0BEC0C758A6AF1CEC69E /* CHANGELOG.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CHANGELOG.md; sourceTree = "<group>"; };
 		D1569E6BB165AF14D5E17B08 /* PokeTrackerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PokeTrackerApp.swift; sourceTree = "<group>"; };
 		DCF0ABB7446AB5171BABBC31 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		DF5EC4BA6E94AD620CC91F49 /* CollectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionTests.swift; sourceTree = "<group>"; };
@@ -181,6 +185,14 @@
 			path = Stats;
 			sourceTree = "<group>";
 		};
+		75920AD5DFE9E599F785CC0E /* Updates */ = {
+			isa = PBXGroup;
+			children = (
+				179DEA57BB886DD3BEF3542B /* Updates.swift */,
+			);
+			path = Updates;
+			sourceTree = "<group>";
+		};
 		A504DC5CF99C38EE1262694D /* PokeTrackerTests */ = {
 			isa = PBXGroup;
 			children = (
@@ -194,6 +206,7 @@
 		A76F285A190B1C3C5C7AD6FB /* ShinyTracker */ = {
 			isa = PBXGroup;
 			children = (
+				CE6F0BEC0C758A6AF1CEC69E /* CHANGELOG.md */,
 				2FD0D488EF0BACECD1881190 /* shared */,
 			);
 			name = ShinyTracker;
@@ -234,6 +247,7 @@
 				AA89102BE26C1B96CFC9D37F /* Plans */,
 				6BADEEA82BD87BA16F5EBA40 /* Settings */,
 				6F8DAF9F20E73C2A49820974 /* Stats */,
+				75920AD5DFE9E599F785CC0E /* Updates */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -340,6 +354,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				5C7AA242B41415B369CC4A4F /* Assets.xcassets in Resources */,
+				E8F7307DCE3B31A81202D509 /* CHANGELOG.md in Resources */,
 				7459B95540EF2B188102E3BA /* odds.json in Resources */,
 				B88ABD86AEF224EB8FEE451A /* pokedex.json in Resources */,
 			);
@@ -377,6 +392,7 @@
 				B9E3AD764AB7447826A3C9BE /* SettingsView.swift in Sources */,
 				FB5A6C143DF30E83B9EE59A7 /* SpriteView.swift in Sources */,
 				DDB33530AF47A91985139E08 /* StatsView.swift in Sources */,
+				FC1A0BEA8B0D7F3E056A205B /* Updates.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -491,7 +507,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MARKETING_VERSION = 0.3.2;
+				MARKETING_VERSION = 0.3.3;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -568,7 +584,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MARKETING_VERSION = 0.3.2;
+				MARKETING_VERSION = 0.3.3;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

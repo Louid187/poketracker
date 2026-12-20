@@ -1,6 +1,6 @@
 # Starting the Windows app (on the PC)
 
-Up to date as of 0.3.2. For Claude Code on the Windows PC, and for you.
+Up to date as of 0.3.3. For Claude Code on the Windows PC, and for you.
 
 ## 1. Set up the PC (once)
 

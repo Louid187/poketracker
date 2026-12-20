@@ -497,3 +497,58 @@ final class Release032Tests: XCTestCase {
                        OddsCalculator.odds(game: .scarlet, method: .teraRaid, settings: HuntSettings(), chain: 0).probability)
     }
 }
+
+final class UpdateTests: XCTestCase {
+    private func release(_ tag: String, assets: [String], pre: Bool = false) -> UpdateCheck.Release {
+        UpdateCheck.Release(tag_name: tag, html_url: URL(string: "https://github.com/x/y/releases/tag/\(tag)")!,
+                            draft: false, prerelease: pre, assets: assets.map { .init(name: $0) })
+    }
+
+    func testVersionCompare() {
+        XCTAssertTrue(UpdateCheck.isNewer("0.3.10", than: "0.3.9"))
+        XCTAssertTrue(UpdateCheck.isNewer("1.0", than: "0.9.9"))
+        XCTAssertFalse(UpdateCheck.isNewer("0.3.3", than: "0.3.3"))
+        XCTAssertFalse(UpdateCheck.isNewer("0.3.2", than: "0.3.3"))
+        XCTAssertEqual(UpdateCheck.version(fromTag: "v0.4.0"), "0.4.0")
+    }
+
+    func testAnnouncesOnlyNewerFullReleasesWithAnIPA() {
+        XCTAssertNotNil(UpdateCheck.announce(release("v0.4.0", assets: ["PokeTracker-0.4.0.ipa"]), current: "0.3.3"))
+        XCTAssertNil(UpdateCheck.announce(release("v0.3.3", assets: ["PokeTracker-0.3.3.ipa"]), current: "0.3.3"))
+        XCTAssertNil(UpdateCheck.announce(release("v0.4.0", assets: ["PokeTracker-Windows-0.4.0.zip"]), current: "0.3.3"))
+        XCTAssertNil(UpdateCheck.announce(release("v0.4.0", assets: ["PokeTracker-0.4.0.ipa"], pre: true), current: "0.3.3"))
+    }
+
+    func testDecodesGitHubRelease() throws {
+        let json = #"{"tag_name":"v0.3.2","html_url":"https://github.com/Louid187/poketracker/releases/tag/v0.3.2","draft":false,"prerelease":false,"assets":[{"name":"PokeTracker-0.3.2.ipa","size":1}],"body":"x"}"#
+        let r = try JSONDecoder().decode(UpdateCheck.Release.self, from: Data(json.utf8))
+        XCTAssertEqual(r.version, "0.3.2")
+        XCTAssertEqual(r.assets.first?.name, "PokeTracker-0.3.2.ipa")
+    }
+
+    func testChangelogSectionAndBlocks() throws {
+        let log = """
+        # Changelog
+
+        ## [0.3.3] – 2026-12-20
+
+        ### Added
+        - **Update notice**: a pop-up
+          with a link.
+        - Second.
+
+        ## [0.3.2] – 2026-12-20
+        - old
+        """
+        let section = try XCTUnwrap(Changelog.section(for: "0.3.3", in: log))
+        XCTAssertFalse(section.contains("old"))
+        let blocks = Changelog.blocks(section)
+        XCTAssertEqual(blocks.map(\.kind), [.heading, .bullet, .bullet])
+        XCTAssertEqual(blocks[1].text, "**Update notice**: a pop-up with a link.")
+        XCTAssertNil(Changelog.section(for: "9.9.9", in: log))
+    }
+
+    func testBundledChangelogHasThisVersion() {
+        XCTAssertNotNil(Changelog.section(for: UpdateCheck.appVersion, in: Changelog.bundled()))
+    }
+}

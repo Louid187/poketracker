@@ -4,6 +4,7 @@ How the Mac and the Windows PC talk to each other. Newest entry first.
 Read it after every `git pull`; add an entry (and update the open lists) before every `git push`.
 
 ## Open for PC
+- [ ] **Port 0.3.3** (update notice, What's New, Check for Updates switch): see the 2026-12-20 · Mac (0.3.3) entry.
 - [ ] **Switch the Dart odds to `shared/data/odds.json`** (see the 2026-12-20 · Mac (odds) entry).
 - [x] Choose the Windows stack: **Flutter**, in `flutter/`.
 - [x] Windows at iOS 0.3.2 parity (1:1 copy: collection, hunts, stats, route plans, settings, backups), tests, portable zip on the `v0.3.2` release.
@@ -14,12 +15,23 @@ Read it after every `git pull`; add an entry (and update the open lists) before 
 
 ## Open for Mac
 - [x] Odds tables, method and game lists moved from Swift into `shared/data/odds.json`.
-- [ ] 0.3.3: update notice + What's New.
+- [x] 0.3.3: update notice + What's New.
 - [ ] 0.4.0: local sync (write the protocol in `shared/formats/` first).
 - [ ] 0.5.0: Pokédex (layout in `CLAUDE.md`).
 
 
 
+
+## 2026-12-20 · Mac (0.3.3)
+- Released iOS 0.3.3: update notice, What's New, Check for Updates switch (Settings → About).
+  Code: `apple/PokeTracker/Features/Updates/Updates.swift`; behaviour in `docs/technical.md` →
+  "Updates and What's New" and `docs/user-guide.md` → Settings.
+- **For PC (port):** same flow; the announcement needs **your own asset** on the release
+  (`PokeTracker-Windows-X.Y.Z.zip` / `PokeTracker-Android-X.Y.Z.apk`), so Windows/Android users aren't
+  told about a release before your build is attached. Bundle the root `CHANGELOG.md` (copy into
+  assets like the Pokédex, or read the section at build time). `lastSeenVersion` empty + existing data
+  = an update (show What's New). Pre-releases (Windows previews) are never announced.
+- Note: the 0.3.3 release is iOS-only until the Windows zip and APK are attached.
 ## 2026-12-20 · Mac (plan: updates and sync)
 - Decided with the user (details in `CLAUDE.md` → Roadmap): **0.3.3** update notice + What's New,
   **0.4.0** local sync (Bonjour discovery behind a Find Devices switch, 6-digit linking, sync group,

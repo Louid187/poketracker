@@ -60,6 +60,8 @@ keep your data.
   in Pokémon HOME or pixel style (nothing is bundled), with a download-all option for offline use.
 - **App icon** picker with shiny Pokémon icons.
 - **Backup** export and import as JSON. Everything stays on your phone.
+- **Update notice** when a new version is out on GitHub (can be switched off), and a **What's New**
+  sheet after each update.
 
 ## Docs
 - [User guide](docs/user-guide.md): every screen and setting.

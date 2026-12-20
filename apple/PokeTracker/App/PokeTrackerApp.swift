@@ -23,6 +23,7 @@ struct RootView: View {
             Tab("Stats", systemImage: "chart.bar", value: 2) { StatsView() }
         }
         .task { DataMigration.runIfNeeded(context) }
+        .updatePrompts()
         // A plan JSON opened from Files or the share sheet.
         .onOpenURL { url in
             do {

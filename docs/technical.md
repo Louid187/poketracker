@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.3.2
+Up to date as of 0.3.3
 
 ## Architecture
 - SwiftUI, iOS 18+, iPhone only, portrait. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -133,7 +133,21 @@ perl -e 'alarm 240; exec @ARGV' xcodebuild test-without-building -project PokeTr
 chain, phases, settings and backup round trip; `CollectionTests` covers 0.0.1 backup import, normal
 records, Random Shiny and sprite URLs.
 
+## Updates and What's New (0.3.3)
+- `Features/Updates/Updates.swift`. Releases only ever happen on GitHub Releases.
+- On launch (`UpdatePrompts`, attached to the root view): if the version is newer than
+  `lastSeenVersion` (or `lastSeenVersion` is empty and there is data, i.e. an update from before
+  0.3.3), show that version's section of the **bundled `CHANGELOG.md`** (`project.yml` adds the root
+  changelog as a resource). Then, if **Check for Updates** (`checkForUpdates`, default on) is on, GET
+  `api.github.com/repos/Louid187/poketracker/releases/latest` (no token; 60 requests/hour/IP) once.
+  It's announced only if it's not a draft or pre-release, its version is newer, and it has an `.ipa`
+  asset (a release can be iOS-only or not have the IPA yet). Versions compare numerically; anything
+  after "-" is ignored.
+- Other platforms do the same with their own file (`PokeTracker-Windows-*.zip`, `*.apk`).
+
 ## Release
+Every version: a GitHub Release `vX.Y.Z` with the IPA (and later the Windows zip and APK) and that
+version's CHANGELOG section as the notes. The app's update notice depends on the asset being there.
 Unsigned IPA (Flarestore signs it): archive with `CODE_SIGNING_ALLOWED=NO`, put the `.app` in
 `Payload/`, zip to `ipas/<version>/PokeTracker-<version>.ipa`; previous IPAs go to `ipas/archive/`.
 

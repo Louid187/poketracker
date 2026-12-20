@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.3.2
+Up to date as of 0.3.3
 
 ## Hunts
 
@@ -124,6 +124,10 @@ Open Settings with the **gear** at the top left of the Hunts screen.
 - **Export Backup** saves a JSON file (e.g. to iCloud Drive). Do this before reinstalling.
 - **Import Backup** adds everything from a backup that isn't already in the app; nothing is
   overwritten. Backups from ShinyTracker 0.0.1 work too (everything comes in as shiny).
+- **Check for Updates** (About): when on, opening the app checks GitHub for a newer release. If there
+  is one for iPhone, a pop-up offers **Open Release** (the release page, to download the new IPA) or
+  **Later** (asks again next launch). Off: the app never contacts GitHub.
+- **What's New**: the first time you open a new version, a sheet shows that version's changes.
 
 ## Route plans
 

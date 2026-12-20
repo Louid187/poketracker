@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.3] – 2026-12-20
+
+### Added
+- **Update notice**: when a newer PokeTracker is out on GitHub, a pop-up says so when you open the
+  app, with a button to the release page.
+- **What's New**: the first time you open a new version, it shows what changed.
+- **Check for Updates** switch in Settings → About. Off means the app never contacts GitHub.
+
 ## [0.3.2] – 2026-12-20
 
 ### Changed

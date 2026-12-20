@@ -6,7 +6,7 @@ options:
   createIntermediateGroups: true
 settings:
   base:
-    MARKETING_VERSION: 0.3.2
+    MARKETING_VERSION: 0.3.3
     CURRENT_PROJECT_VERSION: 1
     SWIFT_VERSION: "5.0"
     DEVELOPMENT_TEAM: ""
@@ -19,6 +19,8 @@ targets:
       - path: ../shared/data/pokedex.json
         buildPhase: resources
       - path: ../shared/data/odds.json
+        buildPhase: resources
+      - path: ../CHANGELOG.md
         buildPhase: resources
     info:
       path: PokeTracker/Info.plist

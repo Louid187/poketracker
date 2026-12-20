@@ -3,6 +3,7 @@ import SwiftUI
 import UIKit
 
 struct SettingsView: View {
+    @AppStorage(UpdateCheck.enabledKey) private var checkForUpdates = true
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Query private var hunts: [Hunt]
@@ -38,6 +39,7 @@ struct SettingsView: View {
                 }
                 Section("About") {
                     LabeledContent("Version", value: Self.version)
+                    Toggle("Check for Updates", isOn: $checkForUpdates)
                     LabeledContent("Sprites", value: "PokeAPI")
                 }
             }
