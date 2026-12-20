@@ -29,10 +29,16 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.4.0: protocol, SwiftData sync metadata and merge logic, encrypted frame helpers.
 - [x] 0.4.0: device identity, signed membership, discovery, live sessions, Settings and conflict UI.
 - [ ] Physical device linking and LAN sync checks by the user.
-- [ ] 0.5.0: Pokédex + shiny-lock warning + every game/method with odds per Pokémon (`AGENTS.md` → Roadmap).
-- [ ] 0.6.0: Ball and gender, Luck rating, Year in Shinies.
+- [ ] 0.5.0: Pokédex + everything rated Next + Regional Dex (`AGENTS.md` → Roadmap).
 
 
+
+## 2026-12-20 · Mac · Claude (Opus 5.5)
+- Second round of ratings, and the user put **everything rated Next into 0.5.0**: Pokédex, shiny-lock
+  warning, best method, Ball and gender, Luck rating, Year in Shinies, Odds curve, and the newly
+  planned **Regional Dex** (design in `AGENTS.md` → Roadmap). 0.6.0 is empty for now.
+- PC: 0.5.0 is a major release, so Windows/Android port all of it afterwards. Ball and gender change the
+  backup/sync payload; Regional Dex adds `shared/data/regional-dexes.json` (no format change).
 ## 2026-12-20 · Mac · Claude (Opus 5.5)
 - The user rated 40 ideas on their ideas board (link and full result in `AGENTS.md` → Roadmap →
   Ideas board). New plan: **0.5.0** Pokédex + shiny-lock warning + all games/methods with odds per
