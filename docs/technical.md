@@ -120,8 +120,8 @@ Pokémon GO, Pokémon Quest, event/gift Pokémon, shiny locks (no warning when a
 ## Testing
 ```bash
 xcodegen generate
-xcodebuild build-for-testing -project PokeTracker.xcodeproj -scheme PokeTracker -destination 'platform=iOS Simulator,id=2BDEE2A4-5AD7-4FF9-B403-3DDFFF8B626B' -derivedDataPath ~/Library/Caches/PokeTracker/dd
-perl -e 'alarm 240; exec @ARGV' xcodebuild test-without-building -project PokeTracker.xcodeproj -scheme PokeTracker -destination 'platform=iOS Simulator,id=2BDEE2A4-5AD7-4FF9-B403-3DDFFF8B626B' -derivedDataPath ~/Library/Caches/PokeTracker/dd
+xcodebuild build-for-testing -project PokeTracker.xcodeproj -scheme PokeTracker -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max'
+perl -e 'alarm 240; exec @ARGV' xcodebuild test-without-building -project PokeTracker.xcodeproj -scheme PokeTracker -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max'
 ```
 `OddsTests` checks every table above against the source numbers; `HuntTests` covers the counter,
 chain, phases, settings and backup round trip; `CollectionTests` covers 0.0.1 backup import, normal
