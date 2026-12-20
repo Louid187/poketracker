@@ -8,8 +8,10 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - **Simulator:** iPhone 17 Pro Max (`2BDEE2A4-5AD7-4FF9-B403-3DDFFF8B626B`); iPhone only, portrait
 - **Derived data:** `~/Library/Caches/PokeTracker/`
 - **Project folder:** still `~/Documents/XCode/ShinyTracker` (sources in `PokeTracker/`)
-- **Git:** https://github.com/Louid187/poketracker (private), branch `main`. Set up at 0.3.1.
-  `ipas/` is **not** in git (user's choice): IPAs go on GitHub Releases, one release per version tag.
+- **Git:** https://github.com/Louid187/poketracker, branch `main`. Set up at 0.3.1.
+  Repo is **public** (since 0.3.1). `ipas/` is **not** in git: every version gets a GitHub Release
+  (tag `vX.Y.Z`) with the IPA attached and **that version's CHANGELOG section as the release notes**
+  (always). `README.md` (top level) has the feature list: keep it current when features change.
 
 ## User preferences
 - Sprites come from https://github.com/PokeAPI/sprites and are **not bundled**: the app downloads

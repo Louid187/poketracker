@@ -1,0 +1,68 @@
+# PokeTracker
+
+An iPhone app for shiny hunting and for completing your Pokémon collection, shiny and normal.
+It counts your encounters, works out your real odds for every game and method, keeps track of
+everything you've caught, and turns a living-Dex route plan into a checklist.
+
+**Download:** grab the latest `.ipa` from the [Releases page](https://github.com/Louid187/poketracker/releases).
+The IPA is unsigned: install it with a sideloading tool such as AltStore, SideStore or Flarestore.
+iPhone only, iOS 18 or later.
+
+## Features
+
+### Shiny hunts
+- **Every hunting method with accurate odds**, from Gold/Silver to Legends: Z-A: random encounters,
+  soft resets, Masuda, Poké Radar, chain fishing, Friend Safari, hordes, DexNav, SOS chains, Island Scan,
+  Ultra Wormholes, catch combos, Number Battled, Dynamax Adventures, Max Raids, the Grand Underground,
+  mass and massive mass outbreaks, Tera Raids, Hyperspace and more. Odds are checked against Serebii.
+- **Only the bonuses that apply** to the chosen game and method: Shiny Charm, Masuda, chain length,
+  Sparkling Power, research level, outbreak cleared count and others.
+- **Big counter** with +1, −1 and an adjustable step, a chain counter where the method uses one,
+  a timer, live odds and the chance you'd have found it by now.
+- **Phases**: log shinies that weren't your target and keep hunting.
+- **Area Hunts**: hunt several Pokémon in one area at once. Tap the sprite of whatever you met,
+  star your targets, enter encounter rates and see your odds of hitting a target. One timer for the
+  whole hunt, and you can carry over encounters and time from another counter app.
+- **On hold**: pause hunts you're not working on; they move to a greyed-out section.
+
+### Collection
+- **Shiny and Normal collections** of all 1,025 species plus their forms, as a grid or a list.
+- **Quick add** from the list, and **multi-select mass edit** (caught, game, currently in,
+  needs evolution, date).
+- For each catch: game, **where it is now** (any game or Pokémon HOME), hunt or chance find, method,
+  encounters, time, Shiny Charm, phase, nickname, date (or no date), **evolved to**, and a
+  **needs evolution** reminder.
+- **Filters for almost anything**: status, generation, type, forms, caught in, currently in,
+  found by, method, flags, date and encounter ranges. Save filters you use often.
+
+### Route plans
+- Make a **plan request** for a game: it lists the Pokémon you're missing and the games the route
+  may use (e.g. Omega Ruby alongside Alpha Sapphire). Give it to Claude, which researches the route.
+- **Paste or import the plan** it returns: steps, stops, a checkbox for every Pokémon and task,
+  source links and a mark on anything unverified.
+- **Ticking a Pokémon adds it to your collection** in the right game; anything you catch elsewhere
+  is ticked automatically. Export a plan to Obsidian as Markdown with nested checkboxes.
+
+### Stats and more
+- **Stats**: shinies by game and method, average encounters and hunt time, luckiest and longest
+  hunts, where your Pokémon are now.
+- **Sprites** from [PokeAPI/sprites](https://github.com/PokeAPI/sprites), downloaded on demand
+  in Pokémon HOME or pixel style (nothing is bundled), with a download-all option for offline use.
+- **App icon** picker with shiny Pokémon icons.
+- **Backup** export and import as JSON. Everything stays on your phone.
+
+## Docs
+- [User guide](docs/user-guide.md): every screen and setting.
+- [Technical notes](docs/technical.md): architecture, odds sources, data and release steps.
+- [Changelog](CHANGELOG.md)
+
+## Building
+SwiftUI + SwiftData, project generated with [XcodeGen](https://github.com/yonaskolb/XcodeGen):
+
+```bash
+xcodegen generate
+open PokeTracker.xcodeproj
+```
+
+Pokémon and all related names are trademarks of Nintendo, Game Freak and The Pokémon Company.
+This is an unofficial fan project and isn't affiliated with them.
