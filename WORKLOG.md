@@ -29,8 +29,15 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.4.0: protocol, SwiftData sync metadata and merge logic, encrypted frame helpers.
 - [x] 0.4.0: device identity, signed membership, discovery, live sessions, Settings and conflict UI.
 - [ ] Physical device linking and LAN sync checks by the user.
-- [ ] 0.5.0: Pokédex (layout in `AGENTS.md`).
+- [ ] 0.5.0: Pokédex + shiny-lock warning + every game/method with odds per Pokémon (`AGENTS.md` → Roadmap).
+- [ ] 0.6.0: Ball and gender, Luck rating, Year in Shinies.
 
+
+## 2026-12-20 · Mac · Claude (Opus 5.5)
+- The user rated 40 ideas on their ideas board (link and full result in `AGENTS.md` → Roadmap →
+  Ideas board). New plan: **0.5.0** Pokédex + shiny-lock warning + all games/methods with odds per
+  Pokémon; **0.6.0** Ball and gender, Luck rating, Year in Shinies. Everything else is Later or No.
+- PC: nothing to build now; 0.6.0's Ball and gender changes the backup/sync payload (optional fields).
 ## 2026-12-20 · PC · Claude (Opus 5.5)
 - Flutter ported to 0.4.1: sync protocol 2 (TXT v=2, hello/pair-hello protocol 2), per-field
   stamps and decreases, field-level joins, live timers (base `elapsedSeconds` + `timerStartedAtMS`,
