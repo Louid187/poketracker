@@ -142,6 +142,7 @@ struct RecordDetailView: View {
                         LabeledContent("Hunt Total", value: Format.number(record.totalHuntEncounters))
                     }
                     if !record.oddsLabel.isEmpty { LabeledContent("Odds", value: record.oddsLabel) }
+                    if let luck = Luck.value(record) { LabeledContent("Luck", value: Luck.label(luck)) }
                     if !record.isChance {
                     Toggle("No Duration", isOn: $record.durationUnknown)
                     }

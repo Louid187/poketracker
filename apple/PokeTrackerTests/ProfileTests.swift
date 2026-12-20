@@ -90,3 +90,46 @@ final class BallGenderTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(CollectionFilter.self, from: Data("{}".utf8)).balls, [])
     }
 }
+
+final class LuckTests: XCTestCase {
+    func testOddsLabelParsing() {
+        XCTAssertEqual(Odds(label: "1/4096")?.probability, 1.0 / 4096)
+        XCTAssertEqual(Odds(label: "≈1/100")?.isApproximate, true)
+        XCTAssertNil(Odds(label: ""))
+        XCTAssertNil(Odds(label: "1/0"))
+    }
+
+    func testLuckFromEncountersAndOdds() throws {
+        let odds = Odds(probability: 1.0 / 4096, isApproximate: false)
+        // Found at the 50 % mark → average luck.
+        let half = odds.encounters(forChance: 0.5)
+        XCTAssertEqual(try XCTUnwrap(Luck.value(encounters: half, odds: odds)), 0.5, accuracy: 0.001)
+        XCTAssertGreaterThan(try XCTUnwrap(Luck.value(encounters: 100, odds: odds)), 0.97)
+        let r = CaughtRecord(pokemonID: 25, game: .scarlet, method: .masuda, encounters: 300, oddsLabel: "1/683")
+        XCTAssertEqual(try XCTUnwrap(Luck.value(r)), pow(1 - 1.0 / 683, 300), accuracy: 1e-9)
+        r.foundByChance = true
+        XCTAssertNil(Luck.value(r))               // chance finds have no luck
+        XCTAssertEqual(Luck.label(0.72), "Luckier than 72.0 %")
+    }
+
+    func testYearRecap() throws {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "UTC")!
+        func day(_ y: Int, _ m: Int) -> Date { cal.date(from: DateComponents(year: y, month: m, day: 10))! }
+        let a = CaughtRecord(pokemonID: 25, game: .scarlet, method: .masuda, encounters: 300, oddsLabel: "1/683", date: day(2026, 3))
+        let b = CaughtRecord(pokemonID: 6, game: .scarlet, method: .masuda, encounters: 1200, oddsLabel: "1/683", date: day(2026, 3))
+        let c = CaughtRecord(pokemonID: 1, game: .sword, method: nil, date: day(2025, 7))
+        let undated = CaughtRecord(pokemonID: 4, game: .sword, method: nil)
+        undated.dateUnknown = true
+        let normal = CaughtRecord(pokemonID: 7, isShiny: false, game: .sword, method: nil, date: day(2026, 1))
+        let all = [a, b, c, undated, normal]
+        XCTAssertEqual(YearRecap.years(all, calendar: cal), [2026, 2025])
+        let r = YearRecap(year: 2026, records: all, calendar: cal)
+        XCTAssertEqual(r.shinies.count, 2)
+        XCTAssertEqual(r.encounters, 1500)
+        XCTAssertEqual(r.topGame?.0, .scarlet)
+        XCTAssertEqual(r.bestMonth?.0, 3)
+        XCTAssertEqual(r.luckiest?.pokemonID, 25)
+        XCTAssertEqual(r.longest?.pokemonID, 6)
+    }
+}

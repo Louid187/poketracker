@@ -14,6 +14,8 @@ struct HuntCounterView: View {
     @State private var taps: [Int] = []
     @State private var addingSlot: Int?
     @State private var showingAddSlot = false
+    @State private var showingCurve = false
+    @Query private var allRecords: [CaughtRecord]
 
     var body: some View {
         let odds = hunt.odds
@@ -50,6 +52,9 @@ struct HuntCounterView: View {
                 }
             }
             ToolbarItem(placement: .primaryAction) {
+                Button { showingCurve = true } label: { Label("Odds Curve", systemImage: "chart.line.uptrend.xyaxis") }
+            }
+            ToolbarItem(placement: .primaryAction) {
                 Button { showingEdit = true } label: { Label("Edit", systemImage: "slider.horizontal.3") }
             }
         }
@@ -63,6 +68,10 @@ struct HuntCounterView: View {
             if let id { hunt.addSlot(id) }
             addingSlot = nil
             showingAddSlot = false
+        }
+        .sheet(isPresented: $showingCurve) {
+            OddsCurveView(odds: hunt.odds, encounters: hunt.phaseEncounters,
+                          luck: Luck.average(allRecords.filter { $0.huntID == hunt.id }))
         }
         .sheet(isPresented: $showingEdit) { HuntEditView(hunt: hunt, onDelete: { dismiss() }) }
         .sensoryFeedback(.impact(weight: .light), trigger: tapCount)

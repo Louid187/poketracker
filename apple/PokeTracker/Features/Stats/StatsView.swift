@@ -5,6 +5,7 @@ struct StatsView: View {
     @Query private var records: [CaughtRecord]
     @Query private var hunts: [Hunt]
     @AppStorage(RandomShinyGames.storageKey) private var excludedRaw = ""
+    @State private var showingRecap = false
 
     var body: some View {
         let s = ShinyStats(records: records.filter(\.isShiny), hunts: hunts,
@@ -27,6 +28,9 @@ struct StatsView: View {
                         LabeledContent("Average per Shiny", value: Format.number(avg))
                     }
                     LabeledContent("Time Hunted", value: Format.duration(s.totalSeconds))
+                    if let luck = Luck.average(records) {
+                        LabeledContent("Luck", value: Luck.label(luck))
+                    }
                     if let avg = s.averageSeconds {
                         LabeledContent("Average Hunt Time", value: Format.duration(avg))
                     }
@@ -54,6 +58,12 @@ struct StatsView: View {
                 }
             }
             .navigationTitle("Stats")
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button { showingRecap = true } label: { Label("Year in Shinies", systemImage: "calendar") }
+                }
+            }
+            .sheet(isPresented: $showingRecap) { YearRecapView() }
         }
     }
 
