@@ -103,8 +103,12 @@ struct RecordDetailView: View {
             }
             Section {
                 LabeledContent("Pokémon", value: record.pokemonName)
-                GamePicker(game: $record.game)
+                GamePicker(game: Binding(get: { record.game }, set: {
+                    if $0 != record.game { record.profileID = nil }
+                    record.game = $0
+                }))
                 LocationPicker(raw: $record.currentlyInRaw)
+                ProfilePicker(game: record.game, profileID: $record.profileID)
                 if record.isShiny {
                     if record.huntID == nil {
                         FoundByPicker(chance: Binding(
@@ -261,6 +265,8 @@ struct AddPokemonView: View {
     @State private var nickname = ""
     @State private var notes = ""
     @State private var loaded = false
+    @State private var profileID: UUID?
+    @Query private var allProfiles: [GameProfile]
 
     var body: some View {
         NavigationStack {
@@ -283,6 +289,7 @@ struct AddPokemonView: View {
                 Section {
                     GamePicker(game: $game)
                     LocationPicker(raw: $currentlyIn)
+                    ProfilePicker(game: game, profileID: $profileID)
                     if shiny {
                         FoundByPicker(chance: $chance)
                         MethodPicker(game: game, method: $method, allowNone: chance)
@@ -374,6 +381,7 @@ struct AddPokemonView: View {
             record.oddsLabel = OddsCalculator.odds(game: game, method: method, settings: settings, chain: 0).label
         }
         record.phaseOfPokemonID = shiny && isPhase ? phaseOf : nil
+        record.profileID = allProfiles.contains { $0.id == profileID && $0.game == game } ? profileID : nil
         context.insert(record)
         try? context.save()
         dismiss()
@@ -457,7 +465,7 @@ struct DurationField: View {
 struct MassEditView: View {
     enum Field: String, CaseIterable, Identifiable {
         case caught = "Caught", game = "Game", currentlyIn = "Currently In",
-             needsEvolution = "Needs Evolution", date = "Date"
+             needsEvolution = "Needs Evolution", date = "Date", profile = "Profile"
         var id: String { rawValue }
     }
 
@@ -479,6 +487,8 @@ struct MassEditView: View {
     @State private var loaded = false
     @State private var confirmingRemove = false
     @State private var location: String?
+    @State private var profileID: UUID?
+    @Query(sort: \GameProfile.createdAt) private var profiles: [GameProfile]
 
     var body: some View {
         let selected = allRecords.filter { $0.isShiny == isShiny && pokemonIDs.contains($0.currentPokemonID) }
@@ -507,6 +517,14 @@ struct MassEditView: View {
                         LocationPicker(raw: $location)
                     case .needsEvolution:
                         Toggle("Needs Evolution", isOn: $needsEvolution)
+                    case .profile:
+                        Picker("Profile", selection: $profileID) {
+                            Text("None").tag(UUID?.none)
+                            ForEach(profiles) { Text("\($0.displayName) (\($0.game.name))").tag(Optional($0.id)) }
+                        }
+                        if let p = profiles.first(where: { $0.id == profileID }) {
+                            LabeledContent("From \(p.game.name)", value: "\(selected.filter { $0.game == p.game }.count)")
+                        }
                     case .date:
                         Toggle("No Date", isOn: $noDate)
                         if !noDate {
@@ -552,7 +570,14 @@ struct MassEditView: View {
                 selected.forEach(context.delete)
             }
         case .game:
-            selected.forEach { $0.game = game }
+            selected.forEach {
+                if $0.game != game { $0.profileID = nil }
+                $0.game = game
+            }
+        case .profile:
+            // Only catches from the profile's game can join it.
+            let p = profiles.first { $0.id == profileID }
+            for r in selected where p == nil || r.game == p?.game { r.profileID = p?.id }
         case .currentlyIn:
             selected.forEach { $0.currentlyInRaw = location == $0.game.rawValue ? nil : location }
         case .needsEvolution:

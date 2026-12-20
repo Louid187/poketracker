@@ -20,6 +20,8 @@ struct NewHuntView: View {
     @State private var method: HuntMethod = .randomEncounter
     @State private var settings = HuntSettings()
     @State private var loaded = false
+    @State private var profileID: UUID?
+    @Query(sort: \GameProfile.createdAt) private var profiles: [GameProfile]
 
     var body: some View {
         NavigationStack {
@@ -61,6 +63,7 @@ struct NewHuntView: View {
                 }
                 Section {
                     GamePicker(game: $game)
+                    ProfilePicker(game: game, profileID: $profileID)
                     Picker("Method", selection: $method) {
                         ForEach(game.methods) { m in
                             Text(m.name(in: game)).tag(m)
@@ -89,8 +92,15 @@ struct NewHuntView: View {
             .onChange(of: game) { _, newGame in
                 if !newGame.methods.contains(method) { method = newGame.methods[0] }
                 settings.shinyCharm = charmGames.contains(newGame.rawValue)
+                preselectProfile()
             }
         }
+    }
+
+    /// A game with exactly one profile gets it preselected.
+    private func preselectProfile() {
+        let choices = profiles.filter { $0.game == game }
+        profileID = choices.count == 1 ? choices[0].id : nil
     }
 
     private var charmGames: Set<String> {
@@ -101,6 +111,7 @@ struct NewHuntView: View {
         guard !loaded else { return }
         loaded = true
         game = Game(rawValue: lastGameRaw) ?? .scarlet
+        preselectProfile()
         method = game.methods[0]
         settings.shinyCharm = charmGames.contains(game.rawValue)
     }
@@ -122,6 +133,7 @@ struct NewHuntView: View {
         } else {
             hunt.carryOver(encounters: startEncounters, seconds: startSeconds)
         }
+        hunt.profileID = profiles.contains { $0.id == profileID && $0.game == game } ? profileID : nil
         context.insert(hunt)
         try? context.save()
         dismiss()

@@ -28,6 +28,16 @@ struct CollectionView: View {
     @State private var selection = Set<Int>()
     @State private var editMode: EditMode = .inactive
     @State private var showingMassEdit = false
+    @AppStorage(CollectionScope.key) private var scopeRaw = ""
+    @Query(sort: \GameProfile.createdAt) private var profiles: [GameProfile]
+    @State private var creatingProfile = false
+    @State private var renaming = false
+    @State private var newName = ""
+    @State private var confirmingDelete = false
+    @AppStorage("profileMissingOnly") private var missingOnly = false
+
+    /// The chosen game profile, or nil for the global collection.
+    private var profile: GameProfile? { profiles.first { $0.id.uuidString == scopeRaw } }
 
     private let columns = [GridItem(.adaptive(minimum: 76), spacing: 8)]
 
@@ -52,6 +62,64 @@ struct CollectionView: View {
         let byPokemon = Dictionary(grouping: records, by: \.currentPokemonID)
         let entries = filter.wrappedValue.entries(Pokedex.shared.search(search), byPokemon: byPokemon)
         NavigationStack {
+            if let profile {
+                profileScreen(profile)
+            } else {
+                globalScreen(entries: entries, byPokemon: byPokemon)
+            }
+        }
+    }
+
+    private func profileScreen(_ profile: GameProfile) -> some View {
+        ProfileDexView(profile: profile, mode: mode)
+            .navigationTitle(profile.displayName)
+            .navigationBarTitleDisplayMode(.inline)
+            .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
+            .toolbar {
+                ToolbarItem(placement: .principal) { modePicker }
+                ToolbarItem(placement: .topBarLeading) {
+                    ScopeMenu(scopeRaw: $scopeRaw, profiles: profiles, creating: $creatingProfile)
+                }
+                ToolbarItem(placement: .primaryAction) {
+                    Menu {
+                        Toggle("Missing Only", systemImage: "circle.dashed", isOn: $missingOnly)
+                        Button("Rename", systemImage: "pencil") {
+                            newName = profile.name
+                            renaming = true
+                        }
+                        Button("Delete Profile", systemImage: "trash", role: .destructive) { confirmingDelete = true }
+                    } label: {
+                        Label("Profile", systemImage: "ellipsis.circle")
+                    }
+                }
+            }
+            .sheet(isPresented: $creatingProfile) { NewProfileView { scopeRaw = $0.id.uuidString } }
+            .alert("Rename Profile", isPresented: $renaming) {
+                TextField(profile.game.name, text: $newName)
+                Button("Save") {
+                    profile.name = newName.trimmingCharacters(in: .whitespaces)
+                    try? context.save()
+                }
+                Button("Cancel", role: .cancel) {}
+            }
+            .confirmationDialog("Delete \(profile.displayName)? Its Pokémon stay in your collection.",
+                                isPresented: $confirmingDelete, titleVisibility: .visible) {
+                Button("Delete Profile", role: .destructive) {
+                    scopeRaw = ""
+                    ProfileActions.delete(profile, in: context)
+                }
+            }
+    }
+
+    private var modePicker: some View {
+        Picker("Collection", selection: $modeRaw) {
+            ForEach(CollectionMode.allCases) { Text($0.name).tag($0.rawValue) }
+        }
+        .pickerStyle(.segmented)
+        .frame(width: 200)
+    }
+
+    private func globalScreen(entries: [PokemonEntry], byPokemon: [Int: [CaughtRecord]]) -> some View {
             Group {
                 if layout == .list {
                     listView(entries: entries, byPokemon: byPokemon)
@@ -79,17 +147,14 @@ struct CollectionView: View {
                 selection = []
                 editMode = .inactive
             }
-        }
+            .sheet(isPresented: $creatingProfile) { NewProfileView { scopeRaw = $0.id.uuidString } }
     }
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .principal) {
-            Picker("Collection", selection: $modeRaw) {
-                ForEach(CollectionMode.allCases) { Text($0.name).tag($0.rawValue) }
-            }
-            .pickerStyle(.segmented)
-            .frame(width: 200)
+        ToolbarItem(placement: .principal) { modePicker }
+        ToolbarItem(placement: .topBarLeading) {
+            ScopeMenu(scopeRaw: $scopeRaw, profiles: profiles, creating: $creatingProfile)
         }
         ToolbarItem(placement: .topBarLeading) { filterMenu }
         if editMode.isEditing {

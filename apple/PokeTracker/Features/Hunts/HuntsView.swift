@@ -17,8 +17,17 @@ struct HuntsView: View {
     @State private var showingPaste = false
     @State private var importError: String?
     @State private var path = NavigationPath()
+    @Query(sort: \GameProfile.createdAt) private var profiles: [GameProfile]
+    @AppStorage("huntsProfileCard") private var cardProfileRaw = ""
+    @AppStorage("collectionMode") private var modeRaw = CollectionMode.shiny.rawValue
 
     private var active: [Hunt] { open.filter { !$0.isOnHold } }
+
+    /// The profile shown on the Playing card: the chosen one, else the newest; none when hidden.
+    private var cardProfile: GameProfile? {
+        guard cardProfileRaw != "hidden" else { return nil }
+        return profiles.first { $0.id.uuidString == cardProfileRaw } ?? profiles.last
+    }
     private var onHold: [Hunt] { open.filter(\.isOnHold) }
     private var caught: Set<Int> { Set(allRecords.filter { !$0.isShiny }.map(\.currentPokemonID)) }
 
@@ -37,6 +46,24 @@ struct HuntsView: View {
                             .buttonStyle(.borderedProminent)
                     }
                     .listRowBackground(Color.clear)
+                }
+                if let p = cardProfile {
+                    Section {
+                        NavigationLink(value: p) { ProfileCard(profile: p) }
+                    } header: {
+                        HStack {
+                            Text("Playing")
+                            Spacer()
+                            Menu {
+                                Picker("Profile", selection: $cardProfileRaw) {
+                                    ForEach(profiles) { Text($0.displayName).tag($0.id.uuidString) }
+                                }
+                                Button("Hide", systemImage: "eye.slash") { cardProfileRaw = "hidden" }
+                            } label: {
+                                Image(systemName: "chevron.up.chevron.down")
+                            }
+                        }
+                    }
                 }
                 if !active.isEmpty {
                     Section("Active") {
@@ -75,6 +102,12 @@ struct HuntsView: View {
             .navigationTitle("Hunts")
             .navigationDestination(for: Hunt.self) { HuntCounterView(hunt: $0) }
             .navigationDestination(for: RoutePlan.self) { PlanView(plan: $0) }
+            .navigationDestination(for: GameProfile.self) { p in
+                ProfileDexView(profile: p, mode: CollectionMode(rawValue: modeRaw) ?? .shiny)
+                    .navigationTitle(p.displayName)
+                    .navigationBarTitleDisplayMode(.inline)
+            }
+            .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button { showingSettings = true } label: { Label("Settings", systemImage: "gearshape") }
@@ -158,6 +191,33 @@ struct HuntRow: View {
                         .foregroundStyle(.secondary)
                 } else {
                     Image(systemName: "sparkles").foregroundStyle(.yellow)
+                }
+            }
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+/// A game profile's regional Dex progress, shown on the Hunts screen.
+struct ProfileCard: View {
+    let profile: GameProfile
+    @Query private var allRecords: [CaughtRecord]
+
+    var body: some View {
+        let records = allRecords.filter { $0.profileID == profile.id }
+        HStack(spacing: 12) {
+            Image(systemName: "gamecontroller.fill")
+                .font(.title2)
+                .foregroundStyle(.green)
+                .frame(width: 44, height: 44)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(profile.displayName).font(.headline)
+                if let dex = RegionalDexes.shared.dex(for: profile.game) {
+                    let p = ProfileProgress(dex: dex, records: records, manual: profile.registered)
+                    ProgressView(value: Double(p.done), total: Double(max(p.total, 1))).tint(.green)
+                    Text("\(p.done) / \(p.total) · \(p.ownedCount) Owned")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
                 }
             }
         }

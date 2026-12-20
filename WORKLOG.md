@@ -34,6 +34,15 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 
 
 
+
+## 2026-12-20 · Mac · Claude (Opus 5.5)
+- 0.5.0 game profiles on iOS (not released): Collection gamepad menu (Global / profiles / New Profile),
+  profile Dex screen (regional sections, Owned / Registered / missing, tap → Add Catch / Mark as
+  Registered / Show Catches, Missing Only, Rename, Delete keeps catches), import offer on creation,
+  Profile picker in catch detail, Add and mass edit (only catches of the profile's game join),
+  Profile choice in New Hunt / Edit Hunt (preselected for a game's only profile; shiny gets it),
+  Playing card on Hunts. Logic in `Models/RegionalDex.swift`, tests in `ProfileTests.swift`. 93 tests pass.
+- Next on the Mac: ball and gender UI, luck, odds curve, Year in Shinies, then the Pokédex.
 ## 2026-12-20 · Mac · Claude (Opus 5.5)
 - Started 0.5.0 (iOS, not released yet). Done so far:
   - Spec: `shared/formats/README.md` (record `profileID`/`ball`/`gender`, hunt `profileID`, `profiles`,

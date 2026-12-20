@@ -1,0 +1,294 @@
+import SwiftData
+import SwiftUI
+
+/// The collection scope kept per device: "" = global, otherwise a profile's UUID.
+enum CollectionScope {
+    static let key = "collectionScope"
+}
+
+/// A game profile's regional Dex: owned, registered (in the Dex, not owned) and missing Pokémon.
+struct ProfileDexView: View {
+    let profile: GameProfile
+    let mode: CollectionMode
+
+    @Environment(\.modelContext) private var context
+    @Query private var allRecords: [CaughtRecord]
+    @AppStorage("profileMissingOnly") private var missingOnly = false
+    @State private var search = ""
+    @State private var picked: Int?
+    @State private var showing: PokemonEntry?
+
+    private let columns = [GridItem(.adaptive(minimum: 76), spacing: 8)]
+
+    var body: some View {
+        let records = allRecords.filter { $0.profileID == profile.id }
+        if let dex = RegionalDexes.shared.dex(for: profile.game) {
+            let progress = ProfileProgress(dex: dex, records: records, manual: profile.registered)
+            content(dex: dex, progress: progress, records: records)
+        } else {
+            ContentUnavailableView("No Regional Dex", systemImage: "book.closed",
+                                   description: Text(profile.game.name))
+        }
+    }
+
+    private func content(dex: RegionalDex, progress: ProfileProgress, records: [CaughtRecord]) -> some View {
+        let bySpecies = Dictionary(grouping: records) { Pokedex.shared.entry($0.currentPokemonID)?.dex ?? 0 }
+        var placed = Set<Int>()
+        let shown = dex.sections.map { section in
+            (section, section.species.filter { placed.insert($0).inserted }.filter { visible($0, progress) })
+        }
+        return ScrollView {
+            header(progress)
+            LazyVGrid(columns: columns, spacing: 8, pinnedViews: .sectionHeaders) {
+                ForEach(shown, id: \.0.id) { section, species in
+                    if !species.isEmpty {
+                        Section {
+                            ForEach(species, id: \.self) { s in
+                                Button { picked = s } label: {
+                                    ProfileDexCell(species: s, number: dex.number(of: s, in: section),
+                                                   state: progress.state(s),
+                                                   shiny: bySpecies[s]?.contains(where: \.isShiny) ?? false,
+                                                   mythical: progress.mythical.contains(s))
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        } header: {
+                            if dex.sections.count > 1 {
+                                let counted = section.species.filter { !progress.mythical.contains($0) }
+                                HStack {
+                                    Text(section.name).font(.headline)
+                                    Spacer()
+                                    Text("\(counted.filter { progress.state($0) != .missing }.count) / \(counted.count)")
+                                        .monospacedDigit().foregroundStyle(.secondary)
+                                }
+                                .padding(.vertical, 6)
+                                .background(.bar)
+                            }
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal)
+        }
+        .searchable(text: $search, prompt: "Name or number")
+        .confirmationDialog(picked.map { Pokedex.shared.base(of: $0)?.name ?? "#\($0)" } ?? "",
+                            isPresented: Binding(get: { picked != nil }, set: { if !$0 { picked = nil } }),
+                            titleVisibility: .visible, presenting: picked) { s in
+            actions(species: s, progress: progress, records: bySpecies[s] ?? [])
+        }
+        .navigationDestination(item: $showing) { PokemonRecordsView(entry: $0, mode: mode) }
+    }
+
+    private func header(_ p: ProfileProgress) -> some View {
+        VStack(spacing: 6) {
+            Text(profile.name.isEmpty || profile.name == profile.game.name
+                 ? profile.game.name : "\(profile.name) · \(profile.game.name)")
+                .font(.headline)
+            Text("\(p.done) / \(p.total)")
+                .font(.title2.monospacedDigit().weight(.bold))
+            ProgressView(value: Double(p.done), total: Double(max(p.total, 1)))
+                .tint(.green)
+            HStack(spacing: 16) {
+                Label("\(p.ownedCount) Owned", systemImage: "checkmark.circle.fill")
+                    .foregroundStyle(.green)
+                Label("\(p.done - p.ownedCount) Registered", systemImage: "book.closed.fill")
+                    .foregroundStyle(.blue)
+            }
+            .font(.subheadline.monospacedDigit())
+        }
+        .padding()
+    }
+
+    private func visible(_ species: Int, _ progress: ProfileProgress) -> Bool {
+        if missingOnly && progress.state(species) != .missing { return false }
+        let q = search.trimmingCharacters(in: .whitespaces)
+        guard !q.isEmpty else { return true }
+        if let n = Int(q.trimmingCharacters(in: CharacterSet(charactersIn: "#"))) { return species == n }
+        return Pokedex.shared.base(of: species)?.name.localizedCaseInsensitiveContains(q) ?? false
+    }
+
+    @ViewBuilder
+    private func actions(species: Int, progress: ProfileProgress, records: [CaughtRecord]) -> some View {
+        Button(mode.isShiny ? "Add Shiny" : "Add Catch") { add(species) }
+        if profile.registered.contains(species) {
+            Button("Unmark Registered") { setRegistered(species, false) }
+        } else if progress.state(species) == .missing {
+            Button("Mark as Registered") { setRegistered(species, true) }
+        }
+        if !records.isEmpty, let entry = Pokedex.shared.entry(records[0].currentPokemonID) {
+            Button("Show Catches") { showing = entry }
+        }
+    }
+
+    private func add(_ species: Int) {
+        guard let entry = Pokedex.shared.base(of: species) else { return }
+        let record = CaughtRecord(pokemonID: entry.id, isShiny: mode.isShiny, game: profile.game, method: nil)
+        record.foundByChance = mode.isShiny
+        record.profileID = profile.id
+        context.insert(record)
+        if profile.registered.contains(species) { profile.registered.removeAll { $0 == species } }
+        try? context.save()
+    }
+
+    private func setRegistered(_ species: Int, _ on: Bool) {
+        var set = Set(profile.registered)
+        if on { set.insert(species) } else { set.remove(species) }
+        profile.registered = set.sorted()
+        try? context.save()
+    }
+}
+
+private extension RegionalDex {
+    /// The species' regional number within its section (1-based; Victini-style 0 lists aren't special-cased).
+    func number(of species: Int, in section: Section) -> Int {
+        (section.species.firstIndex(of: species) ?? 0) + 1
+    }
+}
+
+struct ProfileDexCell: View {
+    let species: Int
+    let number: Int
+    let state: ProfileProgress.State
+    let shiny: Bool
+    var mythical = false
+
+    var body: some View {
+        let id = Pokedex.shared.base(of: species)?.id ?? species
+        VStack(spacing: 2) {
+            SpriteView(id: id, shiny: shiny && state == .owned, dimmed: state == .missing)
+                .frame(width: 64, height: 64)
+            Text(String(format: "%03d", number))
+                .font(.caption2.monospacedDigit())
+                .foregroundStyle(state == .missing ? .secondary : .primary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 6)
+        .background(background, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(alignment: .topTrailing) {
+            if state == .registered {
+                Image(systemName: "book.closed.fill").font(.caption).foregroundStyle(.blue).padding(5)
+            } else if mythical {
+                Image(systemName: "sparkle").font(.caption).foregroundStyle(.purple).padding(5)
+            }
+        }
+    }
+
+    private var background: AnyShapeStyle {
+        switch state {
+        case .owned: AnyShapeStyle((shiny ? Color.yellow : Color.green).opacity(0.18))
+        case .registered: AnyShapeStyle(Color.blue.opacity(0.12))
+        case .missing: AnyShapeStyle(.fill.quaternary)
+        }
+    }
+}
+
+/// Collection scope switcher: Global or one of the game profiles, plus New Profile.
+struct ScopeMenu: View {
+    @Binding var scopeRaw: String
+    let profiles: [GameProfile]
+    @Binding var creating: Bool
+
+    var body: some View {
+        Menu {
+            Picker("Collection", selection: $scopeRaw) {
+                Label("Global", systemImage: "globe").tag("")
+                ForEach(profiles) { p in
+                    Text(p.displayName).tag(p.id.uuidString)
+                }
+            }
+            Button("New Profile", systemImage: "plus") { creating = true }
+        } label: {
+            Label("Profiles", systemImage: scopeRaw.isEmpty ? "gamecontroller" : "gamecontroller.fill")
+        }
+    }
+}
+
+/// Creates a game profile; then offers to bring in the global catches from that game.
+struct NewProfileView: View {
+    var onCreated: (GameProfile) -> Void
+
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @Query private var allRecords: [CaughtRecord]
+    @AppStorage("lastGame") private var lastGameRaw = Game.scarlet.rawValue
+    @State private var game: Game = .scarlet
+    @State private var name = ""
+    @State private var loaded = false
+    @State private var created: GameProfile?
+
+    var body: some View {
+        let importable = allRecords.filter { $0.profileID == nil && $0.game == game }
+        NavigationStack {
+            Form {
+                Picker("Game", selection: $game) {
+                    ForEach(RegionalDexes.shared.games) { Text($0.name).tag($0) }
+                }
+                TextField(game.name, text: $name)
+            }
+            .navigationTitle("New Profile")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Create") {
+                        let p = GameProfile(game: game, name: name.trimmingCharacters(in: .whitespaces))
+                        context.insert(p)
+                        try? context.save()
+                        if importable.isEmpty { finish(p) } else { created = p }
+                    }
+                }
+            }
+            .alert("Add your \(importable.count) catches from \(game.name) to this profile?",
+                   isPresented: Binding(get: { created != nil }, set: { if !$0 { created = nil } }),
+                   presenting: created) { p in
+                Button("Add") {
+                    importable.forEach { $0.profileID = p.id }
+                    try? context.save()
+                    finish(p)
+                }
+                Button("Not Now", role: .cancel) { finish(p) }
+            }
+            .onAppear {
+                guard !loaded else { return }
+                loaded = true
+                let last = Game(rawValue: lastGameRaw) ?? .scarlet
+                game = RegionalDexes.shared.dex(for: last) != nil ? last : .scarlet
+            }
+        }
+    }
+
+    private func finish(_ p: GameProfile) {
+        onCreated(p)
+        dismiss()
+    }
+}
+
+enum ProfileActions {
+    /// Deletes a profile; its catches stay in the collection without the link.
+    static func delete(_ profile: GameProfile, in context: ModelContext) {
+        let id = profile.id
+        let records = (try? context.fetch(FetchDescriptor<CaughtRecord>(predicate: #Predicate { $0.profileID == id }))) ?? []
+        let hunts = (try? context.fetch(FetchDescriptor<Hunt>(predicate: #Predicate { $0.profileID == id }))) ?? []
+        records.forEach { $0.profileID = nil }
+        hunts.forEach { $0.profileID = nil }
+        context.delete(profile)
+        try? context.save()
+    }
+}
+
+/// Picks a profile of the given game, or none. Used for catches and hunts.
+struct ProfilePicker: View {
+    let game: Game
+    @Binding var profileID: UUID?
+    @Query(sort: \GameProfile.createdAt) private var profiles: [GameProfile]
+
+    var body: some View {
+        let choices = profiles.filter { $0.game == game }
+        if !choices.isEmpty || profileID != nil {
+            Picker("Profile", selection: $profileID) {
+                Text("None").tag(UUID?.none)
+                ForEach(choices) { Text($0.displayName).tag(Optional($0.id)) }
+            }
+        }
+    }
+}

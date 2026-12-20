@@ -16,6 +16,7 @@ struct HuntEditView: View {
             Form {
                 Section {
                     LabeledContent("Game", value: hunt.game.name)
+                    ProfilePicker(game: hunt.game, profileID: $hunt.profileID)
                     Picker("Method", selection: $hunt.methodRaw) {
                         ForEach(hunt.game.methods) { Text($0.name(in: hunt.game)).tag($0.rawValue) }
                     }

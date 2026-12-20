@@ -268,6 +268,7 @@ final class Hunt {
             record.phaseOfPokemonID = targets.count == 1 ? targets[0].pokemonID : nil
         }
         record.shinyCharm = settings.shinyCharm && game.hasShinyCharm
+        record.profileID = profileID
         lastShinyElapsed = now
         if isTarget && isArea {
             var s = slots
