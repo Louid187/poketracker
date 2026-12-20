@@ -119,7 +119,7 @@ struct CollectionView: View {
             ForEach(CollectionMode.allCases) { Text($0.name).tag($0.rawValue) }
         }
         .pickerStyle(.segmented)
-        .frame(width: 200)
+        .fixedSize()
     }
 
     private func globalScreen(entries: [PokemonEntry], byPokemon: [Int: [CaughtRecord]]) -> some View {

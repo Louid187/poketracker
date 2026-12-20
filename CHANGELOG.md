@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+- The Shiny / Normal switch in Collection no longer runs into the buttons beside it.
+
 ## [0.5.0] – 2026-12-20
 
 ### Added
