@@ -194,7 +194,7 @@ class CollectionFilter {
     'currentlyIn': currentlyIn.toList()..sort(),
     'foundBy': foundBy.name,
     'methods': methods.toList()..sort(),
-    'flags': [for (final f in flags) f.name],
+    'flags': [for (final f in flags) f.name]..sort(),
     if (dateFrom != null) 'dateFrom': formatDate(dateFrom!),
     if (dateTo != null) 'dateTo': formatDate(dateTo!),
     if (minEncounters != null) 'minEncounters': minEncounters,

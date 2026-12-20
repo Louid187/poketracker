@@ -9,6 +9,9 @@
 ### Fixed
 - Independent edits merge automatically. Counter resets and decreases are preserved, with conflicting offline edits sent to Conflicts.
 
+### Windows and Android
+- Everything above, the same as on iPhone, plus the **Time** field in Edit Hunt.
+
 ## [0.4.0] – 2026-12-20
 
 ### Added

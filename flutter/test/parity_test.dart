@@ -297,8 +297,7 @@ void main() {
       if (as.existsSync()) {
         final file = PlanImport.load(as.readAsStringSync());
         expect(file.gameChoices, [Game.alphaSapphire, Game.omegaRuby]);
-        expect(PlanProgress(file: file, checked: {}, caught: {}).dexPokemon(),
-            {for (var i = 252; i <= 386; i++) i});
+        expect(PlanProgress(file: file, checked: {}, caught: {}).dexPokemon(), {for (var i = 252; i <= 386; i++) i});
       }
     });
   });

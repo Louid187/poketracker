@@ -52,10 +52,7 @@ class HuntSettings {
           lure: j['lure'] as bool? ?? false,
           sparklingPower: (j['sparklingPower'] as num? ?? 0).toInt(),
           researchLevel:
-              ResearchLevel.values
-                  .where((r) => r.name == j['researchLevel'])
-                  .firstOrNull ??
-              ResearchLevel.none,
+              ResearchLevel.values.where((r) => r.name == j['researchLevel']).firstOrNull ?? ResearchLevel.none,
           diglettBonus: j['diglettBonus'] as bool? ?? false,
           shinyParent: j['shinyParent'] as bool? ?? false,
         );
@@ -71,22 +68,14 @@ class HuntSettings {
   };
 
   @override
-  bool operator ==(Object other) =>
-      other is HuntSettings && other.toJson().toString() == toJson().toString();
+  bool operator ==(Object other) => other is HuntSettings && other.toJson().toString() == toJson().toString();
 
   @override
   int get hashCode => toJson().toString().hashCode;
 }
 
 /// Which settings make sense for a game and method.
-enum SettingOption {
-  shinyCharm,
-  lure,
-  sparklingPower,
-  researchLevel,
-  diglettBonus,
-  shinyParent,
-}
+enum SettingOption { shinyCharm, lure, sparklingPower, researchLevel, diglettBonus, shinyParent }
 
 /// The chance of a single encounter being shiny.
 class Odds {
@@ -122,9 +111,7 @@ class Odds {
 
   @override
   bool operator ==(Object other) =>
-      other is Odds &&
-      other.probability == probability &&
-      other.isApproximate == isApproximate;
+      other is Odds && other.probability == probability && other.isApproximate == isApproximate;
 
   @override
   int get hashCode => Object.hash(probability, isApproximate);
@@ -133,15 +120,12 @@ class Odds {
 /// Shiny odds for every game and method. Odds are built from "rolls": the game checks for a shiny
 /// once per roll, each at 1/base. Sources: see docs/technical.md.
 class OddsCalculator {
-  static Map? entry(Game g, HuntMethod m) => (g.table['methods'] as List)
-      .where((e) => e['method'] == m.raw)
-      .firstOrNull;
-  static bool charmApplies(Game g, HuntMethod m) =>
-      entry(g, m)?['charm'] == true;
+  static Map? entry(Game g, HuntMethod m) =>
+      (g.table['methods'] as List).where((e) => e['method'] == m.raw).firstOrNull;
+  static bool charmApplies(Game g, HuntMethod m) => entry(g, m)?['charm'] == true;
   static Set<SettingOption> options(Game g, HuntMethod m) => {
     if (charmApplies(g, m)) SettingOption.shinyCharm,
-    for (final b in entry(g, m)?['bonuses'] ?? [])
-      SettingOption.values.byName(b),
+    for (final b in entry(g, m)?['bonuses'] ?? []) SettingOption.values.byName(b),
   };
   static Odds odds(Game g, HuntMethod m, HuntSettings s, int chain) {
     final e = entry(g, m);
@@ -160,31 +144,19 @@ class OddsCalculator {
         case 'sparklingPower':
           extra += s.sparklingPower.clamp(0, b['max']) * b['rollsPerLevel'];
         case 'researchLevel':
-          extra += b['options'].firstWhere(
-            (o) => o['id'] == s.researchLevel.name,
-          )['rolls'];
+          extra += b['options'].firstWhere((o) => o['id'] == s.researchLevel.name)['rolls'];
         default:
           if (s.toJson()[id] == true) extra += b['rolls'];
       }
     }
-    Odds result(num p) => Odds(
-      probability: p.toDouble(),
-      isApproximate: r['approximate'] ?? false,
-    );
+    Odds result(num p) => Odds(probability: p.toDouble(), isApproximate: r['approximate'] ?? false);
     switch (r['type']) {
       case 'fixed':
-        return result(
-          1 / (charm > 0 ? (r['charmOneIn'] ?? r['oneIn']) : r['oneIn']),
-        );
+        return result(1 / (charm > 0 ? (r['charmOneIn'] ?? r['oneIn']) : r['oneIn']));
       case 'radar':
         final curve = oddsTable['radarCurves'][r['curve']] as List;
-        final num p =
-            curve[math.min(c, curve.length - 1)] /
-            65536 *
-            (r['multiplier'] ?? 1);
-        return result(
-          math.min(1, p + (r['charmAddsRolls'] == true ? charm / 4096 : 0)),
-        );
+        final num p = curve[math.min(c, curve.length - 1)] / 65536 * (r['multiplier'] ?? 1);
+        return result(math.min(1, p + (r['charmAddsRolls'] == true ? charm / 4096 : 0)));
       case 'chainLinear':
         extra += r['perChain'] * math.min<int>(c, r['cap'] ?? c);
       case 'chainSteps':

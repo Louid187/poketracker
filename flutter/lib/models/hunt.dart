@@ -234,7 +234,7 @@ class Hunt {
   void carryOver(int encounters, double seconds) {
     this.encounters = math.max(encounters, 0);
     if (chainLabel != null) chain = 0;
-    elapsedSeconds = math.max(seconds, 0);
+    correctTime(seconds);
   }
 
   void addSlot(int pokemonID) {
@@ -252,7 +252,7 @@ class Hunt {
   double elapsed([DateTime? now]) {
     final start = timerStartedAt;
     if (start == null) return elapsedSeconds;
-    return elapsedSeconds + (now ?? DateTime.now()).difference(start).inMicroseconds / 1e6;
+    return elapsedSeconds + math.max(0, (now ?? DateTime.now()).difference(start).inMicroseconds / 1e6);
   }
 
   bool get isTimerRunning => timerStartedAt != null;
@@ -267,13 +267,25 @@ class Hunt {
 
   void breakChain() => chain = 0;
 
-  void startTimer() => timerStartedAt ??= DateTime.now();
+  /// Sync carries the start in whole milliseconds, so keep it at that precision.
+  static DateTime _ms(DateTime d) => DateTime.fromMillisecondsSinceEpoch(d.millisecondsSinceEpoch, isUtc: true);
 
-  void pauseTimer() {
+  void startTimer([DateTime? now]) {
+    if (timerStartedAt != null || !isActive || isOnHold) return;
+    timerStartedAt = _ms(now ?? DateTime.now());
+  }
+
+  void pauseTimer([DateTime? now]) {
     final start = timerStartedAt;
     if (start == null) return;
-    elapsedSeconds += DateTime.now().difference(start).inMicroseconds / 1e6;
+    elapsedSeconds += math.max(0, (now ?? DateTime.now()).difference(start).inMicroseconds / 1e6);
     timerStartedAt = null;
+  }
+
+  /// Sets the total time; a running timer keeps running from [now].
+  void correctTime(double seconds, [DateTime? now]) {
+    elapsedSeconds = math.max(seconds, 0);
+    if (isTimerRunning) timerStartedAt = _ms(now ?? DateTime.now());
   }
 
   /// Record a shiny found during this hunt. Non-targets are phases. [complete] ends the hunt
@@ -348,6 +360,7 @@ class Hunt {
     'slots',
     'onHoldSince',
     'timerStartedAt',
+    'timerStartedAtMS',
   };
 
   factory Hunt.fromJson(Map<String, dynamic> j) {
@@ -378,7 +391,9 @@ class Hunt {
           ..lastShinyElapsed = (j['lastShinyElapsed'] as num? ?? 0).toDouble()
           ..areaName = j['areaName'] as String? ?? ''
           ..onHoldSince = date(j['onHoldSince'])
-          ..timerStartedAt = date(j['timerStartedAt']);
+          ..timerStartedAt = j['timerStartedAtMS'] is num
+              ? DateTime.fromMillisecondsSinceEpoch((j['timerStartedAtMS'] as num).toInt(), isUtc: true)
+              : date(j['timerStartedAt']);
     final slots = j['slots'] as List?;
     if (slots != null) {
       h._slots = [for (final s in slots) AreaSlot.fromJson(s as Map<String, dynamic>)];
@@ -387,7 +402,8 @@ class Hunt {
   }
 
   /// A backup item, as iOS writes it: the running timer folded into `elapsedSeconds`.
-  /// [store] also keeps `timerStartedAt` for this app's own data file.
+  /// [store] (this app's data file and sync protocol 2) keeps the base `elapsedSeconds` and the
+  /// start as `timerStartedAtMS` (UTC Unix milliseconds) instead.
   Map<String, dynamic> toJson({bool store = false}) => {
     ...extra,
     'id': id,
@@ -408,6 +424,6 @@ class Hunt {
     'areaName': areaName,
     if (isArea) 'slots': [for (final s in _slots) s.toJson()],
     if (onHoldSince != null) 'onHoldSince': formatDate(onHoldSince!),
-    if (store && timerStartedAt != null) 'timerStartedAt': formatDate(timerStartedAt!),
+    if (store && timerStartedAt != null) 'timerStartedAtMS': timerStartedAt!.millisecondsSinceEpoch,
   };
 }

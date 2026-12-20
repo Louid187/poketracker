@@ -37,7 +37,12 @@ Future<void> show(WidgetTester t, Widget screen) async {
   t.view.physicalSize = screenSize;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
-  await t.pumpWidget(AppScope(store: store, child: MaterialApp(home: screen)));
+  await t.pumpWidget(
+    AppScope(
+      store: store,
+      child: MaterialApp(home: screen),
+    ),
+  );
   await t.pump(const Duration(milliseconds: 100));
   expect(t.takeException(), isNull);
 }
@@ -52,10 +57,12 @@ void main() {
     area = Hunt(pokemonID: 519, game: Game.black, method: HuntMethod.randomEncounter)
       ..slots = [AreaSlot(pokemonID: 519, isTarget: true, rate: 40), AreaSlot(pokemonID: 504, rate: 20)];
     record = CaughtRecord(pokemonID: 6, gameRaw: Game.sword.raw, methodRaw: HuntMethod.masuda.raw, encounters: 300);
-    plan = RoutePlan(file: PlanImport.load('''
+    plan = RoutePlan(
+      file: PlanImport.load('''
 { "title": "Test", "game": "soulSilver", "steps": [ { "title": "A", "stops": [ { "title": "Route 32",
   "items": [ { "pokemon": 194 }, { "pokemon": 132, "role": "helper" } ], "tasks": ["Task"],
-  "sources": ["https://www.serebii.net/x"] } ] } ] }'''));
+  "sources": ["https://www.serebii.net/x"] } ] } ] }'''),
+    );
     store.hunts.addAll([single, area]);
     store.records.add(record);
     store.plans.add(plan);

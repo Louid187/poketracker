@@ -31,8 +31,7 @@ void main() {
       close(oneIn(Game.black2, HuntMethod.randomEncounter, configure: (s) => s.shinyCharm = true), 2730.7, 1);
       close(oneIn(Game.sword, HuntMethod.randomEncounter, configure: (s) => s.shinyCharm = true), 1365.7, 1);
       // BDSP: the charm only helps eggs.
-      close(oneIn(Game.brilliantDiamond, HuntMethod.randomEncounter, configure: (s) => s.shinyCharm = true),
-          4096, 0.5);
+      close(oneIn(Game.brilliantDiamond, HuntMethod.randomEncounter, configure: (s) => s.shinyCharm = true), 4096, 0.5);
       close(oneIn(Game.brilliantDiamond, HuntMethod.masuda, configure: (s) => s.shinyCharm = true), 512.4, 1);
       // Scarlet/Violet fixed encounters and raids can't be boosted.
       close(oneIn(Game.scarlet, HuntMethod.softReset, configure: (s) => s.shinyCharm = true), 4096, 0.5);
@@ -60,11 +59,24 @@ void main() {
 
     test('Poké Radar BDSP', () {
       const table = {
-        0: 4096.0, 1: 3855.0, 10: 2521.0, 16: 2048.0, 29: 1456.0, 30: 1310.0,
-        35: 1192.0, 36: 993.0, 37: 799.0, 38: 400.0, 39: 200.0, 40: 99.0, 100: 99.0,
+        0: 4096.0,
+        1: 3855.0,
+        10: 2521.0,
+        16: 2048.0,
+        29: 1456.0,
+        30: 1310.0,
+        35: 1192.0,
+        36: 993.0,
+        37: 799.0,
+        38: 400.0,
+        39: 200.0,
+        40: 99.0,
+        100: 99.0,
       };
-      table.forEach((chain, expected) =>
-          close(oneIn(Game.shiningPearl, HuntMethod.pokeRadar, chain: chain), expected, 1.5, 'chain $chain'));
+      table.forEach(
+        (chain, expected) =>
+            close(oneIn(Game.shiningPearl, HuntMethod.pokeRadar, chain: chain), expected, 1.5, 'chain $chain'),
+      );
     });
 
     test('chain fishing', () {
@@ -85,12 +97,18 @@ void main() {
       close(oneIn(Game.letsGoEevee, HuntMethod.catchCombo, chain: 21), 512, 1);
       close(oneIn(Game.letsGoEevee, HuntMethod.catchCombo, chain: 31), 341.5, 1);
       close(
-          oneIn(Game.letsGoEevee, HuntMethod.catchCombo, chain: 31, configure: (s) {
+        oneIn(
+          Game.letsGoEevee,
+          HuntMethod.catchCombo,
+          chain: 31,
+          configure: (s) {
             s.shinyCharm = true;
             s.lure = true;
-          }),
-          273.6,
-          1);
+          },
+        ),
+        273.6,
+        1,
+      );
     });
 
     test('Sword/Shield', () {
@@ -102,31 +120,53 @@ void main() {
     });
 
     test('Legends: Arceus', () {
-      close(oneIn(Game.legendsArceus, HuntMethod.randomEncounter,
-          configure: (s) => s.researchLevel = ResearchLevel.level10), 2048.3, 1);
       close(
-          oneIn(Game.legendsArceus, HuntMethod.randomEncounter, configure: (s) {
+        oneIn(
+          Game.legendsArceus,
+          HuntMethod.randomEncounter,
+          configure: (s) => s.researchLevel = ResearchLevel.level10,
+        ),
+        2048.3,
+        1,
+      );
+      close(
+        oneIn(
+          Game.legendsArceus,
+          HuntMethod.randomEncounter,
+          configure: (s) {
             s.researchLevel = ResearchLevel.perfect;
             s.shinyCharm = true;
-          }),
-          585.6,
-          1);
+          },
+        ),
+        585.6,
+        1,
+      );
       close(oneIn(Game.legendsArceus, HuntMethod.massOutbreak), 158.0, 1);
       close(
-          oneIn(Game.legendsArceus, HuntMethod.massOutbreak, configure: (s) {
+        oneIn(
+          Game.legendsArceus,
+          HuntMethod.massOutbreak,
+          configure: (s) {
             s.researchLevel = ResearchLevel.perfect;
             s.shinyCharm = true;
-          }),
-          128.5,
-          1);
+          },
+        ),
+        128.5,
+        1,
+      );
       close(oneIn(Game.legendsArceus, HuntMethod.massiveMassOutbreak), 315.5, 1);
       close(
-          oneIn(Game.legendsArceus, HuntMethod.massiveMassOutbreak, configure: (s) {
+        oneIn(
+          Game.legendsArceus,
+          HuntMethod.massiveMassOutbreak,
+          configure: (s) {
             s.researchLevel = ResearchLevel.perfect;
             s.shinyCharm = true;
-          }),
-          216.1,
-          1);
+          },
+        ),
+        216.1,
+        1,
+      );
     });
 
     test('Scarlet/Violet', () {
@@ -136,24 +176,35 @@ void main() {
       close(oneIn(Game.violet, HuntMethod.randomEncounter, configure: (s) => s.sparklingPower = 3), 1024.4, 1);
       // Best wild odds: outbreak 60+, Sparkling Power 3, Shiny Charm = 1/512.
       close(
-          oneIn(Game.violet, HuntMethod.massOutbreak, chain: 60, configure: (s) {
+        oneIn(
+          Game.violet,
+          HuntMethod.massOutbreak,
+          chain: 60,
+          configure: (s) {
             s.sparklingPower = 3;
             s.shinyCharm = true;
-          }),
-          512.4,
-          1);
+          },
+        ),
+        512.4,
+        1,
+      );
     });
 
     test('Legends: Z-A', () {
       close(oneIn(Game.legendsZA, HuntMethod.randomEncounter, configure: (s) => s.shinyCharm = true), 1024.4, 1);
       close(oneIn(Game.legendsZA, HuntMethod.hyperspace, configure: (s) => s.sparklingPower = 2), 1365.7, 1);
       close(
-          oneIn(Game.legendsZA, HuntMethod.hyperspace, configure: (s) {
+        oneIn(
+          Game.legendsZA,
+          HuntMethod.hyperspace,
+          configure: (s) {
             s.sparklingPower = 3;
             s.shinyCharm = true;
-          }),
-          585.6,
-          1);
+          },
+        ),
+        585.6,
+        1,
+      );
     });
 
     test('approximate methods', () {
@@ -278,10 +329,7 @@ void main() {
 
     test('taps, target odds, found targets', () {
       final hunt = Hunt(pokemonID: 1, game: Game.scarlet, method: HuntMethod.randomEncounter)
-        ..slots = [
-          AreaSlot(pokemonID: 1, isTarget: true, rate: 25),
-          AreaSlot(pokemonID: 2, rate: 75),
-        ];
+        ..slots = [AreaSlot(pokemonID: 1, isTarget: true, rate: 25), AreaSlot(pokemonID: 2, rate: 75)];
       hunt.tap(1);
       hunt.tap(2, 3);
       hunt.tap(1, -5);

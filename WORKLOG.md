@@ -8,7 +8,7 @@ or `## 2026-12-21 · PC · Codex (GPT-5)`. **Every AI writes its own name** (and
 so the user can tell who did what. Entries before 2026-12-20 evening were all Claude.
 
 ## Open for PC
-- [ ] Port 0.4.1 live timers and shared preferences from the iOS reference. Attach the Windows
+- [x] Port 0.4.1 live timers and shared preferences from the iOS reference. Attach the Windows
   zip and Android APK to the same draft as the IPA. Publish together after offline checks.
 - [x] Port 0.4.0 sync to Flutter and package the Windows zip and Android APK for v0.4.0.
 - [x] Include the 0.3.3 update notice, What's New and Check for Updates switch.
@@ -23,13 +23,23 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
-- [ ] Coordinate public 0.4.1 release with Windows and Android.
+- [x] Coordinate public 0.4.1 release with Windows and Android (published from the PC).
 - [x] Odds tables, method and game lists moved from Swift into `shared/data/odds.json`.
 - [x] 0.3.3: update notice + What's New.
 - [x] 0.4.0: protocol, SwiftData sync metadata and merge logic, encrypted frame helpers.
 - [x] 0.4.0: device identity, signed membership, discovery, live sessions, Settings and conflict UI.
 - [ ] Physical device linking and LAN sync checks by the user.
 - [ ] 0.5.0: Pokédex (layout in `AGENTS.md`).
+
+## 2026-12-20 · PC · Claude (Opus 5.5)
+- Flutter ported to 0.4.1: sync protocol 2 (TXT v=2, hello/pair-hello protocol 2), per-field
+  stamps and decreases, field-level joins, live timers (base `elapsedSeconds` + `timerStartedAtMS`,
+  start kept at ms precision, also in this app's own data file), filter and preference items
+  (`preferenceID` matches sync-v2.json), protocol 1 metadata upgrade, inventory join on replies,
+  one-time Sync Update Required pop-up, Time field in Edit Hunt, conflict view for the new kinds.
+- `flutter/test/live_sync_test.dart` ports LiveSyncTests.swift against `shared/formats/sync-v2.json`;
+  all 112 Flutter tests pass. No device linking or LAN checks (user's).
+- v0.4.1 published with IPA, Windows zip and Android APK.
 
 ## 2026-12-20 · Mac · Codex (GPT-6)
 - iOS 0.4.1 reference and unsigned IPA ready for coordinated rollout. Keep v0.4.1 a draft

@@ -66,22 +66,15 @@ enum Game {
   bool get hasShinyCharm => charmRolls > 0;
 
   /// Pokémon roam the overworld, so random encounters are called "Overworld".
-  bool get isOpenWorld =>
-      const [legendsArceus, scarlet, violet, legendsZA].contains(this);
+  bool get isOpenWorld => const [legendsArceus, scarlet, violet, legendsZA].contains(this);
 
   /// The hunting methods that exist in this game, in the iOS order.
-  List<HuntMethod> get methods => [
-    for (final e in table['methods']) HuntMethod.values.byName(e['method']),
-  ];
+  List<HuntMethod> get methods => [for (final e in table['methods']) HuntMethod.values.byName(e['method'])];
 
   /// Games grouped by generation, newest first, for pickers.
   static List<(int, List<Game>)> get byGeneration {
-    final gens = values.map((g) => g.generation).toSet().toList()
-      ..sort((a, b) => b - a);
-    return [
-      for (final gen in gens)
-        (gen, values.where((g) => g.generation == gen).toList()),
-    ];
+    final gens = values.map((g) => g.generation).toSet().toList()..sort((a, b) => b - a);
+    return [for (final gen in gens) (gen, values.where((g) => g.generation == gen).toList())];
   }
 }
 
@@ -124,8 +117,7 @@ enum HuntMethod {
     return null;
   }
 
-  String nameIn(Game game) =>
-      this == randomEncounter && game.isOpenWorld ? 'Overworld' : displayName;
+  String nameIn(Game game) => this == randomEncounter && game.isOpenWorld ? 'Overworld' : displayName;
 
   /// The count that raises the odds, if the method has one ("Chain", "Combo", "Battled", "Cleared").
   String? chainLabelIn(Game game) {
@@ -177,8 +169,5 @@ class Location {
   int get hashCode => raw.hashCode;
 
   /// Every place a Pokémon can be: games, then HOME.
-  static List<Location> get all => [
-    for (final g in Game.values) Location.game(g),
-    const Location.home(),
-  ];
+  static List<Location> get all => [for (final g in Game.values) Location.game(g), const Location.home()];
 }

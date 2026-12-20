@@ -76,9 +76,17 @@ void main() {
 
   test('old records get the iOS defaults', () {
     final r = CaughtRecord.fromJson({
-      'id': 'x', 'pokemonID': 4, 'game': 'gold', 'encounters': 0, 'totalHuntEncounters': 0,
-      'oddsLabel': '', 'date': '2025-01-01T00:00:00Z', 'elapsedSeconds': 0, 'isPhase': false,
-      'nickname': '', 'notes': '',
+      'id': 'x',
+      'pokemonID': 4,
+      'game': 'gold',
+      'encounters': 0,
+      'totalHuntEncounters': 0,
+      'oddsLabel': '',
+      'date': '2025-01-01T00:00:00Z',
+      'elapsedSeconds': 0,
+      'isPhase': false,
+      'nickname': '',
+      'notes': '',
     });
     expect(r.isShiny, isTrue); // 0.0.1 backups were all shiny
     expect(r.foundByChance, isTrue); // shiny, no hunt, no method

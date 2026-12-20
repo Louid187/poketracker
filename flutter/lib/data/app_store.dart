@@ -20,18 +20,13 @@ class AppStore extends ChangeNotifier {
   /// Loads from [folder], creating nothing until the first save.
   static Future<AppStore> open(Directory folder) async {
     final dataFile = File('${folder.path}${Platform.pathSeparator}data.json');
-    final settingsFile = File(
-      '${folder.path}${Platform.pathSeparator}settings.json',
-    );
-    final raw = await dataFile.exists()
-        ? jsonDecode(await dataFile.readAsString())
-        : null;
+    final settingsFile = File('${folder.path}${Platform.pathSeparator}settings.json');
+    final raw = await dataFile.exists() ? jsonDecode(await dataFile.readAsString()) : null;
     final data = raw == null ? null : Backup.fromJson(raw);
     final settings = await settingsFile.exists()
         ? jsonDecode(await settingsFile.readAsString()) as Map<String, dynamic>
         : null;
-    return AppStore(folder, data: data, settings: settings)
-      ..sync = raw?['sync'] ?? <String, dynamic>{};
+    return AppStore(folder, data: data, settings: settings)..sync = raw?['sync'] ?? <String, dynamic>{};
   }
 
   final Directory folder;
@@ -52,30 +47,20 @@ class AppStore extends ChangeNotifier {
 
   List<CaughtRecord> get records => data.shinies;
 
-  File _file(String name) =>
-      File('${folder.path}${Platform.pathSeparator}$name');
+  File _file(String name) => File('${folder.path}${Platform.pathSeparator}$name');
 
   /// Writes data.json (atomically) and notifies listeners.
   Future<void> save() async {
     notifyListeners();
     await folder.create(recursive: true);
     data.exportedAt = DateTime.now();
-    await write(
-      'data.json',
-      jsonEncode({
-        ...data.toJson(store: true),
-        if (sync.isNotEmpty) 'sync': sync,
-      }),
-    );
+    await write('data.json', jsonEncode({...data.toJson(store: true), if (sync.isNotEmpty) 'sync': sync}));
   }
 
   Future<void> _saveSettings() async {
     notifyListeners();
     await folder.create(recursive: true);
-    await write(
-      'settings.json',
-      const JsonEncoder.withIndent('  ').convert(_settings),
-    );
+    await write('settings.json', const JsonEncoder.withIndent('  ').convert(_settings));
   }
 
   static Future<void> _writeAtomic(File file, String text) async {
@@ -104,19 +89,14 @@ class AppStore extends ChangeNotifier {
   }
 
   /// A backup of everything now.
-  String exportBackup() => Backup(
-    hunts: data.hunts,
-    shinies: data.shinies,
-    plans: data.plans,
-  ).encode();
+  String exportBackup() => Backup(hunts: data.hunts, shinies: data.shinies, plans: data.plans).encode();
 
   List<Hunt> get hunts => data.hunts;
   List<RoutePlan> get plans => data.plans;
 
   // MARK: Settings (iOS AppStorage keys)
 
-  T _get<T>(String key, T fallback) =>
-      _settings[key] is T ? _settings[key] as T : fallback;
+  T _get<T>(String key, T fallback) => _settings[key] is T ? _settings[key] as T : fallback;
 
   Future<void> _set(String key, Object? value) async {
     if (value == null) {
@@ -127,14 +107,14 @@ class AppStore extends ChangeNotifier {
     await _saveSettings();
   }
 
-  Game get lastGame =>
-      Game.fromRaw(_get<String>('lastGame', '')) ?? Game.scarlet;
+  Game get lastGame => Game.fromRaw(_get<String>('lastGame', '')) ?? Game.scarlet;
   set lastGame(Game g) => _set('lastGame', g.raw);
 
+  /// The stored raw value, if one was ever saved (sync shares it only then).
+  String? get lastGameRaw => _settings['lastGame'] as String?;
+
   CollectionMode get collectionMode =>
-      _get<String>('collectionMode', 'shiny') == 'normal'
-      ? CollectionMode.normal
-      : CollectionMode.shiny;
+      _get<String>('collectionMode', 'shiny') == 'normal' ? CollectionMode.normal : CollectionMode.shiny;
   set collectionMode(CollectionMode m) => _set('collectionMode', m.name);
 
   /// "grid" or "list".
@@ -146,8 +126,7 @@ class AppStore extends ChangeNotifier {
     for (final g in _get<String>('charmGames', '').split(','))
       if (g.isNotEmpty) g,
   };
-  set charmGames(Set<String> games) =>
-      _set('charmGames', (games.toList()..sort()).join(','));
+  set charmGames(Set<String> games) => _set('charmGames', (games.toList()..sort()).join(','));
 
   /// Games whose chance finds count in Stats → By Method (stored as the excluded ones).
   Set<String> get randomShinyExcludedGames => {
@@ -162,18 +141,13 @@ class AppStore extends ChangeNotifier {
 
   CollectionFilter filter(CollectionMode mode) {
     final raw = _settings['filter.${mode.name}'];
-    return raw is Map<String, dynamic>
-        ? CollectionFilter.fromJson(raw)
-        : CollectionFilter();
+    return raw is Map<String, dynamic> ? CollectionFilter.fromJson(raw) : CollectionFilter();
   }
 
-  void setFilter(CollectionMode mode, CollectionFilter f) =>
-      _set('filter.${mode.name}', f.isEmpty ? null : f.toJson());
+  void setFilter(CollectionMode mode, CollectionFilter f) => _set('filter.${mode.name}', f.isEmpty ? null : f.toJson());
 
   List<SavedFilter> get savedFilters => [
-    for (final s in _settings['savedFilters'] as List? ?? const [])
-      SavedFilter.fromJson(s as Map<String, dynamic>),
+    for (final s in _settings['savedFilters'] as List? ?? const []) SavedFilter.fromJson(s as Map<String, dynamic>),
   ];
-  set savedFilters(List<SavedFilter> list) =>
-      _set('savedFilters', [for (final s in list) s.toJson()]);
+  set savedFilters(List<SavedFilter> list) => _set('savedFilters', [for (final s in list) s.toJson()]);
 }

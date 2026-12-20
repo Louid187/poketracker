@@ -13,9 +13,11 @@ import 'app_store.dart';
 import 'channel.dart';
 import 'ledger.dart';
 
-const appVersion = '0.4.0';
+const appVersion = '0.4.1';
 const serviceType = '_poketracker._tcp';
-const versions = {'protocol': 1, 'dataVersion': 2};
+const versions = {'protocol': 2, 'dataVersion': 2};
+bool compatible(Map m) => m['protocol'] == 2 && m['dataVersion'] == 2;
+String updateMessage(String name) => 'Update PokeTracker on $name';
 
 class Sync extends ChangeNotifier {
   Sync(this.store);
@@ -24,34 +26,22 @@ class Sync extends ChangeNotifier {
   final storage = const FlutterSecureStorage();
   late String id, public;
   late SimpleKeyPair identity;
-  String get name => Platform.isAndroid
-      ? 'Android-${id.substring(0, 4)}'
-      : Platform.localHostname;
+  String get name => Platform.isAndroid ? 'Android-${id.substring(0, 4)}' : Platform.localHostname;
   Socket? linking;
   void cancel() {
     answer(false);
     linking?.destroy();
   }
 
-  Json get profile => {
-    'deviceId': id,
-    'name': name,
-    'platform': Platform.operatingSystem,
-    'identityKey': public,
-  };
+  Json get profile => {'deviceId': id, 'name': name, 'platform': Platform.operatingSystem, 'identityKey': public};
   Json get state => store.sync;
   String? get group => state['group'];
   String? get tag => group == null
       ? null
-      : hash(utf8.encode('poketracker group tag$group'))
-            .take(8)
-            .map((b) => b.toRadixString(16).padLeft(2, '0'))
-            .join();
+      : hash(utf8.encode('poketracker group tag$group')).take(8).map((b) => b.toRadixString(16).padLeft(2, '0')).join();
   List get members => state['members'] ??= [];
-  Iterable<Json> get active =>
-      members.cast<Json>().where((m) => m['removed'] == null);
-  Json? member(String who) =>
-      active.where((m) => m['deviceId'] == who).firstOrNull;
+  Iterable<Json> get active => members.cast<Json>().where((m) => m['removed'] == null);
+  Json? member(String who) => active.where((m) => m['deviceId'] == who).firstOrNull;
   bool get find => state['find'] == true;
   bool ready = false;
   String? error;
@@ -61,14 +51,21 @@ class Sync extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Shown once per device as a pop-up (Sync Update Required); stays as the error line.
+  String? updateNotice;
+  final _warned = <String>{};
+  void warnVersion(String name) {
+    final message = updateMessage(name);
+    error = message;
+    if (_warned.add(message)) updateNotice = message;
+    notifyListeners();
+  }
+
   Future<void> start() async {
     try {
       id = state['device'] ??= newUUID();
       await loadIdentity();
-      check(
-        group == null || member(id)?['identityKey'] == public,
-        'Device identity changed',
-      );
+      check(group == null || member(id)?['identityKey'] == public, 'Device identity changed');
       if (group != null) ledger.refresh();
       ready = true;
       await restart();
@@ -84,18 +81,14 @@ class Sync extends ChangeNotifier {
     if (seed == null) {
       check(group == null);
       identity = await signing.newKeyPair();
-      await storage.write(
-        key: key,
-        value: base64Encode(await identity.extractPrivateKeyBytes()),
-      );
+      await storage.write(key: key, value: base64Encode(await identity.extractPrivateKeyBytes()));
     } else {
       identity = await signing.newKeyPairFromSeed(base64Decode(seed));
     }
     public = base64Encode((await identity.extractPublicKey()).bytes);
   }
 
-  Future<String> sign(List<int> data) async =>
-      base64Encode((await signing.sign(data, keyPair: identity)).bytes);
+  Future<String> sign(List<int> data) async => base64Encode((await signing.sign(data, keyPair: identity)).bytes);
   List<int> message(String action, String gid, Json m) => [
     ...utf8.encode('poketracker $action$gid${m['deviceId']}'),
     ...base64Decode(m['identityKey']),
@@ -113,41 +106,25 @@ class Sync extends ChangeNotifier {
       again = false;
       for (final Json m in list) {
         final who = m['deviceId'];
-        final old = members
-            .cast<Json>()
-            .where((e) => e['deviceId'] == who)
-            .firstOrNull;
+        final old = members.cast<Json>().where((e) => e['deviceId'] == who).firstOrNull;
         final Json? r = m['removed'];
         if (r != null) {
           final signer = member(r['by']);
-          if (old == null ||
-              old['removed'] != null ||
-              signer == null ||
-              old['identityKey'] != r['identityKey']) {
+          if (old == null || old['removed'] != null || signer == null || old['identityKey'] != r['identityKey']) {
             continue;
           }
-          if (!await verify(
-            signer['identityKey'],
-            r['sig'],
-            message('remove', gid, old),
-          )) {
+          if (!await verify(signer['identityKey'], r['sig'], message('remove', gid, old))) {
             continue;
           }
           old['removed'] = r;
         } else {
-          if (old != null &&
-              (old['removed'] == null ||
-                  old['addedAt'].compareTo(m['addedAt']) >= 0)) {
+          if (old != null && (old['removed'] == null || old['addedAt'].compareTo(m['addedAt']) >= 0)) {
             continue;
           }
           final signer = member(m['addedBy']);
           if (signer == null ||
               members.any((e) => e['identityKey'] == m['identityKey']) ||
-              !await verify(
-                signer['identityKey'],
-                m['cert'],
-                message('member', gid, m),
-              )) {
+              !await verify(signer['identityKey'], m['cert'], message('member', gid, m))) {
             continue;
           }
           members.remove(old);
@@ -206,14 +183,10 @@ class Sync extends ChangeNotifier {
           type: serviceType,
           port: listener!.port,
           attributes: {
-            'v': '1',
+            'v': '2',
             'd': '2',
             if (group != null) 'g': tag!,
-            if (find) ...{
-              'pair': '1',
-              'name': name,
-              'platform': Platform.operatingSystem,
-            },
+            if (find) ...{'pair': '1', 'name': name, 'platform': Platform.operatingSystem},
           },
         ),
       );
@@ -231,13 +204,12 @@ class Sync extends ChangeNotifier {
         }
         nearby.remove(s.name);
         addresses.remove(s.name);
-        if (e is BonsoirDiscoveryServiceResolvedEvent ||
-            e is BonsoirDiscoveryServiceUpdatedEvent) {
+        if (e is BonsoirDiscoveryServiceResolvedEvent || e is BonsoirDiscoveryServiceUpdatedEvent) {
           final host = address(s);
-          if (host != null && s.name != instance) {
-            if (find &&
-                s.attributes['pair'] == '1' &&
-                (tag == null || s.attributes['g'] != tag)) {
+          if (host != null && s.name != instance && (s.attributes['v'] != '2' || s.attributes['d'] != '2')) {
+            warnVersion(s.attributes['name'] ?? 'the other device');
+          } else if (host != null && s.name != instance) {
+            if (find && s.attributes['pair'] == '1' && (tag == null || s.attributes['g'] != tag)) {
               nearby[s.name] = s;
             }
             if (group != null && s.attributes['g'] == tag) {
@@ -255,20 +227,11 @@ class Sync extends ChangeNotifier {
   }
 
   String? address(BonsoirService s) =>
-      s.hostAddresses.where((a) => !a.contains(':')).firstOrNull ??
-      s.hostAddresses.firstOrNull;
-  Future<void> connect(
-    String host, [
-    int port = 47652,
-    bool link = true,
-  ]) async {
+      s.hostAddresses.where((a) => !a.contains(':')).firstOrNull ?? s.hostAddresses.firstOrNull;
+  Future<void> connect(String host, [int port = 47652, bool link = true]) async {
     if (!pending.add('$host:$port')) return;
     try {
-      final socket = await Socket.connect(
-        host,
-        port,
-        timeout: const Duration(seconds: 6),
-      );
+      final socket = await Socket.connect(host, port, timeout: const Duration(seconds: 6));
       await run(socket, true, link);
     } catch (e) {
       if (link) problem(e);
@@ -298,9 +261,11 @@ class Sync extends ChangeNotifier {
         await session(c, first);
       }
     } catch (e) {
-      if (owned ||
-          online.containsValue(c) ||
-          e.toString().contains('Update PokeTracker')) {
+      if (e is FormatException && e.message == 'version') {
+        warnVersion(peerName ?? 'the other device');
+      } else if (e is StateError && e.message.startsWith('Update PokeTracker')) {
+        // warnVersion already showed it.
+      } else if (owned || online.containsValue(c)) {
         problem(e);
       }
     } finally {
@@ -331,82 +296,46 @@ class Sync extends ChangeNotifier {
     late String remote;
     if (a) {
       commit = hash(pk);
-      await c.send({
-        'type': 'pair-hello',
-        ...versions,
-        ...info,
-        'commit': base64Encode(commit),
-      });
+      await c.send({'type': 'pair-hello', ...versions, ...info, 'commit': base64Encode(commit)});
       other = await c.read('pair-key');
       remote = other['publicKey'];
       await c.send({'type': 'pair-reveal', 'publicKey': base64Encode(pk)});
     } else {
       other = first!;
-      if (group != null ||
-          other['protocol'] != 1 ||
-          other['dataVersion'] != 2) {
-        await c.send({
-          'type': 'pair-error',
-          'reason': group != null ? 'already-linked' : 'version',
-        });
+      if (group != null || !compatible(other)) {
+        await c.send({'type': 'pair-error', 'reason': group != null ? 'already-linked' : 'version'});
         return;
       }
       commit = base64Decode(other['commit']);
-      await c.send({
-        'type': 'pair-key',
-        ...info,
-        'publicKey': base64Encode(pk),
-      });
+      await c.send({'type': 'pair-key', ...info, 'publicKey': base64Encode(pk)});
       remote = (await c.read('pair-reveal'))['publicKey'];
       check(listEquals(commit, hash(base64Decode(remote))));
     }
     final who = other['deviceId'] as String;
-    check(
-      who != id &&
-          member(who) == null &&
-          base64Decode(other['identityKey']).length == 32,
-    );
+    check(who != id && member(who) == null && base64Decode(other['identityKey']).length == 32);
     peerName = other['name'];
     code = await c.secure(
       remote,
       commit,
-      identities: c.order(
-        base64Decode(public),
-        base64Decode(other['identityKey']),
-      ),
+      identities: c.order(base64Decode(public), base64Decode(other['identityKey'])),
     );
     prompt = a ? null : Completer<bool>();
     notifyListeners();
-    final accepted =
-        a ||
-        await prompt!.future.timeout(
-          const Duration(seconds: 85),
-          onTimeout: () => false,
-        );
+    final accepted = a || await prompt!.future.timeout(const Duration(seconds: 85), onTimeout: () => false);
     await c.send({'type': 'pair-confirm', 'accept': accepted});
-    check(
-      accepted && (await c.read('pair-confirm', 90))['accept'] == true,
-      'Link cancelled',
-    );
+    check(accepted && (await c.read('pair-confirm', 90))['accept'] == true, 'Link cancelled');
     if (a) {
-      check(
-        !members.any((m) => m['identityKey'] == other['identityKey']),
-        'Device already known',
-      );
+      check(!members.any((m) => m['identityKey'] == other['identityKey']), 'Device already known');
       final gid = group ?? newUUID();
       final list = [
-        if (group == null)
-          await certify(gid, profile)
-        else
-          ...members.where((m) => m['deviceId'] != who),
+        if (group == null) await certify(gid, profile) else ...members.where((m) => m['deviceId'] != who),
         await certify(gid, other),
       ];
       await c.send({'type': 'group', 'groupId': gid, 'members': list});
       await c.read('pair-done');
       state['group'] = gid;
       state['members'] = list;
-      (state['hosts'] ??= <String, dynamic>{})[who] =
-          c.socket.remoteAddress.address;
+      (state['hosts'] ??= <String, dynamic>{})[who] = c.socket.remoteAddress.address;
     } else {
       final msg = await c.read('group');
       final String gid = msg['groupId'];
@@ -422,11 +351,7 @@ class Sync extends ChangeNotifier {
             mine['addedBy'] == who &&
             inviter['removed'] == null &&
             inviter['identityKey'] == other['identityKey'] &&
-            await verify(
-              other['identityKey'],
-              mine['cert'],
-              message('member', gid, mine),
-            ),
+            await verify(other['identityKey'], mine['cert'], message('member', gid, mine)),
       );
       state['group'] = gid;
       state['members'] = list;
@@ -501,37 +426,26 @@ class Sync extends ChangeNotifier {
     final m = first ?? await c.read('hello');
     final String who = m['deviceId'];
     check(m['type'] == 'hello' && who != id && m['groupTag'] == tag);
-    check(
-      m['protocol'] == 1 && m['dataVersion'] == 2,
-      "Update PokeTracker on ${member(who)?['name'] ?? 'the other device'}",
-    );
-    final transcript = [
-      ...utf8.encode('poketracker session'),
-      ...hash(c.order(local, c.raw)),
-    ];
+    if (!compatible(m)) {
+      final name = member(who)?['name'] ?? 'the other device';
+      warnVersion(name);
+      throw StateError(updateMessage(name));
+    }
+    final transcript = [...utf8.encode('poketracker session'), ...hash(c.order(local, c.raw))];
     await c.secure(m['ephemeralKey'], c.order(nonce, base64Decode(m['nonce'])));
-    await c.send({
-      'type': 'auth',
-      'deviceId': id,
-      'sig': await sign(transcript),
-      'member': member(id),
-    });
+    await c.send({'type': 'auth', 'deviceId': id, 'sig': await sign(transcript), 'member': member(id)});
     final auth = await c.read('auth');
     check(auth['deviceId'] == who);
     final Json? intro = auth['member'];
     final key = member(who)?['identityKey'] ?? intro?['identityKey'];
     check(key != null && await verify(key, auth['sig'], transcript));
-    if (member(who) == null &&
-        intro?['deviceId'] == who &&
-        intro?['removed'] == null) {
+    if (member(who) == null && intro?['deviceId'] == who && intro?['removed'] == null) {
       await merge([intro]);
     }
     check(member(who)?['identityKey'] == key);
     final old = online[who];
     if (old != null) {
-      check(
-        c.outgoing == (id.compareTo(who) < 0) && old.outgoing != c.outgoing,
-      );
+      check(c.outgoing == (id.compareTo(who) < 0) && old.outgoing != c.outgoing);
       old.socket.destroy();
     }
     online[who] = c;
@@ -561,7 +475,8 @@ class Sync extends ChangeNotifier {
         ledger.refresh();
         for (final Json item in [...frame['items'], ...frame['tombstones']]) {
           ledger.receive(item);
-          inventory[keyOf(item)] = item['version'];
+          // A concurrent reply must not erase the revision already sent on this connection.
+          inventory[keyOf(item)] = join(inventory[keyOf(item)] ?? {}, item['version']);
         }
         await store.save();
         notifyListeners();
@@ -570,11 +485,7 @@ class Sync extends ChangeNotifier {
   }
 
   // Keep the 16 MiB protocol limit even for unusually large route plans.
-  Future<void> publish(
-    Channel c,
-    List<MapEntry<String, Json>> batch,
-    Json inventory,
-  ) async {
+  Future<void> publish(Channel c, List<MapEntry<String, Json>> batch, Json inventory) async {
     final frame = <String, dynamic>{
       'type': 'items',
       'items': [
@@ -586,8 +497,7 @@ class Sync extends ChangeNotifier {
           if (x.value['payload'] == null) x.value,
       ],
     };
-    if (batch.length > 1 &&
-        utf8.encode(jsonEncode(frame)).length > limit - 16) {
+    if (batch.length > 1 && utf8.encode(jsonEncode(frame)).length > limit - 16) {
       final half = batch.length ~/ 2;
       await publish(c, batch.sublist(0, half), inventory);
       await publish(c, batch.sublist(half), inventory);
@@ -595,7 +505,7 @@ class Sync extends ChangeNotifier {
     }
     await c.send(frame);
     for (final x in batch) {
-      inventory[x.key] = x.value['version'];
+      inventory[x.key] = join(inventory[x.key] ?? {}, x.value['version']);
     }
   }
 

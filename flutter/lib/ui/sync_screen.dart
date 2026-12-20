@@ -12,8 +12,7 @@ import '../data/sync.dart';
 
 Sync? syncService;
 bool newer(String version, String current) {
-  final a = version.split('.').map(int.tryParse).toList(),
-      b = current.split('.').map(int.parse).toList();
+  final a = version.split('.').map(int.tryParse).toList(), b = current.split('.').map(int.parse).toList();
   if (a.length != 3 || a.contains(null)) return false;
   for (int i = 0; i < 3; i++) {
     if (a[i] != b[i]) return a[i]! > b[i];
@@ -23,17 +22,12 @@ bool newer(String version, String current) {
 
 Uri? release(Map data, bool windows) {
   final tag = data['tag_name'] as String;
-  if (!RegExp(r'^v\d+\.\d+\.\d+$').hasMatch(tag) ||
-      data['prerelease'] == true ||
-      data['draft'] == true) {
+  if (!RegExp(r'^v\d+\.\d+\.\d+$').hasMatch(tag) || data['prerelease'] == true || data['draft'] == true) {
     return null;
   }
   final v = tag.substring(1);
-  final file = windows
-      ? 'PokeTracker-Windows-$v.zip'
-      : 'PokeTracker-Android-$v.apk';
-  if (!newer(v, appVersion) ||
-      !(data['assets'] as List).any((a) => a['name'] == file)) {
+  final file = windows ? 'PokeTracker-Windows-$v.zip' : 'PokeTracker-Android-$v.apk';
+  if (!newer(v, appVersion) || !(data['assets'] as List).any((a) => a['name'] == file)) {
     return null;
   }
   return Uri.parse('https://github.com/Louid187/poketracker/releases/tag/$tag');
@@ -60,12 +54,7 @@ Future<void> notices(BuildContext context, AppStore store) async {
         title: const Text("What's New in $appVersion"),
         scrollable: true,
         content: Text(section),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Done'),
-          ),
-        ],
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Done'))],
       ),
     );
     await store.markSeen(appVersion);
@@ -73,11 +62,7 @@ Future<void> notices(BuildContext context, AppStore store) async {
   if (!store.checks) return;
   try {
     final res = await http
-        .get(
-          Uri.parse(
-            'https://api.github.com/repos/Louid187/poketracker/releases/latest',
-          ),
-        )
+        .get(Uri.parse('https://api.github.com/repos/Louid187/poketracker/releases/latest'))
         .timeout(const Duration(seconds: 8));
     if (res.statusCode != 200) return;
     final url = release(jsonDecode(res.body), Platform.isWindows);
@@ -88,10 +73,7 @@ Future<void> notices(BuildContext context, AppStore store) async {
         title: const Text('Update Available'),
         content: Text('PokeTracker ${url.pathSegments.last}'),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Later'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Later')),
           FilledButton(
             onPressed: () {
               Navigator.pop(ctx);
@@ -110,18 +92,17 @@ Future<void> notices(BuildContext context, AppStore store) async {
 String describe(Map? p) {
   if (p == null) return 'Deleted';
   final lines = <String>[];
+  final ms = p['timerStartedAtMS'];
+  if (ms is num) {
+    lines.add('Running Since: ${DateTime.fromMillisecondsSinceEpoch(ms.toInt()).toLocal()}'.split('.').first);
+    p = {...p}..remove('timerStartedAtMS');
+  }
   void describeField(String label, dynamic value) {
     if (value is Map) {
       for (final k in value.keys) {
         if (k == 'id') continue;
-        final field = k.toString().replaceAllMapped(
-          RegExp(r'([a-z])([A-Z])'),
-          (m) => '${m[1]} ${m[2]}',
-        );
-        describeField(
-          '${label.isEmpty ? '' : '$label / '}${field[0].toUpperCase()}${field.substring(1)}',
-          value[k],
-        );
+        final field = k.toString().replaceAllMapped(RegExp(r'([a-z])([A-Z])'), (m) => '${m[1]} ${m[2]}');
+        describeField('${label.isEmpty ? '' : '$label / '}${field[0].toUpperCase()}${field.substring(1)}', value[k]);
       }
     } else if (value is List) {
       for (int i = 0; i < value.length; i++) {
@@ -141,11 +122,11 @@ class SyncScreen extends StatelessWidget {
   const SyncScreen({super.key, required this.sync});
   final Sync sync;
   String conflictTitle(String k) {
-    final p =
-        sync.ledger.current[k]?['payload'] ??
-        sync.ledger.conflicts[k]['payload'];
+    final p = sync.ledger.current[k]?['payload'] ?? sync.ledger.conflicts[k]['payload'];
     if (p == null) return 'Deleted';
     if (k.startsWith('plan:')) return p['file']['title'] ?? 'Route Plan';
+    if (k.startsWith('filter:')) return 'Saved Filter - ${p['name']}';
+    if (k.startsWith('preference:')) return 'Setting - ${p['key']}';
     final label = k.startsWith('hunt:') ? 'Hunt' : 'Catch';
     return '$label - ${Pokedex.shared.name(p['pokemonID'])}';
   }
@@ -162,14 +143,8 @@ class SyncScreen extends StatelessWidget {
           onChanged: (v) => host = v.trim(),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, host),
-            child: const Text('Connect'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, host), child: const Text('Connect')),
         ],
       ),
     );
@@ -182,14 +157,8 @@ class SyncScreen extends StatelessWidget {
       builder: (ctx) => AlertDialog(
         title: Text('$title?'),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Confirm'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Confirm')),
         ],
       ),
     );
@@ -220,47 +189,29 @@ class SyncScreen extends StatelessWidget {
                     : null,
               ),
             if (s.ready) ...[
-              SwitchListTile(
-                title: const Text('Find Devices'),
-                value: s.find,
-                onChanged: s.pairing ? null : s.setFind,
-              ),
+              SwitchListTile(title: const Text('Find Devices'), value: s.find, onChanged: s.pairing ? null : s.setFind),
               if (s.pairing && s.code == null) const LinearProgressIndicator(),
               if (s.code != null)
                 Card(
                   child: Column(
                     children: [
                       Text(s.peerName ?? ''),
-                      SelectableText(
-                        s.code!,
-                        style: Theme.of(context).textTheme.displaySmall,
-                      ),
+                      SelectableText(s.code!, style: Theme.of(context).textTheme.displaySmall),
                       if (s.prompt != null)
                         OverflowBar(
                           children: [
-                            TextButton(
-                              onPressed: () => s.answer(false),
-                              child: const Text('Cancel'),
-                            ),
-                            FilledButton(
-                              onPressed: () => s.answer(true),
-                              child: const Text('Link'),
-                            ),
+                            TextButton(onPressed: () => s.answer(false), child: const Text('Cancel')),
+                            FilledButton(onPressed: () => s.answer(true), child: const Text('Link')),
                           ],
                         )
                       else
-                        TextButton(
-                          onPressed: s.cancel,
-                          child: const Text('Cancel'),
-                        ),
+                        TextButton(onPressed: s.cancel, child: const Text('Cancel')),
                     ],
                   ),
                 ),
-              if (s.pairing && s.code == null)
-                TextButton(onPressed: s.cancel, child: const Text('Cancel')),
+              if (s.pairing && s.code == null) TextButton(onPressed: s.cancel, child: const Text('Cancel')),
               if (s.find && !s.pairing) ...[
-                if (s.nearby.isEmpty)
-                  const ListTile(title: Text('Searching...')),
+                if (s.nearby.isEmpty) const ListTile(title: Text('Searching...')),
                 for (final d in s.nearby.values)
                   ListTile(
                     leading: const Icon(Icons.devices),
@@ -281,25 +232,15 @@ class SyncScreen extends StatelessWidget {
                   if (m['deviceId'] != s.id)
                     ListTile(
                       title: Text(m['name']),
-                      subtitle: Text(
-                        s.online.containsKey(m['deviceId'])
-                            ? 'Connected'
-                            : 'Offline',
-                      ),
+                      subtitle: Text(s.online.containsKey(m['deviceId']) ? 'Connected' : 'Offline'),
                       trailing: IconButton(
                         icon: const Icon(Icons.link_off),
                         tooltip: 'Remove',
-                        onPressed: () => remove(
-                          context,
-                          m['deviceId'],
-                          "Remove ${m['name']}",
-                        ),
+                        onPressed: () => remove(context, m['deviceId'], "Remove ${m['name']}"),
                       ),
                     ),
                 const Divider(),
-                ListTile(
-                  title: Text('Conflicts (${s.ledger.conflicts.length})'),
-                ),
+                ListTile(title: Text('Conflicts (${s.ledger.conflicts.length})')),
                 for (final k in s.ledger.conflicts.keys)
                   ExpansionTile(
                     title: Text(conflictTitle(k)),
@@ -316,9 +257,7 @@ class SyncScreen extends StatelessWidget {
                                     Text(choice),
                                     Text(
                                       describe(
-                                        (choice == 'Other'
-                                            ? s.ledger.conflicts[k]
-                                            : s.ledger.current[k])?['payload'],
+                                        (choice == 'Other' ? s.ledger.conflicts[k] : s.ledger.current[k])?['payload'],
                                       ),
                                     ),
                                   ],
@@ -332,7 +271,7 @@ class SyncScreen extends StatelessWidget {
                           for (final choice in [
                             'This Device',
                             'Other',
-                            if (!k.startsWith('plan:') &&
+                            if ((k.startsWith('hunt:') || k.startsWith('record:')) &&
                                 s.ledger.current[k]?['payload'] != null &&
                                 s.ledger.conflicts[k]['payload'] != null)
                               'Both',
@@ -359,4 +298,51 @@ class SyncScreen extends StatelessWidget {
       },
     ),
   );
+}
+
+/// Shows "Sync Update Required" once per incompatible device while Settings is open.
+class SyncUpdateNotice extends StatefulWidget {
+  const SyncUpdateNotice({super.key, required this.sync, required this.child});
+  final Sync? sync;
+  final Widget child;
+
+  @override
+  State<SyncUpdateNotice> createState() => _SyncUpdateNoticeState();
+}
+
+class _SyncUpdateNoticeState extends State<SyncUpdateNotice> {
+  bool _showing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.sync?.addListener(_check);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+  }
+
+  @override
+  void dispose() {
+    widget.sync?.removeListener(_check);
+    super.dispose();
+  }
+
+  Future<void> _check() async {
+    final s = widget.sync;
+    final message = s?.updateNotice;
+    if (s == null || message == null || _showing || !mounted) return;
+    _showing = true;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Sync Update Required'),
+        content: Text(message),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
+      ),
+    );
+    s.updateNotice = null;
+    _showing = false;
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

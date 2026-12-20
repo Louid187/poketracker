@@ -30,71 +30,60 @@ class SettingsScreen extends StatelessWidget {
         title: const Text('Settings'),
         centerTitle: true,
         automaticallyImplyLeading: false,
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Done'),
-          ),
-        ],
+        actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Done'))],
       ),
-      body: ListView(
-        children: [
-          const SectionHeader('Sprites'),
-          SpriteSettingsSection(downloader: downloader),
-          const SectionHeader('Stats'),
-          ListTile(
-            leading: const Icon(Icons.auto_awesome),
-            title: const Text('Chance Games'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const ChanceGamesScreen(),
-              ),
-            ),
-          ),
-          if (Platform.isAndroid) ...[
-            const Divider(),
+      body: SyncUpdateNotice(
+        sync: syncService,
+        child: ListView(
+          children: [
+            const SectionHeader('Sprites'),
+            SpriteSettingsSection(downloader: downloader),
+            const SectionHeader('Stats'),
             ListTile(
-              leading: const Icon(Icons.app_shortcut_outlined),
-              title: const Text('App Icon'),
+              leading: const Icon(Icons.auto_awesome),
+              title: const Text('Chance Games'),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const AppIconScreen()),
-              ),
+              onTap: () =>
+                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ChanceGamesScreen())),
             ),
+            if (Platform.isAndroid) ...[
+              const Divider(),
+              ListTile(
+                leading: const Icon(Icons.app_shortcut_outlined),
+                title: const Text('App Icon'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AppIconScreen())),
+              ),
+            ],
+            if (syncService != null)
+              ListTile(
+                leading: const Icon(Icons.sync),
+                title: const Text('Sync'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () =>
+                    Navigator.push(context, MaterialPageRoute<void>(builder: (_) => SyncScreen(sync: syncService!))),
+              ),
+            const SectionHeader('Backup'),
+            ListTile(
+              leading: const Icon(Icons.upload_file),
+              title: const Text('Export Backup'),
+              onTap: () => _export(context),
+            ),
+            ListTile(
+              leading: const Icon(Icons.download),
+              title: const Text('Import Backup'),
+              onTap: () => _import(context),
+            ),
+            const SectionHeader('About'),
+            SwitchListTile(
+              title: const Text('Check for Updates'),
+              value: AppScope.of(context).checks,
+              onChanged: (v) => AppScope.of(context).checks = v,
+            ),
+            const ListTile(title: Text('Version'), trailing: Text(appVersion)),
+            const ListTile(title: Text('Sprites'), trailing: Text('PokeAPI')),
           ],
-          if (syncService != null)
-            ListTile(
-              leading: const Icon(Icons.sync),
-              title: const Text('Sync'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute<void>(
-                  builder: (_) => SyncScreen(sync: syncService!),
-                ),
-              ),
-            ),
-          const SectionHeader('Backup'),
-          ListTile(
-            leading: const Icon(Icons.upload_file),
-            title: const Text('Export Backup'),
-            onTap: () => _export(context),
-          ),
-          ListTile(
-            leading: const Icon(Icons.download),
-            title: const Text('Import Backup'),
-            onTap: () => _import(context),
-          ),
-          const SectionHeader('About'),
-          SwitchListTile(
-            title: const Text('Check for Updates'),
-            value: AppScope.of(context).checks,
-            onChanged: (v) => AppScope.of(context).checks = v,
-          ),
-          const ListTile(title: Text('Version'), trailing: Text(appVersion)),
-          const ListTile(title: Text('Sprites'), trailing: Text('PokeAPI')),
-        ],
+        ),
       ),
     );
   }
@@ -105,15 +94,9 @@ class SettingsScreen extends StatelessWidget {
     final store = AppScope.of(context);
     final now = DateTime.now();
     String two(int x) => x.toString().padLeft(2, '0');
-    final name =
-        'PokeTracker-${now.year}-${two(now.month)}-${two(now.day)}.json';
+    final name = 'PokeTracker-${now.year}-${two(now.month)}-${two(now.day)}.json';
     try {
-      await exportTextFile(
-        name,
-        store.exportBackup(),
-        mimeType: 'application/json',
-        extension: 'json',
-      );
+      await exportTextFile(name, store.exportBackup(), mimeType: 'application/json', extension: 'json');
     } catch (e) {
       if (context.mounted) _message(context, '$e');
     }
@@ -126,10 +109,7 @@ class SettingsScreen extends StatelessWidget {
       if (file == null) return;
       final added = await store.restore(Backup.load(await file.readAsString()));
       if (context.mounted) {
-        _message(
-          context,
-          added == 0 ? 'Nothing new to import.' : 'Imported $added items.',
-        );
+        _message(context, added == 0 ? 'Nothing new to import.' : 'Imported $added items.');
       }
     } catch (e) {
       if (context.mounted) _message(context, 'Import failed: $e');
@@ -140,12 +120,7 @@ class SettingsScreen extends StatelessWidget {
     context: context,
     builder: (context) => AlertDialog(
       title: Text(text),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('OK'),
-        ),
-      ],
+      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK'))],
     ),
   );
 }
@@ -194,34 +169,23 @@ class _SpriteSettingsSectionState extends State<SpriteSettingsSection> {
                 alignment: AlignmentDirectional.centerEnd,
                 value: style,
                 underline: const SizedBox(),
-                items: [
-                  for (final s in SpriteStyle.values)
-                    DropdownMenuItem(value: s, child: Text(s.displayName)),
-                ],
-                onChanged: d.isRunning
-                    ? null
-                    : (s) => store.spriteStyle = s!.name,
+                items: [for (final s in SpriteStyle.values) DropdownMenuItem(value: s, child: Text(s.displayName))],
+                onChanged: d.isRunning ? null : (s) => store.spriteStyle = s!.name,
               ),
             ),
             if (running != null) ...[
               ListTile(
-                title: LinearProgressIndicator(
-                  value: d.total == 0 ? 0 : d.done / d.total,
-                ),
+                title: LinearProgressIndicator(value: d.total == 0 ? 0 : d.done / d.total),
                 subtitle: Text(
                   '${running.displayName}: ${Format.number(d.done)} / ${Format.number(d.total)}',
-                  style: const TextStyle(
-                    fontFeatures: [FontFeature.tabularFigures()],
-                  ),
+                  style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
                 ),
               ),
               ListTile(title: const Text('Stop Download'), onTap: d.cancel),
             ] else ...[
               ListTile(
                 title: const Text('Downloaded'),
-                trailing: Text(
-                  '${Format.number(_downloaded)} / ${Format.number(_total)}',
-                ),
+                trailing: Text('${Format.number(_downloaded)} / ${Format.number(_total)}'),
               ),
               if (_downloaded < _total)
                 ListTile(
@@ -231,10 +195,7 @@ class _SpriteSettingsSectionState extends State<SpriteSettingsSection> {
                 ),
               if (_downloaded > 0)
                 ListTile(
-                  title: const Text(
-                    'Delete Downloaded Sprites',
-                    style: TextStyle(color: Colors.red),
-                  ),
+                  title: const Text('Delete Downloaded Sprites', style: TextStyle(color: Colors.red)),
                   onTap: () => _confirmDelete(context, style),
                 ),
             ],
@@ -250,10 +211,7 @@ class _SpriteSettingsSectionState extends State<SpriteSettingsSection> {
       builder: (context) => AlertDialog(
         title: Text('Delete all downloaded ${style.displayName} sprites?'),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
-          ),
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
             child: const Text('Delete', style: TextStyle(color: Colors.red)),

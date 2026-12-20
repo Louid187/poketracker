@@ -84,6 +84,12 @@ class _HuntEditScreenState extends State<HuntEditScreen> {
             value: hunt.encounters,
             onChanged: (v) => _change(() => hunt.encounters = v ?? 0),
           ),
+          DurationField(
+            key: ValueKey('time-$_version'),
+            title: 'Time',
+            seconds: hunt.elapsed(),
+            onChanged: (s) => _change(() => hunt.correctTime(s)),
+          ),
           if (label != null)
             NumberRow(
               key: ValueKey('chain-$_version'),
