@@ -26,7 +26,7 @@ Not synced: sprites, settings, app icon, saved filters, the sync group itself (e
 
 ## Merge rules for concurrent versions
 1. **Hunt, counters only**: if the two payloads differ only in `encounters`, `chain`,
-   `elapsedSeconds`, `lastEncounterAt`, `lastShinyElapsed` and `slots[].encounters`, take the
+   `elapsedSeconds`, `lastEncounterAt`, `lastShinyElapsed` and `slots[].count`, take the
    maximum of each (latest date). No question asked.
 2. Everything else, including edit-vs-delete, is a **conflict**: stored locally and shown in
    **Sync → Conflicts** with both versions side by side:

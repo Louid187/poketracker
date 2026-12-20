@@ -7,7 +7,7 @@ struct PokeTrackerApp: App {
         WindowGroup {
             RootView()
         }
-        .modelContainer(for: [Hunt.self, CaughtRecord.self, RoutePlan.self])
+        .modelContainer(for: [Hunt.self, CaughtRecord.self, RoutePlan.self, SyncMeta.self])
     }
 }
 

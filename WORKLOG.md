@@ -20,15 +20,18 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 ## Open for Mac
 - [x] Odds tables, method and game lists moved from Swift into `shared/data/odds.json`.
 - [x] 0.3.3: update notice + What's New.
-- [ ] 0.4.0: local sync (write the protocol in `shared/formats/` first).
+- [x] 0.4.0: protocol, SwiftData sync metadata and merge logic, encrypted frame helpers.
+- [ ] 0.4.0: device identity, signed membership, discovery, live sessions, Settings and conflict UI, cross-device tests.
 - [ ] 0.5.0: Pokédex (layout in `AGENTS.md`).
 
-
-
-
-
-
-
+## 2026-12-20 · Mac · Codex (GPT-6)
+- iOS sync in progress, no release. Added SyncMeta, change detection, incremental batches, tombstones,
+  counter merges, persistent conflicts and resolution. Tests use independent in-memory stores.
+- Added CryptoKit pairing code, directional channel keys and encrypted framing. These helpers are
+  not wired to the network. Next implement Keychain identity, membership and authenticated sessions,
+  then Bonjour/IP, live updates, Settings and conflict UI. Check migration from a populated 0.3.3 store.
+- PC: clarified `slots[].count` in sync.md to match the existing AreaSlot backup field. No backup
+  schema change. Use entry-wise max vectors on automatic joins. Cross-platform testing still pending.
 
 ## 2026-12-20 · Mac · Claude (Opus 5.5) (sync, paused)
 - Sync protocol is **final** (`shared/formats/sync.md`); decisions in `AGENTS.md` → Roadmap 0.4.0.
