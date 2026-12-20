@@ -64,6 +64,11 @@ Write the choice into `CLAUDE.md` (two-machine section) and `WORKLOG.md`.
 - **Releases:** build on the PC with `tools/package_windows.ps1` and attach
   `PokeTracker-Windows-X.Y.Z.zip` (portable, no installer) to the same GitHub Release `vX.Y.Z` as
   the IPA. Notes stay that version's changelog section. Builds never go in git.
+- **Previews** (before parity with an iOS version): a separate GitHub **pre-release**, not marked
+  Latest. Tag `vX.Y.Z-windows-preview.N` on the pushed commit (X.Y.Z = the iOS version it works
+  towards, N = 1, 2, …), title "PokeTracker for Windows – Preview N", asset
+  `PokeTracker-Windows-Preview-N.zip` (the zip from `tools/package_windows.ps1`, renamed). Notes:
+  how to install, what works, what's missing. First one: `v0.3.2-windows-preview.1`.
 - **Tests always**, with small inline samples, no network.
 - **Git:** pull first, read `WORKLOG.md`; before every push add a `## YYYY-MM-DD · PC` entry and
   update the open lists. Before every commit this must print nothing:

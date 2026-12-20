@@ -28,6 +28,11 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   **One version line for all apps** (decided 2026-12-20): the Windows app uses the iOS app's version
   number, and its build goes on the same `vX.Y.Z` Release as the IPA. Windows ships as a **portable
   zip** (`PokeTracker-Windows-X.Y.Z.zip`: unzip, run `poketracker.exe`), not an installer.
+  **Windows previews** (decided 2026-12-20): until Windows matches an iOS version, builds go out as a
+  separate **pre-release** (never Latest), tag `vX.Y.Z-windows-preview.N` (X.Y.Z = the iOS version it
+  works towards, N counts up), title "PokeTracker for Windows – Preview N", asset
+  `PokeTracker-Windows-Preview-N.zip`, notes = what works and what's missing. The `vX.Y.Z` release
+  stays iOS-only until parity.
 - Any new app must read and write the formats in `shared/formats/` exactly (backups must move
   between platforms). Odds/method tables still live in Swift: move them to `shared/data/` before
   a second app needs them.

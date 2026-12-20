@@ -11,6 +11,12 @@ Read it after every `git pull`; add an entry (and update the open lists) before 
 - [ ] Before a second app needs them: move odds tables, method and game lists from Swift into `shared/data/` as JSON.
 - [ ] 0.4.0: Pokédex (layout in `CLAUDE.md`).
 
+## 2026-12-20 · PC (Windows Preview 1)
+- Released **PokeTracker for Windows – Preview 1** as a pre-release (`v0.3.2-windows-preview.1`,
+  `PokeTracker-Windows-Preview-1.zip`). `v0.3.2` stays iOS-only and Latest.
+- Preview rule written into `CLAUDE.md` and `docs/windows-start.md`: tag `vX.Y.Z-windows-preview.N`,
+  never Latest, until Windows matches that iOS version.
+
 ## 2026-12-20 · PC (Windows app started)
 - Decided with the user: Windows/Android are a **1:1 copy** of iOS, use the **iOS version number**,
   and ship as a **portable zip** on the same `vX.Y.Z` release (`CLAUDE.md`, `docs/windows-start.md`).
