@@ -1,6 +1,7 @@
 # Sync protocol
 
-Up to date as of 0.4.1. [Protocol 2](#protocol-2-041) extends the 0.4.0 baseline below.
+Up to date as of 0.5.0. [Protocol 3](#protocol-3-050) extends [protocol 2](#protocol-2-041), which
+extends the 0.4.0 baseline below.
 
 ## Protocol 1 baseline (0.4.0)
 
@@ -222,3 +223,17 @@ The following rules supersede protocol 1 merge and payload rules.
   Seed each existing payload's fields from its version. Advance once for a changed digest
   or a running timer. Legacy pending snapshots are stopped. Backups keep elapsed snapshots.
   Shared acceptance examples are in sync-v2.json.
+
+## Protocol 3 (0.5.0)
+
+Use protocol 3 for TXT v, hello and pair-hello, dataVersion 3. Everything in protocol 2 stays.
+Peers on protocol 2 get the update prompt and exchange nothing (older apps would drop the new
+fields and could not decode the new kind).
+
+- New kind `profile`: id = profile UUID, payload = the backup Profile `{id, game, name, createdAt,
+  registered}`. `registered` is encoded sorted and is a single field (concurrent different edits
+  conflict). Profiles support Keep This Device / Keep Other, not Keep Both.
+- Record payloads may carry `profileID`, `ball`, `gender`; hunt payloads `profileID`. Field-level
+  stamps as in protocol 2.
+- Deleting a profile sends its tombstone and the edited records (profileID cleared) in one batch.
+- Upgrading from 2 keeps everything; no payload changes until a field is set.
