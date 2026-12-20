@@ -179,6 +179,12 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
         sync like catches. Deleting a profile keeps its catches in the global collection (unlinked).
       - Hunts screen: a card for a profile (chosen on the card, per device) with its progress, opening it.
       - **Route plans stay by generation** (national living Dex). No profile link.
+    - **Game pictures** (decided 2026-12-20): every game is shown with its **box-art Pokémon** (e.g.
+      Koraidon for Scarlet, Ho-Oh for HeartGold, Zygarde for Legends: Z-A), from the downloaded sprites.
+      Store the Pokémon id per game as `mascot` in `shared/data/odds.json` games. **Ball images** come
+      from the sprites repo (`sprite` in `shared/data/balls.json`).
+- **Later: game logos.** The user wants real game logos eventually; PokeAPI has none. Find a source
+  that's fine to use in a public repo before adding them; until then the box-art Pokémon stand in.
 - **0.6.0:** nothing planned yet.
 
 ### Ideas board (rated by the user 2026-12-20)
