@@ -20,6 +20,10 @@ targets:
         buildPhase: resources
       - path: ../shared/data/odds.json
         buildPhase: resources
+      - path: ../shared/data/regional-dexes.json
+        buildPhase: resources
+      - path: ../shared/data/balls.json
+        buildPhase: resources
       - path: ../CHANGELOG.md
         buildPhase: resources
     info:

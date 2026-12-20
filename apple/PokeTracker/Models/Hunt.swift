@@ -60,6 +60,8 @@ final class Hunt {
     var notes: String = ""
     /// Set while the hunt is on hold (paused, listed greyed out at the bottom of Hunts).
     var onHoldSince: Date?
+    /// The game profile a shiny found in this hunt goes to (0.5.0).
+    var profileID: UUID?
     /// Timer value when the previous shiny of this hunt was found (0.2.0): each shiny gets the time since then.
     var lastShinyElapsed: Double = 0
     /// Area Hunt: the area's name (optional).

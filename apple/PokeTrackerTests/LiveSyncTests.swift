@@ -178,8 +178,9 @@ final class LiveSyncTests: XCTestCase {
 
     func testVersionGateBeforeSync() throws {
         XCTAssertThrowsError(try SyncPeer.checkVersion(SyncMessage(type: "hello", protocol: 1, dataVersion: 2), name: "B"))
-        XCTAssertThrowsError(try SyncPeer.checkVersion(SyncMessage(type: "hello", protocol: 2, dataVersion: 3), name: "B"))
-        try SyncPeer.checkVersion(SyncMessage(type: "hello", protocol: 2, dataVersion: 2), name: "B")
+        XCTAssertThrowsError(try SyncPeer.checkVersion(SyncMessage(type: "hello", protocol: 2, dataVersion: 2), name: "B"))
+        XCTAssertThrowsError(try SyncPeer.checkVersion(SyncMessage(type: "hello", protocol: 3, dataVersion: 2), name: "B"))
+        try SyncPeer.checkVersion(SyncMessage(type: "hello", protocol: 3, dataVersion: 3), name: "B")
     }
 
     func testTimerConflictAndInvalidFieldClock() throws {

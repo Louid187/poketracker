@@ -26,6 +26,8 @@ struct Backup: Codable {
         var slots: [AreaSlot]?
         var onHoldSince: Date?
         var timerStartedAtMS: Int64? // Only populated for sync, never for backup export.
+        /// Added in 0.5.0.
+        var profileID: UUID?
     }
 
     struct ShinyDTO: Codable {
@@ -59,6 +61,10 @@ struct Backup: Codable {
         /// Added in 0.2.0.
         var foundByChance: Bool?
         var speciesEncounters: Int?
+        /// Added in 0.5.0.
+        var profileID: UUID?
+        var ball: String?
+        var gender: String?
     }
 
     /// 1 up to 0.1.6 (a hunt's shinies stored the whole hunt time), 2 from 0.2.0.
@@ -68,6 +74,26 @@ struct Backup: Codable {
     var shinies: [ShinyDTO]
     /// Route plans (0.3.0+).
     var plans: [PlanDTO]?
+    /// Game profiles (0.5.0+).
+    var profiles: [ProfileDTO]?
+
+    struct ProfileDTO: Codable {
+        var id: UUID
+        var game: String
+        var name: String
+        var createdAt: Date
+        var registered: [Int]
+
+        init(_ p: GameProfile) {
+            id = p.id; game = p.gameRaw; name = p.name; createdAt = p.createdAt
+            registered = Array(Set(p.registered)).sorted()
+        }
+
+        func apply(to p: GameProfile) {
+            p.id = id; p.gameRaw = game; p.name = name; p.createdAt = createdAt
+            p.registered = Array(Set(registered)).sorted()
+        }
+    }
 
     struct PlanDTO: Codable {
         var id: UUID
@@ -76,7 +102,8 @@ struct Backup: Codable {
         var checked: [String]
     }
 
-    init(hunts: [Hunt], shinies: [CaughtRecord], plans: [RoutePlan] = []) {
+    init(hunts: [Hunt], shinies: [CaughtRecord], plans: [RoutePlan] = [], profiles: [GameProfile] = []) {
+        self.profiles = profiles.isEmpty ? nil : profiles.map(ProfileDTO.init)
         self.plans = plans.map { PlanDTO(id: $0.id, file: $0.file, importedAt: $0.importedAt, checked: $0.checked.sorted()) }
         self.hunts = hunts.map {
             HuntDTO(id: $0.id, pokemonID: $0.pokemonID, game: $0.gameRaw, method: $0.methodRaw,
@@ -86,7 +113,7 @@ struct Backup: Codable {
                     lastEncounterAt: $0.lastEncounterAt, elapsedSeconds: $0.elapsed(),
                     completedAt: $0.completedAt, notes: $0.notes,
                     lastShinyElapsed: $0.lastShinyElapsed, areaName: $0.areaName,
-                    slots: $0.isArea ? $0.slots : nil, onHoldSince: $0.onHoldSince)
+                    slots: $0.isArea ? $0.slots : nil, onHoldSince: $0.onHoldSince, profileID: $0.profileID)
         }
         self.shinies = shinies.map {
             ShinyDTO(id: $0.id, pokemonID: $0.pokemonID, game: $0.gameRaw, method: $0.methodRaw,
@@ -97,7 +124,8 @@ struct Backup: Codable {
                      durationUnknown: $0.durationUnknown, phaseOfPokemonID: $0.phaseOfPokemonID,
                      shinyCharm: $0.shinyCharm, evolvedToPokemonID: $0.evolvedToPokemonID,
                      currentlyIn: $0.currentlyInRaw, foundByChance: $0.foundByChance,
-                     speciesEncounters: $0.speciesEncounters)
+                     speciesEncounters: $0.speciesEncounters, profileID: $0.profileID,
+                     ball: $0.ballRaw, gender: $0.genderRaw)
         }
     }
 
@@ -143,6 +171,7 @@ struct Backup: Codable {
             hunt.areaName = h.areaName ?? ""
             if let slots = h.slots { hunt.slots = slots }
             hunt.onHoldSince = h.onHoldSince
+            hunt.profileID = h.profileID
             hunt.pokemonID = h.pokemonID
             context.insert(hunt)
             newHunts.append(hunt)
@@ -165,6 +194,9 @@ struct Backup: Codable {
             r.currentlyInRaw = s.currentlyIn
             r.foundByChance = s.foundByChance ?? (r.isShiny && r.huntID == nil && r.method == nil)
             r.speciesEncounters = s.speciesEncounters ?? 0
+            r.profileID = s.profileID
+            r.ballRaw = s.ball
+            r.genderRaw = s.gender
             context.insert(r)
             newRecords.append(r)
             added += 1
@@ -176,6 +208,13 @@ struct Backup: Codable {
             plan.importedAt = p.importedAt
             plan.checked = Set(p.checked)
             context.insert(plan)
+            added += 1
+        }
+        let existingProfiles = Set(try context.fetch(FetchDescriptor<GameProfile>()).map(\.id))
+        for p in profiles ?? [] where !existingProfiles.contains(p.id) {
+            let profile = GameProfile(game: Game(rawValue: p.game) ?? .scarlet, name: p.name)
+            p.apply(to: profile)
+            context.insert(profile)
             added += 1
         }
         if version < 2 { DataMigration.splitShinyTimes(hunts: newHunts, records: newRecords) }

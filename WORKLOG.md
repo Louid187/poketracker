@@ -33,6 +33,16 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 
 
 
+
+## 2026-12-20 · Mac · Claude (Opus 5.5)
+- Started 0.5.0 (iOS, not released yet). Done so far:
+  - Spec: `shared/formats/README.md` (record `profileID`/`ball`/`gender`, hunt `profileID`, `profiles`,
+    regional Dexes, game profile rules incl. Owned/Registered and Mythicals) and `sync.md` → Protocol 3.
+  - Data: `shared/data/regional-dexes.json` (`tools/build_regional_dexes.py`), `shared/data/balls.json`
+    (ids, names, item sprite paths in PokeAPI/sprites).
+  - iOS: `GameProfile` model, new fields, backup and sync (kind `profile`, protocol/dataVersion 3). 90 tests pass.
+- Next on the Mac: profiles UI, ball/gender UI, luck/odds curve/recap, then the Pokédex.
+- PC: nothing yet; protocol 3 means 0.4.1 apps stop syncing with 0.5.0 until ported (update prompt).
 ## 2026-12-20 · Mac · Claude (Opus 5.5)
 - Second round of ratings, and the user put **everything rated Next into 0.5.0**: Pokédex, shiny-lock
   warning, best method, Ball and gender, Luck rating, Year in Shinies, Odds curve, and the newly

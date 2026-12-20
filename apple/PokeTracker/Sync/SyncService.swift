@@ -135,7 +135,7 @@ final class SyncService {
     private func listen(_ port: NWEndpoint.Port) throws {
         let server = try NWListener(using: .tcp, on: port)
         listener = server
-        var txt = ["v": "2", "d": "2"]
+        var txt = ["v": "3", "d": "3"]
         if let group { txt["g"] = group.tag }
         if finding {
             txt["pair"] = "1"

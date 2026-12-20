@@ -20,6 +20,7 @@ extension Backup.HuntDTO {
         hunt.areaName = areaName ?? ""
         hunt.slots = slots ?? []
         hunt.onHoldSince = onHoldSince
+        hunt.profileID = profileID
         if completedAt != nil || onHoldSince != nil { hunt.timerStartedAt = nil }
         hunt.pokemonID = pokemonID
     }
@@ -50,5 +51,8 @@ extension Backup.ShinyDTO {
         r.currentlyInRaw = currentlyIn
         r.foundByChance = foundByChance ?? (r.isShiny && huntID == nil && method == nil)
         r.speciesEncounters = speciesEncounters ?? 0
+        r.profileID = profileID
+        r.ballRaw = ball
+        r.genderRaw = gender
     }
 }

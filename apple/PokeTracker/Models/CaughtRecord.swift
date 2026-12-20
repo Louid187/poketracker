@@ -39,6 +39,12 @@ final class CaughtRecord {
     var speciesEncounters: Int = 0
     var nickname: String = ""
     var notes: String = ""
+    /// The game profile this catch belongs to (0.5.0).
+    var profileID: UUID?
+    /// Ball id from shared/data/balls.json (0.5.0).
+    var ballRaw: String?
+    /// male, female or genderless (0.5.0).
+    var genderRaw: String?
 
     init(pokemonID: Int, isShiny: Bool = true, game: Game, method: HuntMethod?, encounters: Int = 0,
          totalHuntEncounters: Int = 0, oddsLabel: String = "", date: Date = Date(), elapsedSeconds: Double = 0,

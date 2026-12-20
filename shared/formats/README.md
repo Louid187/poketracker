@@ -101,4 +101,4 @@ A profile is one save file of one game. Rules every app follows:
 - Deleting a profile keeps its records and clears their `profileID`.
 
 ## Balls (`shared/data/balls.json`)
-`balls[]`: `id`, `name`, in picker order. Ids are stored on records; unknown ids show as the raw id.
+`balls[]`: `id`, `name`, `sprite` (path in github.com/PokeAPI/sprites, downloaded with the sprites), in picker order. Ids are stored on records; unknown ids show as the raw id.

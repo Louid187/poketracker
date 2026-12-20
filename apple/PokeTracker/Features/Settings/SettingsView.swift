@@ -10,6 +10,7 @@ struct SettingsView: View {
     @Query private var hunts: [Hunt]
     @Query private var records: [CaughtRecord]
     @Query private var plans: [RoutePlan]
+    @Query private var profiles: [GameProfile]
 
     @State private var exportDoc: BackupDocument?
     @State private var showingExport = false
@@ -78,7 +79,7 @@ struct SettingsView: View {
 
     private func export() {
         do {
-            exportDoc = BackupDocument(data: try Backup(hunts: hunts, shinies: records, plans: plans).data())
+            exportDoc = BackupDocument(data: try Backup(hunts: hunts, shinies: records, plans: plans, profiles: profiles).data())
             showingExport = true
         } catch {
             message = error.localizedDescription

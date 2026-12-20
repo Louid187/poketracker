@@ -67,6 +67,7 @@ final class SyncStore {
         var hunts: [UUID: Hunt] = [:]
         var records: [UUID: CaughtRecord] = [:]
         var plans: [UUID: RoutePlan] = [:]
+        var profiles: [UUID: GameProfile] = [:]
     }
 
     private func scan() throws -> Snapshot {
@@ -77,10 +78,12 @@ final class SyncStore {
         let hunts = try context.fetch(FetchDescriptor<Hunt>())
         let records = try context.fetch(FetchDescriptor<CaughtRecord>())
         let plans = try context.fetch(FetchDescriptor<RoutePlan>())
+        let profiles = try context.fetch(FetchDescriptor<GameProfile>())
+        for p in profiles { state.profiles[p.id] = p }
         for h in hunts { state.hunts[h.id] = h }
         for r in records { state.records[r.id] = r }
         for p in plans { state.plans[p.id] = p }
-        let backup = Backup(hunts: hunts, shinies: records, plans: plans)
+        let backup = Backup(hunts: hunts, shinies: records, plans: plans, profiles: profiles)
         func add(_ kind: SyncItem.Kind, _ id: UUID, _ dto: some Encodable) throws {
             let item = SyncItem(kind: kind, id: id, payload: try Backup.encoder.encode(dto))
             guard state.items[item.key] == nil else { throw SyncError.duplicateID }
@@ -97,6 +100,7 @@ final class SyncStore {
         for filter in state.preferences.filters { try add(.filter, filter.id, filter) }
         for r in backup.shinies { try add(.record, r.id, r) }
         for p in backup.plans ?? [] { try add(.plan, p.id, p) }
+        for p in backup.profiles ?? [] { try add(.profile, p.id, p) }
         for meta in state.metadata.values where state.items[meta.key] == nil {
             guard let kind = SyncItem.Kind(rawValue: meta.kindRaw) else { throw SyncError.invalidItem }
             state.items[meta.key] = SyncItem(kind: kind, id: meta.itemID, payload: nil)
@@ -227,6 +231,12 @@ final class SyncStore {
                 p.checked = Set(dto.checked)
                 if state.plans[id] == nil { context.insert(p) }
                 state.plans[id] = p
+            case .profile:
+                let dto = try Backup.decoder.decode(Backup.ProfileDTO.self, from: payload)
+                let p = state.profiles[id] ?? GameProfile(game: .scarlet, name: dto.name)
+                dto.apply(to: p)
+                if state.profiles[id] == nil { context.insert(p) }
+                state.profiles[id] = p
             }
         } else {
             switch item.kind {
@@ -235,6 +245,7 @@ final class SyncStore {
             case .hunt: if let h = state.hunts.removeValue(forKey: id) { context.delete(h) }
             case .record: if let r = state.records.removeValue(forKey: id) { context.delete(r) }
             case .plan: if let p = state.plans.removeValue(forKey: id) { context.delete(p) }
+            case .profile: if let p = state.profiles.removeValue(forKey: id) { context.delete(p) }
             }
         }
         let meta = state.metadata[item.key] ?? SyncMeta(item)

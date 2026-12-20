@@ -49,6 +49,7 @@ extension SyncItem {
         case .hunt: return try encode(Backup.HuntDTO.self)
         case .record: return try encode(Backup.ShinyDTO.self)
         case .plan: return try encode(Backup.PlanDTO.self)
+        case .profile: return try encode(Backup.ProfileDTO.self)
         case .filter: return try encode(SavedFilter.self)
         case .preference: return try encode(SyncPreference.self)
         }

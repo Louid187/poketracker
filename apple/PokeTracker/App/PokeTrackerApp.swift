@@ -11,7 +11,7 @@ struct PokeTrackerApp: App {
             RootView()
             #endif
         }
-        .modelContainer(for: [Hunt.self, CaughtRecord.self, RoutePlan.self, SyncMeta.self])
+        .modelContainer(for: [Hunt.self, CaughtRecord.self, RoutePlan.self, GameProfile.self, SyncMeta.self])
     }
 }
 

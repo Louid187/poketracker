@@ -5,9 +5,34 @@ import XCTest
 final class CollectionTests: XCTestCase {
 
     private func makeContext() throws -> ModelContext {
-        let container = try ModelContainer(for: Hunt.self, CaughtRecord.self,
+        let container = try ModelContainer(for: Hunt.self, CaughtRecord.self, RoutePlan.self, GameProfile.self,
                                            configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         return ModelContext(container)
+    }
+
+    func testBackupKeepsProfilesBallAndGender() throws {
+        let profile = GameProfile(game: .violet, name: "Violet 2")
+        profile.registered = [912, 906, 906]
+        let record = CaughtRecord(pokemonID: 906, isShiny: false, game: .violet, method: nil)
+        record.profileID = profile.id
+        record.ballRaw = "premier"
+        record.genderRaw = "female"
+        let hunt = Hunt(pokemonID: 25, game: .violet, method: .massOutbreak, settings: HuntSettings())
+        hunt.profileID = profile.id
+        let data = try Backup(hunts: [hunt], shinies: [record], profiles: [profile]).data()
+        let context = try makeContext()
+        XCTAssertEqual(try Backup.load(data).restore(into: context), 3)
+        let p = try XCTUnwrap(context.fetch(FetchDescriptor<GameProfile>()).first)
+        XCTAssertEqual(p.id, profile.id)
+        XCTAssertEqual(p.displayName, "Violet 2")
+        XCTAssertEqual(p.registered, [906, 912])
+        let r = try XCTUnwrap(context.fetch(FetchDescriptor<CaughtRecord>()).first)
+        XCTAssertEqual(r.profileID, profile.id)
+        XCTAssertEqual(r.ballRaw, "premier")
+        XCTAssertEqual(r.genderRaw, "female")
+        XCTAssertEqual(try context.fetch(FetchDescriptor<Hunt>()).first?.profileID, profile.id)
+        // A backup without the 0.5.0 fields still loads.
+        XCTAssertNil(try Backup.load(Data(#"{"version":2,"exportedAt":"2026-12-20T00:00:00Z","hunts":[],"shinies":[]}"#.utf8)).profiles)
     }
 
     func testMethodNames() {

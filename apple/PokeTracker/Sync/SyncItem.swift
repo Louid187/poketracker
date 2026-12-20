@@ -19,7 +19,7 @@ enum SyncError: Error {
 }
 
 struct SyncItem: Codable {
-    enum Kind: String, Codable { case hunt, record, plan, filter, preference }
+    enum Kind: String, Codable { case hunt, record, plan, filter, preference, profile }
     var kind: Kind
     var id: UUID
     var version: VersionVector
@@ -52,6 +52,7 @@ struct SyncItem: Codable {
             case .hunt: payload = try Backup.encoder.encode(c.decode(Backup.HuntDTO.self, forKey: .payload))
             case .record: payload = try Backup.encoder.encode(c.decode(Backup.ShinyDTO.self, forKey: .payload))
             case .plan: payload = try Backup.encoder.encode(c.decode(Backup.PlanDTO.self, forKey: .payload))
+            case .profile: payload = try Backup.encoder.encode(c.decode(Backup.ProfileDTO.self, forKey: .payload))
             }
         }
         try validate()
@@ -71,6 +72,7 @@ struct SyncItem: Codable {
         case .hunt: try c.encode(Backup.decoder.decode(Backup.HuntDTO.self, from: payload), forKey: .payload)
         case .record: try c.encode(Backup.decoder.decode(Backup.ShinyDTO.self, from: payload), forKey: .payload)
         case .plan: try c.encode(Backup.decoder.decode(Backup.PlanDTO.self, from: payload), forKey: .payload)
+        case .profile: try c.encode(Backup.decoder.decode(Backup.ProfileDTO.self, from: payload), forKey: .payload)
         }
     }
 
@@ -99,6 +101,7 @@ struct SyncItem: Codable {
             embedded = h.id
         case .record: embedded = try Backup.decoder.decode(Backup.ShinyDTO.self, from: payload).id
         case .plan: embedded = try Backup.decoder.decode(Backup.PlanDTO.self, from: payload).id
+        case .profile: embedded = try Backup.decoder.decode(Backup.ProfileDTO.self, from: payload).id
         }
         guard embedded == id else { throw SyncError.invalidItem }
     }
@@ -116,7 +119,7 @@ struct SyncItem: Codable {
             var record = try Backup.decoder.decode(Backup.ShinyDTO.self, from: payload)
             record.id = newID
             data = try Backup.encoder.encode(record)
-        case .plan, .filter, .preference: throw SyncError.invalidItem
+        case .plan, .filter, .preference, .profile: throw SyncError.invalidItem
         }
         return SyncItem(kind: kind, id: newID, version: [device.uuidString: 1], payload: data)
     }
