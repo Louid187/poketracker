@@ -1,6 +1,6 @@
 # PokeTracker
 
-An iPhone app for shiny hunting and for completing your Pokémon collection, shiny and normal.
+An iPhone, Windows and Android app for shiny hunting and for completing your Pokémon collection, shiny and normal.
 It counts your encounters, works out your real odds for every game and method, keeps track of
 everything you've caught, and turns a living-Dex route plan into a checklist.
 
@@ -20,11 +20,10 @@ keep your data.
 
 ## Features
 
-### Local sync (iOS 0.4.0)
+### Local sync (0.4.0)
 Open **Settings → Sync** on both devices, turn on **Find Devices** and compare the six-digit
 code before linking. Hunts, catches and route plans update over your local network while both
-apps are open. You can turn discovery off after linking. Windows and Android support is pending
-the Flutter port. See the [sync guide](docs/user-guide.md#local-sync).
+apps are open. You can turn discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync).
 
 ### Shiny hunts
 - **Every hunting method with accurate odds**, from Gold/Silver to Legends: Z-A: random encounters,

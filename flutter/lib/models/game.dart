@@ -1,3 +1,8 @@
+import 'dart:convert';
+import 'dart:io';
+
+Map oddsTable = jsonDecode(File('assets/odds.json').readAsStringSync());
+final games = {for (final g in oddsTable['games']) g['id']: g as Map};
 // Port of apple/PokeTracker/Models/Game.swift and HuntMethod.swift (names, generations, methods).
 // Raw names are the Swift enum cases: backups use them.
 
@@ -55,152 +60,28 @@ enum Game {
   }
 
   /// Base odds denominator: 1/8192 up to Gen 5, 1/4096 from Gen 6 on.
-  double get baseOdds => generation >= 6 ? 4096 : 8192;
-
-  /// Extra rolls the Shiny Charm adds, or 0 if the game has no Shiny Charm.
-  int get charmRolls {
-    switch (this) {
-      case legendsArceus:
-      case legendsZA:
-        return 3;
-      case black2:
-      case white2:
-        return 2;
-      default:
-        return generation >= 6 ? 2 : 0;
-    }
-  }
-
+  Map get table => games[raw]!;
+  double get baseOdds => table['baseOdds'].toDouble();
+  int get charmRolls => table['charmRolls'];
   bool get hasShinyCharm => charmRolls > 0;
 
   /// Pokémon roam the overworld, so random encounters are called "Overworld".
-  bool get isOpenWorld => const [legendsArceus, scarlet, violet, legendsZA].contains(this);
+  bool get isOpenWorld =>
+      const [legendsArceus, scarlet, violet, legendsZA].contains(this);
 
   /// The hunting methods that exist in this game, in the iOS order.
-  List<HuntMethod> get methods {
-    const m = HuntMethod.values;
-    List<HuntMethod> of(List<String> names) => [for (final n in names) m.byName(n)];
-    switch (this) {
-      case gold:
-      case silver:
-      case crystal:
-        return of(['randomEncounter', 'softReset', 'runAway', 'breeding']);
-      case ruby:
-      case sapphire:
-      case emerald:
-      case fireRed:
-      case leafGreen:
-        return of(['randomEncounter', 'softReset', 'runAway', 'fossil', 'breeding']);
-      case colosseum:
-      case xd:
-        return of(['randomEncounter', 'softReset']);
-      case diamond:
-      case pearl:
-      case platinum:
-        return of(['randomEncounter', 'pokeRadar', 'softReset', 'runAway', 'fossil', 'breeding', 'masuda']);
-      case heartGold:
-      case soulSilver:
-      case black:
-      case white:
-      case black2:
-      case white2:
-        return of(['randomEncounter', 'softReset', 'runAway', 'fossil', 'breeding', 'masuda']);
-      case x:
-      case y:
-        return of([
-          'randomEncounter',
-          'pokeRadar',
-          'chainFishing',
-          'friendSafari',
-          'horde',
-          'softReset',
-          'runAway',
-          'fossil',
-          'breeding',
-          'masuda',
-        ]);
-      case omegaRuby:
-      case alphaSapphire:
-        return of([
-          'randomEncounter',
-          'dexNav',
-          'chainFishing',
-          'horde',
-          'softReset',
-          'runAway',
-          'fossil',
-          'breeding',
-          'masuda',
-        ]);
-      case sun:
-      case moon:
-        return of([
-          'randomEncounter',
-          'sosChain',
-          'islandScan',
-          'pokePelago',
-          'softReset',
-          'runAway',
-          'fossil',
-          'breeding',
-          'masuda',
-        ]);
-      case ultraSun:
-      case ultraMoon:
-        return of([
-          'randomEncounter',
-          'sosChain',
-          'ultraWormhole',
-          'islandScan',
-          'pokePelago',
-          'softReset',
-          'runAway',
-          'fossil',
-          'breeding',
-          'masuda',
-        ]);
-      case letsGoPikachu:
-      case letsGoEevee:
-        return of(['catchCombo', 'randomEncounter', 'softReset', 'runAway', 'fossil']);
-      case sword:
-      case shield:
-        return of([
-          'randomEncounter',
-          'numberBattled',
-          'dynamaxAdventure',
-          'maxRaid',
-          'softReset',
-          'runAway',
-          'fossil',
-          'breeding',
-          'masuda',
-        ]);
-      case brilliantDiamond:
-      case shiningPearl:
-        return of([
-          'randomEncounter',
-          'pokeRadar',
-          'grandUnderground',
-          'softReset',
-          'runAway',
-          'fossil',
-          'breeding',
-          'masuda',
-        ]);
-      case legendsArceus:
-        return of(['randomEncounter', 'massOutbreak', 'massiveMassOutbreak', 'softReset']);
-      case scarlet:
-      case violet:
-        return of(['randomEncounter', 'massOutbreak', 'masuda', 'breeding', 'teraRaid', 'softReset']);
-      case legendsZA:
-        return of(['randomEncounter', 'hyperspace', 'softReset']);
-    }
-  }
+  List<HuntMethod> get methods => [
+    for (final e in table['methods']) HuntMethod.values.byName(e['method']),
+  ];
 
   /// Games grouped by generation, newest first, for pickers.
   static List<(int, List<Game>)> get byGeneration {
-    final gens = values.map((g) => g.generation).toSet().toList()..sort((a, b) => b - a);
-    return [for (final gen in gens) (gen, values.where((g) => g.generation == gen).toList())];
+    final gens = values.map((g) => g.generation).toSet().toList()
+      ..sort((a, b) => b - a);
+    return [
+      for (final gen in gens)
+        (gen, values.where((g) => g.generation == gen).toList()),
+    ];
   }
 }
 
@@ -243,7 +124,8 @@ enum HuntMethod {
     return null;
   }
 
-  String nameIn(Game game) => this == randomEncounter && game.isOpenWorld ? 'Overworld' : displayName;
+  String nameIn(Game game) =>
+      this == randomEncounter && game.isOpenWorld ? 'Overworld' : displayName;
 
   /// The count that raises the odds, if the method has one ("Chain", "Combo", "Battled", "Cleared").
   String? chainLabelIn(Game game) {
@@ -295,5 +177,8 @@ class Location {
   int get hashCode => raw.hashCode;
 
   /// Every place a Pokémon can be: games, then HOME.
-  static List<Location> get all => [for (final g in Game.values) Location.game(g), const Location.home()];
+  static List<Location> get all => [
+    for (final g in Game.values) Location.game(g),
+    const Location.home(),
+  ];
 }

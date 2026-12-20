@@ -8,24 +8,33 @@ or `## 2026-12-21 · PC · Codex (GPT-5)`. **Every AI writes its own name** (and
 so the user can tell who did what. Entries before 2026-12-20 evening were all Claude.
 
 ## Open for PC
-- [ ] Port 0.4.0 sync to Flutter, including the 0.3.3 changes and shared odds below. Check
-  interoperability with iOS and attach the Windows zip and Android APK to v0.4.0 at parity.
-- [ ] Port 0.3.3 (update notice, What's New, Check for Updates switch) **without a release**: it ships with the next major-feature release (0.4.0 sync). See the 2026-12-20 · Mac (0.3.3) entry.
-- [ ] **Switch the Dart odds to `shared/data/odds.json`** (see the 2026-12-20 · Mac (odds) entry).
+- [x] Port 0.4.0 sync to Flutter and package the Windows zip and Android APK for v0.4.0.
+- [x] Include the 0.3.3 update notice, What's New and Check for Updates switch.
+- [x] Read the shared odds table and pass the shared vectors.
+- [ ] User to verify physical device linking, LAN sync and interoperability with iOS.
 - [x] Choose the Windows stack: **Flutter**, in `flutter/`.
 - [x] Windows at iOS 0.3.2 parity (1:1 copy: collection, hunts, stats, route plans, settings, backups), tests, portable zip on the `v0.3.2` release.
 - [x] Android build of the Flutter app: APK builds, checked on the emulator.
 - [x] Android release signing key (on the PC only, outside the repo).
 - [x] Android release: `PokeTracker-Android-X.Y.Z.apk` on the `vX.Y.Z` release (0.3.2 done).
-- [ ] Keep Windows in step with each new iOS version (next: 0.3.3 update notice, 0.4.0 sync, 0.5.0 Pokédex; design in `AGENTS.md` Roadmap).
+- [ ] Keep Windows in step with each new iOS version (next: 0.5.0 Pokédex; design in `AGENTS.md` Roadmap).
 
 ## Open for Mac
 - [x] Odds tables, method and game lists moved from Swift into `shared/data/odds.json`.
 - [x] 0.3.3: update notice + What's New.
 - [x] 0.4.0: protocol, SwiftData sync metadata and merge logic, encrypted frame helpers.
 - [x] 0.4.0: device identity, signed membership, discovery, live sessions, Settings and conflict UI.
-- [ ] Physical device linking and LAN sync checks by the user. Mac ↔ PC checks await the Flutter port.
+- [ ] Physical device linking and LAN sync checks by the user.
 - [ ] 0.5.0: Pokédex (layout in `AGENTS.md`).
+
+## 2026-12-20 · PC · Codex (GPT-6)
+- Ported 0.3.3 updates and 0.4.0 encrypted sync to Windows and Android, including discovery,
+  IP fallback, signed membership, live changes, removal and conflict choices.
+- Flutter uses the bundled shared odds table. All 2,890 vectors matched in Dart and Python.
+- Offline checks cover authenticated in-memory sessions, changes and deletes, roster signatures,
+  conflicts, persistence and update filtering. No simulators, emulators or device linking.
+- User will verify discovery, linking, sync and revocation on physical devices including iOS.
+  No Apple source or wire format changes.
 
 ## 2026-12-20 · Mac · Codex (GPT-6)
 - iOS 0.4.0 release. Added Keychain identity, signed roster changes, Bonjour, IP fallback, encrypted

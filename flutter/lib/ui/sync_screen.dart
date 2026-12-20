@@ -1,0 +1,362 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../models/pokedex.dart';
+import '../data/app_store.dart';
+import '../data/sync.dart';
+
+Sync? syncService;
+bool newer(String version, String current) {
+  final a = version.split('.').map(int.tryParse).toList(),
+      b = current.split('.').map(int.parse).toList();
+  if (a.length != 3 || a.contains(null)) return false;
+  for (int i = 0; i < 3; i++) {
+    if (a[i] != b[i]) return a[i]! > b[i];
+  }
+  return false;
+}
+
+Uri? release(Map data, bool windows) {
+  final tag = data['tag_name'] as String;
+  if (!RegExp(r'^v\d+\.\d+\.\d+$').hasMatch(tag) ||
+      data['prerelease'] == true ||
+      data['draft'] == true) {
+    return null;
+  }
+  final v = tag.substring(1);
+  final file = windows
+      ? 'PokeTracker-Windows-$v.zip'
+      : 'PokeTracker-Android-$v.apk';
+  if (!newer(v, appVersion) ||
+      !(data['assets'] as List).any((a) => a['name'] == file)) {
+    return null;
+  }
+  return Uri.parse('https://github.com/Louid187/poketracker/releases/tag/$tag');
+}
+
+Future<void> notices(BuildContext context, AppStore store) async {
+  if (store.seen != appVersion) {
+    final text = await rootBundle.loadString('assets/CHANGELOG.md');
+    final section = text
+        .split('## [$appVersion]')
+        .last
+        .split('\n## [')
+        .first
+        .split('\n')
+        .skip(1)
+        .join('\n')
+        .replaceAll('### ', '')
+        .replaceAll('**', '')
+        .trim();
+    if (!context.mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text("What's New in $appVersion"),
+        scrollable: true,
+        content: Text(section),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Done'),
+          ),
+        ],
+      ),
+    );
+    await store.markSeen(appVersion);
+  }
+  if (!store.checks) return;
+  try {
+    final res = await http
+        .get(
+          Uri.parse(
+            'https://api.github.com/repos/Louid187/poketracker/releases/latest',
+          ),
+        )
+        .timeout(const Duration(seconds: 8));
+    if (res.statusCode != 200) return;
+    final url = release(jsonDecode(res.body), Platform.isWindows);
+    if (url == null || !context.mounted || !store.checks) return;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Update Available'),
+        content: Text('PokeTracker ${url.pathSegments.last}'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Later'),
+          ),
+          FilledButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              launchUrl(url, mode: LaunchMode.externalApplication);
+            },
+            child: const Text('Open Release'),
+          ),
+        ],
+      ),
+    );
+  } catch (_) {
+    /* Offline launches are normal. */
+  }
+}
+
+String describe(Map? p) {
+  if (p == null) return 'Deleted';
+  final lines = <String>[];
+  void describeField(String label, dynamic value) {
+    if (value is Map) {
+      for (final k in value.keys) {
+        if (k == 'id') continue;
+        final field = k.toString().replaceAllMapped(
+          RegExp(r'([a-z])([A-Z])'),
+          (m) => '${m[1]} ${m[2]}',
+        );
+        describeField(
+          '${label.isEmpty ? '' : '$label / '}${field[0].toUpperCase()}${field.substring(1)}',
+          value[k],
+        );
+      }
+    } else if (value is List) {
+      for (int i = 0; i < value.length; i++) {
+        describeField('$label ${i + 1}', value[i]);
+      }
+    } else {
+      final text = value is bool ? (value ? 'Yes' : 'No') : value.toString();
+      if (text.isNotEmpty) lines.add('$label: $text');
+    }
+  }
+
+  describeField('', p);
+  return lines.join('\n');
+}
+
+class SyncScreen extends StatelessWidget {
+  const SyncScreen({super.key, required this.sync});
+  final Sync sync;
+  String conflictTitle(String k) {
+    final p =
+        sync.ledger.current[k]?['payload'] ??
+        sync.ledger.conflicts[k]['payload'];
+    if (p == null) return 'Deleted';
+    if (k.startsWith('plan:')) return p['file']['title'] ?? 'Route Plan';
+    final label = k.startsWith('hunt:') ? 'Hunt' : 'Catch';
+    return '$label - ${Pokedex.shared.name(p['pokemonID'])}';
+  }
+
+  Future<void> ip(BuildContext context) async {
+    String host = '';
+    final value = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Connect by IP Address'),
+        content: TextField(
+          autofocus: true,
+          decoration: const InputDecoration(hintText: '192.168.1.10'),
+          onChanged: (v) => host = v.trim(),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, host),
+            child: const Text('Connect'),
+          ),
+        ],
+      ),
+    );
+    if (value != null && value.isNotEmpty) await sync.connect(value);
+  }
+
+  Future<void> remove(BuildContext context, String id, String title) async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('$title?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Confirm'),
+          ),
+        ],
+      ),
+    );
+    if (yes == true) await sync.remove(id);
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Sync')),
+    body: ListenableBuilder(
+      listenable: sync,
+      builder: (context, _) {
+        final s = sync;
+        return ListView(
+          children: [
+            if (s.error != null)
+              ListTile(
+                leading: const Icon(Icons.error_outline),
+                title: Text(s.error!),
+                trailing: s.ready
+                    ? TextButton(
+                        onPressed: () {
+                          s.error = null;
+                          s.restart();
+                        },
+                        child: const Text('Try Again'),
+                      )
+                    : null,
+              ),
+            if (s.ready) ...[
+              SwitchListTile(
+                title: const Text('Find Devices'),
+                value: s.find,
+                onChanged: s.pairing ? null : s.setFind,
+              ),
+              if (s.pairing && s.code == null) const LinearProgressIndicator(),
+              if (s.code != null)
+                Card(
+                  child: Column(
+                    children: [
+                      Text(s.peerName ?? ''),
+                      SelectableText(
+                        s.code!,
+                        style: Theme.of(context).textTheme.displaySmall,
+                      ),
+                      if (s.prompt != null)
+                        OverflowBar(
+                          children: [
+                            TextButton(
+                              onPressed: () => s.answer(false),
+                              child: const Text('Cancel'),
+                            ),
+                            FilledButton(
+                              onPressed: () => s.answer(true),
+                              child: const Text('Link'),
+                            ),
+                          ],
+                        )
+                      else
+                        TextButton(
+                          onPressed: s.cancel,
+                          child: const Text('Cancel'),
+                        ),
+                    ],
+                  ),
+                ),
+              if (s.pairing && s.code == null)
+                TextButton(onPressed: s.cancel, child: const Text('Cancel')),
+              if (s.find && !s.pairing) ...[
+                if (s.nearby.isEmpty)
+                  const ListTile(title: Text('Searching...')),
+                for (final d in s.nearby.values)
+                  ListTile(
+                    leading: const Icon(Icons.devices),
+                    title: Text(d.name),
+                    trailing: const Text('Link'),
+                    onTap: () => s.connect(s.address(d)!, d.port),
+                  ),
+                ListTile(
+                  leading: const Icon(Icons.lan_outlined),
+                  title: const Text('Connect by IP Address'),
+                  onTap: () => ip(context),
+                ),
+              ],
+              if (s.group != null) ...[
+                const Divider(),
+                const ListTile(title: Text('Linked Devices')),
+                for (final m in s.active)
+                  if (m['deviceId'] != s.id)
+                    ListTile(
+                      title: Text(m['name']),
+                      subtitle: Text(
+                        s.online.containsKey(m['deviceId'])
+                            ? 'Connected'
+                            : 'Offline',
+                      ),
+                      trailing: IconButton(
+                        icon: const Icon(Icons.link_off),
+                        tooltip: 'Remove',
+                        onPressed: () => remove(
+                          context,
+                          m['deviceId'],
+                          "Remove ${m['name']}",
+                        ),
+                      ),
+                    ),
+                const Divider(),
+                ListTile(
+                  title: Text('Conflicts (${s.ledger.conflicts.length})'),
+                ),
+                for (final k in s.ledger.conflicts.keys)
+                  ExpansionTile(
+                    title: Text(conflictTitle(k)),
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (final choice in ['This Device', 'Other'])
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.all(8),
+                                child: Column(
+                                  children: [
+                                    Text(choice),
+                                    Text(
+                                      describe(
+                                        (choice == 'Other'
+                                            ? s.ledger.conflicts[k]
+                                            : s.ledger.current[k])?['payload'],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      Wrap(
+                        children: [
+                          for (final choice in [
+                            'This Device',
+                            'Other',
+                            if (!k.startsWith('plan:') &&
+                                s.ledger.current[k]?['payload'] != null &&
+                                s.ledger.conflicts[k]['payload'] != null)
+                              'Both',
+                          ])
+                            TextButton(
+                              onPressed: () async {
+                                await s.ledger.resolve(k, choice);
+                                s.refreshUI();
+                              },
+                              child: Text('Keep $choice'),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ListTile(
+                  title: const Text('Unlink This Device'),
+                  onTap: () => remove(context, s.id, 'Unlink This Device'),
+                ),
+              ],
+            ],
+          ],
+        );
+      },
+    ),
+  );
+}

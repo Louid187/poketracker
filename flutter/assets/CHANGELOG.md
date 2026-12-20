@@ -1,0 +1,216 @@
+# Changelog
+
+## [0.4.0] – 2026-12-20
+
+### Added
+- **Local sync** for hunts, catches and route plans while PokeTracker is open on linked devices on the same network.
+- **Settings → Sync** lets you find devices, connect by IP address, compare a six-digit code and remove devices.
+- **Conflicts** lets you choose which edits to keep. When only hunt counters or times differ, the higher values win automatically.
+
+## [0.3.3] – 2026-12-20
+
+### Added
+- **Update notice**: when a newer PokeTracker is out on GitHub, a pop-up says so when you open the
+  app, with a button to the release page.
+- **What's New**: the first time you open a new version, it shows what changed.
+- **Check for Updates** switch in Settings → About. Off means the app never contacts GitHub.
+
+## [0.3.2] – 2026-12-20
+
+### Changed
+- The **Shiny Charm** switch now shows in New Hunt and in a hunt's Edit screen for every game that
+  has the charm, also for methods where it doesn't change the odds (raids, for example). A shiny you
+  find then records that you had the charm.
+- Plan requests tell the agent how to handle choices where one save gets only one option (starters,
+  fossils, version legendaries): each option goes in the game where it's obtained, and an option no
+  allowed game provides goes under Not available.
+
+### Windows
+- **First Windows release**, with everything the iPhone app has in 0.3.2: Hunts (single and Area
+  Hunts, counter, timer, chains, odds, Found Shiny, On Hold), Collection (Shiny and Normal, grid and
+  list, filters and saved filters, add, edit, mass edit), route plans (request, paste, import,
+  checklist, Obsidian export), Stats, and Settings (sprites, Chance Games, backup).
+- Same odds as iOS, checked by the same test cases.
+- Backups move both ways between iPhone and Windows.
+- Ships as a portable zip: unzip and run `poketracker.exe`.
+- Not on Windows: the App Icon picker (a Windows program can't change its own icon). Files are saved
+  and opened with Save/Open dialogs instead of the share sheet, and plans are opened with + → Import
+  Plan File instead of from Files.
+- The app icon is PokeTracker's shiny Gyarados. Forms fit narrow windows.
+
+### Android
+- **First Android release**, the same app as Windows: everything the iPhone app has in 0.3.2, laid
+  out for phones.
+- Backups, plan requests and Obsidian exports open the share sheet, as on iOS.
+- **App Icon** picker in Settings with the same 17 icons as iOS. The new icon appears once you leave
+  the app.
+- Ships as an APK (`PokeTracker-Android-0.3.2.apk`): open it on the phone and allow installing from
+  that source. Backups move between iPhone, Windows and Android.
+
+## [0.3.1] – 2026-12-20
+
+### Added
+- **Also Allowed** games in Plan Request: the other games a route may use. It starts with the game's
+  counterparts (Omega Ruby for Alpha Sapphire, LeafGreen for FireRed, HeartGold for SoulSilver).
+  The agent plans only with those games, sets the game on each Pokémon caught in an allowed game,
+  and lists what none of them can provide under "Not available" instead of planning it.
+- A plan shows its allowed games next to its own; each Pokémon row shows the game it's caught in.
+- Ticking a Pokémon whose game the app doesn't know ("other", Pokémon GO, an event) asks which game
+  to record it in, instead of using the plan's game.
+
+## [0.3.0] – 2026-12-20
+
+### Added
+- **Route plans** for a living Dex, in a new Plans section on the Hunts screen:
+  - **+ → Plan Request** makes a file with your game, the generations you pick, and which Pokémon you're
+    missing and own, plus instructions. Give it to Claude; it researches the route and answers with a plan.
+  - **+ → Paste Plan** (copied from a chat) or **Import Plan File**; opening a plan `.json` from Files works too.
+  - A plan is a checklist of steps and stops, with a box for every Pokémon and task, source links and a
+    warning mark on anything unverified. Progress per plan and per step, and the next stop.
+  - Ticking a Pokémon adds it to your **Normal** collection in the plan's game; unticking offers to remove
+    it. Pokémon you catch any other way are ticked automatically. Helpers (a Day Care Ditto) never count.
+  - **Export for Obsidian** writes the plan as Markdown with nested checkboxes.
+  - Plans are part of backups.
+- **Hunts on hold:** swipe right on a hunt (or use the pause button on its counter) to put it on hold.
+  Its timer stops and it moves to a greyed-out **On Hold** section at the bottom of Hunts.
+
+## [0.2.2] – 2026-12-20
+
+### Fixed
+- Filter sheet: changes didn't always stick (a switch like Include Forms jumped back), so the
+  caught / total counter kept counting forms. Every change now applies right away.
+- Mass edit: picking a game under **Caught** now applies it to every selected Pokémon. Before, it only
+  applied to Pokémon that weren't caught yet, so already-caught ones kept their old game.
+
+## [0.2.1] – 2026-12-20
+
+### Changed
+- **Settings** is no longer a tab: open it with the gear at the top left of Hunts.
+- Area Hunts don't need a target: without one, the counter shows the normal odds and chance, and
+  shinies found aren't phases. The first Pokémon you add is no longer starred automatically.
+- An Area Hunt's Edit screen shows each Pokémon's encounters; changing one moves the hunt total too.
+
+### Fixed
+- Target Odds no longer show nonsense after the last target is unstarred.
+
+## [0.2.0] – 2026-12-20
+
+### Added
+- **Area Hunt**: a hunt with several Pokémon. Star one or more as targets, enter each one's
+  encounter rate (optional), and tap a Pokémon's sprite each time you meet it. One timer for the
+  hunt. Shows the normal odds, the odds that a shiny is one of your targets, and the chance of a
+  target shiny by now. Found Shiny asks which one it was, then Keep Hunting / Phase or Complete Hunt;
+  found targets get a check mark. Add Pokémon on the go with the + tile; Undo removes the last tap.
+- Carry over hunts from other counter apps: when creating a hunt, enter encounters and time so far
+  (per Pokémon in an Area Hunt; the hunt starts from the totals).
+- **Found By: Hunt / Chance** for shinies added by hand, replacing Random Shiny. A chance find can
+  still have a method (e.g. Overworld or Mass Outbreak) so its odds are right; chance finds have no
+  encounter count or hunt time.
+- **Filter sheet** for almost anything: status (incl. Evolved), generations, **types**, forms,
+  Caught In, Currently In, Found By, method, flags (Phase, Shiny Charm, nickname, No Date,
+  No Duration), date range and encounters. Each collection keeps its own filter, and filters can be
+  **saved** by name.
+
+### Changed
+- Random encounters in Legends: Arceus, Scarlet/Violet and Legends: Z-A are called **Overworld**.
+- Existing Random Shiny records are now Chance finds (no method).
+- Settings → Random Shiny Games is now **Chance Games**.
+
+### Fixed
+- A shiny's hunt time is now the time since the previous shiny in the same hunt. Before, a phase
+  saved the hunt's whole time, so Average Hunt Time came out too high. Existing records are
+  corrected on first launch (and when importing an older backup).
+
+## [0.1.6] – 2026-12-20
+
+### Added
+- **Currently In**: where a Pokémon is now, apart from the game it was caught in: any game or
+  **Pokémon HOME** (default: same as caught). In the add and edit forms and in mass edit; rows show
+  e.g. "Sword → Pokémon HOME".
+- Collection filter: **Currently In** (Anywhere, HOME or a game).
+- Stats: **Where They Are Now**, once any Pokémon has been moved.
+
+### Changed
+- A hunted shiny with 0 encounters (e.g. Random Encounter without a count) is left out of the
+  average encounters and Luckiest/Longest, but still counts under its method. Random Shiny stays
+  for shinies found without a hunt.
+
+## [0.1.5] – 2026-12-20
+
+### Fixed
+- **Evolved To** only offers what that Pokémon can evolve into (e.g. Charmander → Charmeleon,
+  Charizard), and is hidden for Pokémon that don't evolve.
+
+## [0.1.4] – 2026-12-20
+
+### Added
+- **Evolved To** on any Pokémon in the collection (when adding or editing). It keeps showing as the
+  form you caught, with an "Evolved to …" badge, but counts and is listed under the evolved form.
+
+## [0.1.3] – 2026-12-20
+
+### Added
+- Settings → **Random Shiny Games**: choose which games count toward the Random Shiny number in
+  Stats → By Method. All games count by default.
+- Shiny collection: the **List** view, quick add (⊕ adds a Random Shiny in your last game) and
+  **Select** to mass edit, like the Normal collection. Removing shinies asks first.
+- Shiny collection: the **Needs Evolution** filter.
+- **Shiny Charm** toggle at the bottom of the Add Shiny form and on a shiny's detail screen (in games
+  that have the charm). Shinies show a Charm badge, hand-added hunted shinies get their odds, and
+  shinies found in a hunt take the charm from the hunt.
+
+## [0.1.2] – 2026-12-20
+
+### Added
+- **Phase** toggle for any shiny, including ones you add by hand, with an optional **Phase Of** to say
+  which Pokémon you were hunting. Phases logged during a hunt remember the hunt's target.
+- **No Duration** toggle next to Hunt Time; those shinies are left out of the time stats.
+- Stats: **Average Hunt Time**, over shinies with a known hunt time.
+
+### Changed
+- **Random Shiny** hides the Encounters field and saves no encounters, so random shinies don't count
+  toward encounter totals or averages.
+
+### Fixed
+- The keyboard can now be closed: a **Done** button above it, or swipe down on the form.
+
+## [0.1.1] – 2026-12-20
+
+### Added
+- **No Date** toggle when adding or editing a Pokémon, and in mass edit, for catches whose date you don't know.
+- **Hunt Time** (hours and minutes) for shinies you add by hand, editable later; it counts toward Time Hunted in Stats.
+
+## [0.1.0] – 2026-12-20
+
+### Changed
+- ShinyTracker is now **PokeTracker**, a new app (`app.louid.poketracker`). Export a backup from
+  ShinyTracker and import it in PokeTracker to keep your data.
+- Sprites are no longer built into the app (it shrinks from 47 MB): they download as you browse,
+  or all at once from Settings for offline use.
+
+### Added
+- Collection: switch between your **Shiny** and **Normal** collections.
+- Normal collection: a **List** view with a quick-add button on every row, and **Select** to change
+  one thing on many Pokémon at once (caught / not caught, game, needs evolution, date).
+- Add Pokémon: choose the game, mark it **Needs Evolution**, and for shinies pick **Random Shiny**
+  when it wasn't hunted.
+- Sprite style in Settings: **Pokémon HOME** or **Pixel**, with Download All / Delete.
+- App icon picker in Settings with 17 shiny Pokémon.
+- Deleting a shiny that came from a hunt asks whether to delete the hunt too.
+- Stats: normal collection count; Random Shiny counted per method.
+
+
+## [0.0.1] – 2026-12-20
+
+### Added
+- Hunts: track any number of hunts with a big +1 button, a custom step, −1, a timer and a chain
+  counter for chain-based methods (Poké Radar, Chain Fishing, SOS, DexNav, Catch Combo, Number
+  Battled, Mass Outbreak cleared count).
+- Live odds for 37 games from Gold/Silver to Legends: Z-A and 24 hunting methods, with every bonus:
+  Shiny Charm, Masuda, Lure, Sparkling Power, Research Level, Diglett bonus and a shiny parent in Gen 2.
+- "Chance by now": how likely you were to have found the shiny by your current count.
+- Found Shiny: log the target (ends the hunt) or a phase (another shiny; the hunt goes on).
+- Collection: a shiny dex of all 1,025 species plus 119 huntable forms in Pokémon HOME style,
+  with filters for generation, caught/missing and forms; shinies caught outside the app can be added by hand.
+- Stats: totals, average encounters, luckiest and longest hunts, shinies per game and method.
+- Backup: export and import everything as a JSON file.

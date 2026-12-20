@@ -1,3 +1,10 @@
+import 'data/sync.dart';
+import 'ui/sync_screen.dart';
+
+import 'dart:convert';
+
+import 'models/game.dart';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
@@ -15,15 +22,28 @@ const pokedexAsset = 'assets/pokedex.json';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  Pokedex.shared = Pokedex.fromJsonString(await rootBundle.loadString(pokedexAsset));
+  oddsTable = jsonDecode(await rootBundle.loadString('assets/odds.json'));
+  Pokedex.shared = Pokedex.fromJsonString(
+    await rootBundle.loadString(pokedexAsset),
+  );
   final folder = await getApplicationSupportDirectory();
   SpriteStore.shared = SpriteStore(folder);
   final store = await AppStore.open(folder);
-  runApp(PokeTrackerApp(store: store, downloader: SpriteDownloader(SpriteStore.shared)));
+  syncService = Sync(store)..start();
+  runApp(
+    PokeTrackerApp(
+      store: store,
+      downloader: SpriteDownloader(SpriteStore.shared),
+    ),
+  );
 }
 
 class PokeTrackerApp extends StatelessWidget {
-  const PokeTrackerApp({super.key, required this.store, required this.downloader});
+  const PokeTrackerApp({
+    super.key,
+    required this.store,
+    required this.downloader,
+  });
 
   final AppStore store;
   final SpriteDownloader downloader;
@@ -36,7 +56,11 @@ class PokeTrackerApp extends StatelessWidget {
         title: 'PokeTracker',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(colorSchemeSeed: Colors.blue, useMaterial3: true),
-        darkTheme: ThemeData(colorSchemeSeed: Colors.blue, brightness: Brightness.dark, useMaterial3: true),
+        darkTheme: ThemeData(
+          colorSchemeSeed: Colors.blue,
+          brightness: Brightness.dark,
+          useMaterial3: true,
+        ),
         home: RootView(downloader: downloader),
       ),
     );
@@ -55,6 +79,15 @@ class RootView extends StatefulWidget {
 
 class _RootViewState extends State<RootView> {
   int _tab = 0;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && syncService != null) {
+        notices(context, AppScope.of(context));
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -75,9 +108,18 @@ class _RootViewState extends State<RootView> {
                 selectedIndex: _tab,
                 onDestinationSelected: (i) => setState(() => _tab = i),
                 destinations: const [
-                  NavigationDestination(icon: Icon(Icons.track_changes), label: 'Hunts'),
-                  NavigationDestination(icon: Icon(Icons.auto_awesome), label: 'Collection'),
-                  NavigationDestination(icon: Icon(Icons.bar_chart), label: 'Stats'),
+                  NavigationDestination(
+                    icon: Icon(Icons.track_changes),
+                    label: 'Hunts',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.auto_awesome),
+                    label: 'Collection',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.bar_chart),
+                    label: 'Stats',
+                  ),
                 ],
               ),
       ),

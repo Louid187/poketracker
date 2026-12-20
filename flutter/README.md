@@ -27,3 +27,21 @@ every Android release has to use the same key, or phones refuse it as an update.
 Versions: the same number as the iOS app (`pubspec.yaml`). Releases: `tools/package_windows.ps1` makes
 `PokeTracker-Windows-X.Y.Z.zip` (portable: unzip and run `poketracker.exe`), attached to the iOS
 app's `vX.Y.Z` GitHub Release.
+
+## Local sync and updates (0.4.0)
+
+The protocol and wire format are in [sync.md](../shared/formats/sync.md). The OS secure store
+holds the private key. The local data file stores item versions, conflicts and signed membership.
+Backup exports exclude this metadata. Offline tests use memory streams and temporary stores.
+Leave linking and LAN checks to the user.
+
+Refresh the bundled odds and changelog before a release from the Flutter directory.
+
+```powershell
+Copy-Item ../shared/data/odds.json assets/odds.json
+Copy-Item ../CHANGELOG.md assets/CHANGELOG.md
+```
+
+Update the version in pubspec.yaml and lib/data/sync.dart. Increment the Android build number.
+The Windows secure storage plugin uses two ATL string conversions. On build tools without ATL,
+CMake supplies equivalents in windows/storage_compat for that plugin only.
