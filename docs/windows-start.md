@@ -1,10 +1,10 @@
 # Starting the Windows app (on the PC)
 
-Up to date as of 0.3.3. For Claude Code on the Windows PC, and for you.
+Up to date as of 0.3.3. For the coding agent on the Windows PC (Claude Code, Codex, Cursor, …), and for you.
 
 ## 1. Set up the PC (once)
 
-Install Git, the GitHub CLI (`gh auth login`), Python 3 and Claude Code. Then:
+Install Git, the GitHub CLI (`gh auth login`), Python 3 and your coding agent. Then:
 
 ```powershell
 git clone https://github.com/Louid187/poketracker.git
@@ -12,17 +12,17 @@ cd poketracker
 git config core.autocrlf false
 ```
 
-Open Claude Code in that folder (not a new empty folder: the Windows app lives in this repo) and
+Open your coding agent in that folder (not a new empty folder: the Windows app lives in this repo) and
 paste the prompt in section 6.
 
 ## 2. Read first
-1. `CLAUDE.md`: the app, its rules and the user's preferences. They apply to every platform.
+1. `AGENTS.md`: the app, its rules and the user's preferences. They apply to every platform.
 2. `WORKLOG.md`: what the Mac did last and what's open for the PC.
 3. `docs/dev-setup.md`: repo layout and who edits what.
 4. `docs/user-guide.md`: what every screen does. That's the feature spec.
 5. `shared/formats/README.md`: backup and plan formats the Windows app must read and write exactly.
 
-The Mac's `ios-app-build` skill is not on the PC. Its rules that matter here are written below.
+The general workflow (versions, releases, tests, changelog, git) is in `docs/workflow.md`; the Windows-specific rules are below.
 
 ## 3. Choose the stack with the user
 Not decided yet. Present the options with a recommendation and let the user choose. Android comes
@@ -35,7 +35,7 @@ later on the same PC, so a stack that covers both counts for a lot.
 | Flutter (Dart) | desktop | same code | fast UI work; could cover macOS too |
 | WinUI 3 / WPF (C#) | most native | separate app | Windows only |
 
-Write the choice into `CLAUDE.md` (two-machine section) and `WORKLOG.md`.
+Write the choice into `AGENTS.md` (two-machine section) and `WORKLOG.md`.
 
 ## 4. Rules for the Windows app
 - **Folder:** `windows/` (or one folder for Windows + Android if the stack shares code, e.g. `pc/`).

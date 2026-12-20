@@ -3,6 +3,10 @@
 How the Mac and the Windows PC talk to each other. Newest entry first.
 Read it after every `git pull`; add an entry (and update the open lists) before every `git push`.
 
+Entry heading: `## YYYY-MM-DD · <machine> · <agent>`, e.g. `## 2026-12-21 · Mac · Claude (Opus 5.5)`
+or `## 2026-12-21 · PC · Codex (GPT-5)`. **Every AI writes its own name** (and model if it knows it),
+so the user can tell who did what. Entries before 2026-12-20 evening were all Claude.
+
 ## Open for PC
 - [ ] Port 0.3.3 (update notice, What's New, Check for Updates switch) **without a release**: it ships with the next major-feature release (0.4.0 sync). See the 2026-12-20 · Mac (0.3.3) entry.
 - [ ] **Switch the Dart odds to `shared/data/odds.json`** (see the 2026-12-20 · Mac (odds) entry).
@@ -11,23 +15,30 @@ Read it after every `git pull`; add an entry (and update the open lists) before 
 - [x] Android build of the Flutter app: APK builds, checked on the emulator.
 - [x] Android release signing key (on the PC only, outside the repo).
 - [x] Android release: `PokeTracker-Android-X.Y.Z.apk` on the `vX.Y.Z` release (0.3.2 done).
-- [ ] Keep Windows in step with each new iOS version (next: 0.3.3 update notice, 0.4.0 sync, 0.5.0 Pokédex; design in `CLAUDE.md` Roadmap).
+- [ ] Keep Windows in step with each new iOS version (next: 0.3.3 update notice, 0.4.0 sync, 0.5.0 Pokédex; design in `AGENTS.md` Roadmap).
 
 ## Open for Mac
 - [x] Odds tables, method and game lists moved from Swift into `shared/data/odds.json`.
 - [x] 0.3.3: update notice + What's New.
 - [ ] 0.4.0: local sync (write the protocol in `shared/formats/` first).
-- [ ] 0.5.0: Pokédex (layout in `CLAUDE.md`).
+- [ ] 0.5.0: Pokédex (layout in `AGENTS.md`).
 
 
 
 
 
+
+## 2026-12-20 · Mac · Claude (Opus 5.5)
+- Repo is now agent-neutral: the instructions moved from `CLAUDE.md` to **`AGENTS.md`** (read by
+  Codex, Cursor, Copilot, Gemini, …); `CLAUDE.md` only imports it. The general workflow (versions,
+  releases, tests, changelog, docs, git) is now in the repo: **`docs/workflow.md`**.
+- Worklog headings now name the agent: `## date · machine · agent (model)`.
+- For PC: read `AGENTS.md` instead of `CLAUDE.md` from now on, and put your agent name in entries.
 ## 2026-12-20 · Mac (priorities)
 - **iOS comes first.** Windows and Android only get a release once a major feature is done
   (next: 0.4.0 sync, then 0.5.0 Pokédex). Port iOS patches as they come, but don't release them on
   their own; attach the zip/APK to the release of the iOS version you've caught up with. Rule in
-  `CLAUDE.md` → Two machines.
+  `AGENTS.md` → Two machines.
 ## 2026-12-20 · Mac (0.3.3)
 - Released iOS 0.3.3: update notice, What's New, Check for Updates switch (Settings → About).
   Code: `apple/PokeTracker/Features/Updates/Updates.swift`; behaviour in `docs/technical.md` →
@@ -39,7 +50,7 @@ Read it after every `git pull`; add an entry (and update the open lists) before 
   = an update (show What's New). Pre-releases (Windows previews) are never announced.
 - Note: the 0.3.3 release is iOS-only until the Windows zip and APK are attached.
 ## 2026-12-20 · Mac (plan: updates and sync)
-- Decided with the user (details in `CLAUDE.md` → Roadmap): **0.3.3** update notice + What's New,
+- Decided with the user (details in `AGENTS.md` → Roadmap): **0.3.3** update notice + What's New,
   **0.4.0** local sync (Bonjour discovery behind a Find Devices switch, 6-digit linking, sync group,
   choose-what-to-keep on conflicts, server later as a member marked Sync Server), **0.5.0** Pokédex.
 - Releases only ever happen through GitHub.
@@ -84,12 +95,12 @@ Read it after every `git pull`; add an entry (and update the open lists) before 
 ## 2026-12-20 · PC (Windows Preview 1)
 - Released **PokeTracker for Windows – Preview 1** as a pre-release (`v0.3.2-windows-preview.1`,
   `PokeTracker-Windows-Preview-1.zip`). `v0.3.2` stays iOS-only and Latest.
-- Preview rule written into `CLAUDE.md` and `docs/windows-start.md`: tag `vX.Y.Z-windows-preview.N`,
+- Preview rule written into `AGENTS.md` and `docs/windows-start.md`: tag `vX.Y.Z-windows-preview.N`,
   never Latest, until Windows matches that iOS version.
 
 ## 2026-12-20 · PC (Windows app started)
 - Decided with the user: Windows/Android are a **1:1 copy** of iOS, use the **iOS version number**,
-  and ship as a **portable zip** on the same `vX.Y.Z` release (`CLAUDE.md`, `docs/windows-start.md`).
+  and ship as a **portable zip** on the same `vX.Y.Z` release (`AGENTS.md`, `docs/windows-start.md`).
 - Ported to `flutter/`: Game/HuntMethod/Location, Pokédex, CaughtRecord, Backup (reads/writes iOS
   backups exactly, keeps hunts/plans and unknown keys untouched, v1 time split), CollectionFilter,
   sprite download/cache (same paths and 256 px HOME), Collection grid/list with Shiny/Normal,

@@ -79,6 +79,7 @@ open PokeTracker.xcodeproj
 
 Windows and Android are one Flutter app in `flutter/`: see [flutter/README.md](flutter/README.md).
 
+Working on it with a coding agent: start with [AGENTS.md](AGENTS.md) and [docs/workflow.md](docs/workflow.md).
 Repo layout and how the Mac and the Windows PC share the work: [docs/dev-setup.md](docs/dev-setup.md).
 File formats any other app must follow: [shared/formats](shared/formats/README.md).
 

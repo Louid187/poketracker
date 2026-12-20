@@ -19,7 +19,7 @@ server/         sync server, not created yet                    PC
 ```
 
 Not in git: `ipas/` (builds go on GitHub Releases), `plans/` (personal route plans) and
-`CLAUDE.local.md` (machine-specific notes for Claude Code).
+`CLAUDE.local.md` (machine-specific notes for coding agents; Claude Code loads it automatically, other agents read it because `AGENTS.md` says so).
 
 ## Who builds what
 
@@ -31,7 +31,7 @@ Not in git: `ipas/` (builds go on GitHub Releases), `plans/` (personal route pla
 ## Working on either machine
 1. `git pull` before starting, then read `WORKLOG.md`.
 2. Change only your own platform folder, plus shared files when needed (`shared/`, `tools/`, `docs/`,
-   `README.md`, `CHANGELOG.md`, `CLAUDE.md`). Commit shared changes on their own.
+   `README.md`, `CHANGELOG.md`, `AGENTS.md`). Commit shared changes on their own.
 3. Add an entry to `WORKLOG.md` and update its open lists, then commit and push, so the other
    machine starts from the latest state.
 4. Put machine-specific values (simulator ID, SDK paths, build folders) in `CLAUDE.local.md`.

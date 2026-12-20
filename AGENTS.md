@@ -1,0 +1,139 @@
+# PokeTracker: instructions for coding agents
+
+Read this first, whichever AI or person you are. It holds the project facts, the user's decisions and
+preferences, and the roadmap. They apply on every platform.
+
+- **How to work** (versions, releases, tests, changelog, docs, git): `docs/workflow.md`. Follow it.
+- **What happened last and what's open**: `WORKLOG.md`. Read it after every `git pull`; before every
+  push add an entry headed `## YYYY-MM-DD · <machine> · <your agent name and model>`, so the user
+  can tell the agents apart.
+- **This machine's paths and devices**: `CLAUDE.local.md` (git-ignored) if it exists. Read it too;
+  Claude Code loads it automatically, other agents must open it themselves. Never put those values here.
+
+PokeTracker is an app to track Pokémon collections (shiny and normal) and shiny hunts: iOS (SwiftUI,
+`apple/`) first, Windows and Android (Flutter, `flutter/`) after it.
+Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generalized in 0.1.0.
+
+- **App name:** PokeTracker
+- **Bundle ID:** `app.louid.poketracker` (never change: iOS would treat it as a new app with no data)
+- **Devices:** iPhone only, portrait. Machine-specific notes (simulator, build folders) are in
+  `CLAUDE.local.md`, which is git-ignored.
+- **Git:** https://github.com/Louid187/poketracker, branch `main`. Set up at 0.3.1.
+  Repo is **public** (since 0.3.1). `ipas/` is **not** in git: every version gets a GitHub Release
+  (tag `vX.Y.Z`) with the IPA attached and **that version's CHANGELOG section as the release notes**
+  (always). `plans/` (personal route plans) is git-ignored too. `README.md` (top level) has the feature list: keep it current when features change.
+
+## Two machines, one repo (since 0.3.1)
+- **iOS comes first** (user's rule, 2026-12-20). New features are built and released on iOS.
+  **Windows and Android only get a release once a major feature is implemented** (e.g. sync, the
+  Pokédex): the PC then ports everything up to the current iOS version and attaches its zip/APK to
+  that version's release. iOS patch releases (like 0.3.3) stay iOS-only; the PC folds them into the
+  next major-feature release instead of releasing them on their own.
+- **Mac** builds the Apple apps (`apple/`: iOS now, macOS later as a second target sharing the
+  SwiftUI code). **Windows PC** builds Windows and Android, and later the sync server (`server/`,
+  hosted with Docker). **Windows and Android: Flutter (Dart)**, one codebase in `flutter/`
+  (chosen 2026-12-20). **Windows and Android are a 1:1 copy of the iOS app**: same screens, tabs,
+  features, names and behaviour; the Swift code in `apple/` is the reference. A Windows build only
+  gets an iOS version number once it has everything that iOS version has. The server's stack is not decided yet: pick it when that work starts.
+- Each machine only edits its own platform folder. `shared/` (data + file formats), `tools/`,
+  `docs/`, `README.md`, `CHANGELOG.md` and this file are shared: `git pull` before starting,
+  commit and push when done, small commits.
+- Machine-specific values (simulator, paths, SDK locations) go in each machine's git-ignored
+  `CLAUDE.local.md`, never here.
+- Builds never go in git: each machine attaches its own build to the version's GitHub Release.
+  **One version line for all apps** (decided 2026-12-20): the Windows app uses the iOS app's version
+  number, and its build goes on the same `vX.Y.Z` Release as the IPA. Windows ships as a **portable
+  zip** (`PokeTracker-Windows-X.Y.Z.zip`: unzip, run `poketracker.exe`), not an installer.
+  Android ships as `PokeTracker-Android-X.Y.Z.apk` on the same Release, always signed with the one
+  release key that lives only on the PC (see `flutter/README.md`; never in git).
+  **Windows previews** (decided 2026-12-20): until Windows matches an iOS version, builds go out as a
+  separate **pre-release** (never Latest), tag `vX.Y.Z-windows-preview.N` (X.Y.Z = the iOS version it
+  works towards, N counts up), title "PokeTracker for Windows – Preview N", asset
+  `PokeTracker-Windows-Preview-N.zip`, notes = what works and what's missing. The `vX.Y.Z` release
+  stays iOS-only until parity.
+- Any new app must read and write the formats in `shared/formats/` exactly (backups must move
+  between platforms). **Odds, games and methods live in `shared/data/odds.json`** (since 2026-12-20);
+  every app computes odds from it and must pass `shared/data/odds-vectors.json`. Change odds only
+  there, then `python3 -I tools/odds_vectors.py --write`, and note it in `WORKLOG.md` for the other side.
+- Line endings are LF everywhere (`.gitattributes`).
+- **`WORKLOG.md`** is how the machines talk: read it after every `git pull`; before every
+  `git push`, add a dated entry (`## YYYY-MM-DD · Mac|PC · <agent name and model>`: what was done,
+  what's next, notes for the other machine). **Every AI writes its own name** in the heading.
+  Then update the "Open for PC" / "Open for Mac" lists; tick items when done.
+
+## User preferences
+- Sprites come from https://github.com/PokeAPI/sprites and are **not bundled**: the app downloads
+  them (Settings → Sprites). Styles offered: **Pokémon HOME** and **Pixel** (user's choice).
+- Every shiny hunting method must be present with **accurate odds**. ShinyHunt.com is the
+  inspiration for the method list; odds checked against Serebii (Bulbapedia blocks automated
+  access). Sources and disagreements are listed in `docs/technical.md`.
+- Collection has Shiny and Normal modes. "Needs Evolution" is a **reminder on a caught Pokémon**
+  (it still counts as caught), not a placeholder.
+- Both Shiny and Normal modes have a list view with quick add and multi-select mass edit.
+- Toggles that switch a value off ("No Date", "No Duration", Random Shiny for encounters) **hide
+  the field they replace**. Toggles that add something (Phase → Phase Of) show their extra field only when on.
+- **Currently In** locations: games and Pokémon HOME only (no Pokémon Bank).
+- **Found By: Hunt / Chance** (0.2.0, replaced Random Shiny). Chance = found without a hunt (method
+  optional, no encounters/time). A hunt with 0 encounters = hunted without counting: excluded from
+  encounter averages. Random encounters in open-world games are named "Overworld".
+- Shiny time = time since the previous shiny in the same hunt (never the whole hunt time).
+- **Area Hunt**: several Pokémon, targets, manual encounter rates for now, one timer; creation lets
+  you carry over encounters and time from other counter apps.
+- Hunts screen sections: Active · Plans · Completed · **On Hold** (greyed, bottom; 0.3.0).
+- Settings is not a tab: gear button at the top left of Hunts (0.2.1). Rarely needed.
+- App icon is chosen in Settings from bundled alternate icons (iOS can't use downloaded images as icons).
+
+## Roadmap
+- **Releases only ever happen through GitHub Releases** (user's rule, 2026-12-20). No stores.
+- **0.3.3: update notice + What's New** (all platforms), decided:
+  - On launch, ask the GitHub API for the latest (non-pre-)release; if it's newer than the app **and
+    has this platform's file** (IPA / Windows zip / APK), show a pop-up with **Open Release**
+    (release page) and **Later**.
+  - First launch after an update: pop-up with that version's changelog section, **bundled** in the app.
+  - Settings switch **Check for Updates** (default on; off = no network call).
+- **0.4.0: local sync** (all platforms), decided so far:
+  - Devices announce/find each other with Bonjour/mDNS (`_poketracker._tcp`). **Find Devices is a
+    switch in Settings**: only needed to link a new device, once per device. Linked devices keep
+    syncing with it off. Also a **Connect by IP address** fallback.
+  - Linking: tap a device, same 6-digit code on both, confirm on the other one. Devices form one
+    **sync group** (shared group key, encrypted traffic); a joining device gets the member list, so
+    every linked device syncs with every other, and changes travel through the chain.
+  - Merge: per-item version counters per device + delete markers. One-sided changes apply; items
+    changed on both sides open a **choose what to keep** screen (This Device / Other / Both).
+    Encounter counts: keep the higher automatically. Sprites and per-device settings don't sync.
+  - The future Docker server joins as a member **marked as Sync Server** (always on, reached by
+    address, not by discovery).
+  - Protocol, pairing and merge rules get written in `shared/formats/` first; iOS and Flutter build
+    against it; tested Mac ↔ PC on the home network.
+- **Windows and Android apps: at parity with iOS 0.3.2** (Flutter, `flutter/`; zip and APK on the `v0.3.2` release). Next on the PC: porting each new iOS version. Hand-over notes: `docs/windows-start.md`.
+- **Route plans: shipped in 0.3.0.** Design kept for reference:
+  - The app exports a **plan request**: game + the missing Pokémon (ids, names) only. **No encounter
+    data in it**: locations, methods, times, items are the agent's own research (with sources).
+  - The user gives it to an AI chat (e.g. Claude), with the instructions inside the request; it returns a
+    **plan JSON** (steps → stops → Pokémon items with action catch/breed/evolve/trade/gift/fossil/legendary,
+    plain tasks, `role: helper` for Day Care Ditto etc., sources per stop). Opened in the app via Files/share.
+  - Plan screen = checklist. Ticking a Pokémon adds it to the **Normal** collection (plan's game, today);
+    unticking asks to remove it. Ticks are derived from the collection (caught elsewhere = ticked).
+    Helpers never count. Progress per plan/step, "Next stop". Export as Obsidian Markdown.
+  - **Allowed games** (0.3.1): the request lists other games the route may use (default: the game's
+    counterparts, e.g. AS → OR, FR → LG). Nothing outside them gets planned; it's listed as Not available.
+  - In-app generation with an API key: maybe later.
+- **0.5.0: Pokédex** (moved back from 0.4.0), decided layout:
+  - Tabs: Hunts · Collection · **Dex** · Stats (4 tabs). Settings already lives behind the gear on
+    Hunts (since 0.2.1).
+  - One shared Pokémon page everywhere: sprite (normal/shiny toggle), dex no., types, your catches,
+    evolution chain, where to find (per game, routes/methods/rates/levels/conditions), forms, Start Hunt.
+  - Dex tab: Pokémon | Places. Places = game → location → encounter tables per method (with
+    season/time/weather choice) → "Start Area Hunt" prefilled. New Hunt → Area gets "From a Place".
+  - Data: PokeAPI encounter CSVs, downloaded like sprites. Covered: Gen 1–8 incl. SwSh DLC (ORAS thin,
+    Colosseum/XD minimal). **No data** for BDSP, Legends: Arceus, Scarlet/Violet, Legends: Z-A → manual
+    entry stays there. Spot-check against Serebii like the odds (e.g. Black Route 3 Super Rod differs).
+
+## Data
+- `shared/data/pokedex.json` is generated by `tools/build_pokedex.py` (PokeAPI CSVs +
+  the sprites repo file list).
+- Alternate icons: `apple/PokeTracker/Resources/Assets.xcassets/AppIcon-<pokemon id>.appiconset`, listed in
+  `AppIconPicker.iconPokemon`; drawn by the icon script described in `docs/technical.md`.
+- Odds tables: `shared/data/odds.json` (games, methods, bonuses, rules, radar curves); expected results in
+  `shared/data/odds-vectors.json`, checked by `tools/odds_vectors.py` and `apple/PokeTrackerTests/SharedOddsTests.swift`.
+  `apple/PokeTracker/Models/Odds.swift` only evaluates the table; `OddsTests.swift` still checks the source numbers.
