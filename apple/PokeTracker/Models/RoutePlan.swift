@@ -329,7 +329,11 @@ enum PlanInstructions {
     8. Pokémon that neither `game` nor any allowed game can provide go in a last step called \
     "Not available", with `"game": "other"` and a `note` saying where they can come from instead. \
     Don't plan a route for them.
-    9. Answer with the plan JSON only, in the shape of `planFormat`. Copy `game` and `allowedGames` from this request.
+    9. Choices where one save gets only one option (starters, fossils, gifts or legendaries that differ \
+    per version): put each option in the game where it is actually obtained. One option stays in `game`, \
+    one from an allowed game gets that game's name, and an option no allowed game provides goes under \
+    Not available with `"game": "other"`. Never put all options in `game`.
+    10. Answer with the plan JSON only, in the shape of `planFormat`. Copy `game` and `allowedGames` from this request.
     """
 
     static let example = PlanFile(

@@ -482,3 +482,18 @@ final class AllowedGamesTests: XCTestCase {
         XCTAssertEqual(items[2].target, .unknown)
     }
 }
+
+final class Release032Tests: XCTestCase {
+    func testInstructionsCoverPerVersionChoices() {
+        XCTAssertTrue(PlanInstructions.text.contains("Never put all options in `game`"))
+        XCTAssertTrue(PlanInstructions.text.contains("10. Answer with the plan JSON only"))
+    }
+
+    func testCharmDoesNotChangeOddsWhereItDoesNotApply() {
+        // Scarlet Tera Raids: the charm toggle is shown, but raid odds ignore it.
+        var on = HuntSettings(); on.shinyCharm = true
+        XCTAssertTrue(Game.scarlet.hasShinyCharm)
+        XCTAssertEqual(OddsCalculator.odds(game: .scarlet, method: .teraRaid, settings: on, chain: 0).probability,
+                       OddsCalculator.odds(game: .scarlet, method: .teraRaid, settings: HuntSettings(), chain: 0).probability)
+    }
+}

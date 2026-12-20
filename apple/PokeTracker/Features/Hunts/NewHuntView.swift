@@ -240,9 +240,11 @@ struct HuntSettingsEditor: View {
 
     var body: some View {
         let options = OddsCalculator.options(game: game, method: method)
-        if !options.isEmpty {
+        if !options.isEmpty || game.hasShinyCharm {
             Section("Bonuses") {
-                if options.contains(.shinyCharm) {
+                // Shown for every game that has the charm, also where it doesn't change the odds
+                // (e.g. raids): the caught record still notes that you had it.
+                if game.hasShinyCharm {
                     Toggle("Shiny Charm", isOn: $settings.shinyCharm)
                 }
                 if options.contains(.lure) {

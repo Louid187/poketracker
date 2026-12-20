@@ -8,9 +8,12 @@ Read it after every `git pull`; add an entry (and update the open lists) before 
 - [ ] When Windows/Android work starts: choose the stack (options: Kotlin + Compose Multiplatform, .NET MAUI, Flutter).
 
 ## Open for Mac
-- [ ] Release 0.3.2: Shiny Charm toggle in New Hunt and the hunt's Edit screen; plan instruction rule for "pick one of" choices.
 - [ ] Before a second app needs them: move odds tables, method and game lists from Swift into `shared/data/` as JSON.
 - [ ] 0.4.0: Pokédex (layout in `CLAUDE.md`).
+
+## 2026-12-20 · Mac (0.3.2)
+- Released 0.3.2: Shiny Charm switch for every game that has it; plan rule 9 for per-version choices.
+- Next on this side: nothing urgent. Next overall: **Windows first** (PC): choose the stack.
 
 ## 2026-12-20 · Mac
 - Repo restructured for two machines: iOS project in `apple/`, Pokédex in `shared/data/`,

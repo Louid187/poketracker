@@ -54,14 +54,7 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - App icon is chosen in Settings from bundled alternate icons (iOS can't use downloaded images as icons).
 
 ## Roadmap
-- **Next patch (0.3.2), not started:**
-  - Shiny Charm toggle when creating a hunt, and in the hunt's Edit screen (settings of a running hunt).
-    Today New Hunt only shows it inside the bonuses for games/methods where the charm applies (remembered
-    per game), and Edit has no charm toggle at all.
-  - Plan instructions: new rule for "pick one of" choices (starters, fossils, story legendaries that
-    differ per version): each option goes in the game where it's actually obtained, with `game` set to
-    an allowed game, or `"other"` when no allowed game provides it. (Found in the agent's first Gen 3
-    AS plan: all 3 starter lines and both fossils were left in Alpha Sapphire.)
+- **Next: Windows app** (built on the PC; stack not chosen yet). 0.3.2 shipped the Shiny Charm switch and plan rule 9.
 - **Route plans: shipped in 0.3.0.** Design kept for reference:
   - The app exports a **plan request**: game + the missing Pokémon (ids, names) only. **No encounter
     data in it**: locations, methods, times, items are the agent's own research (with sources).

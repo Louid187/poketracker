@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.3.1
+Up to date as of 0.3.2
 
 ## Hunts
 
@@ -11,7 +11,9 @@ The list shows **Active** and **Completed** hunts. Tap **+** to start one.
 - **Game**: grouped by generation. The app remembers the last game you used.
 - **Method**: only the methods that exist in that game.
 - **Bonuses**: only the ones that change the odds for that game and method:
-  - **Shiny Charm**: remembered per game once you turn it on.
+  - **Shiny Charm**: shown for every game that has the charm, also where it doesn't change the
+    odds (then it only marks the shiny as found with the charm). Remembered per game once you turn it on;
+    change it later in the hunt's Edit screen.
   - **Lure** (Let's Go).
   - **Sparkling Power** Lv. 1–3 (Scarlet/Violet wild and outbreaks; Legends: Z-A Hyperspace).
   - **Research Level**: below 10, Level 10 or Perfect (Legends: Arceus).

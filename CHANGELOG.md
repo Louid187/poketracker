@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.3.2] – 2026-12-20
+
+### Changed
+- The **Shiny Charm** switch now shows in New Hunt and in a hunt's Edit screen for every game that
+  has the charm, also for methods where it doesn't change the odds (raids, for example). A shiny you
+  find then records that you had the charm.
+- Plan requests tell the agent how to handle choices where one save gets only one option (starters,
+  fossils, version legendaries): each option goes in the game where it's obtained, and an option no
+  allowed game provides goes under Not available.
+
 ## [0.3.1] – 2026-12-20
 
 ### Added
