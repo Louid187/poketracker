@@ -57,7 +57,14 @@ void main() {
     final first = Backup.load(iosBackup);
     final again = jsonDecode(first.encode()) as Map<String, dynamic>;
     final original = jsonDecode(iosBackup) as Map<String, dynamic>;
-    expect(again['hunts'], original['hunts']);
+    final hunt = (again['hunts'] as List).first as Map<String, dynamic>;
+    final origHunt = (original['hunts'] as List).first as Map<String, dynamic>;
+    for (final key in origHunt.keys) {
+      if (key == 'settings') continue;
+      expect(hunt[key], origHunt[key], reason: key);
+    }
+    expect((hunt['settings'] as Map)['shinyCharm'], isTrue);
+    expect((hunt['settings'] as Map).keys, containsAll(['lure', 'sparklingPower', 'researchLevel']));
     expect(again['plans'], original['plans']);
     final s = (again['shinies'] as List).first as Map<String, dynamic>;
     expect(s['futureField'], {'x': 1});
@@ -91,7 +98,7 @@ void main() {
 
   test('version 1 backups split hunt times per shiny', () {
     final b = Backup.load(iosBackup)..version = 1;
-    final h = b.hunts.first['id'] as String;
+    final h = b.hunts.first.id;
     b.shinies
       ..clear()
       ..addAll([
@@ -101,7 +108,7 @@ void main() {
     final target = Backup();
     target.restore(b);
     expect(target.shinies.map((r) => r.elapsedSeconds), [100, 150]);
-    expect(target.hunts.first['lastShinyElapsed'], 250);
+    expect(target.hunts.first.lastShinyElapsed, 250);
   });
 
   test('dates are written the way Swift reads them', () {

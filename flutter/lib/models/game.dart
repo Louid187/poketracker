@@ -54,6 +54,9 @@ enum Game {
     return null;
   }
 
+  /// Base odds denominator: 1/8192 up to Gen 5, 1/4096 from Gen 6 on.
+  double get baseOdds => generation >= 6 ? 4096 : 8192;
+
   /// Extra rolls the Shiny Charm adds, or 0 if the game has no Shiny Charm.
   int get charmRolls {
     switch (this) {
@@ -183,6 +186,28 @@ enum HuntMethod {
 
   String nameIn(Game game) =>
       this == randomEncounter && game.isOpenWorld ? 'Overworld' : displayName;
+
+  /// The count that raises the odds, if the method has one ("Chain", "Combo", "Battled", "Cleared").
+  String? chainLabelIn(Game game) {
+    if (this == massOutbreak && game == Game.legendsArceus) return null;
+    return _chainLabel;
+  }
+
+  String? get _chainLabel => switch (this) {
+        pokeRadar || chainFishing || sosChain || dexNav => 'Chain',
+        catchCombo => 'Combo',
+        numberBattled => 'Battled',
+        massOutbreak => 'Cleared',
+        _ => null,
+      };
+
+  /// Whether the count can break (Number Battled and outbreak clears never reset).
+  bool get chainCanBreak => switch (this) {
+        numberBattled || massOutbreak => false,
+        _ => _chainLabel != null,
+      };
+
+  int get defaultIncrement => this == horde ? 5 : 1;
 }
 
 /// Where a caught Pokémon is kept: a game, or Pokémon HOME. Raw value: a game's raw name or "home".

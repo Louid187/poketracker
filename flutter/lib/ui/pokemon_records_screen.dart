@@ -23,7 +23,16 @@ class PokemonRecordsScreen extends StatelessWidget {
         .toList()
       ..sort((a, b) => b.date.compareTo(a.date));
     return Scaffold(
-      appBar: AppBar(title: Text(entry.displayName)),
+      appBar: AppBar(
+        title: Text(entry.displayName),
+        actions: [
+          IconButton(
+            tooltip: 'Add',
+            icon: const Icon(Icons.add),
+            onPressed: () => showAddPokemon(context, pokemonID: entry.id, isShiny: mode.isShiny),
+          ),
+        ],
+      ),
       body: ListView(
         children: [
           Center(child: SpriteView(id: entry.id, shiny: mode.isShiny, size: 160)),

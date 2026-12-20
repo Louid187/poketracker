@@ -10,6 +10,7 @@ import '../models/backup.dart';
 import '../models/pokedex.dart';
 import 'pokemon_records_screen.dart';
 import 'scope.dart';
+import 'stats_screen.dart';
 
 const appVersion = '0.3.2';
 
@@ -33,6 +34,13 @@ class SettingsScreen extends StatelessWidget {
         children: [
           const SectionHeader('Sprites'),
           SpriteSettingsSection(downloader: downloader),
+          const SectionHeader('Stats'),
+          ListTile(
+            leading: const Icon(Icons.auto_awesome),
+            title: const Text('Chance Games'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ChanceGamesScreen())),
+          ),
           const SectionHeader('Backup'),
           ListTile(
             leading: const Icon(Icons.upload_file),

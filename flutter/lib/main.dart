@@ -7,7 +7,8 @@ import 'data/sprite_store.dart';
 import 'models/pokedex.dart';
 import 'ui/collection_screen.dart';
 import 'ui/scope.dart';
-import 'ui/settings_screen.dart';
+import 'ui/hunts/hunts_screen.dart';
+import 'ui/stats_screen.dart';
 
 /// A copy of shared/data/pokedex.json (Flutter can't bundle files outside its folder).
 const pokedexAsset = 'assets/pokedex.json';
@@ -61,56 +62,25 @@ class _RootViewState extends State<RootView> {
       body: IndexedStack(
         index: _tab,
         children: [
-          HuntsPlaceholder(downloader: widget.downloader),
+          HuntsScreen(downloader: widget.downloader),
           const CollectionScreen(),
-          const _Placeholder(title: 'Stats'),
+          const StatsScreen(),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.track_changes), label: 'Hunts'),
-          NavigationDestination(icon: Icon(Icons.auto_awesome), label: 'Collection'),
-          NavigationDestination(icon: Icon(Icons.bar_chart), label: 'Stats'),
-        ],
+      bottomNavigationBar: ValueListenableBuilder<bool>(
+        valueListenable: tabBarHidden,
+        builder: (context, hidden, _) => hidden
+            ? const SizedBox.shrink()
+            : NavigationBar(
+                selectedIndex: _tab,
+                onDestinationSelected: (i) => setState(() => _tab = i),
+                destinations: const [
+                  NavigationDestination(icon: Icon(Icons.track_changes), label: 'Hunts'),
+                  NavigationDestination(icon: Icon(Icons.auto_awesome), label: 'Collection'),
+                  NavigationDestination(icon: Icon(Icons.bar_chart), label: 'Stats'),
+                ],
+              ),
       ),
     );
   }
-}
-
-/// Hunts isn't ported yet; it already has the Settings gear at the top left, as on iOS.
-class HuntsPlaceholder extends StatelessWidget {
-  const HuntsPlaceholder({super.key, required this.downloader});
-
-  final SpriteDownloader downloader;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
-          title: const Text('Hunts'),
-          centerTitle: true,
-          leading: IconButton(
-            tooltip: 'Settings',
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              fullscreenDialog: true,
-              builder: (_) => SettingsScreen(downloader: downloader),
-            )),
-          ),
-        ),
-        body: const SizedBox.expand(),
-      );
-}
-
-class _Placeholder extends StatelessWidget {
-  const _Placeholder({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(title), centerTitle: true),
-        body: const SizedBox.expand(),
-      );
 }

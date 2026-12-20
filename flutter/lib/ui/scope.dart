@@ -22,6 +22,14 @@ class Format {
     return b.toString();
   }
 
+  /// "63.2 %".
+  static String percent(double value) {
+    final p = value * 100;
+    if (p > 0 && p < 0.1) return '<0.1 %';
+    if (p >= 99.9 && p < 100) return '>99.9 %';
+    return '${p.toStringAsFixed(1)} %';
+  }
+
   static const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   /// "20 Dec 2026".

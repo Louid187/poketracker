@@ -1,0 +1,85 @@
+// Opens every screen once with real data, so layout errors show up in tests and not in the app.
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:poketracker/data/app_store.dart';
+import 'package:poketracker/data/sprite_store.dart';
+import 'package:poketracker/models/caught_record.dart';
+import 'package:poketracker/models/game.dart';
+import 'package:poketracker/models/hunt.dart';
+import 'package:poketracker/models/pokedex.dart';
+import 'package:poketracker/models/route_plan.dart';
+import 'package:poketracker/ui/collection_screen.dart';
+import 'package:poketracker/ui/hunts/found_shiny_screen.dart';
+import 'package:poketracker/ui/hunts/hunt_counter_screen.dart';
+import 'package:poketracker/ui/hunts/hunt_edit_screen.dart';
+import 'package:poketracker/ui/hunts/hunts_screen.dart';
+import 'package:poketracker/ui/hunts/new_hunt_screen.dart';
+import 'package:poketracker/ui/plans/plan_screen.dart';
+import 'package:poketracker/ui/record_detail_screen.dart';
+import 'package:poketracker/ui/scope.dart';
+import 'package:poketracker/ui/stats_screen.dart';
+
+late AppStore store;
+late Hunt single;
+late Hunt area;
+late CaughtRecord record;
+late RoutePlan plan;
+
+Future<void> show(WidgetTester t, Widget screen) async {
+  t.view.physicalSize = const Size(1280, 800);
+  t.view.devicePixelRatio = 1;
+  await t.pumpWidget(AppScope(store: store, child: MaterialApp(home: screen)));
+  await t.pump(const Duration(milliseconds: 100));
+  expect(t.takeException(), isNull);
+}
+
+void main() {
+  setUpAll(() async {
+    Pokedex.shared = Pokedex.fromJsonString(File('assets/pokedex.json').readAsStringSync());
+    final dir = Directory.systemTemp.createTempSync('pt_smoke');
+    SpriteStore.shared = SpriteStore(dir, client: MockClient((_) async => http.Response('', 404)));
+    store = AppStore(dir);
+    single = Hunt(pokemonID: 25, game: Game.scarlet, method: HuntMethod.masuda)..carryOver(120, 600);
+    area = Hunt(pokemonID: 519, game: Game.black, method: HuntMethod.randomEncounter)
+      ..slots = [AreaSlot(pokemonID: 519, isTarget: true, rate: 40), AreaSlot(pokemonID: 504, rate: 20)];
+    record = CaughtRecord(pokemonID: 6, gameRaw: Game.sword.raw, methodRaw: HuntMethod.masuda.raw, encounters: 300);
+    plan = RoutePlan(file: PlanImport.load('''
+{ "title": "Test", "game": "soulSilver", "steps": [ { "title": "A", "stops": [ { "title": "Route 32",
+  "items": [ { "pokemon": 194 }, { "pokemon": 132, "role": "helper" } ], "tasks": ["Task"],
+  "sources": ["https://www.serebii.net/x"] } ] } ] }'''));
+    store.hunts.addAll([single, area]);
+    store.records.add(record);
+    store.plans.add(plan);
+  });
+
+  testWidgets('hunts list', (t) async => show(t, HuntsScreen(downloader: SpriteDownloader(SpriteStore.shared))));
+  testWidgets('new hunt', (t) async {
+    await show(t, const NewHuntScreen());
+    await t.tap(find.text('Area'));
+    await t.pump();
+    expect(t.takeException(), isNull);
+  });
+  testWidgets('counter', (t) async => show(t, HuntCounterScreen(huntID: single.id)));
+  testWidgets('area counter', (t) async => show(t, HuntCounterScreen(huntID: area.id)));
+  testWidgets('edit hunt', (t) async => show(t, HuntEditScreen(huntID: area.id)));
+  testWidgets('found shiny', (t) async {
+    await show(t, FoundShinyScreen(huntID: single.id));
+    await t.tap(find.text('Phase'));
+    await t.pump();
+    expect(t.takeException(), isNull);
+  });
+  testWidgets('area found shiny', (t) async => show(t, AreaFoundShinyScreen(huntID: area.id)));
+  testWidgets('plan', (t) async => show(t, PlanScreen(planID: plan.id)));
+  testWidgets('plan request', (t) async => show(t, const PlanRequestScreen()));
+  testWidgets('paste plan', (t) async => show(t, const PlanPasteScreen()));
+  testWidgets('stats', (t) async => show(t, const StatsScreen()));
+  testWidgets('chance games', (t) async => show(t, const ChanceGamesScreen()));
+  testWidgets('collection', (t) async => show(t, const CollectionScreen()));
+  testWidgets('add pokemon', (t) async => show(t, const AddPokemonScreen(isShiny: true)));
+  testWidgets('record detail', (t) async => show(t, RecordDetailScreen(recordID: record.id)));
+  testWidgets('mass edit', (t) async => show(t, const MassEditScreen(pokemonIDs: {1, 4})));
+}

@@ -6,6 +6,7 @@ import '../models/collection_filter.dart';
 import '../models/pokedex.dart';
 import 'filter_sheet.dart';
 import 'pokemon_records_screen.dart';
+import 'record_detail_screen.dart';
 import 'scope.dart';
 import 'sprite_view.dart';
 
@@ -17,8 +18,22 @@ class CollectionScreen extends StatefulWidget {
   State<CollectionScreen> createState() => _CollectionScreenState();
 }
 
+/// Hidden while the collection list is in select mode (iOS hides the tab bar there).
+final tabBarHidden = ValueNotifier<bool>(false);
+
 class _CollectionScreenState extends State<CollectionScreen> {
   String _search = '';
+  bool _selecting = false;
+  final Set<int> _selection = {};
+  CollectionMode? _lastMode;
+
+  void _setSelecting(bool on) {
+    setState(() {
+      _selecting = on;
+      _selection.clear();
+    });
+    tabBarHidden.value = on;
+  }
 
   static Color tint(CollectionMode mode) => mode.isShiny ? Colors.amber : Colors.green;
 
@@ -26,6 +41,10 @@ class _CollectionScreenState extends State<CollectionScreen> {
   Widget build(BuildContext context) {
     final store = AppScope.of(context);
     final mode = store.collectionMode;
+    if (_lastMode != null && _lastMode != mode && _selecting) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _setSelecting(false));
+    }
+    _lastMode = mode;
     final filter = store.filter(mode);
     final records = store.records.where((r) => r.isShiny == mode.isShiny).toList()
       ..sort((a, b) => b.date.compareTo(a.date));
@@ -57,18 +76,37 @@ class _CollectionScreenState extends State<CollectionScreen> {
           showSelectedIcon: false,
           onSelectionChanged: (s) => store.collectionMode = s.first,
         ),
-        actions: [
-          PopupMenuButton<String>(
-            tooltip: 'View',
-            icon: Icon(isList ? Icons.view_list : Icons.grid_view),
-            initialValue: store.collectionLayout,
-            onSelected: (v) => store.collectionLayout = v,
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'grid', child: ListTile(leading: Icon(Icons.grid_view), title: Text('Grid'))),
-              PopupMenuItem(value: 'list', child: ListTile(leading: Icon(Icons.view_list), title: Text('List'))),
-            ],
-          ),
-        ],
+        actions: _selecting
+            ? [TextButton(onPressed: () => _setSelecting(false), child: const Text('Done'))]
+            : [
+                PopupMenuButton<String>(
+                  tooltip: 'View',
+                  icon: Icon(isList ? Icons.view_list : Icons.grid_view),
+                  onSelected: (v) {
+                    if (v == 'select') {
+                      _setSelecting(true);
+                    } else {
+                      store.collectionLayout = v;
+                    }
+                  },
+                  itemBuilder: (_) => [
+                    CheckedPopupMenuItem(value: 'grid', checked: !isList, child: const Text('Grid')),
+                    CheckedPopupMenuItem(value: 'list', checked: isList, child: const Text('List')),
+                    if (isList) ...[
+                      const PopupMenuDivider(),
+                      const PopupMenuItem(
+                        value: 'select',
+                        child: ListTile(leading: Icon(Icons.check_circle_outline), title: Text('Select')),
+                      ),
+                    ],
+                  ],
+                ),
+                IconButton(
+                  tooltip: 'Add',
+                  icon: const Icon(Icons.add),
+                  onPressed: () => showAddPokemon(context, isShiny: mode.isShiny),
+                ),
+              ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(56),
           child: Padding(
@@ -90,12 +128,24 @@ class _CollectionScreenState extends State<CollectionScreen> {
               itemCount: entries.length,
               itemBuilder: (context, i) {
                 final e = entries[i];
-                return DexListRow(
+                final row = DexListRow(
                   entry: e,
                   shiny: mode.isShiny,
                   records: byPokemon[e.id] ?? const [],
-                  onTap: () => _open(e, mode),
+                  onTap: _selecting ? () => _toggle(e.id) : () => _open(e, mode),
                   onQuickAdd: () => _quickAdd(e, mode),
+                  selecting: _selecting,
+                );
+                if (!_selecting) return row;
+                return Row(
+                  children: [
+                    Checkbox(
+                      shape: const CircleBorder(),
+                      value: _selection.contains(e.id),
+                      onChanged: (_) => _toggle(e.id),
+                    ),
+                    Expanded(child: row),
+                  ],
                 );
               },
             )
@@ -126,7 +176,28 @@ class _CollectionScreenState extends State<CollectionScreen> {
           const SliverToBoxAdapter(child: SizedBox(height: 16)),
         ],
       ),
+      bottomNavigationBar: _selecting
+          ? SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: FilledButton(
+                  onPressed: _selection.isEmpty ? null : () => _massEdit(mode),
+                  child: Text('Edit ${_selection.length} Pokémon'),
+                ),
+              ),
+            )
+          : null,
     );
+  }
+
+  void _toggle(int id) => setState(() => _selection.contains(id) ? _selection.remove(id) : _selection.add(id));
+
+  Future<void> _massEdit(CollectionMode mode) async {
+    final applied = await Navigator.of(context).push<bool>(MaterialPageRoute(
+      fullscreenDialog: true,
+      builder: (_) => MassEditScreen(pokemonIDs: {..._selection}, isShiny: mode.isShiny),
+    ));
+    if (applied == true) _setSelecting(false);
   }
 
   void _open(PokemonEntry e, CollectionMode mode) => Navigator.of(context).push(
@@ -242,6 +313,7 @@ class DexListRow extends StatelessWidget {
     required this.records,
     this.onTap,
     required this.onQuickAdd,
+    this.selecting = false,
   });
 
   final PokemonEntry entry;
@@ -249,6 +321,7 @@ class DexListRow extends StatelessWidget {
   final List<CaughtRecord> records;
   final VoidCallback? onTap;
   final VoidCallback onQuickAdd;
+  final bool selecting;
 
   @override
   Widget build(BuildContext context) {
@@ -273,7 +346,7 @@ class DexListRow extends StatelessWidget {
             IconButton(
               tooltip: 'Add ${entry.displayName}',
               icon: const Icon(Icons.add_circle_outline),
-              onPressed: onQuickAdd,
+              onPressed: selecting ? null : onQuickAdd,
             )
           else
             Padding(

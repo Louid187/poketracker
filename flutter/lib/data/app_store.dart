@@ -9,6 +9,8 @@ import '../models/backup.dart';
 import '../models/caught_record.dart';
 import '../models/collection_filter.dart';
 import '../models/game.dart';
+import '../models/hunt.dart';
+import '../models/route_plan.dart';
 
 class AppStore extends ChangeNotifier {
   AppStore(this.folder, {Backup? data, Map<String, dynamic>? settings})
@@ -39,7 +41,7 @@ class AppStore extends ChangeNotifier {
     notifyListeners();
     await folder.create(recursive: true);
     data.exportedAt = DateTime.now();
-    await _writeAtomic(_file('data.json'), data.encode());
+    await _writeAtomic(_file('data.json'), data.encode(store: true));
   }
 
   Future<void> _saveSettings() async {
@@ -80,6 +82,9 @@ class AppStore extends ChangeNotifier {
         plans: data.plans,
       ).encode();
 
+  List<Hunt> get hunts => data.hunts;
+  List<RoutePlan> get plans => data.plans;
+
   // MARK: Settings (iOS AppStorage keys)
 
   T _get<T>(String key, T fallback) => _settings[key] is T ? _settings[key] as T : fallback;
@@ -103,6 +108,17 @@ class AppStore extends ChangeNotifier {
   /// "grid" or "list".
   String get collectionLayout => _get<String>('collectionLayout', 'grid');
   set collectionLayout(String v) => _set('collectionLayout', v);
+
+  /// Games where you have the Shiny Charm (New Hunt remembers it per game).
+  Set<String> get charmGames =>
+      {for (final g in _get<String>('charmGames', '').split(',')) if (g.isNotEmpty) g};
+  set charmGames(Set<String> games) => _set('charmGames', (games.toList()..sort()).join(','));
+
+  /// Games whose chance finds count in Stats → By Method (stored as the excluded ones).
+  Set<String> get randomShinyExcludedGames =>
+      {for (final g in _get<String>('randomShinyExcludedGames', '').split(',')) if (g.isNotEmpty) g};
+  set randomShinyExcludedGames(Set<String> games) =>
+      _set('randomShinyExcludedGames', (games.toList()..sort()).join(','));
 
   String get spriteStyle => _get<String>('spriteStyle', 'home');
   set spriteStyle(String v) => _set('spriteStyle', v);

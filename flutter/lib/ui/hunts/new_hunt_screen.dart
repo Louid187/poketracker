@@ -1,0 +1,338 @@
+// Port of apple/PokeTracker/Features/Hunts/NewHuntView.swift: New Hunt, AreaSlotsEditor and
+// HuntSettingsEditor.
+import 'package:material_ui/material_ui.dart';
+
+import '../../models/game.dart';
+import '../../models/hunt.dart';
+import '../../models/odds.dart';
+import '../../models/pokedex.dart';
+import '../form_widgets.dart';
+import '../pokemon_records_screen.dart';
+import '../scope.dart';
+import '../sprite_view.dart';
+
+/// Sheet to set up a new hunt: target, game, method and odds modifiers. Returns the new hunt.
+class NewHuntScreen extends StatefulWidget {
+  const NewHuntScreen({super.key});
+
+  @override
+  State<NewHuntScreen> createState() => _NewHuntScreenState();
+}
+
+class _NewHuntScreenState extends State<NewHuntScreen> {
+  int? pokemonID;
+  bool isArea = false;
+  String areaName = '';
+  List<AreaSlot> slots = [];
+  int startEncounters = 0;
+  double startSeconds = 0;
+  Game game = Game.scarlet;
+  HuntMethod method = HuntMethod.randomEncounter;
+  HuntSettings settings = HuntSettings();
+  bool _loaded = false;
+
+  void _loadDefaults() {
+    final store = AppScope.of(context);
+    game = store.lastGame;
+    method = game.methods.first;
+    settings.shinyCharm = store.charmGames.contains(game.raw);
+  }
+
+  void _setGame(Game g) {
+    final store = AppScope.of(context);
+    setState(() {
+      game = g;
+      if (!g.methods.contains(method)) method = g.methods.first;
+      settings.shinyCharm = store.charmGames.contains(g.raw);
+    });
+  }
+
+  bool get _canStart => isArea ? slots.isNotEmpty : pokemonID != null;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_loaded) {
+      _loaded = true;
+      _loadDefaults();
+    }
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('New Hunt'),
+        centerTitle: true,
+        automaticallyImplyLeading: false,
+        leadingWidth: 90,
+        leading: TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+        actions: [TextButton(onPressed: _canStart ? _create : null, child: const Text('Start'))],
+      ),
+      body: ListView(
+        children: [
+          ListTile(
+            title: SegmentedButton<bool>(
+              segments: const [
+                ButtonSegment(value: false, label: Text('Single')),
+                ButtonSegment(value: true, label: Text('Area')),
+              ],
+              selected: {isArea},
+              showSelectedIcon: false,
+              onSelectionChanged: (s) => setState(() => isArea = s.first),
+            ),
+          ),
+          if (isArea)
+            TextRow(hint: 'Area Name', value: areaName, onChanged: (v) => areaName = v)
+          else
+            ListTile(
+              leading: pokemonID == null ? const Icon(Icons.search) : SpriteView(id: pokemonID!, size: 44),
+              title: Text(pokemonID == null ? 'Choose Pokémon' : Pokedex.shared.name(pokemonID!)),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () async {
+                final id = await pickPokemon(context, selection: pokemonID);
+                if (id != null) setState(() => pokemonID = id);
+              },
+            ),
+          if (isArea)
+            AreaSlotsEditor(slots: slots, showProgress: true, onChanged: (s) => setState(() => slots = s))
+          else ...[
+            const SectionHeader('So Far'),
+            NumberRow(title: 'Encounters', value: startEncounters, onChanged: (v) => startEncounters = v ?? 0),
+            DurationField(title: 'Time', seconds: startSeconds, onChanged: (s) => startSeconds = s),
+          ],
+          const Divider(),
+          GamePicker(game: game, onChanged: _setGame),
+          LabeledRow(
+            title: 'Method',
+            child: GroupedDropdown<HuntMethod>(
+              value: method,
+              groups: [
+                ('', [for (final m in game.methods) (m, m.nameIn(game))]),
+              ],
+              onChanged: (m) => setState(() => method = m),
+            ),
+          ),
+          HuntSettingsEditor(game: game, method: method, settings: settings, onChanged: () => setState(() {})),
+          const Divider(),
+          ValueRow(title: 'Odds', value: OddsCalculator.odds(game, method, settings, 0).label),
+          const SizedBox(height: 24),
+        ],
+      ),
+    );
+  }
+
+  void _create() {
+    final id = isArea ? (slots.where((s) => s.isTarget).firstOrNull ?? slots.firstOrNull)?.pokemonID : pokemonID;
+    if (id == null) return;
+    final store = AppScope.of(context);
+    store.lastGame = game;
+    final games = store.charmGames;
+    if (settings.shinyCharm) {
+      games.add(game.raw);
+    } else if (game.hasShinyCharm) {
+      games.remove(game.raw);
+    }
+    store.charmGames = games;
+
+    final hunt = Hunt(pokemonID: id, game: game, method: method, settings: settings.copy());
+    if (isArea) {
+      hunt.areaName = areaName.trim();
+      hunt.slots = slots;
+      hunt.carryOver(
+        slots.fold(0, (a, s) => a + s.count),
+        slots.fold(0.0, (a, s) => a + s.priorSeconds),
+      );
+    } else {
+      hunt.carryOver(startEncounters, startSeconds);
+    }
+    store.hunts.add(hunt);
+    store.save();
+    Navigator.of(context).pop(hunt);
+  }
+}
+
+/// The Pokémon of an Area Hunt: targets (star), encounter rates in %, add and remove.
+class AreaSlotsEditor extends StatelessWidget {
+  const AreaSlotsEditor({
+    super.key,
+    required this.slots,
+    required this.onChanged,
+    this.showProgress = false,
+    this.showCounts = false,
+  });
+
+  final List<AreaSlot> slots;
+  final ValueChanged<List<AreaSlot>> onChanged;
+
+  /// When creating: each Pokémon's encounters and time so far (summed into the hunt).
+  final bool showProgress;
+
+  /// When editing: each Pokémon's encounters (changes move the hunt total).
+  final bool showCounts;
+
+  void _update(int i, void Function(AreaSlot s) change) {
+    final copy = [for (final s in slots) s.copy()];
+    change(copy[i]);
+    onChanged(copy);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final secondary = TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant);
+    final totalRate = slots.fold<double>(0, (a, s) => a + (s.rate ?? 0));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SectionHeader('Pokémon'),
+        for (var i = 0; i < slots.length; i++)
+          Column(
+            key: ValueKey(slots[i].pokemonID),
+            children: [
+              ListTile(
+                leading: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      tooltip: slots[i].isTarget ? 'Target' : 'Not a target',
+                      icon: Icon(
+                        slots[i].isTarget ? Icons.star : Icons.star_border,
+                        color: slots[i].isTarget ? Colors.amber : secondary.color,
+                      ),
+                      onPressed: () => _update(i, (s) => s.isTarget = !s.isTarget),
+                    ),
+                    SpriteView(id: slots[i].pokemonID, shiny: slots[i].isTarget, size: 40),
+                  ],
+                ),
+                title: Text(Pokedex.shared.name(slots[i].pokemonID), maxLines: 1, overflow: TextOverflow.ellipsis),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    DecimalField(
+                      value: slots[i].rate,
+                      hint: 'Rate',
+                      width: 56,
+                      onChanged: (v) => _update(i, (s) => s.rate = v),
+                    ),
+                    Text('%', style: secondary),
+                    IconButton(
+                      tooltip: 'Remove',
+                      icon: const Icon(Icons.remove_circle_outline, color: Colors.red),
+                      onPressed: () => onChanged([...slots]..removeAt(i)),
+                    ),
+                  ],
+                ),
+              ),
+              if (showProgress || showCounts)
+                Padding(
+                  padding: const EdgeInsets.only(left: 56),
+                  child: NumberRow(
+                    key: ValueKey('count-${slots[i].pokemonID}-${slots[i].count}'),
+                    title: 'Encounters',
+                    value: slots[i].count,
+                    onChanged: (v) => _update(i, (s) => s.count = v ?? 0),
+                  ),
+                ),
+              if (showProgress)
+                Padding(
+                  padding: const EdgeInsets.only(left: 56),
+                  child: DurationField(
+                    title: 'Time',
+                    seconds: slots[i].priorSeconds,
+                    onChanged: (v) => _update(i, (s) => s.priorSeconds = v),
+                  ),
+                ),
+            ],
+          ),
+        ListTile(
+          leading: const Icon(Icons.add),
+          title: const Text('Add Pokémon'),
+          onTap: () async {
+            final id = await pickPokemon(context);
+            if (id != null && !slots.any((s) => s.pokemonID == id)) {
+              onChanged([...slots, AreaSlot(pokemonID: id)]);
+            }
+          },
+        ),
+        if (slots.any((s) => s.rate != null)) ValueRow(title: 'Total Rate', value: '${Format.number(totalRate.round())}%'),
+        if (showProgress && slots.any((s) => s.count > 0 || s.priorSeconds > 0)) ...[
+          ValueRow(title: 'Total Encounters', value: Format.number(slots.fold(0, (a, s) => a + s.count))),
+          ValueRow(title: 'Total Time', value: Format.duration(slots.fold(0.0, (a, s) => a + s.priorSeconds))),
+        ],
+      ],
+    );
+  }
+}
+
+/// The odds modifiers that apply to a game and method. Edits [settings] in place.
+class HuntSettingsEditor extends StatelessWidget {
+  const HuntSettingsEditor({
+    super.key,
+    required this.game,
+    required this.method,
+    required this.settings,
+    required this.onChanged,
+  });
+
+  final Game game;
+  final HuntMethod method;
+  final HuntSettings settings;
+  final VoidCallback onChanged;
+
+  void _set(void Function() change) {
+    change();
+    onChanged();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final options = OddsCalculator.options(game, method);
+    if (options.isEmpty && !game.hasShinyCharm) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SectionHeader('Bonuses'),
+        // Shown for every game that has the charm, also where it doesn't change the odds
+        // (e.g. raids): the caught record still notes that you had it.
+        if (game.hasShinyCharm)
+          SwitchRow(title: 'Shiny Charm', value: settings.shinyCharm, onChanged: (v) => _set(() => settings.shinyCharm = v)),
+        if (options.contains(SettingOption.lure))
+          SwitchRow(title: 'Lure', value: settings.lure, onChanged: (v) => _set(() => settings.lure = v)),
+        if (options.contains(SettingOption.sparklingPower))
+          LabeledRow(
+            title: 'Sparkling Power',
+            child: DropdownButton<int>(
+              value: settings.sparklingPower.clamp(0, 3),
+              underline: const SizedBox(),
+              items: const [
+                DropdownMenuItem(value: 0, child: Text('None')),
+                DropdownMenuItem(value: 1, child: Text('Lv. 1')),
+                DropdownMenuItem(value: 2, child: Text('Lv. 2')),
+                DropdownMenuItem(value: 3, child: Text('Lv. 3')),
+              ],
+              onChanged: (v) => _set(() => settings.sparklingPower = v!),
+            ),
+          ),
+        if (options.contains(SettingOption.researchLevel))
+          LabeledRow(
+            title: 'Research Level',
+            child: DropdownButton<ResearchLevel>(
+              value: settings.researchLevel,
+              underline: const SizedBox(),
+              items: [
+                for (final r in ResearchLevel.values) DropdownMenuItem(value: r, child: Text(r.displayName)),
+              ],
+              onChanged: (v) => _set(() => settings.researchLevel = v!),
+            ),
+          ),
+        if (options.contains(SettingOption.diglettBonus))
+          SwitchRow(
+            title: 'Diglett Bonus',
+            value: settings.diglettBonus,
+            onChanged: (v) => _set(() => settings.diglettBonus = v),
+          ),
+        if (options.contains(SettingOption.shinyParent))
+          SwitchRow(
+            title: 'Shiny Parent',
+            value: settings.shinyParent,
+            onChanged: (v) => _set(() => settings.shinyParent = v),
+          ),
+      ],
+    );
+  }
+}
