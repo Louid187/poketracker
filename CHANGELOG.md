@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0] – 2026-12-20
+
+### Added
+- **Local sync** for hunts, catches and route plans while PokeTracker is open on linked devices on the same network.
+- **Settings → Sync** lets you find devices, connect by IP address, compare a six-digit code and remove devices.
+- **Conflicts** lets you choose which edits to keep. When only hunt counters or times differ, the higher values win automatically.
+
 ## [0.3.3] – 2026-12-20
 
 ### Added

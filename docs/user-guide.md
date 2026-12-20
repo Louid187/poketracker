@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.3.3
+Up to date as of 0.4.0
 
 ## Hunts
 
@@ -128,6 +128,29 @@ Open Settings with the **gear** at the top left of the Hunts screen.
   is one for iPhone, a pop-up offers **Open Release** (the release page, to download the new IPA) or
   **Later** (asks again next launch). Off: the app never contacts GitHub.
 - **What's New**: the first time you open a new version, a sheet shows that version's changes.
+
+## Local sync
+
+1. Open **Hunts → gear → Sync** on both devices on the same local network. Turn on **Find Devices**
+   and allow local network access. The app advertises its device name while this switch is on.
+2. On the device already in your group, tap the new device under **Nearby**. If it is missing, use
+   **Connect by IP Address** and enter its local IP. Manual connections use TCP port 47652.
+3. Compare the six digits on both screens. Tap **Link** on the new device only if they match.
+   Tap **Cancel** for any unexpected request. A device in another group must unlink first.
+4. Switch **Find Devices** off. Linked devices still connect while the app is open. Check the
+   **Connected** or **Offline** status beside each device. Changes usually arrive within a second.
+   Reopen both apps to catch up after working offline.
+
+Hunts, catches, route plans and deletions sync. Sprites and settings stay on each device.
+Count on one device at a time. When only counters or times differ, each higher value wins.
+For other simultaneous edits, go to **Sync → Conflicts**. **Keep This Device** and **Keep Other**
+choose one version, including a deletion. **Keep Both** saves the other version as a new hunt or
+catch when neither version was deleted. Your current version stays in use until you choose.
+
+Use the minus button beside a linked device to remove it. Other devices learn of the removal
+when they next sync. **Unlink This Device** leaves the group and keeps the local collection.
+If a device was offline when it unlinked, remove its old entry on a remaining device before
+linking it again. Keep separate backups since deletions travel between linked devices.
 
 ## Route plans
 

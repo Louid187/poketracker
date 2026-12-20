@@ -6,7 +6,7 @@ options:
   createIntermediateGroups: true
 settings:
   base:
-    MARKETING_VERSION: 0.3.3
+    MARKETING_VERSION: 0.4.0
     CURRENT_PROJECT_VERSION: 1
     SWIFT_VERSION: "5.0"
     DEVELOPMENT_TEAM: ""
@@ -26,6 +26,8 @@ targets:
       path: PokeTracker/Info.plist
       properties:
         CFBundleDisplayName: PokeTracker
+        NSLocalNetworkUsageDescription: Find and sync with your linked PokeTracker devices on this network.
+        NSBonjourServices: ["_poketracker._tcp"]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
@@ -58,7 +60,27 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.louid.poketracker.tests
         GENERATE_INFOPLIST_FILE: YES
+  PokeTrackerUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: PokeTrackerUITests
+    dependencies:
+      - target: PokeTracker
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.louid.poketracker.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: PokeTracker
 schemes:
+  SyncSettingsUI:
+    build:
+      targets:
+        PokeTracker: all
+        PokeTrackerUITests: [test]
+    test:
+      targets:
+        - PokeTrackerUITests
   PokeTracker:
     build:
       targets:

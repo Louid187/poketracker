@@ -8,17 +8,23 @@ everything you've caught, and turns a living-Dex route plan into a checklist.
 The IPA is unsigned: install it with a sideloading tool such as AltStore, SideStore or Flarestore.
 iPhone only, iOS 18 or later.
 
-**Windows** (since 0.3.2): the same app, screen for screen. Download `PokeTracker-Windows-X.Y.Z.zip`
+**Windows** (since 0.3.2). Download `PokeTracker-Windows-X.Y.Z.zip`
 from the same release, unzip it anywhere and run `poketracker.exe` (no installer, no admin rights;
 if Windows warns about an unsigned app: More info → Run anyway). Your data is kept in
 `%APPDATA%\app.louid\poketracker`. Move your data between iPhone and PC with Settings → Export /
 Import Backup.
 
-**Android** (since 0.3.2): the same app again. Download `PokeTracker-Android-X.Y.Z.apk` from the same
+**Android** (since 0.3.2). Download `PokeTracker-Android-X.Y.Z.apk` from the same
 release on the phone, open it and allow installing from that source. Newer APKs install over it and
 keep your data.
 
 ## Features
+
+### Local sync (iOS 0.4.0)
+Open **Settings → Sync** on both devices, turn on **Find Devices** and compare the six-digit
+code before linking. Hunts, catches and route plans update over your local network while both
+apps are open. You can turn discovery off after linking. Windows and Android support is pending
+the Flutter port. See the [sync guide](docs/user-guide.md#local-sync).
 
 ### Shiny hunts
 - **Every hunting method with accurate odds**, from Gold/Silver to Legends: Z-A: random encounters,

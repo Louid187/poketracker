@@ -1,6 +1,6 @@
 # Starting the Windows app (on the PC)
 
-Up to date as of 0.3.3. For the coding agent on the Windows PC (Claude Code, Codex, Cursor, …), and for you.
+Up to date as of 0.4.0. For the coding agent on the Windows PC (Claude Code, Codex, Cursor, …), and for you.
 
 ## 1. Set up the PC (once)
 
@@ -45,11 +45,10 @@ Write the choice into `AGENTS.md` (two-machine section) and `WORKLOG.md`.
 - **Feature parity, in this order:** collection (Shiny/Normal, grid and list, filters, mass edit) →
   hunts (counter, timer, odds, Area Hunts, on hold) → stats → route plans → backup import/export.
   Read the iOS code in `apple/PokeTracker/` for exact behaviour.
-- **Odds must match iOS exactly.** Every method and bonus is in `apple/PokeTracker/Models/Odds.swift`,
-  `HuntMethod.swift` and `Game.swift`; the expected numbers are in
-  `apple/PokeTrackerTests/OddsTests.swift`. Best: move the tables into `shared/data/` (JSON) plus test
-  vectors that both apps check, and note in `WORKLOG.md` that the Mac must switch iOS to them.
-  At minimum, port every case of `OddsTests.swift` into the Windows tests.
+- **Odds must match iOS exactly.** Use `shared/data/odds.json` and check every vector in
+  `shared/data/odds-vectors.json`.
+- **0.4.0** includes the 0.3.3 update prompts and local sync. Follow `shared/formats/sync.md`
+  and the iOS reference in `apple/PokeTracker/Sync/`. Test interoperability before attaching builds.
 - **Pokédex:** use `shared/data/pokedex.json` (id, dex, name, form, generation, types, `from` = pre-evolution).
 - **Sprites are downloaded, never shipped:**
   `https://raw.githubusercontent.com/PokeAPI/sprites/master/<folder>/<id>.png` with folder

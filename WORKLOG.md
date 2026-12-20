@@ -8,6 +8,8 @@ or `## 2026-12-21 · PC · Codex (GPT-5)`. **Every AI writes its own name** (and
 so the user can tell who did what. Entries before 2026-12-20 evening were all Claude.
 
 ## Open for PC
+- [ ] Port 0.4.0 sync to Flutter, including the 0.3.3 changes and shared odds below. Check
+  interoperability with iOS and attach the Windows zip and Android APK to v0.4.0 at parity.
 - [ ] Port 0.3.3 (update notice, What's New, Check for Updates switch) **without a release**: it ships with the next major-feature release (0.4.0 sync). See the 2026-12-20 · Mac (0.3.3) entry.
 - [ ] **Switch the Dart odds to `shared/data/odds.json`** (see the 2026-12-20 · Mac (odds) entry).
 - [x] Choose the Windows stack: **Flutter**, in `flutter/`.
@@ -21,8 +23,20 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Odds tables, method and game lists moved from Swift into `shared/data/odds.json`.
 - [x] 0.3.3: update notice + What's New.
 - [x] 0.4.0: protocol, SwiftData sync metadata and merge logic, encrypted frame helpers.
-- [ ] 0.4.0: device identity, signed membership, discovery, live sessions, Settings and conflict UI, cross-device tests.
+- [x] 0.4.0: device identity, signed membership, discovery, live sessions, Settings and conflict UI.
+- [ ] Physical device linking and LAN sync checks by the user. Mac ↔ PC checks await the Flutter port.
 - [ ] 0.5.0: Pokédex (layout in `AGENTS.md`).
+
+## 2026-12-20 · Mac · Codex (GPT-6)
+- iOS 0.4.0 release. Added Keychain identity, signed roster changes, Bonjour, IP fallback, encrypted
+  live sessions, Settings → Sync, linked devices and conflict choices. No Flutter changes on Mac.
+- Passed 80 offline tests including an in-memory pairing exchange and a populated 0.3.3 store
+  upgrade. Settings UI navigation and discovery toggle passed separately. Final run passed 78
+  tests with two pairing checks excluded per user preference. 2,890 odds vectors matched.
+- No simulator devices were linked. The user will test linking on their own devices. The LAN path,
+  revocation between physical devices and cross-platform interoperability remain unverified.
+- PC: wire conventions in shared/formats/sync.md now specify UUID case, dates, signature bytes
+  and automatic join vectors. See apple/PokeTrackerTests/SyncSessionTests.swift for message flow.
 
 ## 2026-12-20 · Mac · Codex (GPT-6)
 - iOS sync in progress, no release. Added SyncMeta, change detection, incremental batches, tombstones,

@@ -62,6 +62,8 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   Then update the "Open for PC" / "Open for Mac" lists; tick items when done.
 
 ## User preferences
+- **Device linking tests** (2026-12-20): the user tests linking on their own devices. Do not link
+  devices in the simulator. Keep automated sync checks offline.
 - Sprites come from https://github.com/PokeAPI/sprites and are **not bundled**: the app downloads
   them (Settings → Sprites). Styles offered: **Pokémon HOME** and **Pixel** (user's choice).
 - Every shiny hunting method must be present with **accurate odds**. ShinyHunt.com is the

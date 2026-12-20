@@ -1,10 +1,10 @@
 # Technical notes
 
-Up to date as of 0.3.3
+Up to date as of 0.4.0
 
 ## Architecture
 - SwiftUI, iOS 18+, iPhone only, portrait. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
-- Storage: SwiftData, two models, local only (a Flarestore re-signed app can't rely on CloudKit):
+- Storage: SwiftData on each device with optional local network sync:
   - `Hunt`: target, game, method, `HuntSettings` (stored as JSON data), encounters, phase start,
     chain, step, timer (`elapsedSeconds` + `timerStartedAt`), completion date, notes,
     `lastShinyElapsed` (timer at the previous shiny; each shiny stores the time since then), and for
@@ -18,6 +18,8 @@ Up to date as of 0.3.3
     target of a phase), `shinyCharm`, `evolvedToPokemonID` (the collection groups by
     `currentPokemonID` = evolved form, else caught form), `currentlyInRaw` (`Location`: a game's raw
     value or "home"; nil = still in the caught game), linked to its hunt by `huntID` (or none if added by hand).
+  - `RoutePlan` stores the imported file, import time and checked tasks.
+  - `SyncMeta` keeps each item’s version vector, digest, deletion state and pending conflicts.
 - `Models/OddsTable.swift`: loads `shared/data/odds.json` (bundled by `project.yml`).
 - `Models/Game.swift`, `Models/HuntMethod.swift`: the enums; names, generation, base odds, Shiny Charm
   rolls, methods per game, chain labels and default step all come from the table. Only the SF Symbol
@@ -168,3 +170,18 @@ Unsigned IPA (Flarestore signs it): archive with `CODE_SIGNING_ALLOWED=NO`, put 
 - `tools/md_plan_to_json.py` converts an Obsidian plan note with nested checkboxes into a plan JSON
   (used for `plans/Gen 1-2 SoulSilver Plan.json`).
 - Hunts on hold: `Hunt.onHoldSince`; `setOnHold` pauses the timer. In backups since 0.3.0.
+
+## Local sync (0.4.0)
+
+The [wire protocol](../shared/formats/sync.md) covers discovery, membership, pairing, encrypted
+frames and merge rules. The app starts Network.framework only while active and either linked or
+discoverable. A manually supplied IP stays on the initiating device for reconnects. A device UUID
+identifies the installation. The Ed25519 private key lives in the device-only Keychain. Unlinking
+rotates the key and clears the group. The roster and discovery preference live in UserDefaults.
+
+`SyncService` owns the listener, browser and foreground tick. `SyncPeer` reads length-prefixed
+frames. `SyncPairing` and `SyncSession` drive handshake state and verify membership before
+exchanging summaries. `SyncStore` compares canonical backup DTOs to saved digests and applies
+batches in one SwiftData save. A missing payload digest marks a deletion. Sync metadata stays
+out of exported backups. `SyncSessionTests` checks the previous schema and uses in-memory frames.
+The optional `SyncSettingsUI` scheme checks Settings navigation. Device linking is tested manually.

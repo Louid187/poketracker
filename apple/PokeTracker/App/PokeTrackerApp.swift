@@ -13,6 +13,8 @@ struct PokeTrackerApp: App {
 
 struct RootView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.scenePhase) private var phase
+    @State private var sync = SyncService()
     @State private var tab = 0
     @State private var importError: String?
 
@@ -22,7 +24,15 @@ struct RootView: View {
             Tab("Collection", systemImage: "sparkles", value: 1) { CollectionView() }
             Tab("Stats", systemImage: "chart.bar", value: 2) { StatsView() }
         }
-        .task { DataMigration.runIfNeeded(context) }
+        .environment(sync)
+        .onChange(of: phase, initial: true) { _, value in
+            if value == .active {
+                DataMigration.runIfNeeded(context)
+                sync.configure(context)
+                sync.setActive(true)
+            } else if value == .background { sync.setActive(false) }
+        }
+        .modifier(PairPrompt(sync: sync, settings: false))
         .updatePrompts()
         // A plan JSON opened from Files or the share sheet.
         .onOpenURL { url in

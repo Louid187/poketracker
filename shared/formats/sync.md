@@ -1,8 +1,15 @@
 # Sync protocol (protocol 1)
 
-Up to date as of 0.4.0 (agreed with the user, being built on iOS). How PokeTracker apps on one network find each other,
+Up to date as of 0.4.0. How PokeTracker apps on one network find each other,
 link, and keep hunts, caught Pokémon and route plans the same. iOS (Swift) and Windows/Android
 (Flutter) implement exactly this; a later sync server is just another member.
+
+## Wire conventions
+Use uppercase hyphenated UUID strings everywhere, including vector keys, inventory keys, group
+tags and signature inputs. Concatenate UTF-8 labels and UUID text directly with raw key or digest
+bytes. Timestamps use UTC ISO 8601 whole seconds, as in the iOS backup. Hash the exact transmitted
+hello JSON bytes, excluding the length prefix. The iOS encoder uses sorted keys and pretty printing.
+The automatic counter join uses the entry-wise maximum vector without an additional increment.
 
 ## What syncs
 | kind | id | payload |

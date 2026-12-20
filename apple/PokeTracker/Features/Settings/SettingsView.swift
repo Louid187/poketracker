@@ -3,6 +3,7 @@ import SwiftUI
 import UIKit
 
 struct SettingsView: View {
+    @Environment(SyncService.self) private var sync
     @AppStorage(UpdateCheck.enabledKey) private var checkForUpdates = true
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -33,6 +34,11 @@ struct SettingsView: View {
                         Label("App Icon", systemImage: "app.badge")
                     }
                 }
+                Section {
+                    NavigationLink { SyncSettings() } label: {
+                        Label("Sync", systemImage: "arrow.triangle.2.circlepath")
+                    }
+                }
                 Section("Backup") {
                     Button("Export Backup", systemImage: "square.and.arrow.up") { export() }
                     Button("Import Backup", systemImage: "square.and.arrow.down") { showingImport = true }
@@ -59,6 +65,9 @@ struct SettingsView: View {
                 Button("OK") { message = nil }
             }
         }
+        .onAppear { sync.settingsVisible = true }
+        .onDisappear { sync.settingsVisible = false }
+        .modifier(PairPrompt(sync: sync, settings: true))
     }
 
     static var version: String {
