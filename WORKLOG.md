@@ -19,7 +19,9 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Android build of the Flutter app: APK builds, checked on the emulator.
 - [x] Android release signing key (on the PC only, outside the repo).
 - [x] Android release: `PokeTracker-Android-X.Y.Z.apk` on the `vX.Y.Z` release (0.3.2 done).
-- [ ] Keep Windows in step with each new iOS version (next: 0.5.0 Pokédex; design in `AGENTS.md` Roadmap).
+- [ ] Port iOS 0.5.0 (a major feature: Windows zip + Android APK go on the `v0.5.0` release). See the
+  2026-12-20 Mac entries: sync protocol 3, profiles, ball/gender, luck, odds curve, Year in Shinies,
+  Dex tab, encounters download, shiny locks, Best Odds, mascots. Until then 0.4.1 apps can't sync with iOS 0.5.0.
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -29,13 +31,27 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.4.0: protocol, SwiftData sync metadata and merge logic, encrypted frame helpers.
 - [x] 0.4.0: device identity, signed membership, discovery, live sessions, Settings and conflict UI.
 - [ ] Physical device linking and LAN sync checks by the user.
-- [ ] 0.5.0: Pokédex + everything rated Next + Game profiles (`AGENTS.md` → Roadmap).
+- [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
 
 
 
 
 
 
+
+## 2026-12-20 · Mac · Claude (Opus 5.5)
+- **Released iOS 0.5.0** (`v0.5.0`, IPA attached). New since the last entries: luck rating, odds curve,
+  Year in Shinies; `mascot` per game in `odds.json` (box-art Pokémon, shown in normal colours); Dex tab
+  (Pokémon page, Places, Start Area Hunt prefilled, Best Odds with a Hide Dynamax Adventures switch);
+  shiny-lock warning on Start (Start Anyway / Cancel).
+- New shared data, all documented in `shared/formats/README.md`:
+  - `shared/data/encounters/<game>.json` from `tools/build_encounters.py` (downloaded by the app from
+    the raw GitHub URL, not bundled). The evaluation rules (choices, rates per slot) are in the format doc.
+  - `shared/data/shiny-locks.json` from `tools/build_shiny_locks.py` (Serebii, bundled).
+  - `pokedex.json` gained `eggs: false` (unbreedable families); the builder refreshed
+    `flutter/assets/pokedex.json` again (identical copy).
+- PC: Best Odds filtering rules are in `docs/technical.md` → Pokédex data; Swift reference
+  `apple/PokeTracker/Models/Encounters.swift` and `Features/Dex/DexView.swift`. 103 tests pass.
 ## 2026-12-20 · Mac · Claude (Opus 5.5)
 - 0.5.0 ball and gender on iOS (not released): Ball picker with images (downloaded from the sprites
   repo, also with Settings → Sprites download) and Gender picker (limited by species) in catch detail,

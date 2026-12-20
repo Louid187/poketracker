@@ -63,6 +63,7 @@ struct PokemonPageView: View {
     @State private var shiny = true
     @State private var showingHunt = false
     @State private var showAllOdds = false
+    @AppStorage("bestOddsHideDynamax") private var hideDynamax = false
     @State private var placesGame: Game?
     private let store = EncounterStore.shared
 
@@ -170,6 +171,17 @@ struct PokemonPageView: View {
                     }
                 }
                 .disabled(store.downloadingAll)
+            } else if games.isEmpty && downloaded.count < EncounterStore.games.count {
+                Button {
+                    Task { await store.downloadAll() }
+                } label: {
+                    if store.downloadingAll {
+                        HStack { ProgressView(); Text("Downloading Encounter Data…") }
+                    } else {
+                        Label("Download All Games", systemImage: "arrow.down.circle")
+                    }
+                }
+                .disabled(store.downloadingAll)
             } else if games.isEmpty {
                 Text("Not found in the wild")
                     .foregroundStyle(.secondary)
@@ -205,9 +217,14 @@ struct PokemonPageView: View {
 
     /// Every game and method it can be hunted with, best odds first.
     @ViewBuilder private var oddsSection: some View {
-        let rows = bestOdds
-        if !rows.isEmpty {
+        let all = bestOdds
+        let hasDynamax = all.contains { $0.method == .dynamaxAdventure }
+        let rows = hideDynamax ? all.filter { $0.method != .dynamaxAdventure } : all
+        if !all.isEmpty {
             Section("Best Odds") {
+                if hasDynamax {
+                    Toggle("Hide Dynamax Adventures", isOn: $hideDynamax)
+                }
                 ForEach(showAllOdds ? rows : Array(rows.prefix(8)), id: \.self) { r in
                     HStack(spacing: 10) {
                         GameImage(game: r.game).frame(width: 32, height: 32)
@@ -237,15 +254,26 @@ struct PokemonPageView: View {
         func hash(into h: inout Hasher) { h.combine(game); h.combine(method) }
     }
 
-    /// Games where it can be found (regional Dex or encounter data) × their methods, best first.
+    /// Games where it can be found (regional Dex or encounter data) × the methods that fit, best first.
+    /// With encounter data, methods tied to a place (SOS, raids, fishing…) need the data to show it there.
     private var bestOdds: [OddsRow] {
         guard !ShinyLocks.shared.neverShiny(entry.id) else { return [] }
-        let inData = Set(store.games(with: entry.id))
-        let games = Game.allCases.filter { g in
-            inData.contains(g) || (RegionalDexes.shared.dex(for: g)?.species.contains(entry.dex) ?? false)
-        }
-        return games.flatMap { g in
-            g.methods.map { OddsRow(game: g, method: $0, odds: OddsCalculator.bestOdds(game: g, method: $0)) }
+        let unbreedable = entry.eggs == false
+        return Game.allCases.flatMap { g -> [OddsRow] in
+            let inDex = RegionalDexes.shared.dex(for: g)?.species.contains(entry.dex) ?? false
+            let file = store.file(g)
+            let inData = file?.contains(entry.id) ?? false
+            guard inDex || inData else { return [] }
+            let methods = g.methods.filter { m in
+                if unbreedable && (m == .breeding || m == .masuda) { return false }
+                if let file {
+                    return file.supports(m, pokemonID: entry.id) ?? true
+                }
+                // No (downloaded) data: only methods that don't depend on a place.
+                return ![.softReset, .runAway, .fossil, .friendSafari, .horde, .sosChain, .islandScan,
+                         .dynamaxAdventure, .maxRaid, .pokeRadar, .chainFishing, .ultraWormhole].contains(m)
+            }
+            return methods.map { OddsRow(game: g, method: $0, odds: OddsCalculator.bestOdds(game: g, method: $0)) }
         }
         .sorted { $0.odds.probability != $1.odds.probability ? $0.odds.probability > $1.odds.probability
                   : $0.game.generation > $1.game.generation }

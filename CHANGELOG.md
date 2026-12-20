@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.5.0] – 2026-12-20
+
+### Added
+- **Dex tab**: every Pokémon with its own page: normal and shiny sprite, types, your catches,
+  evolutions, forms, where to find it in each game (with rates and levels) and a Start Hunt button.
+- **Places**: pick a game and a location to see its encounter tables, with time, season or swarm
+  choices where they matter, and start an Area Hunt with the rates filled in. Encounter data covers
+  Gold/Silver to Sword/Shield and downloads per game (Settings → Encounter Data).
+- **Best Odds** on each Pokémon page: every game and method it can be hunted with, best first.
+  Hide Dynamax Adventures with a switch.
+- **Shiny-lock warning** when you start a hunt for a Pokémon that can't be shiny in that game.
+- **Game profiles**: one per save file, with that game's regional Dex in order, Owned and Registered
+  counts, an import of your catches from that game, and a card on the Hunts screen. Pick a profile
+  in a hunt and its shiny lands there.
+- **Ball and gender** for each catch, with ball pictures, and filters for both.
+- **Luck**: how lucky each hunted shiny was and your overall luck in Stats.
+- **Odds curve** on the counter screen: your chance by each encounter count, where you are now,
+  and the chance within the next 500 and 1,000.
+- **Year in Shinies** in Stats: a recap of each year.
+- Games show their box-art Pokémon.
+
+### Changed
+- Sync needs every linked device on 0.5.0. Windows and Android follow in a later release.
+
 ## [0.4.1] – 2026-12-20
 
 ### Added

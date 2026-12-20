@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.4.1
+Up to date as of 0.5.0
 
 ## Hunts
 
@@ -105,10 +105,58 @@ Horde Encounters step by 5: odds are per Pokémon and a horde shows five.
   Not Caught removes those Pokémon from the current collection (in Shiny it asks first, since it
   deletes every shiny record of them).
 
+## Dex
+The **Dex** tab has two views, picked at the top.
+
+- **Pokémon**: search by name or number and open a Pokémon's page:
+  - Sprite with a **Normal / Shiny** switch, Dex number and types.
+  - **Your Catches**: how many shiny and normal ones you have; tap to see them.
+  - **Evolutions** and **Forms**: tap one to open its page.
+  - **Where to Find**: pick a game to see every location, method, level range and rate. Needs the
+    game's encounter data (downloaded on first use, or all at once in Settings).
+  - **Best Odds**: every game and method it can be hunted with, best odds first (Shiny Charm and
+    every bonus on, longest chain). A lock marks games where an encounter of it is shiny locked.
+    **Hide Dynamax Adventures** leaves those out.
+  - **Start Hunt** (top right) opens New Hunt with this Pokémon.
+- **Places**: pick a game (Gold/Silver to Sword/Shield), then a location. Each method (walking,
+  fishing, surfing…) has its table with rates and levels; choose time of day, season, swarm and
+  the like where they change the table. **Start Area Hunt** opens New Hunt as an Area Hunt with
+  every Pokémon and its rate filled in. Locked Pokémon of that place are listed under Shiny Locked.
+
+No encounter data exists for Brilliant Diamond/Shining Pearl, Legends: Arceus, Scarlet/Violet and
+Legends: Z-A; enter rates by hand there.
+
+**Shiny-lock warning**: starting a hunt for a Pokémon that is shiny locked in that game (or can
+never be shiny) asks first. **Start Anyway** if you're hunting a different encounter of it.
+
+## Game profiles
+A profile is one save file of one game. Open the **game controller** at the top left of
+Collection and choose **New Profile**: pick the game and a name (several profiles per game are
+fine). If you already logged catches from that game, it offers to add them.
+
+- The profile shows that game's regional Dex in its order and sections. Tap a Pokémon to add a
+  catch or a shiny, mark it as registered, or see its catches.
+- **Owned**: in that save now. **Registered**: in the Dex but not owned (earlier evolution stages,
+  or marked by hand). Progress counts both; Mythical Pokémon don't count.
+- Catches in a profile are real catches: they show in the whole collection and in Stats. Catches
+  added outside a profile never appear in it; use **Profile** in a catch's details or mass edit to
+  assign one.
+- In New Hunt, pick a **Profile**: the shiny you find goes into it.
+- The Hunts screen shows a card for one profile; choose which (or Hide) from its menu.
+
 ## Stats
 Totals, phases, unique Pokémon, total encounters and time (all hunts plus shinies added by hand),
 average encounters per shiny (chance finds and 0-encounter hunts left out), average hunt time
 (time since the previous shiny of the hunt; chance finds and No Duration left out), luckiest and longest finds, and shinies per game and per method.
+
+- **Luck**: for each hunted shiny, the share of hunters at the same odds who would still be
+  hunting after that many encounters ("Luckier than 72 %"). Stats shows your average; a catch's
+  details show its own. Chance finds have none.
+- **Year in Shinies** (calendar button): a year's shinies, encounters, time, luck, favourite
+  method, top game, best month, luckiest find and longest hunt.
+- **Odds curve** (chart button on the counter screen): your chance of having found it by each
+  encounter count, where you are now, the chance within the next 500 and 1,000, and when you
+  reach 50 % and 90 %.
 
 ## Settings
 Open Settings with the **gear** at the top left of the Hunts screen.
@@ -119,6 +167,8 @@ Open Settings with the **gear** at the top left of the Hunts screen.
     the chosen style (2,288 images: roughly 40 MB for HOME, about 10 MB for Pixel) so the app works
     offline. Keep the app open while it runs; if it stops, tap Download All again to continue.
   - **Delete Downloaded Sprites** frees the space; they download again when needed.
+- **Encounter Data**: how many games' encounter data is downloaded (about 7.5 MB for all 31),
+  **Download All**, and **Delete Encounter Data**.
 - **Chance Games**: tick the games whose chance finds count in Stats → By Method. Other stats aren't affected. New games count by default.
 - **App Icon**: pick one of 17 shiny Pokémon icons. iOS confirms the change with a message.
 - **Export Backup** saves a JSON file (e.g. to iCloud Drive). Do this before reinstalling.

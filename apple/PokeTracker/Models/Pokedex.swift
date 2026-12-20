@@ -12,6 +12,8 @@ struct PokemonEntry: Codable, Identifiable, Hashable {
     var from: Int? = nil
     /// nil = male or female, "m" / "f" = only that gender, "n" = genderless.
     var gender: String? = nil
+    /// false = can't be bred (no eggs hatch it).
+    var eggs: Bool? = nil
 
     /// The genders this Pokémon can have.
     var genders: [Gender] {

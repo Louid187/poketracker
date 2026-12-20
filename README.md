@@ -20,12 +20,21 @@ keep your data.
 
 ## Features
 
-### Local sync (0.4.1)
+### Local sync
 Open **Settings → Sync** on both devices, turn on **Find Devices** and compare the six-digit
 code before linking. Hunts, catches and route plans update over your local network while both
 apps are open. Version 0.4.1 adds live timers, saved filters, Shiny Charm per game, the last
 game used and Stats chance games. Update every linked device to 0.4.1 together. You can turn
 discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync).
+
+### Pokédex (0.5.0)
+- **Dex tab**: a page for every Pokémon with shiny and normal sprites, types, evolutions, forms,
+  your catches and **where to find it** in each game, with rates and levels.
+- **Places**: a game's locations and their encounter tables (time, season, swarm…), with
+  **Start Area Hunt** prefilled. Encounter data from PokeAPI (Gold/Silver to Sword/Shield),
+  downloaded per game.
+- **Best Odds**: every game and method a Pokémon can be hunted with, best first.
+- **Shiny-lock warning** when a hunt can't give a shiny (list sourced from Serebii).
 
 ### Shiny hunts
 - **Every hunting method with accurate odds**, from Gold/Silver to Legends: Z-A: random encounters,
@@ -41,6 +50,8 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
   star your targets, enter encounter rates and see your odds of hitting a target. One timer for the
   whole hunt, and you can carry over encounters and time from another counter app.
 - **On hold**: pause hunts you're not working on; they move to a greyed-out section.
+- **Odds curve**: chance by each encounter count, where you are now and the chance within the next
+  500 and 1,000 encounters.
 
 ### Collection
 - **Shiny and Normal collections** of all 1,025 species plus their forms, as a grid or a list.
@@ -50,7 +61,10 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
   encounters, time, Shiny Charm, phase, nickname, date (or no date), **evolved to**, and a
   **needs evolution** reminder.
 - **Filters for almost anything**: status, generation, type, forms, caught in, currently in,
-  found by, method, flags, date and encounter ranges. Save filters you use often.
+  found by, method, ball, gender, flags, date and encounter ranges. Save filters you use often.
+- **Ball and gender** per catch, with ball pictures.
+- **Game profiles**: one per save file, with that game's regional Dex, Owned and Registered
+  progress and a card on the Hunts screen. Catches in a profile count towards the whole collection.
 
 ### Route plans
 - Make a **plan request** for a game: it lists the Pokémon you're missing and the games the route
@@ -62,7 +76,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 
 ### Stats and more
 - **Stats**: shinies by game and method, average encounters and hunt time, luckiest and longest
-  hunts, where your Pokémon are now.
+  hunts, where your Pokémon are now, your **luck**, and a **Year in Shinies** recap.
 - **Sprites** from [PokeAPI/sprites](https://github.com/PokeAPI/sprites), downloaded on demand
   in Pokémon HOME or pixel style (nothing is bundled), with a download-all option for offline use.
 - **App icon** picker with shiny Pokémon icons.

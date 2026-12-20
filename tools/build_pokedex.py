@@ -5,7 +5,8 @@ Usage:
     python3 -I tools/build_pokedex.py <pokeapi-csv-dir> <sprites-repo> <app-resources-dir>
 
 <pokeapi-csv-dir>    folder with pokemon.csv, pokemon_species.csv, pokemon_species_names.csv,
-                     pokemon_forms.csv, pokemon_form_names.csv, pokemon_types.csv, types.csv
+                     pokemon_forms.csv, pokemon_form_names.csv, pokemon_types.csv, types.csv,
+                     pokemon_egg_groups.csv
                      (from github.com/PokeAPI/pokeapi, data/v2/csv)
 <sprites-repo>       a clone of github.com/PokeAPI/sprites (a blobless clone is enough: only the
                      file list is read, to keep Pokémon that have HOME and pixel sprites)
@@ -101,6 +102,24 @@ def main(csv_dir, repo, out_dir):
         if sp["evolves_from_species_id"]:
             # Species it evolves from (national dex number), for the Evolved To picker.
             entries[-1]["from"] = int(sp["evolves_from_species_id"])
+
+    # Breeding: a family can be bred when any of its species is outside the "no-eggs" group (15),
+    # so babies like Pichu count as breedable. Unbreedable families get "eggs": false.
+    groups = {}
+    for r in read(os.path.join(csv_dir, "pokemon_egg_groups.csv")):
+        groups.setdefault(int(r["species_id"]), set()).add(r["egg_group_id"])
+    parent = {int(k): int(v["evolves_from_species_id"]) for k, v in species.items() if v["evolves_from_species_id"]}
+
+    def root(n):
+        while n in parent:
+            n = parent[n]
+        return n
+    breedable_roots = {root(n) for n, g in groups.items() if g - {"15"}}
+    # Eggs never hatch these: Ditto (breeds others only) and Manaphy (its eggs hatch Phione).
+    never_hatched = {132, 490}
+    for e in entries:
+        if root(e["dex"]) not in breedable_roots or e["dex"] in never_hatched:
+            e["eggs"] = False
 
     entries.sort(key=lambda e: (e["dex"], e["id"]))
     if not entries:

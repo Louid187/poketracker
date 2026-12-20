@@ -133,3 +133,10 @@ Built by `tools/build_shiny_locks.py` from its hand-kept list (source: Serebii's
 `checked`). `always`: Pokémon ids that can never be shiny. `games`: game id → `[{id, where}]`, the
 shiny-locked encounters of that game. Apps warn when a hunt starts for a locked Pokémon (target) in
 that game, or for one in `always`; the user may start anyway (another encounter may not be locked).
+
+## Pokédex (`shared/data/pokedex.json`)
+Built by `tools/build_pokedex.py`. One entry per huntable Pokémon or form: `id` (PokeAPI id, also the
+sprite file name), `dex`, `name`, `form`, `generation`, `types`, optional `from` (species it evolves
+from), `gender` ("m"/"f"/"n"; absent = both) and, since 0.5.0, `eggs: false` for families that can't
+be bred (no species outside the No Eggs group, plus Ditto and Manaphy): Best Odds leaves out breeding
+and Masuda for them.

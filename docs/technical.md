@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.4.1
+Up to date as of 0.5.0
 
 ## Architecture
 - SwiftUI, iOS 18+, iPhone only, portrait. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -146,6 +146,24 @@ records, Random Shiny and sprite URLs.
   asset (a release can be iOS-only or not have the IPA yet). Versions compare numerically; anything
   after "-" is ignored.
 - Other platforms do the same with their own file (`PokeTracker-Windows-*.zip`, `*.apk`).
+
+## Pokédex data (0.5.0)
+- **Encounters**: `tools/build_encounters.py <pokeapi-csv-dir>` writes `shared/data/encounters/<game>.json`
+  (format in `shared/formats/README.md`). The app downloads them from the repo's raw GitHub URL on
+  first use (`EncounterStore`, Application Support/Encounters) and keeps them. PokeAPI covers Gen 2–8;
+  ORAS is thin, Colosseum/XD minimal; BDSP, Legends: Arceus, SV and Z-A have no data. Two wrong
+  PokeAPI rows are excluded in the builder (Tornadus/Thundurus at Team Flare HQ in B/W, New
+  Mauville in Sun). Spot-checked: Black Route 3 (grass 40/20/20/10/10).
+- **Shiny locks**: hand-kept in `tools/build_shiny_locks.py` from https://www.serebii.net/games/shiny.shtml
+  (read 2026-12-20). Serebii lists none for Gen 2–4 games. Its X/Y note says no legendary can be
+  shiny there, which conflicts with its own X/Y list: the list is used.
+- **Best Odds** uses the best settings (charm and every bonus on, longest chain). With a game's
+  data downloaded, place-bound methods (SOS, hordes, raids, Dynamax Adventures, fishing, Poké Radar,
+  soft resets, Friend Safari, fossils) need the data to show the Pokémon there; Ultra Wormholes and
+  Poké Pelago are never claimed (no data). Breeding and Masuda are left out for families with
+  `eggs: false` in `pokedex.json` (PokeAPI egg groups; Ditto and Manaphy too).
+- **Box-art Pokémon**: `mascot` per game in `odds.json` (base Groudon/Kyogre for ORAS: the Primal
+  forms aren't in the Pokédex).
 
 ## Release
 Every version: a GitHub Release `vX.Y.Z` with the IPA (and later the Windows zip and APK) and that

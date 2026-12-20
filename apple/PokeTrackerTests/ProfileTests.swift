@@ -175,6 +175,13 @@ final class EncounterTests: XCTestCase {
         let gift = f.locations[0].areas[0].tables[1]
         XCTAssertTrue(f.choices(for: gift).isEmpty)
         XCTAssertNil(f.rows(for: gift, chosen: [:]).first?.rate)
+        // Which hunting methods the data backs.
+        XCTAssertEqual(f.supports(.randomEncounter, pokemonID: 396), true)
+        XCTAssertEqual(f.supports(.softReset, pokemonID: 132), true)
+        XCTAssertEqual(f.supports(.softReset, pokemonID: 396), false)
+        XCTAssertEqual(f.supports(.maxRaid, pokemonID: 396), false)
+        XCTAssertNil(f.supports(.masuda, pokemonID: 396))
+        XCTAssertTrue(f.contains(200))
         // Places of a Pokémon.
         XCTAssertEqual(f.places(of: 403).first?.conditions, ["At night"])
         XCTAssertEqual(f.places(of: 396).first?.title, "Route 201")
@@ -199,5 +206,15 @@ final class EncounterTests: XCTestCase {
 
     func testEveryGameHasAMascot() {
         for g in Game.allCases { XCTAssertNotNil(g.mascot, g.rawValue) }
+    }
+}
+
+final class BreedingDataTests: XCTestCase {
+    func testUnbreedableFamilies() {
+        let dex = Pokedex.shared
+        XCTAssertEqual(dex.entry(249)?.eggs, false)   // Lugia
+        XCTAssertEqual(dex.entry(132)?.eggs, false)   // Ditto
+        XCTAssertNil(dex.entry(172)?.eggs)            // Pichu hatches from eggs
+        XCTAssertNil(dex.entry(31)?.eggs)             // Nidoqueen's family breeds
     }
 }

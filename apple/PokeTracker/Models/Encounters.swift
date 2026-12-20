@@ -148,6 +148,39 @@ extension EncounterFile {
     }
 }
 
+extension EncounterFile {
+    /// Whether the data shows the Pokémon where this hunting method works; nil = the data can't tell
+    /// (breeding, Masuda, Ultra Wormholes…).
+    func supports(_ method: HuntMethod, pokemonID: Int) -> Bool? {
+        let test: (String, Entry) -> Bool
+        switch method {
+        case .randomEncounter, .numberBattled, .catchCombo, .dexNav:
+            test = { m, _ in methods[m]?.random ?? false }
+        case .pokeRadar: test = { m, _ in m == "walk" }
+        case .chainFishing: test = { m, _ in m.hasSuffix("-rod") || m == "super-rod-spots" }
+        case .horde: test = { m, _ in m == "horde" }
+        case .sosChain: test = { m, _ in m.hasPrefix("sos") }
+        case .islandScan: test = { m, _ in m == "island-scan" }
+        case .dynamaxAdventure: test = { m, _ in m == "dynamax-adventure" }
+        case .maxRaid: test = { m, _ in m == "max-raid" }
+        case .softReset:
+            test = { m, _ in !(methods[m]?.random ?? true) && !["npc-trade", "dynamax-adventure", "max-raid"].contains(m) }
+        case .runAway: test = { m, _ in m.hasPrefix("roaming") || m == "static" }
+        case .fossil: test = { _, e in (e.c ?? []).contains { $0.contains("fossil") } }
+        case .friendSafari: test = { _, e in (e.c ?? []).contains { $0.hasPrefix("friend-safari") } }
+        // PokeAPI has no Ultra Wormhole or Poké Pelago pools: never claim them.
+        case .ultraWormhole, .pokePelago: return false
+        default: return nil
+        }
+        return locations.contains { $0.areas.contains { $0.tables.contains { t in
+            t.entries.contains { $0.p == pokemonID && test(t.method, $0) } } } }
+    }
+
+    func contains(_ pokemonID: Int) -> Bool {
+        locations.contains { $0.areas.contains { $0.tables.contains { $0.entries.contains { $0.p == pokemonID } } } }
+    }
+}
+
 /// One place where a Pokémon appears.
 struct EncounterPlace: Identifiable, Hashable {
     let location: String
