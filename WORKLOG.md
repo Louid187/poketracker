@@ -19,7 +19,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Android build of the Flutter app: APK builds, checked on the emulator.
 - [x] Android release signing key (on the PC only, outside the repo).
 - [x] Android release: `PokeTracker-Android-X.Y.Z.apk` on the `vX.Y.Z` release (0.3.2 done).
-- [ ] Port iOS 0.5.0 (a major feature: Windows zip + Android APK go on the `v0.5.0` release). See the
+- [ ] Port iOS 0.5.0 following **`docs/port-0.5.0.md`** (a major feature: Windows zip + Android APK go on the `v0.5.0` release). See the
   2026-12-20 Mac entries: sync protocol 3, profiles, ball/gender, luck, odds curve, Year in Shinies,
   Dex tab, encounters download, shiny locks, Best Odds, mascots. Until then 0.4.1 apps can't sync with iOS 0.5.0.
 
@@ -39,6 +39,11 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 
 
 
+
+## 2026-12-20 · Mac · Claude (Opus 5.5)
+- Wrote `docs/port-0.5.0.md` for the PC: what to read, shared data copies, each feature with its Swift
+  reference, tests, and how to attach the zip and APK to the existing `v0.5.0` release. The prompt
+  to paste is at its end.
 ## 2026-12-20 · Mac · Claude (Opus 5.5)
 - **Released iOS 0.5.0** (`v0.5.0`, IPA attached). New since the last entries: luck rating, odds curve,
   Year in Shinies; `mascot` per game in `odds.json` (box-art Pokémon, shown in normal colours); Dex tab

@@ -7,4 +7,5 @@ Docs last updated for: **0.5.0**
 - [Workflow](workflow.md): how to work on the project (for any coding agent or person)
 - [Development setup](dev-setup.md): repo layout, the Mac and the Windows PC, releases
 - [Starting the Windows app](windows-start.md): hand-over for the PC
+- [Porting 0.5.0](port-0.5.0.md): what the PC ports for Windows and Android 0.5.0
 - [File formats](../shared/formats/README.md): backup, plan request and plan file

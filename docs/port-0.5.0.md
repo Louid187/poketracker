@@ -1,0 +1,147 @@
+# Porting 0.5.0 to Windows and Android (on the PC)
+
+Up to date as of 0.5.0. For the coding agent on the Windows PC, and for you.
+
+iOS 0.5.0 is released (`v0.5.0`, IPA attached). 0.5.0 is a major feature release, so Windows and
+Android get it too: port everything to the Flutter app in `flutter/`, then attach the Windows zip
+and the Android APK to the **same** `v0.5.0` release. The Swift code in `apple/` is the reference:
+same screens, names, behaviour and numbers (`AGENTS.md` → Two machines).
+
+**Why it's urgent:** 0.5.0 moved sync to **protocol 3**. Until the Flutter app speaks it, Windows
+and Android 0.4.1 can't sync with an iPhone on 0.5.0 (they get the update prompt and exchange nothing).
+
+## 1. Read first
+1. `AGENTS.md`, `docs/workflow.md`, `WORKLOG.md` (the 2026-12-20 Mac entries list everything that changed).
+2. `CHANGELOG.md` → 0.5.0 and `docs/user-guide.md` → Dex, Game profiles, Stats, Settings: what the
+   user sees.
+3. `shared/formats/README.md`: Backup (0.5.0 fields), Regional Dexes, Game profiles, Balls,
+   Encounters, Shiny locks, Pokédex, Odds table (`mascot`). These are the contract: read and write
+   them exactly.
+4. `shared/formats/sync.md` → Protocol 3.
+5. `docs/technical.md` → Pokédex data (Best Odds rules, data quirks).
+6. The Swift diff: `git diff v0.4.1..v0.5.0 -- apple` (about 2,000 lines, listed per feature below).
+
+## 2. Shared data and assets
+Flutter can't bundle files outside `flutter/`, so it keeps copies (like `assets/pokedex.json`).
+
+| File | Bundle? | Notes |
+|---|---|---|
+| `shared/data/pokedex.json` | copy (already) | new fields `gender`, `eggs`; `tools/build_pokedex.py` already refreshed `flutter/assets/pokedex.json` |
+| `shared/data/odds.json` | copy (already) | new `mascot` per game: copy it again |
+| `shared/data/regional-dexes.json` | **new copy** | game profiles |
+| `shared/data/balls.json` | **new copy** | ball list; images come from the sprites repo |
+| `shared/data/shiny-locks.json` | **new copy** | lock warning, Best Odds lock icon |
+| `shared/data/encounters/<game>.json` | **never bundle** | downloaded at runtime, see Dex below |
+| `CHANGELOG.md` | copy (already) | What's New |
+
+Extend `test/pokedex_copy_test.dart` (or add a test next to it) so every copied file must equal its
+`shared/` original, like the Pokédex copy check.
+
+## 3. Features to port (Swift reference → what to build)
+
+### 3.1 Sync protocol 3 and backup (do this first)
+- Swift: `Sync/SyncItem.swift`, `SyncFields.swift`, `SyncStore.swift`, `SyncPayload.swift`,
+  `SyncPairing.swift`, `SyncPeer.swift`, `SyncService.swift`; `Models/Backup.swift`, `GameProfile.swift`.
+- Protocol 3 everywhere (TXT `v=3`, `d=3`, hello and pair-hello, dataVersion 3). Protocol-2 peers get
+  the update prompt.
+- New kind `profile` (payload = backup Profile; `registered` sorted, one field; no Keep Both).
+- Record fields `profileID`, `ball`, `gender`; hunt field `profileID`; saved-filter keys `balls`, `genders`.
+- Deleting a profile: tombstone plus the records and hunts it unlinks, in one batch.
+- Backup: `profiles` array and the new optional fields, read and written exactly as iOS does. Test a
+  backup round trip containing profiles, ball and gender (Swift: `testBackupKeepsProfilesBallAndGender`).
+
+### 3.2 Game profiles
+- Swift: `Models/GameProfile.swift`, `Models/RegionalDex.swift` (`RegionalDexes`, `ProfileProgress`),
+  `Features/Profiles/ProfileViews.swift`, `Collection/CollectionView.swift`, `Hunts/HuntsView.swift`,
+  `Hunts/NewHuntView.swift`, `Hunts/HuntEditView.swift`, `Collection/RecordViews.swift`.
+- Collection: game controller button (top left, next to the filter) to switch between **Global** and
+  each profile, plus **New Profile** (game picker limited to games with a Dex, name field, then
+  "Add your N catches from X to this profile?" with Add / Not Now).
+- Profile screen: header (name, done / total, Owned, Registered), sections with counts, Missing Only
+  and search; tap a Pokémon → Add Catch / Add Shiny, Mark or Unmark as Registered, Show Catches.
+  ⋯ menu: Missing Only, Rename, Delete (catches stay, unlinked).
+- Owned / Registered / missing rules exactly as in the format doc (earlier evolution stages count as
+  registered; Mythicals don't count towards the total).
+- Profile picker in catch details, Add Pokémon, mass edit (only catches of that game; changing the
+  game clears a mismatched profile), New Hunt (preselected when the game has exactly one profile) and
+  Edit Hunt. A shiny found in a hunt gets the hunt's profile.
+- Hunts screen: a **Playing** section with one profile card (progress); its header menu picks the
+  profile or Hide (per device, not synced).
+
+### 3.3 Ball and gender
+- Swift: `Models/Ball.swift` (`Gender`, `Ball`, `BallImages`, `BallPicker`, `GenderPicker`),
+  `CollectionFilter.swift`, `RecordViews.swift`, `FoundShinyView.swift`, `SpriteView.swift`.
+- Ball picker with images (from the sprites repo path in `balls.json`, downloaded and cached like
+  sprites, and included in the Download All of sprites). Gender picker offers only the genders the
+  Pokémon can have; a single possible gender is shown fixed.
+- In catch details, Add Pokémon, both Found Shiny screens and mass edit (mass edit skips catches that
+  can't have the chosen gender). Rows show ♂/♀ and a small ball icon.
+- Filters **Ball** and **Gender**, each with a "not set" choice (`none`).
+
+### 3.4 Luck, odds curve, Year in Shinies
+- Swift: `Models/Luck.swift`, `Features/Stats/LuckViews.swift`, `StatsView.swift`, `HuntCounterView.swift`.
+- Luck = 1 − chance of having found it by that many encounters at the catch's stored odds label
+  (`Odds(label:)` parses "1/4096", "≈1/100"). Chance finds and 0-encounter hunts have none. Label:
+  "Luckier than 72.0 %" / "Unluckier than 64.0 %". Shown on the catch and as an average in Stats.
+- Odds curve sheet from the counter screen: line chart 0 → 99 % encounters (or 1.15 × current),
+  "Now" marker, Chance by Now, Within Next 500, Within Next 1,000, 50 % At, 90 % At, Luck.
+- Year in Shinies sheet from Stats: year picker (years with dated shinies), sprite grid, unique,
+  phases, encounters, time, luck, favourite method, top game, best month, luckiest, longest, first, latest.
+
+### 3.5 Box-art Pokémon
+- `mascot` in `odds.json` → `GameImage` (normal-colour sprite, gamepad icon fallback). Used on the
+  profile card, Stats → By Game, Places and Best Odds.
+
+### 3.6 Dex tab (4 tabs: Hunts · Collection · Dex · Stats)
+- Swift: `Features/Dex/DexView.swift`, `Models/Encounters.swift`, `Settings/SettingsView.swift`
+  (`EncounterDataSection`), `Hunts/NewHuntView.swift` (`HuntPrefill`).
+- **Encounter data** (`EncounterStore`): games listed in `EncounterStore.games`; download
+  `https://raw.githubusercontent.com/Louid187/poketracker/main/shared/data/encounters/<game>.json`
+  on first use, keep it in the app's support folder, Download All / Delete in Settings → Encounter Data.
+- **Table evaluation** must match the format doc exactly (choices, "None" for a lone non-default
+  condition, rates per slot, levels). Port the Swift `EncounterTests` sample as a Dart test.
+- **Pokémon page**: sprite with Normal / Shiny, dex number, types, Never Shiny label, Your Catches
+  (Shiny / Normal counts → records), Evolutions and Forms strips, Where to Find (game picker, places
+  with rate, method, levels, conditions; Download buttons when data is missing; shiny-locked line),
+  Best Odds, Start Hunt.
+- **Best Odds**: rules in `docs/technical.md` → Pokédex data (best settings via `bestOdds`, place-bound
+  methods need the data, Ultra Wormhole and Poké Pelago never claimed, no breeding/Masuda when
+  `eggs` is false). Top 8 with Show All, lock icon per game, **Hide Dynamax Adventures** switch
+  (per device, default off, shown only when a row is a Dynamax Adventure).
+- **Places**: games with data grouped by generation (box art, check mark when downloaded) →
+  locations (natural order, search) → location: area picker, a section per method with condition
+  pickers, rows (sprite, name, levels, rate), **Start Area Hunt** for random tables with 2+ Pokémon
+  (prefills game, method via `HuntMethod.from(encounterMethod:)`, area name and slots with rates),
+  Shiny Locked section.
+- **Shiny-lock warning** in New Hunt on Start: target(s) locked in that game, or never shiny →
+  alert "Shiny Locked" with the message, **Start Anyway** / **Cancel**.
+
+## 4. Tests (offline only)
+Mirror the Swift tests in `apple/PokeTrackerTests/ProfileTests.swift` and the updated
+`CollectionTests.swift`, `LiveSyncTests.swift`, `SyncSessionTests.swift`: profile progress, import,
+delete; ball list and gender rules; filter coding; luck and year recap; encounter choices and rates;
+method support; shiny locks; `bestOdds` (Masuda + charm in Scarlet = 1/512); every game has a mascot;
+unbreedable families (Lugia, Ditto false; Pichu, Nidoqueen breedable); protocol 3 round trips. Keep
+`shared_test.dart` passing (odds vectors). No device linking in tests; the user tests linking.
+
+## 5. Release
+1. `pubspec.yaml` version 0.5.0. Copy `CHANGELOG.md` into `flutter/assets/`.
+2. Add a `### Windows and Android` part to the 0.5.0 section of `CHANGELOG.md` (like 0.4.1), and
+   remove the line "Windows and Android builds for 0.5.0 will be added to this release later." from
+   the release notes when you attach the builds.
+3. `flutter test`, then build: `tools/package_windows.ps1` → `PokeTracker-Windows-0.5.0.zip`;
+   `flutter build apk --release` with the release key → `PokeTracker-Android-0.5.0.apk`.
+4. Attach both to the existing release:
+   `gh release upload v0.5.0 PokeTracker-Windows-0.5.0.zip PokeTracker-Android-0.5.0.apk --repo Louid187/poketracker`,
+   then update its notes with the new CHANGELOG section (`gh release edit v0.5.0 --notes-file …`).
+   Don't create a new tag or move `v0.5.0`.
+5. `WORKLOG.md` entry (PC, your agent name and model), tick the 0.5.0 item in Open for PC, commit, push.
+
+## 6. Prompt to paste on the PC
+```
+Port PokeTracker iOS 0.5.0 to the Flutter app. git pull, then read docs/port-0.5.0.md and
+everything it lists under "Read first". Start with sync protocol 3 and the backup fields, then the
+features in the order of section 3. The Swift code in apple/ is the reference: same screens,
+names and behaviour. Offline tests only. When it's done, follow section 5 to attach the Windows
+zip and Android APK to the existing v0.5.0 release.
+```
