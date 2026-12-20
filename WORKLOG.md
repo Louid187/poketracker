@@ -29,6 +29,16 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 
 
 
+
+## 2026-12-20 · Mac · Claude (Opus 5.5) (sync, paused)
+- Sync protocol is **final** (`shared/formats/sync.md`); decisions in `AGENTS.md` → Roadmap 0.4.0.
+- iOS implementation **not started in code yet**. Plan for the data layer: don't touch the Hunt /
+  CaughtRecord / RoutePlan models; add a `SyncMeta` @Model per item (kind, itemID, version vector,
+  payload hash, deleted). Before each summary, `refresh()` compares payload hashes (backup DTO JSON,
+  sorted keys) to bump this device's counter, and turns metas whose item is gone into tombstones.
+  Then: CryptoKit pairing/sessions, Network.framework Bonjour, Settings → Sync UI, conflict screen,
+  tests with two in-process devices.
+- For PC: protocol is final, you may start the Flutter side when you get to 0.4.0.
 ## 2026-12-20 · Mac · Claude (Opus 5.5)
 - 0.4.0 sync started: **draft protocol in `shared/formats/sync.md`** (discovery, linking with a
   6-digit code, encrypted sessions, version vectors, tombstones, merge rules, conflicts). Not built
