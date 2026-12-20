@@ -1,6 +1,6 @@
 # Sync protocol
 
-Up to date as of 0.5.0. [Protocol 3](#protocol-3-050) extends [protocol 2](#protocol-2-041), which
+Up to date as of 0.6.0. [Protocol 4](#protocol-4-060) extends [protocol 3](#protocol-3-050), which extends [protocol 2](#protocol-2-041), which
 extends the 0.4.0 baseline below.
 
 ## Protocol 1 baseline (0.4.0)
@@ -238,3 +238,15 @@ fields and could not decode the new kind).
   stamps as in protocol 2.
 - Deleting a profile sends its tombstone and the edited records (profileID cleared) in one batch.
 - Upgrading from 2 keeps everything; no payload changes until a field is set.
+
+## Protocol 4 (0.6.0)
+
+Use protocol 4 for TXT v, hello and pair-hello, dataVersion 4. Everything in protocol 3 stays.
+Peers on protocol 3 get the update prompt and exchange nothing.
+
+- New kind `wish`: id = wish UUID, payload = the backup Wish. Keep This Device / Keep Other, not Keep Both.
+- New kind `bingo`: id = card UUID, payload = the backup BingoCard. `cells` is a single field
+  (concurrent different edits conflict). Keep This Device / Keep Other, not Keep Both.
+- Record payloads may carry `tags` (sorted as in the backup, omitted when empty; one field). Saved
+  filters may carry `tags` (sorted string array, omitted when empty; `"none"` = no tags).
+- Not synced (per device): the hunt screen theme.

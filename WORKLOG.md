@@ -19,7 +19,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Android build of the Flutter app: APK builds, checked on the emulator.
 - [x] Android release signing key (on the PC only, outside the repo).
 - [x] Android release: `PokeTracker-Android-X.Y.Z.apk` on the `vX.Y.Z` release (0.3.2 done).
-- [ ] Port iOS 0.5.0 following **`docs/port-0.5.0.md`** (a major feature: Windows zip + Android APK go on the `v0.5.0` release). See the
+- [ ] Port iOS 0.5.0 + 0.6.0 following **`docs/port-0.5.0.md`** (Windows zip + Android APK go on the `v0.6.0` release). See the
   2026-12-20 Mac entries: sync protocol 3, profiles, ball/gender, luck, odds curve, Year in Shinies,
   Dex tab, encounters download, shiny locks, Best Odds, mascots. Until then 0.4.1 apps can't sync with iOS 0.5.0.
 
@@ -41,6 +41,15 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 
 
 
+
+## 2026-12-21 · Mac · Claude (Opus 5.5)
+- **iOS 0.6.0 released**: wishlist + shiny bingo, odds calculator, version exclusive hints in
+  profiles, tags, hunt screen themes. Apple Watch app discussed and parked (Later).
+- **Sync protocol 4** (kinds `wish`, `bingo`; record `tags`). Also fixed a 0.5.0 bug: Bonjour
+  discovery still checked for protocol 2, so linked iPhones never reconnected on their own.
+- New data: `shared/data/availability.json` (`tools/build_availability.py`).
+- **For the PC**: port 0.5.0 **and** 0.6.0 in one go, straight to protocol 4, and attach the builds to
+  `v0.6.0` (`docs/port-0.5.0.md` → 3.7). New Flutter asset copy: `availability.json`.
 ## 2026-12-20 · Mac · Claude (Opus 5.5)
 - Ideas board round 2 read into `AGENTS.md` → Roadmap: **0.6.0 = shiny bingo, wishlist, odds
   calculator, version exclusive hints, tags, themes (hunt screen first)**. CSV import is now No.

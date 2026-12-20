@@ -1,0 +1,235 @@
+import Foundation
+import SwiftData
+
+/// The user's own labels on catches (0.6.0).
+enum Tags {
+    /// Trimmed, without empties or duplicates (ignoring case), sorted ignoring case.
+    static func normalize(_ tags: [String]) -> [String] {
+        var seen = Set<String>()
+        var result: [String] = []
+        for t in tags {
+            let tag = t.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !tag.isEmpty, seen.insert(tag.lowercased()).inserted else { continue }
+            result.append(tag)
+        }
+        return result.sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
+    }
+
+    /// Every tag used on the given records.
+    static func all(in records: [CaughtRecord]) -> [String] { normalize(records.flatMap(\.tags)) }
+}
+
+/// A shiny the user wants next (0.6.0).
+@Model
+final class Wish {
+    enum Priority: String, CaseIterable, Identifiable, Codable {
+        case high, medium, low
+        var id: String { rawValue }
+        var name: String { rawValue.capitalized }
+        var rank: Int { switch self { case .high: 0; case .medium: 1; case .low: 2 } }
+    }
+
+    var id: UUID = UUID()
+    var pokemonID: Int = 0
+    /// Only shinies from this game count, when set.
+    var gameRaw: String?
+    var priorityRaw: String = Priority.medium.rawValue
+    var notes: String = ""
+    var createdAt: Date = Date()
+
+    init(pokemonID: Int, game: Game? = nil, priority: Priority = .medium) {
+        self.id = UUID()
+        self.pokemonID = pokemonID
+        self.gameRaw = game?.rawValue
+        self.priorityRaw = priority.rawValue
+        self.createdAt = Date()
+    }
+
+    var game: Game? {
+        get { gameRaw.flatMap(Game.init(rawValue:)) }
+        set { gameRaw = newValue?.rawValue }
+    }
+
+    var priority: Priority {
+        get { Priority(rawValue: priorityRaw) ?? .medium }
+        set { priorityRaw = newValue.rawValue }
+    }
+
+    /// The shiny that fulfilled this wish: caught after the wish was made (and in its game, if set).
+    func fulfilment(in records: [CaughtRecord]) -> CaughtRecord? {
+        records.filter { r in
+            r.isShiny && !r.dateUnknown && r.date > createdAt
+                && (r.pokemonID == pokemonID || r.evolvedToPokemonID == pokemonID)
+                && (gameRaw == nil || r.gameRaw == gameRaw)
+        }.min { $0.date < $1.date }
+    }
+}
+
+/// A bingo card of shinies to catch (0.6.0). Cells are Pokédex ids row by row; 0 = free.
+@Model
+final class BingoCard {
+    var id: UUID = UUID()
+    var name: String = ""
+    var size: Int = 5
+    var cells: [Int] = []
+    /// Only shinies from this game count, when set.
+    var gameRaw: String?
+    /// Only shinies dated on or after this day count, when set.
+    var countFrom: Date?
+    var createdAt: Date = Date()
+
+    init(name: String, size: Int, cells: [Int], game: Game? = nil, countFrom: Date? = nil) {
+        self.id = UUID()
+        self.name = name
+        self.size = size
+        self.cells = cells
+        self.gameRaw = game?.rawValue
+        self.countFrom = countFrom
+        self.createdAt = Date()
+    }
+
+    var game: Game? {
+        get { gameRaw.flatMap(Game.init(rawValue:)) }
+        set { gameRaw = newValue?.rawValue }
+    }
+
+    var progress: BingoProgress { BingoProgress(size: size, cells: cells) }
+
+    /// Whether a record counts for this card's game and start date.
+    func counts(_ r: CaughtRecord) -> Bool {
+        guard r.isShiny else { return false }
+        if let g = gameRaw, r.gameRaw != g { return false }
+        if let from = countFrom {
+            if r.dateUnknown || Calendar.current.startOfDay(for: r.date) < Calendar.current.startOfDay(for: from) {
+                return false
+            }
+        }
+        return true
+    }
+
+    /// Which cells are filled, in cell order.
+    func filled(_ records: [CaughtRecord]) -> [Bool] {
+        var have = Set<Int>()
+        for r in records where counts(r) {
+            have.insert(r.pokemonID)
+            if let e = r.evolvedToPokemonID { have.insert(e) }
+        }
+        return cells.map { $0 == 0 || have.contains($0) }
+    }
+}
+
+/// Line counting for a bingo card.
+struct BingoProgress {
+    let size: Int
+    let cells: [Int]
+
+    /// Every line as cell indexes: rows, columns, then both diagonals.
+    var lines: [[Int]] {
+        guard size > 0 else { return [] }
+        let r = 0..<size
+        var result = r.map { row in r.map { row * size + $0 } }
+        result += r.map { col in r.map { $0 * size + col } }
+        result.append(r.map { $0 * size + $0 })
+        result.append(r.map { $0 * size + (size - 1 - $0) })
+        return result
+    }
+
+    func completedLines(_ filled: [Bool]) -> Int {
+        guard filled.count == size * size else { return 0 }
+        return lines.filter { $0.allSatisfy { filled[$0] } }.count
+    }
+
+    /// Indexes of the cells in finished lines, for highlighting.
+    func winningCells(_ filled: [Bool]) -> Set<Int> {
+        guard filled.count == size * size else { return [] }
+        return Set(lines.filter { $0.allSatisfy { filled[$0] } }.flatMap { $0 })
+    }
+
+    /// The centre of an odd-sized card.
+    var centre: Int? { size % 2 == 1 ? (size * size) / 2 : nil }
+}
+
+/// Where a random bingo card draws its Pokémon from.
+enum BingoPool: Hashable, Identifiable {
+    case wishlist, all, generation(Int), game(Game)
+    var id: String {
+        switch self {
+        case .wishlist: "wishlist"
+        case .all: "all"
+        case .generation(let g): "gen\(g)"
+        case .game(let g): "game-\(g.rawValue)"
+        }
+    }
+    var name: String {
+        switch self {
+        case .wishlist: "Wishlist"
+        case .all: "All Pokémon"
+        case .generation(let g): "Generation \(g)"
+        case .game(let g): "In \(g.name)"
+        }
+    }
+
+    /// Candidate Pokédex ids: default forms only, never-shiny ones left out (wishlist kept as is).
+    func candidates(wishes: [Wish]) -> [Int] {
+        let dex = Pokedex.shared.entries.filter { $0.form == nil && !ShinyLocks.shared.neverShiny($0.id) }
+        switch self {
+        case .wishlist: return Array(Set(wishes.map(\.pokemonID))).sorted()
+        case .all: return dex.map(\.id)
+        case .generation(let g): return dex.filter { $0.generation == g }.map(\.id)
+        case .game(let g):
+            let have = Availability.shared.pokemon(in: g)
+            return dex.filter { have.contains($0.id) }.map(\.id)
+        }
+    }
+}
+
+enum BingoMaker {
+    /// A random card: `size`² cells from `pool` (fewer if the pool is small, padded with free cells),
+    /// optionally a free centre, optionally without Pokémon in `exclude`.
+    static func random<G: RandomNumberGenerator>(size: Int, pool: [Int], freeCentre: Bool,
+                                                 exclude: Set<Int> = [], using rng: inout G) -> [Int] {
+        let count = size * size
+        let centre = freeCentre ? BingoProgress(size: size, cells: []).centre : nil
+        let needed = count - (centre == nil ? 0 : 1)
+        var picks = Array(pool.filter { !exclude.contains($0) }.shuffled(using: &rng).prefix(needed))
+        picks += Array(repeating: 0, count: needed - picks.count)
+        if let c = centre { picks.insert(0, at: c) }
+        return picks
+    }
+
+    static func random(size: Int, pool: [Int], freeCentre: Bool, exclude: Set<Int> = []) -> [Int] {
+        var rng = SystemRandomNumberGenerator()
+        return random(size: size, pool: pool, freeCentre: freeCentre, exclude: exclude, using: &rng)
+    }
+}
+
+/// What each game can get on its own (bundled `availability.json`), for exclusive hints and bingo pools.
+final class Availability {
+    static let shared = Availability()
+    private struct File: Decodable { let games: [String: [Int]] }
+    private let games: [String: Set<Int>]
+
+    init(data: Data? = Bundle.main.url(forResource: "availability", withExtension: "json")
+            .flatMap { try? Data(contentsOf: $0) }) {
+        let file = data.flatMap { try? JSONDecoder().decode(File.self, from: $0) }
+        games = (file?.games ?? [:]).mapValues(Set.init)
+    }
+
+    func hasData(_ game: Game) -> Bool { games[game.rawValue] != nil }
+
+    func pokemon(in game: Game) -> Set<Int> { games[game.rawValue] ?? [] }
+
+    private lazy var species: [String: Set<Int>] = games.mapValues { ids in
+        Set(ids.compactMap { Pokedex.shared.entry($0)?.dex })
+    }
+
+    /// Whether any form of the species can be got in the game.
+    func hasSpecies(_ dex: Int, in game: Game) -> Bool { species[game.rawValue]?.contains(dex) ?? false }
+
+    /// For a species the game can't get: the counterpart games that can. Empty when the game can
+    /// get it, or there's no data.
+    func exclusiveTo(species: Int, missingFrom game: Game) -> [Game] {
+        guard hasData(game), !hasSpecies(species, in: game) else { return [] }
+        return game.counterparts.filter { hasData($0) && hasSpecies(species, in: $0) }
+    }
+}

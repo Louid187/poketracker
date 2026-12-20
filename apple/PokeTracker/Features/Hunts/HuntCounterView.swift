@@ -16,6 +16,7 @@ struct HuntCounterView: View {
     @State private var showingAddSlot = false
     @State private var showingCurve = false
     @Query private var allRecords: [CaughtRecord]
+    @AppStorage(HuntTheme.storageKey) private var themeRaw = HuntTheme.standard.rawValue
 
     var body: some View {
         let odds = hunt.odds
@@ -36,6 +37,7 @@ struct HuntCounterView: View {
             if !hunt.isActive { completedBanner } else if hunt.isOnHold { onHoldBanner } else { controls }
         }
         .padding()
+        .modifier(HuntThemeModifier(color: (HuntTheme(rawValue: themeRaw) ?? .standard).color(for: hunt)))
         .navigationTitle(hunt.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)

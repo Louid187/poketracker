@@ -7,6 +7,7 @@ struct DexView: View {
     @AppStorage("dexMode") private var modeRaw = Mode.pokemon.rawValue
     @State private var search = ""
     @State private var path = NavigationPath()
+    @State private var showingCalculator = false
 
     private var mode: Mode { Mode(rawValue: modeRaw) ?? .pokemon }
 
@@ -27,9 +28,15 @@ struct DexView: View {
                         Text("Places").tag(Mode.places.rawValue)
                     }
                     .pickerStyle(.segmented)
-                    .frame(width: 220)
+                    .fixedSize()
+                }
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { showingCalculator = true } label: {
+                        Label("Odds Calculator", systemImage: "plus.forwardslash.minus")
+                    }
                 }
             }
+            .sheet(isPresented: $showingCalculator) { OddsCalculatorView() }
             .navigationDestination(for: PokemonEntry.self) { PokemonPageView(entry: $0) }
             .navigationDestination(for: Game.self) { PlacesListView(game: $0) }
             .navigationDestination(for: PlaceRoute.self) { LocationView(route: $0) }
@@ -60,6 +67,8 @@ struct DexView: View {
 struct PokemonPageView: View {
     let entry: PokemonEntry
     @Query private var records: [CaughtRecord]
+    @Query private var wishes: [Wish]
+    @Environment(\.modelContext) private var context
     @State private var shiny = true
     @State private var showingHunt = false
     @State private var showAllOdds = false
@@ -111,6 +120,19 @@ struct PokemonPageView: View {
         .navigationTitle(entry.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    if let w = wishes.first(where: { $0.pokemonID == entry.id }) {
+                        context.delete(w)
+                    } else {
+                        context.insert(Wish(pokemonID: entry.id))
+                    }
+                    try? context.save()
+                } label: {
+                    let wished = wishes.contains { $0.pokemonID == entry.id }
+                    Label(wished ? "Remove from Wishlist" : "Add to Wishlist", systemImage: wished ? "star.fill" : "star")
+                }
+            }
             ToolbarItem(placement: .primaryAction) {
                 Button { showingHunt = true } label: { Label("Start Hunt", systemImage: "scope") }
             }

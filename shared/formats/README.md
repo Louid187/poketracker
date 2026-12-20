@@ -1,6 +1,6 @@
 # File formats
 
-Up to date as of 0.5.0. The Swift code in `apple/PokeTracker/Models/` is the reference
+Up to date as of 0.6.0. The Swift code in `apple/PokeTracker/Models/` is the reference
 implementation; any other app must stay compatible with it. All JSON is UTF-8, dates are ISO 8601,
 games and methods are the raw names used in the Swift enums (`alphaSapphire`, `masuda`, …).
 
@@ -12,9 +12,11 @@ Written and read by Settings → Backup. Source: `Backup.swift`.
 | `version` | int | currently 2 |
 | `exportedAt` | date | |
 | `hunts` | [Hunt] | id, pokemonID, game, method, settings, encounters, phaseStartEncounters, chain, increment, startedAt, lastEncounterAt?, elapsedSeconds, completedAt?, notes, lastShinyElapsed?, areaName?, slots?, onHoldSince?, profileID? |
-| `shinies` | [Record] | every caught Pokémon, shiny or not (`isShiny`); id, pokemonID, game, method?, encounters, totalHuntEncounters, oddsLabel, date, elapsedSeconds, huntID?, isPhase, nickname, notes, needsEvolution?, dateUnknown?, durationUnknown?, phaseOfPokemonID?, shinyCharm?, evolvedToPokemonID?, currentlyIn?, foundByChance?, speciesEncounters?, profileID?, ball?, gender? |
+| `shinies` | [Record] | every caught Pokémon, shiny or not (`isShiny`); id, pokemonID, game, method?, encounters, totalHuntEncounters, oddsLabel, date, elapsedSeconds, huntID?, isPhase, nickname, notes, needsEvolution?, dateUnknown?, durationUnknown?, phaseOfPokemonID?, shinyCharm?, evolvedToPokemonID?, currentlyIn?, foundByChance?, speciesEncounters?, profileID?, ball?, gender?, tags? |
 | `plans` | [Plan]? | id, file (a plan file, below), importedAt, checked (tick keys) |
 | `profiles` | [Profile]? | game profiles (0.5.0): id, game, name, createdAt, registered ([Int], species ids) |
+| `wishes` | [Wish]? | wishlist (0.6.0): id, pokemonID, game?, priority, notes, createdAt |
+| `bingoCards` | [BingoCard]? | bingo cards (0.6.0): id, name, size, cells, game?, countFrom?, createdAt |
 
 Added in 0.5.0 (all optional, absent = not set):
 - Record `profileID`: the game profile it belongs to (its `game` must equal the profile's game).
@@ -22,6 +24,11 @@ Added in 0.5.0 (all optional, absent = not set):
 - Record `ball`: an id from `shared/data/balls.json`. `gender`: `male`, `female` or `genderless`.
 - Profile `registered`: species marked by hand as registered in that save's Dex but not owned
   (e.g. traded away). Evolution registrations are derived, never stored (see Game profiles below).
+
+Added in 0.6.0 (optional, absent = not set; see Wishlist and bingo below):
+- Record `tags`: the user's labels, trimmed, without duplicates (compared ignoring case), sorted
+  case-insensitively; omitted when empty.
+- `wishes` and `bingoCards`: omitted when empty.
 
 Optional fields were added in later versions: readers must treat a missing field as its default.
 Restore only adds items whose `id` isn't there yet; it never overwrites.
@@ -127,6 +134,31 @@ Evaluating a table:
 3. Rates (random tables): group the applying entries by slot; each slot adds its rarity to the total
    and splits it evenly between its entries. Rate = Pokémon's share / total × 100.
 4. Levels: min and max over the applying entries.
+
+## Wishlist and bingo (0.6.0)
+- **Wish**: `id`, `pokemonID` (Pokédex id, forms allowed), `game` (optional game id: only shinies
+  from that game count), `priority` (`high`, `medium`, `low`), `notes`, `createdAt`.
+  It shows as **Caught** once a shiny record exists with `pokemonID` or `evolvedToPokemonID` equal to
+  the wish's Pokémon, `date` later than `createdAt`, not `dateUnknown`, and (if set) the same game.
+  Nothing about it is stored: it's derived every time.
+- **BingoCard**: `id`, `name`, `size` (3, 4 or 5), `cells` (size × size Pokédex ids, row by row;
+  `0` = free cell), `game` (optional: only shinies from that game count), `countFrom` (optional date:
+  only shinies dated on or after it count, `dateUnknown` ones never; absent = all shinies), `createdAt`.
+  A cell is filled when a counting shiny record has `pokemonID` or `evolvedToPokemonID` equal to the
+  cell; a free cell is always filled. Lines = full rows, columns and both diagonals; the card is
+  complete when every cell is filled.
+- Random cards are made by the app (pool: wishlist, all Pokémon, a generation, or what a game can
+  get from `availability.json`; optionally only Pokémon without a shiny yet; never-shiny Pokémon and
+  forms left out). The odd sizes may keep the centre free.
+
+## Availability (`shared/data/availability.json`, 0.6.0)
+Built by `tools/build_availability.py` from the encounter data and the Pokédex. `games`: game id →
+sorted Pokédex ids that game can get on its own (wild, static, gift, in-game trade, raids, then
+evolving, and breeding from Gen 2 except Let's Go and Colosseum/XD; evolutions limited to the game's
+generation, regional forms by evolution only in their region). Games without encounter data are
+missing. **Version exclusive hints**: in a game profile, a missing species whose forms are all absent
+from the profile's game but present in a counterpart game (the generation's other versions) shows
+that counterpart.
 
 ## Shiny locks (`shared/data/shiny-locks.json`, 0.5.0)
 Built by `tools/build_shiny_locks.py` from its hand-kept list (source: Serebii's shiny page; date in

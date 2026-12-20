@@ -1,9 +1,30 @@
 # Changelog
 
-## [Unreleased]
+## [0.6.0] – 2026-12-21
+
+### Added
+- **Wishlist**: the shinies you want next, by priority (High, Medium, Low), optionally for one game.
+  A wish shows as caught once you catch that shiny; one tap starts a hunt for it. Add from the Hunts
+  menu or with the star on any Pokémon page; a Wishlist card appears on the Hunts screen.
+- **Shiny Bingo** beside the wishlist: 3×3, 4×4 or 5×5 cards, filled at random (from your wishlist,
+  all Pokémon, a generation or a game) or by you. Cells fill as you catch the shinies, with lines,
+  a free centre and a full-card win. Choose a game and whether earlier shinies count.
+- **Odds calculator** (Dex tab, top left): any game, method, bonuses and chain, with the odds,
+  expected encounters, 50 / 90 / 99 % points and the odds curve, without starting a hunt.
+- **Version exclusive hints**: in a game profile, a missing Pokémon your game can't get shows the
+  version that has it (Gold to Sword/Shield; no data yet for BDSP, Legends and Scarlet/Violet).
+- **Tags**: your own labels on catches (catch details, or Add Tag / Remove Tag in mass edit), with
+  a Tags filter.
+- **Hunt screen themes** (Settings → Hunt Screen): your target's type colour or a colour you pick.
 
 ### Fixed
 - The Shiny / Normal switch in Collection no longer runs into the buttons beside it.
+- Linked devices on 0.5.0 didn't find each other on the network on their own (they expected the old
+  sync version).
+
+### Changed
+- Sync protocol 4: devices on 0.5.0 or older are asked to update before syncing. Windows and Android
+  sync again once they reach 0.6.0.
 
 ## [0.5.0] – 2026-12-20
 

@@ -65,6 +65,8 @@ struct Backup: Codable {
         var profileID: UUID?
         var ball: String?
         var gender: String?
+        /// Added in 0.6.0; omitted when empty.
+        var tags: [String]?
     }
 
     /// 1 up to 0.1.6 (a hunt's shinies stored the whole hunt time), 2 from 0.2.0.
@@ -76,6 +78,50 @@ struct Backup: Codable {
     var plans: [PlanDTO]?
     /// Game profiles (0.5.0+).
     var profiles: [ProfileDTO]?
+    /// Wishlist and bingo cards (0.6.0+).
+    var wishes: [WishDTO]?
+    var bingoCards: [BingoDTO]?
+
+    struct WishDTO: Codable {
+        var id: UUID
+        var pokemonID: Int
+        var game: String?
+        var priority: String
+        var notes: String
+        var createdAt: Date
+
+        init(_ w: Wish) {
+            id = w.id; pokemonID = w.pokemonID; game = w.gameRaw; priority = w.priorityRaw
+            notes = w.notes; createdAt = w.createdAt
+        }
+
+        func apply(to w: Wish) {
+            w.id = id; w.pokemonID = pokemonID; w.gameRaw = game; w.priorityRaw = priority
+            w.notes = notes; w.createdAt = createdAt
+        }
+    }
+
+    struct BingoDTO: Codable {
+        var id: UUID
+        var name: String
+        var size: Int
+        var cells: [Int]
+        var game: String?
+        var countFrom: Date?
+        var createdAt: Date
+
+        init(_ c: BingoCard) {
+            id = c.id; name = c.name; size = c.size; cells = c.cells; game = c.gameRaw
+            countFrom = c.countFrom; createdAt = c.createdAt
+        }
+
+        func apply(to c: BingoCard) {
+            c.id = id; c.name = name; c.size = size; c.cells = cells; c.gameRaw = game
+            c.countFrom = countFrom; c.createdAt = createdAt
+        }
+
+        var isValid: Bool { [3, 4, 5].contains(size) && cells.count == size * size && cells.allSatisfy { $0 >= 0 } }
+    }
 
     struct ProfileDTO: Codable {
         var id: UUID
@@ -102,8 +148,11 @@ struct Backup: Codable {
         var checked: [String]
     }
 
-    init(hunts: [Hunt], shinies: [CaughtRecord], plans: [RoutePlan] = [], profiles: [GameProfile] = []) {
+    init(hunts: [Hunt], shinies: [CaughtRecord], plans: [RoutePlan] = [], profiles: [GameProfile] = [],
+         wishes: [Wish] = [], bingoCards: [BingoCard] = []) {
         self.profiles = profiles.isEmpty ? nil : profiles.map(ProfileDTO.init)
+        self.wishes = wishes.isEmpty ? nil : wishes.map(WishDTO.init)
+        self.bingoCards = bingoCards.isEmpty ? nil : bingoCards.map(BingoDTO.init)
         self.plans = plans.map { PlanDTO(id: $0.id, file: $0.file, importedAt: $0.importedAt, checked: $0.checked.sorted()) }
         self.hunts = hunts.map {
             HuntDTO(id: $0.id, pokemonID: $0.pokemonID, game: $0.gameRaw, method: $0.methodRaw,
@@ -125,7 +174,8 @@ struct Backup: Codable {
                      shinyCharm: $0.shinyCharm, evolvedToPokemonID: $0.evolvedToPokemonID,
                      currentlyIn: $0.currentlyInRaw, foundByChance: $0.foundByChance,
                      speciesEncounters: $0.speciesEncounters, profileID: $0.profileID,
-                     ball: $0.ballRaw, gender: $0.genderRaw)
+                     ball: $0.ballRaw, gender: $0.genderRaw,
+                     tags: $0.tags.isEmpty ? nil : Tags.normalize($0.tags))
         }
     }
 
@@ -197,6 +247,7 @@ struct Backup: Codable {
             r.profileID = s.profileID
             r.ballRaw = s.ball
             r.genderRaw = s.gender
+            r.tags = Tags.normalize(s.tags ?? [])
             context.insert(r)
             newRecords.append(r)
             added += 1
@@ -215,6 +266,20 @@ struct Backup: Codable {
             let profile = GameProfile(game: Game(rawValue: p.game) ?? .scarlet, name: p.name)
             p.apply(to: profile)
             context.insert(profile)
+            added += 1
+        }
+        let existingWishes = Set(try context.fetch(FetchDescriptor<Wish>()).map(\.id))
+        for w in wishes ?? [] where !existingWishes.contains(w.id) {
+            let wish = Wish(pokemonID: w.pokemonID)
+            w.apply(to: wish)
+            context.insert(wish)
+            added += 1
+        }
+        let existingCards = Set(try context.fetch(FetchDescriptor<BingoCard>()).map(\.id))
+        for c in bingoCards ?? [] where !existingCards.contains(c.id) && c.isValid {
+            let card = BingoCard(name: c.name, size: c.size, cells: c.cells)
+            c.apply(to: card)
+            context.insert(card)
             added += 1
         }
         if version < 2 { DataMigration.splitShinyTimes(hunts: newHunts, records: newRecords) }

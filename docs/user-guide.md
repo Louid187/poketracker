@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.5.0
+Up to date as of 0.6.0
 
 ## Hunts
 
@@ -95,6 +95,11 @@ Horde Encounters step by 5: odds are per Pokémon and a horde shows five.
 - Tap a Pokémon to see each one you have of it; tap one to edit its game, date, nickname, notes,
   flags, or delete it. Deleting a shiny that came from a hunt asks whether to delete the hunt too.
 
+### Tags
+Give catches your own labels (competitive, event, favourite…): **Tags** in a catch's details (pick
+existing ones or add a new one), or **Add Tag** / **Remove Tag** in mass edit. Filter → **Tags**
+shows Pokémon with any of the chosen tags, or **No Tags**.
+
 ### List view (Shiny and Normal)
 - The **view button** (next to +) switches between **Grid** and **List**.
 - In the list, the **⊕** on a row marks that Pokémon caught at once, in the game you used last. In
@@ -143,6 +148,29 @@ fine). If you already logged catches from that game, it offers to add them.
   assign one.
 - In New Hunt, pick a **Profile**: the shiny you find goes into it.
 - The Hunts screen shows a card for one profile; choose which (or Hide) from its menu.
+- **Version exclusives**: a missing Pokémon your game can't get on its own shows an orange label
+  with the version that can (e.g. **Shield** in a Sword profile); tap it for the details. Based on
+  the encounter data, so there are no hints for BDSP, Legends: Arceus, Scarlet/Violet and Legends: Z-A.
+
+## Wishlist and Bingo
+Open it from the Hunts **+** menu (**Wishlist & Bingo**) or the Wishlist card on the Hunts screen.
+
+- **List**: tap **+** to add a Pokémon, or use the **star** on a Pokémon page in the Dex. Wishes are
+  grouped by priority (High, Medium, Low); tap one to set its priority, a game (only shinies from
+  that game count) and notes. The **scope** button starts a hunt for it. Once you catch that shiny
+  (after adding the wish), it moves to **Caught**. Swipe to delete.
+- **Bingo**: **⋯ → New Card**: name, size (3×3, 4×4, 5×5), Free Centre, then **Random** (from your
+  wishlist, all Pokémon, a generation or what a game can get; optionally only Pokémon without a
+  shiny yet) or **Choose Myself** (an empty card). **Game** limits which shinies count; **Count
+  Earlier Shinies** off means only shinies from today on. Cells fill as you catch; finished rows,
+  columns and diagonals are highlighted. Tap a cell to start a hunt, add it to the wishlist, change
+  it or make it free. **Card Settings** changes name, game and start date; several cards can be
+  switched in the ⋯ menu.
+
+## Odds calculator
+Dex tab, top left. Pick a game, method, bonuses and (for chains) the chain length: it shows the odds,
+the expected encounters, when you reach 50 / 90 / 99 %, the chance within 500 and 1,000, the chance
+by your own encounter count, and the odds curve.
 
 ## Stats
 Totals, phases, unique Pokémon, total encounters and time (all hunts plus shinies added by hand),
@@ -169,6 +197,8 @@ Open Settings with the **gear** at the top left of the Hunts screen.
   - **Delete Downloaded Sprites** frees the space; they download again when needed.
 - **Encounter Data**: how many games' encounter data is downloaded (about 7.5 MB for all 31),
   **Download All**, and **Delete Encounter Data**.
+- **Hunt Screen → Theme**: Default, **Target's Type** (the colour of the hunted Pokémon's type) or a
+  colour. Only this device; other screens keep the normal look.
 - **Chance Games**: tick the games whose chance finds count in Stats → By Method. Other stats aren't affected. New games count by default.
 - **App Icon**: pick one of 17 shiny Pokémon icons. iOS confirms the change with a message.
 - **Export Backup** saves a JSON file (e.g. to iCloud Drive). Do this before reinstalling.

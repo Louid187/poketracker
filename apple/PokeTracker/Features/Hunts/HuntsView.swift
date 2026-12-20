@@ -18,6 +18,8 @@ struct HuntsView: View {
     @State private var importError: String?
     @State private var path = NavigationPath()
     @Query(sort: \GameProfile.createdAt) private var profiles: [GameProfile]
+    @Query private var wishes: [Wish]
+    @Query(sort: \BingoCard.createdAt) private var bingoCards: [BingoCard]
     @AppStorage("huntsProfileCard") private var cardProfileRaw = ""
     @AppStorage("collectionMode") private var modeRaw = CollectionMode.shiny.rawValue
 
@@ -65,6 +67,13 @@ struct HuntsView: View {
                         }
                     }
                 }
+                if !wishes.isEmpty || !bingoCards.isEmpty {
+                    Section {
+                        NavigationLink(value: WishlistRoute.list) {
+                            WishlistCard(wishes: wishes, cards: bingoCards, records: allRecords)
+                        }
+                    }
+                }
                 if !active.isEmpty {
                     Section("Active") {
                         ForEach(active) { hunt in
@@ -102,6 +111,7 @@ struct HuntsView: View {
             .navigationTitle("Hunts")
             .navigationDestination(for: Hunt.self) { HuntCounterView(hunt: $0) }
             .navigationDestination(for: RoutePlan.self) { PlanView(plan: $0) }
+            .navigationDestination(for: WishlistRoute.self) { _ in WishlistView() }
             .navigationDestination(for: GameProfile.self) { p in
                 ProfileDexView(profile: p, mode: CollectionMode(rawValue: modeRaw) ?? .shiny) { path.append($0) }
                     .navigationTitle(p.displayName)
@@ -118,6 +128,7 @@ struct HuntsView: View {
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
                         Button("New Hunt", systemImage: "scope") { showingNew = true }
+                        Button("Wishlist & Bingo", systemImage: "star") { path.append(WishlistRoute.list) }
                         Divider()
                         Button("Paste Plan", systemImage: "doc.on.clipboard") { showingPaste = true }
                         Button("Import Plan File", systemImage: "square.and.arrow.down") { importingPlan = true }

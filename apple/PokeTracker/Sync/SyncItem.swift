@@ -14,12 +14,19 @@ extension Dictionary where Key == String, Value == Int {
     }
 }
 
+/// The sync protocol and backup data version this app speaks (shared/formats/sync.md).
+enum SyncVersion {
+    static let `protocol` = 4
+    static let data = 4
+    static func matches(_ m: SyncMessage) -> Bool { m.protocol == `protocol` && m.dataVersion == data }
+}
+
 enum SyncError: Error {
     case invalidVersion, invalidItem, staleConflict, duplicateID
 }
 
 struct SyncItem: Codable {
-    enum Kind: String, Codable { case hunt, record, plan, filter, preference, profile }
+    enum Kind: String, Codable { case hunt, record, plan, filter, preference, profile, wish, bingo }
     var kind: Kind
     var id: UUID
     var version: VersionVector
@@ -53,6 +60,8 @@ struct SyncItem: Codable {
             case .record: payload = try Backup.encoder.encode(c.decode(Backup.ShinyDTO.self, forKey: .payload))
             case .plan: payload = try Backup.encoder.encode(c.decode(Backup.PlanDTO.self, forKey: .payload))
             case .profile: payload = try Backup.encoder.encode(c.decode(Backup.ProfileDTO.self, forKey: .payload))
+            case .wish: payload = try Backup.encoder.encode(c.decode(Backup.WishDTO.self, forKey: .payload))
+            case .bingo: payload = try Backup.encoder.encode(c.decode(Backup.BingoDTO.self, forKey: .payload))
             }
         }
         try validate()
@@ -73,6 +82,8 @@ struct SyncItem: Codable {
         case .record: try c.encode(Backup.decoder.decode(Backup.ShinyDTO.self, from: payload), forKey: .payload)
         case .plan: try c.encode(Backup.decoder.decode(Backup.PlanDTO.self, from: payload), forKey: .payload)
         case .profile: try c.encode(Backup.decoder.decode(Backup.ProfileDTO.self, from: payload), forKey: .payload)
+        case .wish: try c.encode(Backup.decoder.decode(Backup.WishDTO.self, from: payload), forKey: .payload)
+        case .bingo: try c.encode(Backup.decoder.decode(Backup.BingoDTO.self, from: payload), forKey: .payload)
         }
     }
 
@@ -102,6 +113,14 @@ struct SyncItem: Codable {
         case .record: embedded = try Backup.decoder.decode(Backup.ShinyDTO.self, from: payload).id
         case .plan: embedded = try Backup.decoder.decode(Backup.PlanDTO.self, from: payload).id
         case .profile: embedded = try Backup.decoder.decode(Backup.ProfileDTO.self, from: payload).id
+        case .wish:
+            let w = try Backup.decoder.decode(Backup.WishDTO.self, from: payload)
+            guard Wish.Priority(rawValue: w.priority) != nil else { throw SyncError.invalidItem }
+            embedded = w.id
+        case .bingo:
+            let card = try Backup.decoder.decode(Backup.BingoDTO.self, from: payload)
+            guard card.isValid else { throw SyncError.invalidItem }
+            embedded = card.id
         }
         guard embedded == id else { throw SyncError.invalidItem }
     }
@@ -119,7 +138,7 @@ struct SyncItem: Codable {
             var record = try Backup.decoder.decode(Backup.ShinyDTO.self, from: payload)
             record.id = newID
             data = try Backup.encoder.encode(record)
-        case .plan, .filter, .preference, .profile: throw SyncError.invalidItem
+        case .plan, .filter, .preference, .profile, .wish, .bingo: throw SyncError.invalidItem
         }
         return SyncItem(kind: kind, id: newID, version: [device.uuidString: 1], payload: data)
     }

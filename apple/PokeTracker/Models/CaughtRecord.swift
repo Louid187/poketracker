@@ -45,6 +45,8 @@ final class CaughtRecord {
     var ballRaw: String?
     /// male, female or genderless (0.5.0).
     var genderRaw: String?
+    /// The user's own labels, normalized with `Tags.normalize` (0.6.0).
+    var tags: [String] = []
 
     init(pokemonID: Int, isShiny: Bool = true, game: Game, method: HuntMethod?, encounters: Int = 0,
          totalHuntEncounters: Int = 0, oddsLabel: String = "", date: Date = Date(), elapsedSeconds: Double = 0,

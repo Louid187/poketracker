@@ -135,7 +135,7 @@ final class SyncService {
     private func listen(_ port: NWEndpoint.Port) throws {
         let server = try NWListener(using: .tcp, on: port)
         listener = server
-        var txt = ["v": "3", "d": "3"]
+        var txt = ["v": String(SyncVersion.protocol), "d": String(SyncVersion.data)]
         if let group { txt["g"] = group.tag }
         if finding {
             txt["pair"] = "1"
@@ -205,7 +205,7 @@ final class SyncService {
                 visible[label] = result.endpoint
             }
             guard let group, fields["g"] == group.tag, !others.isEmpty else { continue }
-            if fields["v"] != "2" || fields["d"] != "2" {
+            if fields["v"] != String(SyncVersion.protocol) || fields["d"] != String(SyncVersion.data) {
                 warnVersion(fields["name"] ?? "the other device")
                 continue
             }

@@ -32,7 +32,7 @@ final class LiveSyncTests: XCTestCase {
 
         init() throws {
             defaults = try XCTUnwrap(UserDefaults(suiteName: id.uuidString))
-            let container = try ModelContainer(for: Hunt.self, CaughtRecord.self, RoutePlan.self, SyncMeta.self,
+            let container = try ModelContainer(for: Hunt.self, CaughtRecord.self, RoutePlan.self, GameProfile.self, Wish.self, BingoCard.self, SyncMeta.self,
                                                configurations: ModelConfiguration(isStoredInMemoryOnly: true))
             context = ModelContext(container)
             store = SyncStore(context: context, device: id, defaults: defaults)
@@ -176,11 +176,40 @@ final class LiveSyncTests: XCTestCase {
         }
     }
 
+    func testWishesCardsAndTagsSync() throws {
+        let a = try Device(), b = try Device()
+        let wish = Wish(pokemonID: 133, game: .sword, priority: .high)
+        let card = BingoCard(name: "Kanto", size: 3, cells: [1, 4, 7, 25, 0, 133, 147, 150, 151])
+        let record = CaughtRecord(pokemonID: 25, game: .scarlet, method: nil)
+        record.tags = ["Event"]
+        a.context.insert(wish)
+        a.context.insert(card)
+        a.context.insert(record)
+        try a.context.save()
+        try a.send(b)
+        XCTAssertEqual(try b.context.fetch(FetchDescriptor<Wish>()).first?.priority, .high)
+        XCTAssertEqual(try b.context.fetch(FetchDescriptor<BingoCard>()).first?.cells, card.cells)
+        let r = try XCTUnwrap(b.context.fetch(FetchDescriptor<CaughtRecord>()).first)
+        XCTAssertEqual(r.tags, ["Event"])
+        r.tags = ["Event", "Favorite"]
+        let bc = try XCTUnwrap(b.context.fetch(FetchDescriptor<BingoCard>()).first)
+        bc.cells = [0, 4, 7, 25, 0, 133, 147, 150, 151]
+        try b.context.save()
+        try b.send(a)
+        XCTAssertEqual(record.tags, ["Event", "Favorite"])
+        XCTAssertEqual(card.cells.first, 0)
+        a.context.delete(wish)
+        try a.context.save()
+        try a.send(b)
+        XCTAssertTrue(try b.context.fetch(FetchDescriptor<Wish>()).isEmpty)
+    }
+
     func testVersionGateBeforeSync() throws {
         XCTAssertThrowsError(try SyncPeer.checkVersion(SyncMessage(type: "hello", protocol: 1, dataVersion: 2), name: "B"))
         XCTAssertThrowsError(try SyncPeer.checkVersion(SyncMessage(type: "hello", protocol: 2, dataVersion: 2), name: "B"))
-        XCTAssertThrowsError(try SyncPeer.checkVersion(SyncMessage(type: "hello", protocol: 3, dataVersion: 2), name: "B"))
-        try SyncPeer.checkVersion(SyncMessage(type: "hello", protocol: 3, dataVersion: 3), name: "B")
+        XCTAssertThrowsError(try SyncPeer.checkVersion(SyncMessage(type: "hello", protocol: 3, dataVersion: 3), name: "B"))
+        XCTAssertThrowsError(try SyncPeer.checkVersion(SyncMessage(type: "hello", protocol: 4, dataVersion: 3), name: "B"))
+        try SyncPeer.checkVersion(SyncMessage(type: "hello", protocol: 4, dataVersion: 4), name: "B")
     }
 
     func testTimerConflictAndInvalidFieldClock() throws {

@@ -49,7 +49,9 @@ struct ProfileDexView: View {
                                     ProfileDexCell(species: s, number: dex.number(of: s, in: section),
                                                    state: progress.state(s),
                                                    shiny: bySpecies[s]?.contains(where: \.isShiny) ?? false,
-                                                   mythical: progress.mythical.contains(s))
+                                                   mythical: progress.mythical.contains(s),
+                                                   exclusiveTo: progress.state(s) == .missing
+                                                       ? Availability.shared.exclusiveTo(species: s, missingFrom: profile.game) : [])
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -76,6 +78,11 @@ struct ProfileDexView: View {
                             isPresented: Binding(get: { picked != nil }, set: { if !$0 { picked = nil } }),
                             titleVisibility: .visible, presenting: picked) { s in
             actions(species: s, progress: progress, records: bySpecies[s] ?? [])
+        } message: { s in
+            let games = Availability.shared.exclusiveTo(species: s, missingFrom: profile.game)
+            if !games.isEmpty {
+                Text("Not in \(profile.game.name). Available in \(ListFormatter.localizedString(byJoining: games.map(\.name))).")
+            }
         }
     }
 
@@ -151,12 +158,26 @@ struct ProfileDexCell: View {
     let state: ProfileProgress.State
     let shiny: Bool
     var mythical = false
+    /// Counterpart games that have this species when the profile's game can't get it.
+    var exclusiveTo: [Game] = []
 
     var body: some View {
         let id = Pokedex.shared.base(of: species)?.id ?? species
         VStack(spacing: 2) {
             SpriteView(id: id, shiny: shiny && state == .owned, dimmed: state == .missing)
                 .frame(width: 64, height: 64)
+                .overlay(alignment: .bottom) {
+                    if state == .missing, let first = exclusiveTo.first {
+                        Text(first.name + (exclusiveTo.count > 1 ? " +" : ""))
+                            .font(.caption2.weight(.semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1)
+                            .background(Capsule().fill(.orange))
+                            .foregroundStyle(.black)
+                    }
+                }
             Text(String(format: "%03d", number))
                 .font(.caption2.monospacedDigit())
                 .foregroundStyle(state == .missing ? .secondary : .primary)

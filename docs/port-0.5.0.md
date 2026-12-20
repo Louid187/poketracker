@@ -1,6 +1,6 @@
-# Porting 0.5.0 to Windows and Android (on the PC)
+# Porting 0.5.0 and 0.6.0 to Windows and Android (on the PC)
 
-Up to date as of 0.5.0. For the coding agent on the Windows PC, and for you.
+Up to date as of 0.6.0. For the coding agent on the Windows PC, and for you.
 
 iOS 0.5.0 is released (`v0.5.0`, IPA attached). 0.5.0 is a major feature release, so Windows and
 Android get it too: port everything to the Flutter app in `flutter/`, then attach the Windows zip
@@ -116,6 +116,23 @@ Extend `test/pokedex_copy_test.dart` (or add a test next to it) so every copied 
 - **Shiny-lock warning** in New Hunt on Start: target(s) locked in that game, or never shiny →
   alert "Shiny Locked" with the message, **Start Anyway** / **Cancel**.
 
+### 3.7 iOS 0.6.0 (port it in the same go, then ship as 0.6.0)
+iOS 0.6.0 came out before the PC finished 0.5.0. Port it too and attach the builds to `v0.6.0`
+instead (one release with everything; `v0.5.0` then stays iOS-only).
+- **Sync protocol 4** (`shared/formats/sync.md` → Protocol 4): kinds `wish` and `bingo`, record field
+  `tags`, saved-filter key `tags`. Do this together with protocol 3 (go straight to 4).
+- Swift: `Models/Wishlist.swift` (Tags, Wish, BingoCard, BingoProgress, BingoPool, BingoMaker,
+  Availability), `Features/Wishlist/WishlistView.swift`, `Features/Calculator/OddsCalculatorView.swift`,
+  `Features/Hunts/HuntTheme.swift`, tag editing in `Collection/RecordViews.swift` and the filter.
+- **Wishlist & Bingo**: Hunts + menu and a Wishlist card on Hunts; List | Bingo. Rules in
+  `shared/formats/README.md` → Wishlist and bingo.
+- **Odds calculator**: Dex tab, top left.
+- **Version exclusive hints** in profiles: new bundled copy `flutter/assets/availability.json`
+  (from `shared/data/availability.json`, add it to the copy test).
+- **Tags**: catch details, mass edit Add Tag / Remove Tag, Tags filter.
+- **Hunt screen theme**: Settings → Hunt Screen → Theme (per device; type colours as in `HuntTheme.swift`).
+- Tests to mirror: `apple/PokeTrackerTests/WishlistTests.swift` and `testWishesCardsAndTagsSync`.
+
 ## 4. Tests (offline only)
 Mirror the Swift tests in `apple/PokeTrackerTests/ProfileTests.swift` and the updated
 `CollectionTests.swift`, `LiveSyncTests.swift`, `SyncSessionTests.swift`: profile progress, import,
@@ -139,9 +156,9 @@ unbreedable families (Lugia, Ditto false; Pichu, Nidoqueen breedable); protocol 
 
 ## 6. Prompt to paste on the PC
 ```
-Port PokeTracker iOS 0.5.0 to the Flutter app. git pull, then read docs/port-0.5.0.md and
+Port PokeTracker iOS 0.5.0 and 0.6.0 to the Flutter app. git pull, then read docs/port-0.5.0.md and
 everything it lists under "Read first". Start with sync protocol 3 and the backup fields, then the
 features in the order of section 3. The Swift code in apple/ is the reference: same screens,
 names and behaviour. Offline tests only. When it's done, follow section 5 to attach the Windows
-zip and Android APK to the existing v0.5.0 release.
+zip and Android APK to the existing v0.6.0 release (section 3.7).
 ```

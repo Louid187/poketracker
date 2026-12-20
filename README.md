@@ -36,6 +36,14 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 - **Best Odds**: every game and method a Pokémon can be hunted with, best first.
 - **Shiny-lock warning** when a hunt can't give a shiny (list sourced from Serebii).
 
+### Wishlist, bingo and more (0.6.0)
+- **Wishlist** of the shinies you want next, by priority, with one tap to start a hunt.
+- **Shiny Bingo**: 3×3 to 5×5 cards, random (wishlist, all, a generation or a game) or chosen,
+  filling as you catch, with lines and a full-card win.
+- **Odds calculator** for any game, method and bonuses, without a hunt.
+- **Version exclusive hints** in game profiles: what your version can't get and who has it.
+- **Tags** on catches, with a filter. **Hunt screen themes**: the target's type colour or your pick.
+
 ### Shiny hunts
 - **Every hunting method with accurate odds**, from Gold/Silver to Legends: Z-A: random encounters,
   soft resets, Masuda, Poké Radar, chain fishing, Friend Safari, hordes, DexNav, SOS chains, Island Scan,

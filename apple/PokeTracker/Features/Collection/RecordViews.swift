@@ -178,6 +178,7 @@ struct RecordDetailView: View {
             Section {
                 BallPicker(ballID: $record.ballRaw)
                 GenderPicker(pokemonID: record.pokemonID, genderRaw: $record.genderRaw)
+                TagsLink(tags: $record.tags)
             }
             Section {
                 TextField("Nickname", text: $record.nickname)
@@ -483,7 +484,7 @@ struct MassEditView: View {
     enum Field: String, CaseIterable, Identifiable {
         case caught = "Caught", game = "Game", currentlyIn = "Currently In",
              needsEvolution = "Needs Evolution", date = "Date", profile = "Profile",
-             ball = "Ball", gender = "Gender"
+             ball = "Ball", gender = "Gender", addTag = "Add Tag", removeTag = "Remove Tag"
         var id: String { rawValue }
     }
 
@@ -509,6 +510,7 @@ struct MassEditView: View {
     @Query(sort: \GameProfile.createdAt) private var profiles: [GameProfile]
     @State private var ballID: String?
     @State private var genderRaw: String?
+    @State private var tag = ""
 
     var body: some View {
         let selected = allRecords.filter { $0.isShiny == isShiny && pokemonIDs.contains($0.currentPokemonID) }
@@ -541,6 +543,15 @@ struct MassEditView: View {
                         BallPicker(ballID: $ballID)
                     case .gender:
                         GenderPicker(pokemonID: nil, genderRaw: $genderRaw)
+                    case .addTag, .removeTag:
+                        let known = field == .addTag ? Tags.all(in: allRecords) : Tags.all(in: selected)
+                        TextField("Tag", text: $tag)
+                        if !known.isEmpty {
+                            Picker("Existing", selection: $tag) {
+                                if !known.contains(tag) { Text("Choose").tag(tag) }
+                                ForEach(known, id: \.self) { Text($0).tag($0) }
+                            }
+                        }
                     case .profile:
                         Picker("Profile", selection: $profileID) {
                             Text("None").tag(UUID?.none)
@@ -600,6 +611,11 @@ struct MassEditView: View {
             }
         case .ball:
             selected.forEach { $0.ballRaw = ballID }
+        case .addTag:
+            selected.forEach { $0.tags = Tags.normalize($0.tags + [tag]) }
+        case .removeTag:
+            let gone = tag.trimmingCharacters(in: .whitespaces).lowercased()
+            selected.forEach { r in r.tags = r.tags.filter { $0.lowercased() != gone } }
         case .gender:
             // Pokémon that can't have the chosen gender keep theirs.
             for r in selected {
@@ -623,5 +639,68 @@ struct MassEditView: View {
         try? context.save()
         dismiss()
         onApply()
+    }
+}
+
+/// A row that opens the tag editor; shows the tags.
+struct TagsLink: View {
+    @Binding var tags: [String]
+
+    var body: some View {
+        NavigationLink {
+            TagEditor(tags: $tags)
+        } label: {
+            LabeledContent("Tags", value: tags.isEmpty ? "None" : tags.joined(separator: ", "))
+        }
+    }
+}
+
+/// Pick from every tag in use, or add a new one.
+struct TagEditor: View {
+    @Binding var tags: [String]
+    @Query private var allRecords: [CaughtRecord]
+    @State private var newTag = ""
+
+    var body: some View {
+        let known = Tags.normalize(Tags.all(in: allRecords) + tags)
+        let chosen = Set(tags.map { $0.lowercased() })
+        List {
+            Section {
+                HStack {
+                    TextField("New Tag", text: $newTag)
+                        .onSubmit(add)
+                    Button("Add", action: add)
+                        .disabled(newTag.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+            if !known.isEmpty {
+                Section {
+                    ForEach(known, id: \.self) { tag in
+                        Button {
+                            if chosen.contains(tag.lowercased()) {
+                                tags = tags.filter { $0.lowercased() != tag.lowercased() }
+                            } else {
+                                tags = Tags.normalize(tags + [tag])
+                            }
+                        } label: {
+                            HStack {
+                                Text(tag).foregroundStyle(.primary)
+                                Spacer()
+                                if chosen.contains(tag.lowercased()) {
+                                    Image(systemName: "checkmark").foregroundStyle(.tint)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle("Tags")
+        .keyboardDismissable()
+    }
+
+    private func add() {
+        tags = Tags.normalize(tags + [newTag])
+        newTag = ""
     }
 }

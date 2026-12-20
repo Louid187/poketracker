@@ -54,5 +54,6 @@ extension Backup.ShinyDTO {
         r.profileID = profileID
         r.ballRaw = ball
         r.genderRaw = gender
+        r.tags = Tags.normalize(tags ?? [])
     }
 }

@@ -11,17 +11,42 @@ struct SettingsView: View {
     @Query private var records: [CaughtRecord]
     @Query private var plans: [RoutePlan]
     @Query private var profiles: [GameProfile]
+    @Query private var wishes: [Wish]
+    @Query private var bingoCards: [BingoCard]
 
     @State private var exportDoc: BackupDocument?
     @State private var showingExport = false
     @State private var showingImport = false
     @State private var message: String?
+    @AppStorage(HuntTheme.storageKey) private var huntTheme = HuntTheme.standard.rawValue
+
+    private func themeSwatch(_ t: HuntTheme) -> Color {
+        switch t {
+        case .standard: .secondary
+        case .targetType: .orange
+        default: t.fixedColor ?? .secondary
+        }
+    }
 
     var body: some View {
         NavigationStack {
             Form {
                 SpriteSettingsSection()
                 EncounterDataSection()
+                Section("Hunt Screen") {
+                    Picker("Theme", selection: $huntTheme) {
+                        ForEach(HuntTheme.allCases) { t in
+                            Label {
+                                Text(t.name)
+                            } icon: {
+                                Image(systemName: t == .standard || t == .targetType ? "circle.lefthalf.filled" : "circle.fill")
+                                    .foregroundStyle(themeSwatch(t))
+                            }
+                            .tag(t.rawValue)
+                        }
+                    }
+                    .pickerStyle(.navigationLink)
+                }
                 Section("Stats") {
                     NavigationLink {
                         RandomShinyGamesView()
@@ -80,7 +105,8 @@ struct SettingsView: View {
 
     private func export() {
         do {
-            exportDoc = BackupDocument(data: try Backup(hunts: hunts, shinies: records, plans: plans, profiles: profiles).data())
+            exportDoc = BackupDocument(data: try Backup(hunts: hunts, shinies: records, plans: plans, profiles: profiles,
+                                                         wishes: wishes, bingoCards: bingoCards).data())
             showingExport = true
         } catch {
             message = error.localizedDescription

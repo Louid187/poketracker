@@ -50,7 +50,7 @@ final class SyncSessionTests: XCTestCase {
             context.insert(RoutePlan(file: PlanFile(title: "Plan", game: "scarlet", steps: [])))
             try context.save()
         }
-        let upgraded = try ModelContainer(for: Hunt.self, CaughtRecord.self, RoutePlan.self, SyncMeta.self,
+        let upgraded = try ModelContainer(for: Hunt.self, CaughtRecord.self, RoutePlan.self, GameProfile.self, Wish.self, BingoCard.self, SyncMeta.self,
                                           configurations: config)
         let context = ModelContext(upgraded)
         XCTAssertEqual(try context.fetch(FetchDescriptor<Hunt>()).first?.encounters, 93)
@@ -62,7 +62,7 @@ final class SyncSessionTests: XCTestCase {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString))
         let service = SyncService(defaults: defaults)
         let me = identity()
-        let container = try ModelContainer(for: Hunt.self, CaughtRecord.self, RoutePlan.self, SyncMeta.self,
+        let container = try ModelContainer(for: Hunt.self, CaughtRecord.self, RoutePlan.self, GameProfile.self, Wish.self, BingoCard.self, SyncMeta.self,
                                            configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let context = ModelContext(container)
         service.configure(context)
@@ -102,7 +102,7 @@ final class SyncSessionTests: XCTestCase {
         }
         wire()
         a.pairing = left
-        try left.send(SyncMessage(type: "pair-hello", protocol: 3, dataVersion: 3, deviceId: me.id,
+        try left.send(SyncMessage(type: "pair-hello", protocol: 4, dataVersion: 4, deviceId: me.id,
                                   name: "A", platform: "ios", appVersion: "0.4.0", identityKey: me.publicKey,
                                   commit: left.handshake.commitment))
         try drain()
