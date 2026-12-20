@@ -5,11 +5,24 @@ Read it after every `git pull`; add an entry (and update the open lists) before 
 
 ## Open for PC
 - [x] Choose the Windows stack: **Flutter**, in `flutter/`.
-- [ ] Windows 0.1.0: collection with the real Pokédex and downloaded sprites, iPhone backup import, tests, release `windows-v0.1.0` (`docs/windows-start.md` §5).
+- [ ] Windows at iOS 0.3.2 parity (1:1 copy: collection, hunts, stats, route plans, settings, backups), tests, portable zip on the `v0.3.2` release. Start: collection + backup import.
 
 ## Open for Mac
 - [ ] Before a second app needs them: move odds tables, method and game lists from Swift into `shared/data/` as JSON.
 - [ ] 0.4.0: Pokédex (layout in `CLAUDE.md`).
+
+## 2026-12-20 · PC (Windows app started)
+- Decided with the user: Windows/Android are a **1:1 copy** of iOS, use the **iOS version number**,
+  and ship as a **portable zip** on the same `vX.Y.Z` release (`CLAUDE.md`, `docs/windows-start.md`).
+- Ported to `flutter/`: Game/HuntMethod/Location, Pokédex, CaughtRecord, Backup (reads/writes iOS
+  backups exactly, keeps hunts/plans and unknown keys untouched, v1 time split), CollectionFilter,
+  sprite download/cache (same paths and 256 px HOME), Collection grid/list with Shiny/Normal,
+  search, quick add, progress, full filter sheet with saved filters, Pokémon page, record view
+  and delete, Settings (sprites, backup export/import, about). 12 tests.
+- `flutter/assets/pokedex.json` is a copy of `shared/data/pokedex.json` (Flutter can't bundle files
+  outside its folder). `tools/build_pokedex.py` now writes both; a test fails if they differ.
+- Next: Add Pokémon and record editing, mass edit, then Hunts, Stats, route plans.
+- For Mac: if you regenerate the Pokédex, run the script (it updates the Flutter copy too).
 
 ## 2026-12-20 · PC
 - Set up the PC (Flutter 3.50.3 stable, gh). Stack chosen with the user: **Flutter**, one codebase for

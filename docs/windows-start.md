@@ -40,6 +40,8 @@ Write the choice into `CLAUDE.md` (two-machine section) and `WORKLOG.md`.
 ## 4. Rules for the Windows app
 - **Folder:** `windows/` (or one folder for Windows + Android if the stack shares code, e.g. `pc/`).
   Its own `README.md`. Don't edit `apple/`.
+- **1:1 copy of the iOS app:** same screens, tabs, features, names and behaviour. Port each Swift
+  view faithfully; desktop controls only where iOS ones don't exist. No Windows-only features.
 - **Feature parity, in this order:** collection (Shiny/Normal, grid and list, filters, mass edit) →
   hunts (counter, timer, odds, Area Hunts, on hold) → stats → route plans → backup import/export.
   Read the iOS code in `apple/PokeTracker/` for exact behaviour.
@@ -57,12 +59,11 @@ Write the choice into `CLAUDE.md` (two-machine section) and `WORKLOG.md`.
   the sync server comes later.
 - **UI:** no grey explanation text under settings or fields; labels speak for themselves,
   explanations go in the docs. Toggles that switch a value off hide the field they replace.
-- **Versions:** own version line, starting 0.1.0 (ask the user before a minor/major bump, bump the
-  patch for every build handed over). Tag `windows-vX.Y.Z`; `vX.Y.Z` stays the iOS app's.
-  Own `windows/CHANGELOG.md`.
-- **Releases:** build on the PC, attach the installer/zip to a GitHub Release `windows-vX.Y.Z`
-  titled "PokeTracker for Windows X.Y.Z", notes = that version's changelog section. Builds never
-  go in git.
+- **Versions:** same version number as the iOS app (`flutter/pubspec.yaml`), one shared `CHANGELOG.md`
+  (Windows-only changes under a **Windows** heading in that version's section).
+- **Releases:** build on the PC with `tools/package_windows.ps1` and attach
+  `PokeTracker-Windows-X.Y.Z.zip` (portable, no installer) to the same GitHub Release `vX.Y.Z` as
+  the IPA. Notes stay that version's changelog section. Builds never go in git.
 - **Tests always**, with small inline samples, no network.
 - **Git:** pull first, read `WORKLOG.md`; before every push add a `## YYYY-MM-DD · PC` entry and
   update the open lists. Before every commit this must print nothing:
@@ -72,7 +73,7 @@ Write the choice into `CLAUDE.md` (two-machine section) and `WORKLOG.md`.
 
 ## 5. Done for the first Windows version
 Collection works with the real Pokédex and downloaded sprites, a backup exported from the iPhone
-imports with every record, tests pass, a release `windows-v0.1.0` exists, and `WORKLOG.md` says what
+imports with every record, tests pass, the zip is on the version's release, and `WORKLOG.md` says what
 came next.
 
 ## 6. First prompt to paste on the PC

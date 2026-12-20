@@ -16,14 +16,18 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - **Mac** builds the Apple apps (`apple/`: iOS now, macOS later as a second target sharing the
   SwiftUI code). **Windows PC** builds Windows and Android, and later the sync server (`server/`,
   hosted with Docker). **Windows and Android: Flutter (Dart)**, one codebase in `flutter/`
-  (chosen 2026-12-20). The server's stack is not decided yet: pick it when that work starts.
+  (chosen 2026-12-20). **Windows and Android are a 1:1 copy of the iOS app**: same screens, tabs,
+  features, names and behaviour; the Swift code in `apple/` is the reference. A Windows build only
+  gets an iOS version number once it has everything that iOS version has. The server's stack is not decided yet: pick it when that work starts.
 - Each machine only edits its own platform folder. `shared/` (data + file formats), `tools/`,
   `docs/`, `README.md`, `CHANGELOG.md` and this file are shared: `git pull` before starting,
   commit and push when done, small commits.
 - Machine-specific values (simulator, paths, SDK locations) go in each machine's git-ignored
   `CLAUDE.local.md`, never here.
 - Builds never go in git: each machine attaches its own build to the version's GitHub Release.
-  Tags `vX.Y.Z` are the Apple app's versions until a second app ships; decide its versioning then.
+  **One version line for all apps** (decided 2026-12-20): the Windows app uses the iOS app's version
+  number, and its build goes on the same `vX.Y.Z` Release as the IPA. Windows ships as a **portable
+  zip** (`PokeTracker-Windows-X.Y.Z.zip`: unzip, run `poketracker.exe`), not an installer.
 - Any new app must read and write the formats in `shared/formats/` exactly (backups must move
   between platforms). Odds/method tables still live in Swift: move them to `shared/data/` before
   a second app needs them.

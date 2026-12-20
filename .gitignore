@@ -19,3 +19,6 @@ plans/
 
 # Machine-specific Claude notes
 CLAUDE.local.md
+
+# Windows release zips (attached to GitHub Releases)
+dist/

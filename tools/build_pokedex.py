@@ -16,6 +16,7 @@ Sprites are not bundled: the app downloads them from the sprites repo (see Sprit
 import csv
 import json
 import os
+import shutil
 import subprocess
 import sys
 
@@ -97,6 +98,11 @@ def main(csv_dir, repo, out_dir):
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "pokedex.json"), "w", encoding="utf-8") as f:
         json.dump(entries, f, ensure_ascii=False, separators=(",", ":"))
+    # Flutter can't bundle files outside its folder, so the Windows/Android app keeps an identical
+    # copy (a test in flutter/test/ fails when they differ).
+    flutter_copy = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "flutter", "assets", "pokedex.json")
+    if os.path.isdir(os.path.dirname(flutter_copy)):
+        shutil.copyfile(os.path.join(out_dir, "pokedex.json"), flutter_copy)
     print(f"{len(entries)} entries, {sum(1 for e in entries if e['form'])} alternate forms")
 
 
