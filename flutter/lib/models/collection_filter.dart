@@ -42,12 +42,12 @@ enum FilterFlag {
   final String displayName;
 
   bool matches(CaughtRecord r) => switch (this) {
-        phase => r.isPhase,
-        shinyCharm => r.shinyCharm,
-        nickname => r.nickname.isNotEmpty,
-        noDate => r.dateUnknown,
-        noDuration => r.durationUnknown,
-      };
+    phase => r.isPhase,
+    shinyCharm => r.shinyCharm,
+    nickname => r.nickname.isNotEmpty,
+    noDate => r.dateUnknown,
+    noDuration => r.durationUnknown,
+  };
 }
 
 class CollectionFilter {
@@ -85,18 +85,18 @@ class CollectionFilter {
 
   /// How many sections are set (for the filter button).
   int get activeCount => [
-        status != FilterStatus.all,
-        generations.isNotEmpty,
-        !includeForms,
-        types.isNotEmpty,
-        caughtIn.isNotEmpty,
-        currentlyIn.isNotEmpty,
-        foundBy != FoundBy.any,
-        methods.isNotEmpty,
-        flags.isNotEmpty,
-        dateFrom != null || dateTo != null,
-        minEncounters != null || maxEncounters != null,
-      ].where((x) => x).length;
+    status != FilterStatus.all,
+    generations.isNotEmpty,
+    !includeForms,
+    types.isNotEmpty,
+    caughtIn.isNotEmpty,
+    currentlyIn.isNotEmpty,
+    foundBy != FoundBy.any,
+    methods.isNotEmpty,
+    flags.isNotEmpty,
+    dateFrom != null || dateTo != null,
+    minEncounters != null || maxEncounters != null,
+  ].where((x) => x).length;
 
   bool get isEmpty => activeCount == 0;
 
@@ -177,8 +177,7 @@ class CollectionFilter {
       ..foundBy = byName(FoundBy.values, j['foundBy'], FoundBy.any)
       ..methods = {for (final t in j['methods'] as List? ?? const []) t as String}
       ..flags = {
-        for (final f in j['flags'] as List? ?? const [])
-          ?FilterFlag.values.where((v) => v.name == f).firstOrNull,
+        for (final f in j['flags'] as List? ?? const []) ?FilterFlag.values.where((v) => v.name == f).firstOrNull,
       }
       ..dateFrom = date(j['dateFrom'])
       ..dateTo = date(j['dateTo'])
@@ -187,20 +186,20 @@ class CollectionFilter {
   }
 
   Map<String, dynamic> toJson() => {
-        'status': status.name,
-        'generations': generations.toList()..sort(),
-        'includeForms': includeForms,
-        'types': types.toList()..sort(),
-        'caughtIn': caughtIn.toList()..sort(),
-        'currentlyIn': currentlyIn.toList()..sort(),
-        'foundBy': foundBy.name,
-        'methods': methods.toList()..sort(),
-        'flags': [for (final f in flags) f.name],
-        if (dateFrom != null) 'dateFrom': formatDate(dateFrom!),
-        if (dateTo != null) 'dateTo': formatDate(dateTo!),
-        if (minEncounters != null) 'minEncounters': minEncounters,
-        if (maxEncounters != null) 'maxEncounters': maxEncounters,
-      };
+    'status': status.name,
+    'generations': generations.toList()..sort(),
+    'includeForms': includeForms,
+    'types': types.toList()..sort(),
+    'caughtIn': caughtIn.toList()..sort(),
+    'currentlyIn': currentlyIn.toList()..sort(),
+    'foundBy': foundBy.name,
+    'methods': methods.toList()..sort(),
+    'flags': [for (final f in flags) f.name],
+    if (dateFrom != null) 'dateFrom': formatDate(dateFrom!),
+    if (dateTo != null) 'dateTo': formatDate(dateTo!),
+    if (minEncounters != null) 'minEncounters': minEncounters,
+    if (maxEncounters != null) 'maxEncounters': maxEncounters,
+  };
 }
 
 /// A named filter the user saved.
@@ -212,10 +211,10 @@ class SavedFilter {
   CollectionFilter filter;
 
   factory SavedFilter.fromJson(Map<String, dynamic> j) => SavedFilter(
-        id: j['id'] as String,
-        name: j['name'] as String,
-        filter: CollectionFilter.fromJson(j['filter'] as Map<String, dynamic>),
-      );
+    id: j['id'] as String,
+    name: j['name'] as String,
+    filter: CollectionFilter.fromJson(j['filter'] as Map<String, dynamic>),
+  );
 
   Map<String, dynamic> toJson() => {'id': id, 'name': name, 'filter': filter.toJson()};
 }

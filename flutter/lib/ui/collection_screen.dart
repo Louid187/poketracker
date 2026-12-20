@@ -69,9 +69,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
         ),
         centerTitle: true,
         title: SegmentedButton<CollectionMode>(
-          segments: [
-            for (final m in CollectionMode.values) ButtonSegment(value: m, label: Text(m.displayName)),
-          ],
+          segments: [for (final m in CollectionMode.values) ButtonSegment(value: m, label: Text(m.displayName))],
           selected: {mode},
           showSelectedIcon: false,
           onSelectionChanged: (s) => store.collectionMode = s.first,
@@ -157,7 +155,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
                   maxCrossAxisExtent: 92,
                   mainAxisSpacing: 8,
                   crossAxisSpacing: 8,
-                  childAspectRatio: 0.85,
+                  mainAxisExtent: 100,
                 ),
                 itemCount: entries.length,
                 itemBuilder: (context, i) {
@@ -193,26 +191,27 @@ class _CollectionScreenState extends State<CollectionScreen> {
   void _toggle(int id) => setState(() => _selection.contains(id) ? _selection.remove(id) : _selection.add(id));
 
   Future<void> _massEdit(CollectionMode mode) async {
-    final applied = await Navigator.of(context).push<bool>(MaterialPageRoute(
-      fullscreenDialog: true,
-      builder: (_) => MassEditScreen(pokemonIDs: {..._selection}, isShiny: mode.isShiny),
-    ));
+    final applied = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => MassEditScreen(pokemonIDs: {..._selection}, isShiny: mode.isShiny),
+      ),
+    );
     if (applied == true) _setSelecting(false);
   }
 
   void _open(PokemonEntry e, CollectionMode mode) => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => PokemonRecordsScreen(entry: e, mode: mode)),
-      );
+    MaterialPageRoute<void>(
+      builder: (_) => PokemonRecordsScreen(entry: e, mode: mode),
+    ),
+  );
 
   /// Normal: caught in the last game. Shiny: found by chance in the last game.
   void _quickAdd(PokemonEntry e, CollectionMode mode) {
     final store = AppScope.of(context);
-    store.add(CaughtRecord(
-      pokemonID: e.id,
-      isShiny: mode.isShiny,
-      gameRaw: store.lastGame.raw,
-      foundByChance: mode.isShiny,
-    ));
+    store.add(
+      CaughtRecord(pokemonID: e.id, isShiny: mode.isShiny, gameRaw: store.lastGame.raw, foundByChance: mode.isShiny),
+    );
   }
 
   Widget _progress(CollectionFilter filter, Map<int, List<CaughtRecord>> byPokemon, CollectionMode mode) {
@@ -223,10 +222,8 @@ class _CollectionScreenState extends State<CollectionScreen> {
         children: [
           Text(
             '$have / $total',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(fontWeight: FontWeight.bold, fontFeatures: const [FontFeature.tabularFigures()]),
           ),
           const SizedBox(height: 6),
           LinearProgressIndicator(
@@ -292,11 +289,7 @@ class DexCell extends StatelessWidget {
                 ),
               ),
               if (needsEvolution)
-                const Positioned(
-                  top: 4,
-                  right: 4,
-                  child: Icon(Icons.arrow_circle_up, color: Colors.orange, size: 18),
-                ),
+                const Positioned(top: 4, right: 4, child: Icon(Icons.arrow_circle_up, color: Colors.orange, size: 18)),
             ],
           ),
         ),

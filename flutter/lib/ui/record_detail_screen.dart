@@ -37,7 +37,9 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
       appBar: AppBar(title: Text(r.displayName), centerTitle: true),
       body: ListView(
         children: [
-          Center(child: SpriteView(id: r.pokemonID, shiny: r.isShiny, size: 160)),
+          Center(
+            child: SpriteView(id: r.pokemonID, shiny: r.isShiny, size: 160),
+          ),
           ValueRow(title: 'Pokémon', value: r.pokemonName),
           GamePicker(game: r.game, onChanged: (g) => _edit(r, () => r.game = g)),
           LocationPicker(raw: r.currentlyInRaw, onChanged: (v) => _edit(r, () => r.currentlyIn = Location.fromRaw(v))),
@@ -180,21 +182,21 @@ class _AddPokemonScreenState extends State<AddPokemonScreen> {
   bool _loaded = false;
 
   void _setGame(Game g) => setState(() {
-        game = g;
-        final m = method;
-        if (m != null && !g.methods.contains(m)) method = chance ? null : g.methods.first;
-      });
+    game = g;
+    final m = method;
+    if (m != null && !g.methods.contains(m)) method = chance ? null : g.methods.first;
+  });
 
   void _setChance(bool c) => setState(() {
-        chance = c;
-        if (!c && method == null) method = game.methods.first;
-      });
+    chance = c;
+    if (!c && method == null) method = game.methods.first;
+  });
 
   void _setSelected(int id) => setState(() {
-        selected = id;
-        final e = evolvedTo;
-        if (e != null && !Pokedex.shared.evolutions(id).any((x) => x.id == e)) evolvedTo = null;
-      });
+    selected = id;
+    final e = evolvedTo;
+    if (e != null && !Pokedex.shared.evolutions(id).any((x) => x.id == e)) evolvedTo = null;
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -232,12 +234,7 @@ class _AddPokemonScreenState extends State<AddPokemonScreen> {
           LocationPicker(raw: currentlyIn, onChanged: (v) => setState(() => currentlyIn = v)),
           if (shiny) ...[
             FoundByPicker(chance: chance, onChanged: _setChance),
-            MethodPicker(
-              game: game,
-              method: method,
-              allowNone: chance,
-              onChanged: (m) => setState(() => method = m),
-            ),
+            MethodPicker(game: game, method: method, allowNone: chance, onChanged: (m) => setState(() => method = m)),
             if (!chance) ...[
               NumberRow(title: 'Encounters', value: encounters, onChanged: (v) => encounters = v ?? 0),
               SwitchRow(title: 'No Duration', value: noDuration, onChanged: (v) => setState(() => noDuration = v)),
@@ -250,9 +247,17 @@ class _AddPokemonScreenState extends State<AddPokemonScreen> {
           if (shiny) ...[
             SwitchRow(title: 'Phase', value: isPhase, onChanged: (v) => setState(() => isPhase = v)),
             if (isPhase)
-              OptionalPokemonPicker(title: 'Phase Of', pokemonID: phaseOf, onChanged: (id) => setState(() => phaseOf = id)),
+              OptionalPokemonPicker(
+                title: 'Phase Of',
+                pokemonID: phaseOf,
+                onChanged: (id) => setState(() => phaseOf = id),
+              ),
           ],
-          SwitchRow(title: 'Needs Evolution', value: needsEvolution, onChanged: (v) => setState(() => needsEvolution = v)),
+          SwitchRow(
+            title: 'Needs Evolution',
+            value: needsEvolution,
+            onChanged: (v) => setState(() => needsEvolution = v),
+          ),
           if (evolutions.isNotEmpty)
             OptionalPokemonPicker(
               title: 'Evolved To',
@@ -279,26 +284,27 @@ class _AddPokemonScreenState extends State<AddPokemonScreen> {
     // Chance finds have no encounter count or hunt time.
     final hunted = shiny && !chance;
     final count = hunted ? encounters : 0;
-    final record = CaughtRecord(
-      pokemonID: id,
-      isShiny: shiny,
-      gameRaw: game.raw,
-      methodRaw: shiny ? method?.raw : null,
-      encounters: count,
-      totalHuntEncounters: count,
-      date: date,
-      elapsedSeconds: hunted && !noDuration ? huntSeconds : 0,
-      needsEvolution: needsEvolution,
-      nickname: nickname.trim(),
-      notes: notes.trim(),
-    )
-      ..dateUnknown = noDate
-      ..durationUnknown = hunted && noDuration
-      ..foundByChance = shiny && chance
-      ..isPhase = shiny && isPhase
-      ..shinyCharm = shiny && shinyCharm && game.hasShinyCharm
-      ..evolvedToPokemonID = evolvedTo
-      ..currentlyInRaw = currentlyIn == game.raw ? null : currentlyIn;
+    final record =
+        CaughtRecord(
+            pokemonID: id,
+            isShiny: shiny,
+            gameRaw: game.raw,
+            methodRaw: shiny ? method?.raw : null,
+            encounters: count,
+            totalHuntEncounters: count,
+            date: date,
+            elapsedSeconds: hunted && !noDuration ? huntSeconds : 0,
+            needsEvolution: needsEvolution,
+            nickname: nickname.trim(),
+            notes: notes.trim(),
+          )
+          ..dateUnknown = noDate
+          ..durationUnknown = hunted && noDuration
+          ..foundByChance = shiny && chance
+          ..isPhase = shiny && isPhase
+          ..shinyCharm = shiny && shinyCharm && game.hasShinyCharm
+          ..evolvedToPokemonID = evolvedTo
+          ..currentlyInRaw = currentlyIn == game.raw ? null : currentlyIn;
     final m = method;
     if (shiny && m != null) {
       record.oddsLabel = OddsCalculator.odds(game, m, HuntSettings(shinyCharm: record.shinyCharm), 0).label;
@@ -405,44 +411,44 @@ class _MassEditScreenState extends State<MassEditScreen> {
           LabeledRow(
             title: 'Change',
             child: DropdownButton<MassEditField>(
+              isExpanded: true,
+              alignment: AlignmentDirectional.centerEnd,
               value: field,
               underline: const SizedBox(),
-              items: [
-                for (final f in MassEditField.values) DropdownMenuItem(value: f, child: Text(f.displayName)),
-              ],
+              items: [for (final f in MassEditField.values) DropdownMenuItem(value: f, child: Text(f.displayName))],
               onChanged: (f) => setState(() => field = f!),
             ),
           ),
           ...switch (field) {
             MassEditField.caught => [
-                ListTile(
-                  title: SegmentedButton<bool>(
-                    segments: const [
-                      ButtonSegment(value: true, label: Text('Caught')),
-                      ButtonSegment(value: false, label: Text('Not Caught')),
-                    ],
-                    selected: {caught},
-                    showSelectedIcon: false,
-                    onSelectionChanged: (s) => setState(() => caught = s.first),
-                  ),
+              ListTile(
+                title: SegmentedButton<bool>(
+                  segments: const [
+                    ButtonSegment(value: true, label: Text('Caught')),
+                    ButtonSegment(value: false, label: Text('Not Caught')),
+                  ],
+                  selected: {caught},
+                  showSelectedIcon: false,
+                  onSelectionChanged: (s) => setState(() => caught = s.first),
                 ),
-                if (caught) GamePicker(game: game, onChanged: (g) => setState(() => game = g)),
-              ],
+              ),
+              if (caught) GamePicker(game: game, onChanged: (g) => setState(() => game = g)),
+            ],
             MassEditField.game => [GamePicker(game: game, onChanged: (g) => setState(() => game = g))],
             MassEditField.currentlyIn => [
-                LocationPicker(raw: location, onChanged: (v) => setState(() => location = v)),
-              ],
+              LocationPicker(raw: location, onChanged: (v) => setState(() => location = v)),
+            ],
             MassEditField.needsEvolution => [
-                SwitchRow(
-                  title: 'Needs Evolution',
-                  value: needsEvolution,
-                  onChanged: (v) => setState(() => needsEvolution = v),
-                ),
-              ],
+              SwitchRow(
+                title: 'Needs Evolution',
+                value: needsEvolution,
+                onChanged: (v) => setState(() => needsEvolution = v),
+              ),
+            ],
             MassEditField.date => [
-                SwitchRow(title: 'No Date', value: noDate, onChanged: (v) => setState(() => noDate = v)),
-                if (!noDate) DateField(title: 'Date', date: date, onChanged: (d) => setState(() => date = d)),
-              ],
+              SwitchRow(title: 'No Date', value: noDate, onChanged: (v) => setState(() => noDate = v)),
+              if (!noDate) DateField(title: 'Date', date: date, onChanged: (d) => setState(() => date = d)),
+            ],
           },
         ],
       ),
@@ -454,8 +460,9 @@ class _MassEditScreenState extends State<MassEditScreen> {
     switch (field) {
       case MassEditField.caught:
         if (caught) {
-          s.records.addAll(MassEdit.markCaught(widget.pokemonIDs,
-              isShiny: widget.isShiny, game: game, existing: selected));
+          s.records.addAll(
+            MassEdit.markCaught(widget.pokemonIDs, isShiny: widget.isShiny, game: game, existing: selected),
+          );
           s.lastGame = game;
         } else {
           final ids = {for (final r in selected) r.id};
@@ -485,8 +492,9 @@ class _MassEditScreenState extends State<MassEditScreen> {
 }
 
 /// Opens Add Pokémon as a full-screen sheet.
-void showAddPokemon(BuildContext context, {int? pokemonID, required bool isShiny}) =>
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      fullscreenDialog: true,
-      builder: (_) => AddPokemonScreen(pokemonID: pokemonID, isShiny: isShiny),
-    ));
+void showAddPokemon(BuildContext context, {int? pokemonID, required bool isShiny}) => Navigator.of(context).push(
+  MaterialPageRoute<void>(
+    fullscreenDialog: true,
+    builder: (_) => AddPokemonScreen(pokemonID: pokemonID, isShiny: isShiny),
+  ),
+);

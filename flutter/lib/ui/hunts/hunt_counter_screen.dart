@@ -43,8 +43,7 @@ class _HuntCounterScreenState extends State<HuntCounterScreen> {
     super.dispose();
   }
 
-  Hunt? _hunt(BuildContext context) =>
-      AppScope.of(context).hunts.where((h) => h.id == widget.huntID).firstOrNull;
+  Hunt? _hunt(BuildContext context) => AppScope.of(context).hunts.where((h) => h.id == widget.huntID).firstOrNull;
 
   void _change(void Function() f) {
     f();
@@ -73,10 +72,9 @@ class _HuntCounterScreenState extends State<HuntCounterScreen> {
             tooltip: 'Edit',
             icon: const Icon(Icons.tune),
             onPressed: () async {
-              final deleted = await Navigator.of(context).push<bool>(MaterialPageRoute(
-                fullscreenDialog: true,
-                builder: (_) => HuntEditScreen(huntID: hunt.id),
-              ));
+              final deleted = await Navigator.of(
+                context,
+              ).push<bool>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => HuntEditScreen(huntID: hunt.id)));
               if (deleted == true && context.mounted) Navigator.of(context).pop();
             },
           ),
@@ -118,49 +116,47 @@ class _HuntCounterScreenState extends State<HuntCounterScreen> {
   }
 
   Widget _header(Hunt hunt) => Column(
-        children: [
-          SpriteView(id: hunt.pokemonID, size: 180),
-          const SizedBox(height: 4),
-          Text(
-            '${hunt.game.displayName} · ${hunt.method.nameIn(hunt.game)}',
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-          ),
-        ],
-      );
+    children: [
+      SpriteView(id: hunt.pokemonID, size: 180),
+      const SizedBox(height: 4),
+      Text(
+        '${hunt.game.displayName} · ${hunt.method.nameIn(hunt.game)}',
+        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+      ),
+    ],
+  );
 
   Widget _stat(String title, String value) => Expanded(
-        child: Column(
-          children: [
-            Text(
-              value,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-            ),
-            Text(title, style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
-          ],
+    child: Column(
+      children: [
+        Text(
+          value,
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(fontWeight: FontWeight.w600, fontFeatures: const [FontFeature.tabularFigures()]),
         ),
-      );
+        Text(title, style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+      ],
+    ),
+  );
 
   Widget _divider() => const SizedBox(height: 32, child: VerticalDivider());
 
   Widget _box(List<Widget> children) => Container(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Row(children: children),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 10),
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: Row(children: children),
+  );
 
   Widget _statsRow(Hunt hunt, Odds odds) => _box([
-        _stat('Odds', odds.label),
-        _divider(),
-        _stat('Chance by now', Format.percent(odds.chance(hunt.phaseEncounters))),
-        _divider(),
-        _stat('Time', Format.duration(hunt.elapsed())),
-      ]);
+    _stat('Odds', odds.label),
+    _divider(),
+    _stat('Chance by now', Format.percent(odds.chance(hunt.phaseEncounters))),
+    _divider(),
+    _stat('Time', Format.duration(hunt.elapsed())),
+  ]);
 
   // MARK: Area Hunt
 
@@ -232,50 +228,48 @@ class _HuntCounterScreenState extends State<HuntCounterScreen> {
   }
 
   Widget _counter(Hunt hunt) => Column(
-        children: [
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              Format.number(hunt.encounters),
-              style: const TextStyle(
-                fontSize: 80,
-                fontWeight: FontWeight.bold,
-                fontFeatures: [FontFeature.tabularFigures()],
-              ),
-            ),
+    children: [
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          Format.number(hunt.encounters),
+          style: const TextStyle(
+            fontSize: 80,
+            fontWeight: FontWeight.bold,
+            fontFeatures: [FontFeature.tabularFigures()],
           ),
-          if (hunt.phaseStartEncounters > 0)
-            Text(
-              'This phase: ${Format.number(hunt.phaseEncounters)}',
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-        ],
-      );
+        ),
+      ),
+      if (hunt.phaseStartEncounters > 0)
+        Text(
+          'This phase: ${Format.number(hunt.phaseEncounters)}',
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+    ],
+  );
 
   Widget _chainRow(Hunt hunt, String label) => Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            '$label: ${Format.number(hunt.chain)}',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-          ),
-          if (hunt.method.chainCanBreak && hunt.isActive) ...[
-            const SizedBox(width: 12),
-            OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(foregroundColor: Colors.red),
-              icon: const Icon(Icons.link_off),
-              label: const Text('Chain Broke'),
-              onPressed: () => _change(hunt.breakChain),
-            ),
-          ],
-        ],
-      );
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      Text(
+        '$label: ${Format.number(hunt.chain)}',
+        style: Theme.of(context).textTheme.titleLarge
+            ?.copyWith(fontWeight: FontWeight.w600, fontFeatures: const [FontFeature.tabularFigures()]),
+      ),
+      if (hunt.method.chainCanBreak && hunt.isActive) ...[
+        const SizedBox(width: 12),
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(foregroundColor: Colors.red),
+          icon: const Icon(Icons.link_off),
+          label: const Text('Chain Broke'),
+          onPressed: () => _change(hunt.breakChain),
+        ),
+      ],
+    ],
+  );
 
   Widget _controls(Hunt hunt) {
     final big = ButtonStyle(minimumSize: const WidgetStatePropertyAll(Size.fromHeight(52)));
@@ -288,9 +282,7 @@ class _HuntCounterScreenState extends State<HuntCounterScreen> {
               style: big,
               icon: const Icon(Icons.undo),
               label: const Text('Undo'),
-              onPressed: _taps.isEmpty
-                  ? null
-                  : () => _change(() => hunt.tap(_taps.removeLast(), -hunt.increment)),
+              onPressed: _taps.isEmpty ? null : () => _change(() => hunt.tap(_taps.removeLast(), -hunt.increment)),
             ),
           )
         else
@@ -343,12 +335,13 @@ class _HuntCounterScreenState extends State<HuntCounterScreen> {
                 style: big.copyWith(foregroundColor: const WidgetStatePropertyAll(Colors.amber)),
                 icon: const Icon(Icons.auto_awesome),
                 label: const Text('Found Shiny'),
-                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                  fullscreenDialog: true,
-                  builder: (_) => hunt.isArea
-                      ? AreaFoundShinyScreen(huntID: hunt.id)
-                      : FoundShinyScreen(huntID: hunt.id),
-                )),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    fullscreenDialog: true,
+                    builder: (_) =>
+                        hunt.isArea ? AreaFoundShinyScreen(huntID: hunt.id) : FoundShinyScreen(huntID: hunt.id),
+                  ),
+                ),
               ),
             ),
           ],
@@ -358,59 +351,54 @@ class _HuntCounterScreenState extends State<HuntCounterScreen> {
   }
 
   Widget _onHoldBanner(Hunt hunt) => Padding(
-        padding: const EdgeInsets.only(bottom: 16),
-        child: Column(
+    padding: const EdgeInsets.only(bottom: 16),
+    child: Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.pause_circle, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                const SizedBox(width: 8),
-                Text(
-                  'On Hold',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: FilledButton.icon(
-                icon: const Icon(Icons.play_arrow),
-                label: const Text('Resume Hunt'),
-                onPressed: () => _change(() => hunt.setOnHold(false)),
-              ),
+            Icon(Icons.pause_circle, color: Theme.of(context).colorScheme.onSurfaceVariant),
+            const SizedBox(width: 8),
+            Text(
+              'On Hold',
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           ],
         ),
-      );
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          height: 52,
+          child: FilledButton.icon(
+            icon: const Icon(Icons.play_arrow),
+            label: const Text('Resume Hunt'),
+            onPressed: () => _change(() => hunt.setOnHold(false)),
+          ),
+        ),
+      ],
+    ),
+  );
 
   Widget _completedBanner(Hunt hunt) => Column(
+    children: [
+      const Row(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.auto_awesome, color: Colors.amber),
-              SizedBox(width: 8),
-              Text('Caught', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.amber)),
-            ],
-          ),
-          if (hunt.completedAt != null)
-            Text(
-              Format.date(hunt.completedAt!),
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-            ),
-          const SizedBox(height: 8),
-          OutlinedButton(
-            onPressed: () => _change(() => hunt.completedAt = null),
-            child: const Text('Resume Hunt'),
+          Icon(Icons.auto_awesome, color: Colors.amber),
+          SizedBox(width: 8),
+          Text(
+            'Caught',
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.amber),
           ),
         ],
-      );
+      ),
+      if (hunt.completedAt != null)
+        Text(Format.date(hunt.completedAt!), style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+      const SizedBox(height: 8),
+      OutlinedButton(onPressed: () => _change(() => hunt.completedAt = null), child: const Text('Resume Hunt')),
+    ],
+  );
 }
 
 /// One Pokémon in the Area Hunt grid: sprite, encounters, rate; targets outlined in gold.

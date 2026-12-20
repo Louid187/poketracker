@@ -51,25 +51,24 @@ class HuntSettings {
           shinyCharm: j['shinyCharm'] as bool? ?? false,
           lure: j['lure'] as bool? ?? false,
           sparklingPower: (j['sparklingPower'] as num? ?? 0).toInt(),
-          researchLevel: ResearchLevel.values.where((r) => r.name == j['researchLevel']).firstOrNull ??
-              ResearchLevel.none,
+          researchLevel:
+              ResearchLevel.values.where((r) => r.name == j['researchLevel']).firstOrNull ?? ResearchLevel.none,
           diglettBonus: j['diglettBonus'] as bool? ?? false,
           shinyParent: j['shinyParent'] as bool? ?? false,
         );
 
   /// Every key is written: Swift's synthesized decoder needs them all.
   Map<String, dynamic> toJson() => {
-        'shinyCharm': shinyCharm,
-        'lure': lure,
-        'sparklingPower': sparklingPower,
-        'researchLevel': researchLevel.name,
-        'diglettBonus': diglettBonus,
-        'shinyParent': shinyParent,
-      };
+    'shinyCharm': shinyCharm,
+    'lure': lure,
+    'sparklingPower': sparklingPower,
+    'researchLevel': researchLevel.name,
+    'diglettBonus': diglettBonus,
+    'shinyParent': shinyParent,
+  };
 
   @override
-  bool operator ==(Object other) =>
-      other is HuntSettings && other.toJson().toString() == toJson().toString();
+  bool operator ==(Object other) => other is HuntSettings && other.toJson().toString() == toJson().toString();
 
   @override
   int get hashCode => toJson().toString().hashCode;
@@ -200,16 +199,42 @@ class OddsCalculator {
         // Real odds also rise with the DexNav search level, which the app doesn't track.
         return rolls(0, approximate: true);
       case HuntMethod.sosChain:
-        return rolls(c <= 10 ? 0 : c <= 20 ? 4 : c <= 30 ? 8 : 12);
+        return rolls(
+          c <= 10
+              ? 0
+              : c <= 20
+              ? 4
+              : c <= 30
+              ? 8
+              : 12,
+        );
       case HuntMethod.ultraWormhole:
         // Real odds depend on wormhole distance and the Pokémon's rarity.
         return rolls(0, approximate: true);
       case HuntMethod.catchCombo:
-        var extra = c <= 10 ? 0 : c <= 20 ? 3 : c <= 30 ? 7 : 11;
+        var extra = c <= 10
+            ? 0
+            : c <= 20
+            ? 3
+            : c <= 30
+            ? 7
+            : 11;
         if (s.lure) extra += 1;
         return rolls(extra);
       case HuntMethod.numberBattled:
-        return rolls(c >= 500 ? 5 : c >= 300 ? 4 : c >= 200 ? 3 : c >= 100 ? 2 : c >= 50 ? 1 : 0);
+        return rolls(
+          c >= 500
+              ? 5
+              : c >= 300
+              ? 4
+              : c >= 200
+              ? 3
+              : c >= 100
+              ? 2
+              : c >= 50
+              ? 1
+              : 0,
+        );
       case HuntMethod.dynamaxAdventure:
         return Odds(probability: charm > 0 ? 1.0 / 100 : 1.0 / 300);
       case HuntMethod.maxRaid:
@@ -219,7 +244,11 @@ class OddsCalculator {
         return rolls(s.diglettBonus ? 1 : 0);
       case HuntMethod.massOutbreak:
         if (game == Game.legendsArceus) return rolls(25 + s.researchLevel.rolls);
-        final cleared = c >= 60 ? 2 : c >= 30 ? 1 : 0;
+        final cleared = c >= 60
+            ? 2
+            : c >= 30
+            ? 1
+            : 0;
         return rolls(cleared + _clampSparkling(s.sparklingPower));
       case HuntMethod.massiveMassOutbreak:
         return rolls(12 + s.researchLevel.rolls);
@@ -243,7 +272,13 @@ class OddsCalculator {
         } else if (o <= 35) {
           v = o + 19;
         } else {
-          v = switch (o) { 36 => 65, 37 => 81, 38 => 163, 39 => 327, _ => 660 };
+          v = switch (o) {
+            36 => 65,
+            37 => 81,
+            38 => 163,
+            39 => 327,
+            _ => 660,
+          };
         }
         return Odds(probability: (v + 1) / 65536);
       case Game.x:
@@ -257,8 +292,19 @@ class OddsCalculator {
   }
 
   static const _gen4Table = {
-    27: 23, 28: 25, 29: 27, 30: 29, 31: 32, 32: 36, 33: 40, 34: 46,
-    35: 54, 36: 65, 37: 81, 38: 109, 39: 163,
+    27: 23,
+    28: 25,
+    29: 27,
+    30: 29,
+    31: 32,
+    32: 36,
+    33: 40,
+    34: 46,
+    35: 54,
+    36: 65,
+    37: 81,
+    38: 109,
+    39: 163,
   };
 
   static double _gen4Radar(int o) {

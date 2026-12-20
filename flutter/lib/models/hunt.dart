@@ -37,22 +37,22 @@ class AreaSlot {
 
   // Missing keys fall back to defaults, so slots saved by older versions still load.
   factory AreaSlot.fromJson(Map<String, dynamic> j) => AreaSlot(
-        pokemonID: (j['pokemonID'] as num).toInt(),
-        isTarget: j['isTarget'] as bool? ?? false,
-        rate: (j['rate'] as num?)?.toDouble(),
-        count: (j['count'] as num? ?? 0).toInt(),
-        found: j['found'] as bool? ?? false,
-        priorSeconds: (j['priorSeconds'] as num? ?? 0).toDouble(),
-      );
+    pokemonID: (j['pokemonID'] as num).toInt(),
+    isTarget: j['isTarget'] as bool? ?? false,
+    rate: (j['rate'] as num?)?.toDouble(),
+    count: (j['count'] as num? ?? 0).toInt(),
+    found: j['found'] as bool? ?? false,
+    priorSeconds: (j['priorSeconds'] as num? ?? 0).toDouble(),
+  );
 
   Map<String, dynamic> toJson() => {
-        'pokemonID': pokemonID,
-        'isTarget': isTarget,
-        if (rate != null) 'rate': rate,
-        'count': count,
-        'found': found,
-        'priorSeconds': priorSeconds,
-      };
+    'pokemonID': pokemonID,
+    'isTarget': isTarget,
+    if (rate != null) 'rate': rate,
+    'count': count,
+    'found': found,
+    'priorSeconds': priorSeconds,
+  };
 }
 
 /// A shiny hunt: one game, one method and a counter, for one target or for an area with several
@@ -66,13 +66,13 @@ class Hunt {
     HuntSettings? settings,
     DateTime? startedAt,
     Map<String, dynamic>? extra,
-  })  : id = id ?? newUUID(),
-        gameRaw = game.raw,
-        methodRaw = method.raw,
-        settings = settings ?? HuntSettings(),
-        increment = method.defaultIncrement,
-        startedAt = startedAt ?? DateTime.now(),
-        extra = extra ?? {};
+  }) : id = id ?? newUUID(),
+       gameRaw = game.raw,
+       methodRaw = method.raw,
+       settings = settings ?? HuntSettings(),
+       increment = method.defaultIncrement,
+       startedAt = startedAt ?? DateTime.now(),
+       extra = extra ?? {};
 
   String id;
   int pokemonID;
@@ -170,7 +170,10 @@ class Hunt {
   /// without a rate share what's left (or count equally when no rate is known).
   static Map<int, double> shares(List<AreaSlot> slots) {
     if (slots.isEmpty) return {};
-    final known = [for (final s in slots) if (s.rate != null && s.rate! > 0) s.rate!];
+    final known = [
+      for (final s in slots)
+        if (s.rate != null && s.rate! > 0) s.rate!,
+    ];
     final knownSum = known.fold<double>(0, (a, b) => a + b);
     final unknown = slots.where((s) => (s.rate ?? 0) <= 0).toList();
     final weights = <int, double>{};
@@ -326,39 +329,56 @@ class Hunt {
   // MARK: JSON
 
   static const _known = {
-    'id', 'pokemonID', 'game', 'method', 'settings', 'encounters', 'phaseStartEncounters', 'chain',
-    'increment', 'startedAt', 'lastEncounterAt', 'elapsedSeconds', 'completedAt', 'notes',
-    'lastShinyElapsed', 'areaName', 'slots', 'onHoldSince', 'timerStartedAt',
+    'id',
+    'pokemonID',
+    'game',
+    'method',
+    'settings',
+    'encounters',
+    'phaseStartEncounters',
+    'chain',
+    'increment',
+    'startedAt',
+    'lastEncounterAt',
+    'elapsedSeconds',
+    'completedAt',
+    'notes',
+    'lastShinyElapsed',
+    'areaName',
+    'slots',
+    'onHoldSince',
+    'timerStartedAt',
   };
 
   factory Hunt.fromJson(Map<String, dynamic> j) {
     DateTime? date(Object? v) => v == null ? null : parseDate(v as String);
-    final h = Hunt(
-      id: (j['id'] as String).toUpperCase(),
-      pokemonID: (j['pokemonID'] as num).toInt(),
-      game: Game.scarlet,
-      method: HuntMethod.randomEncounter,
-      settings: HuntSettings.fromJson(j['settings'] as Map<String, dynamic>?),
-      startedAt: date(j['startedAt']),
-      extra: {
-        for (final e in j.entries)
-          if (!_known.contains(e.key)) e.key: e.value,
-      },
-    )
-      ..gameRaw = j['game'] as String
-      ..methodRaw = j['method'] as String
-      ..encounters = (j['encounters'] as num? ?? 0).toInt()
-      ..phaseStartEncounters = (j['phaseStartEncounters'] as num? ?? 0).toInt()
-      ..chain = (j['chain'] as num? ?? 0).toInt()
-      ..increment = (j['increment'] as num? ?? 1).toInt()
-      ..lastEncounterAt = date(j['lastEncounterAt'])
-      ..elapsedSeconds = (j['elapsedSeconds'] as num? ?? 0).toDouble()
-      ..completedAt = date(j['completedAt'])
-      ..notes = j['notes'] as String? ?? ''
-      ..lastShinyElapsed = (j['lastShinyElapsed'] as num? ?? 0).toDouble()
-      ..areaName = j['areaName'] as String? ?? ''
-      ..onHoldSince = date(j['onHoldSince'])
-      ..timerStartedAt = date(j['timerStartedAt']);
+    final h =
+        Hunt(
+            id: (j['id'] as String).toUpperCase(),
+            pokemonID: (j['pokemonID'] as num).toInt(),
+            game: Game.scarlet,
+            method: HuntMethod.randomEncounter,
+            settings: HuntSettings.fromJson(j['settings'] as Map<String, dynamic>?),
+            startedAt: date(j['startedAt']),
+            extra: {
+              for (final e in j.entries)
+                if (!_known.contains(e.key)) e.key: e.value,
+            },
+          )
+          ..gameRaw = j['game'] as String
+          ..methodRaw = j['method'] as String
+          ..encounters = (j['encounters'] as num? ?? 0).toInt()
+          ..phaseStartEncounters = (j['phaseStartEncounters'] as num? ?? 0).toInt()
+          ..chain = (j['chain'] as num? ?? 0).toInt()
+          ..increment = (j['increment'] as num? ?? 1).toInt()
+          ..lastEncounterAt = date(j['lastEncounterAt'])
+          ..elapsedSeconds = (j['elapsedSeconds'] as num? ?? 0).toDouble()
+          ..completedAt = date(j['completedAt'])
+          ..notes = j['notes'] as String? ?? ''
+          ..lastShinyElapsed = (j['lastShinyElapsed'] as num? ?? 0).toDouble()
+          ..areaName = j['areaName'] as String? ?? ''
+          ..onHoldSince = date(j['onHoldSince'])
+          ..timerStartedAt = date(j['timerStartedAt']);
     final slots = j['slots'] as List?;
     if (slots != null) {
       h._slots = [for (final s in slots) AreaSlot.fromJson(s as Map<String, dynamic>)];
@@ -369,25 +389,25 @@ class Hunt {
   /// A backup item, as iOS writes it: the running timer folded into `elapsedSeconds`.
   /// [store] also keeps `timerStartedAt` for this app's own data file.
   Map<String, dynamic> toJson({bool store = false}) => {
-        ...extra,
-        'id': id,
-        'pokemonID': pokemonID,
-        'game': gameRaw,
-        'method': methodRaw,
-        'settings': settings.toJson(),
-        'encounters': encounters,
-        'phaseStartEncounters': phaseStartEncounters,
-        'chain': chain,
-        'increment': increment,
-        'startedAt': formatDate(startedAt),
-        if (lastEncounterAt != null) 'lastEncounterAt': formatDate(lastEncounterAt!),
-        'elapsedSeconds': store ? elapsedSeconds : elapsed(),
-        if (completedAt != null) 'completedAt': formatDate(completedAt!),
-        'notes': notes,
-        'lastShinyElapsed': lastShinyElapsed,
-        'areaName': areaName,
-        if (isArea) 'slots': [for (final s in _slots) s.toJson()],
-        if (onHoldSince != null) 'onHoldSince': formatDate(onHoldSince!),
-        if (store && timerStartedAt != null) 'timerStartedAt': formatDate(timerStartedAt!),
-      };
+    ...extra,
+    'id': id,
+    'pokemonID': pokemonID,
+    'game': gameRaw,
+    'method': methodRaw,
+    'settings': settings.toJson(),
+    'encounters': encounters,
+    'phaseStartEncounters': phaseStartEncounters,
+    'chain': chain,
+    'increment': increment,
+    'startedAt': formatDate(startedAt),
+    if (lastEncounterAt != null) 'lastEncounterAt': formatDate(lastEncounterAt!),
+    'elapsedSeconds': store ? elapsedSeconds : elapsed(),
+    if (completedAt != null) 'completedAt': formatDate(completedAt!),
+    'notes': notes,
+    'lastShinyElapsed': lastShinyElapsed,
+    'areaName': areaName,
+    if (isArea) 'slots': [for (final s in _slots) s.toJson()],
+    if (onHoldSince != null) 'onHoldSince': formatDate(onHoldSince!),
+    if (store && timerStartedAt != null) 'timerStartedAt': formatDate(timerStartedAt!),
+  };
 }

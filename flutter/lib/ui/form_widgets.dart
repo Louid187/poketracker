@@ -9,6 +9,44 @@ import '../models/pokedex.dart';
 import 'scope.dart';
 import 'sprite_view.dart';
 
+/// Title on the left, control on the right; the control shrinks to fit narrow (phone) screens.
+class FormRow extends StatelessWidget {
+  const FormRow({super.key, required this.title, required this.child, this.maxControlWidth = 320, this.onTap});
+
+  final Widget title;
+  final Widget child;
+  final double maxControlWidth;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final row = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Row(
+          children: [
+            Expanded(
+              child: DefaultTextStyle.merge(style: Theme.of(context).textTheme.bodyLarge, child: title),
+            ),
+            const SizedBox(width: 12),
+            Flexible(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: maxControlWidth),
+                  child: child,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    return onTap == null ? row : InkWell(onTap: onTap, child: row);
+  }
+}
+
 /// A labelled row: title on the left, control on the right (iOS LabeledContent).
 class LabeledRow extends StatelessWidget {
   const LabeledRow({super.key, required this.title, required this.child});
@@ -17,7 +55,7 @@ class LabeledRow extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => ListTile(title: Text(title), trailing: child);
+  Widget build(BuildContext context) => FormRow(title: Text(title), child: child);
 }
 
 /// A row that shows a value (iOS LabeledContent with a value).
@@ -28,20 +66,19 @@ class ValueRow extends StatelessWidget {
   final String value;
 
   @override
-  Widget build(BuildContext context) => ListTile(
-        title: Text(title),
-        trailing: Text(value, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-      );
+  Widget build(BuildContext context) => FormRow(
+    title: Text(title),
+    child: Text(
+      value,
+      textAlign: TextAlign.end,
+      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+    ),
+  );
 }
 
 /// A drop-down whose items can be grouped under headers.
 class GroupedDropdown<T> extends StatelessWidget {
-  const GroupedDropdown({
-    super.key,
-    required this.value,
-    required this.groups,
-    required this.onChanged,
-  });
+  const GroupedDropdown({super.key, required this.value, required this.groups, required this.onChanged});
 
   final T value;
 
@@ -51,18 +88,19 @@ class GroupedDropdown<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final header = Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        );
+    final header = Theme.of(context).textTheme.labelSmall
+        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
     final items = <DropdownMenuItem<Object?>>[];
     var h = 0;
     for (final (title, options) in groups) {
       if (title.isNotEmpty) {
-        items.add(DropdownMenuItem<Object?>(
-          value: _Header(h++),
-          enabled: false,
-          child: Text(title.toUpperCase(), style: header),
-        ));
+        items.add(
+          DropdownMenuItem<Object?>(
+            value: _Header(h++),
+            enabled: false,
+            child: Text(title.toUpperCase(), style: header),
+          ),
+        );
       }
       for (final (v, label) in options) {
         items.add(DropdownMenuItem<Object?>(value: _Value(v), child: Text(label)));
@@ -70,6 +108,8 @@ class GroupedDropdown<T> extends StatelessWidget {
     }
     return DropdownButton<Object?>(
       value: _Value(value),
+      isExpanded: true,
+      alignment: AlignmentDirectional.centerEnd,
       underline: const SizedBox(),
       menuMaxHeight: 480,
       items: items,
@@ -77,7 +117,9 @@ class GroupedDropdown<T> extends StatelessWidget {
         for (final i in items)
           Align(
             alignment: Alignment.centerRight,
-            child: i.value is _Value<T> ? i.child : const SizedBox(),
+            child: i.value is _Value<T>
+                ? DefaultTextStyle.merge(maxLines: 1, overflow: TextOverflow.ellipsis, child: i.child)
+                : const SizedBox(),
           ),
       ],
       onChanged: onChanged == null
@@ -108,9 +150,8 @@ class _Value<T> {
 }
 
 List<(String, List<(T, String)>)> _gameGroups<T>(T Function(Game g) value) => [
-      for (final (gen, games) in Game.byGeneration)
-        ('Generation $gen', [for (final g in games) (value(g), g.displayName)]),
-    ];
+  for (final (gen, games) in Game.byGeneration) ('Generation $gen', [for (final g in games) (value(g), g.displayName)]),
+];
 
 class GamePicker extends StatelessWidget {
   const GamePicker({super.key, required this.game, required this.onChanged, this.title = 'Game'});
@@ -121,9 +162,9 @@ class GamePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LabeledRow(
-        title: title,
-        child: GroupedDropdown<Game>(value: game, groups: _gameGroups((g) => g), onChanged: onChanged),
-      );
+    title: title,
+    child: GroupedDropdown<Game>(value: game, groups: _gameGroups((g) => g), onChanged: onChanged),
+  );
 }
 
 /// Where it is now: "Same as Caught", Pokémon HOME, or a game. Gives a `Location.raw` or null.
@@ -143,16 +184,16 @@ class LocationPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LabeledRow(
-        title: title,
-        child: GroupedDropdown<String?>(
-          value: raw,
-          groups: [
-            ('', [(null, sameLabel), (Location.homeRaw, const Location.home().displayName)]),
-            ..._gameGroups<String?>((g) => g.raw),
-          ],
-          onChanged: onChanged,
-        ),
-      );
+    title: title,
+    child: GroupedDropdown<String?>(
+      value: raw,
+      groups: [
+        ('', [(null, sameLabel), (Location.homeRaw, const Location.home().displayName)]),
+        ..._gameGroups<String?>((g) => g.raw),
+      ],
+      onChanged: onChanged,
+    ),
+  );
 }
 
 /// Method choice for shinies added by hand; "None" only for chance finds.
@@ -179,10 +220,7 @@ class MethodPicker extends StatelessWidget {
       child: GroupedDropdown<HuntMethod?>(
         value: value,
         groups: [
-          ('', [
-            if (allowNone) (null, 'None'),
-            for (final m in methods) (m, m.nameIn(game)),
-          ]),
+          ('', [if (allowNone) (null, 'None'), for (final m in methods) (m, m.nameIn(game))]),
         ],
         onChanged: onChanged,
       ),
@@ -199,16 +237,16 @@ class FoundByPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-        title: SegmentedButton<bool>(
-          segments: const [
-            ButtonSegment(value: false, label: Text('Hunt')),
-            ButtonSegment(value: true, label: Text(CaughtRecord.chanceName)),
-          ],
-          selected: {chance},
-          showSelectedIcon: false,
-          onSelectionChanged: (s) => onChanged(s.first),
-        ),
-      );
+    title: SegmentedButton<bool>(
+      segments: const [
+        ButtonSegment(value: false, label: Text('Hunt')),
+        ButtonSegment(value: true, label: Text(CaughtRecord.chanceName)),
+      ],
+      selected: {chance},
+      showSelectedIcon: false,
+      onSelectionChanged: (s) => onChanged(s.first),
+    ),
+  );
 }
 
 /// A whole number typed in a field on the right.
@@ -251,20 +289,21 @@ class _NumberRowState extends State<NumberRow> {
   }
 
   @override
-  Widget build(BuildContext context) => ListTile(
-        title: Text(widget.title),
-        trailing: SizedBox(
-          width: 140,
-          child: TextField(
-            controller: _c,
-            textAlign: TextAlign.end,
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: InputDecoration(hintText: widget.hint, border: InputBorder.none),
-            onChanged: (v) => widget.onChanged(int.tryParse(v) ?? (widget.allowEmpty ? null : 0)),
-          ),
-        ),
-      );
+  Widget build(BuildContext context) => FormRow(
+    title: Text(widget.title),
+    maxControlWidth: 140,
+    child: SizedBox(
+      width: 140,
+      child: TextField(
+        controller: _c,
+        textAlign: TextAlign.end,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        decoration: InputDecoration(hintText: widget.hint, border: InputBorder.none),
+        onChanged: (v) => widget.onChanged(int.tryParse(v) ?? (widget.allowEmpty ? null : 0)),
+      ),
+    ),
+  );
 }
 
 /// A decimal number (rates) that may be empty.
@@ -283,8 +322,7 @@ class DecimalField extends StatefulWidget {
 class _DecimalFieldState extends State<DecimalField> {
   late final _c = TextEditingController(text: _format(widget.value));
 
-  static String _format(double? v) =>
-      v == null ? '' : (v == v.roundToDouble() ? v.toInt().toString() : v.toString());
+  static String _format(double? v) => v == null ? '' : (v == v.roundToDouble() ? v.toInt().toString() : v.toString());
 
   @override
   void dispose() {
@@ -294,16 +332,16 @@ class _DecimalFieldState extends State<DecimalField> {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: widget.width,
-        child: TextField(
-          controller: _c,
-          textAlign: TextAlign.end,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-          decoration: InputDecoration(hintText: widget.hint, border: InputBorder.none, isDense: true),
-          onChanged: (v) => widget.onChanged(double.tryParse(v.replaceAll(',', '.'))),
-        ),
-      );
+    width: widget.width,
+    child: TextField(
+      controller: _c,
+      textAlign: TextAlign.end,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+      decoration: InputDecoration(hintText: widget.hint, border: InputBorder.none, isDense: true),
+      onChanged: (v) => widget.onChanged(double.tryParse(v.replaceAll(',', '.'))),
+    ),
+  );
 }
 
 /// Hours and minutes input.
@@ -342,29 +380,34 @@ class _DurationFieldState extends State<DurationField> {
   Widget build(BuildContext context) {
     final secondary = TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant);
     Widget field(TextEditingController c, double width) => SizedBox(
-          width: width,
-          child: TextField(
-            controller: c,
-            textAlign: TextAlign.end,
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: const InputDecoration(hintText: '0', border: InputBorder.none, isDense: true),
-            onChanged: (_) => _changed(),
-          ),
-        );
-    return ListTile(
+      width: width,
+      child: TextField(
+        controller: c,
+        textAlign: TextAlign.end,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        decoration: const InputDecoration(hintText: '0', border: InputBorder.none, isDense: true),
+        onChanged: (_) => _changed(),
+      ),
+    );
+    return FormRow(
       title: Text(widget.title),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          field(_h, 56),
-          const SizedBox(width: 4),
-          Text('h', style: secondary),
-          const SizedBox(width: 8),
-          field(_m, 40),
-          const SizedBox(width: 4),
-          Text('min', style: secondary),
-        ],
+      maxControlWidth: 200,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerRight,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            field(_h, 48),
+            const SizedBox(width: 4),
+            Text('h', style: secondary),
+            const SizedBox(width: 8),
+            field(_m, 40),
+            const SizedBox(width: 4),
+            Text('min', style: secondary),
+          ],
+        ),
       ),
     );
   }
@@ -394,21 +437,23 @@ class _TextRowState extends State<TextRow> {
 
   @override
   Widget build(BuildContext context) => ListTile(
-        title: TextField(
-          controller: _c,
-          minLines: 1,
-          maxLines: widget.multiline ? 6 : 1,
-          decoration: InputDecoration(hintText: widget.hint, border: InputBorder.none),
-          onChanged: widget.onChanged,
-        ),
-      );
+    title: TextField(
+      controller: _c,
+      minLines: 1,
+      maxLines: widget.multiline ? 6 : 1,
+      decoration: InputDecoration(hintText: widget.hint, border: InputBorder.none),
+      onChanged: widget.onChanged,
+    ),
+  );
 }
 
 /// Searchable list of every Pokémon and form, or only of [choices] when given. Returns the pick.
-Future<int?> pickPokemon(BuildContext context, {int? selection, List<PokemonEntry>? choices}) =>
-    Navigator.of(context).push<int>(MaterialPageRoute(
-      builder: (_) => PokemonPickerView(selection: selection, choices: choices),
-    ));
+Future<int?> pickPokemon(BuildContext context, {int? selection, List<PokemonEntry>? choices}) => Navigator.of(context)
+    .push<int>(
+      MaterialPageRoute(
+        builder: (_) => PokemonPickerView(selection: selection, choices: choices),
+      ),
+    );
 
 class PokemonPickerView extends StatefulWidget {
   const PokemonPickerView({super.key, this.selection, this.choices});
@@ -487,31 +532,35 @@ class OptionalPokemonPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        children: [
-          ListTile(
-            title: Text(title),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  pokemonID == null ? 'None' : Pokedex.shared.name(pokemonID!),
-                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                ),
-                const Icon(Icons.chevron_right),
-              ],
+    children: [
+      FormRow(
+        title: Text(title),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                pokemonID == null ? 'None' : Pokedex.shared.name(pokemonID!),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+              ),
             ),
-            onTap: () async {
-              final id = await pickPokemon(context, selection: pokemonID, choices: choices);
-              if (id != null) onChanged(id);
-            },
-          ),
-          if (pokemonID != null)
-            ListTile(
-              title: Text('Clear $title', style: const TextStyle(color: Colors.red)),
-              onTap: () => onChanged(null),
-            ),
-        ],
-      );
+            const Icon(Icons.chevron_right),
+          ],
+        ),
+        onTap: () async {
+          final id = await pickPokemon(context, selection: pokemonID, choices: choices);
+          if (id != null) onChanged(id);
+        },
+      ),
+      if (pokemonID != null)
+        ListTile(
+          title: Text('Clear $title', style: const TextStyle(color: Colors.red)),
+          onTap: () => onChanged(null),
+        ),
+    ],
+  );
 }
 
 /// A form switch row.
@@ -523,43 +572,38 @@ class SwitchRow extends StatelessWidget {
   final ValueChanged<bool> onChanged;
 
   @override
-  Widget build(BuildContext context) =>
-      SwitchListTile(title: Text(title), value: value, onChanged: onChanged);
+  Widget build(BuildContext context) => SwitchListTile(title: Text(title), value: value, onChanged: onChanged);
 }
 
 /// Shows a message with an OK button (iOS .alert).
 Future<void> showMessage(BuildContext context, String text, {String? detail}) => showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(text),
-        content: detail == null ? null : Text(detail),
-        actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK'))],
-      ),
-    );
+  context: context,
+  builder: (context) => AlertDialog(
+    title: Text(text),
+    content: detail == null ? null : Text(detail),
+    actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK'))],
+  ),
+);
 
 /// Asks to confirm a destructive action (iOS confirmationDialog). Returns the chosen label.
 Future<String?> confirm(BuildContext context, String title, List<String> destructive) => showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
-          for (final d in destructive)
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(d),
-              child: Text(d, style: const TextStyle(color: Colors.red)),
-            ),
-        ],
-      ),
-    );
+  context: context,
+  builder: (context) => AlertDialog(
+    title: Text(title),
+    actions: [
+      TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+      for (final d in destructive)
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(d),
+          child: Text(d, style: const TextStyle(color: Colors.red)),
+        ),
+    ],
+  ),
+);
 
 /// The date picker row used in forms.
-Future<DateTime?> pickDate(BuildContext context, DateTime initial) => showDatePicker(
-      context: context,
-      initialDate: initial,
-      firstDate: DateTime(1996),
-      lastDate: DateTime(2100),
-    );
+Future<DateTime?> pickDate(BuildContext context, DateTime initial) =>
+    showDatePicker(context: context, initialDate: initial, firstDate: DateTime(1996), lastDate: DateTime(2100));
 
 class DateField extends StatelessWidget {
   const DateField({super.key, required this.title, required this.date, required this.onChanged});
@@ -569,14 +613,14 @@ class DateField extends StatelessWidget {
   final ValueChanged<DateTime> onChanged;
 
   @override
-  Widget build(BuildContext context) => ListTile(
-        title: Text(title),
-        trailing: OutlinedButton(
-          onPressed: () async {
-            final d = await pickDate(context, date);
-            if (d != null) onChanged(DateTime(d.year, d.month, d.day, date.hour, date.minute, date.second));
-          },
-          child: Text(Format.date(date)),
-        ),
-      );
+  Widget build(BuildContext context) => FormRow(
+    title: Text(title),
+    child: OutlinedButton(
+      onPressed: () async {
+        final d = await pickDate(context, date);
+        if (d != null) onChanged(DateTime(d.year, d.month, d.day, date.hour, date.minute, date.second));
+      },
+      child: Text(Format.date(date)),
+    ),
+  );
 }

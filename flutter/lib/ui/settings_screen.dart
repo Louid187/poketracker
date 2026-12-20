@@ -1,5 +1,5 @@
 // Port of apple/PokeTracker/Features/Settings/SettingsView.swift: Sprites, Backup, About.
-// Chance Games comes with Stats. App Icon has no Windows counterpart (an exe's icon is fixed).
+// App Icon is Android only: a Windows program can't change its own icon.
 import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
@@ -8,6 +8,9 @@ import 'package:material_ui/material_ui.dart';
 import '../data/sprite_store.dart';
 import '../models/backup.dart';
 import '../models/pokedex.dart';
+import 'app_icon_screen.dart';
+import 'export_file.dart';
+import 'form_widgets.dart';
 import 'pokemon_records_screen.dart';
 import 'scope.dart';
 import 'stats_screen.dart';
@@ -26,9 +29,7 @@ class SettingsScreen extends StatelessWidget {
         title: const Text('Settings'),
         centerTitle: true,
         automaticallyImplyLeading: false,
-        actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Done')),
-        ],
+        actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Done'))],
       ),
       body: ListView(
         children: [
@@ -41,6 +42,15 @@ class SettingsScreen extends StatelessWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ChanceGamesScreen())),
           ),
+          if (Platform.isAndroid) ...[
+            const Divider(),
+            ListTile(
+              leading: const Icon(Icons.app_shortcut_outlined),
+              title: const Text('App Icon'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AppIconScreen())),
+            ),
+          ],
           const SectionHeader('Backup'),
           ListTile(
             leading: const Icon(Icons.upload_file),
@@ -68,9 +78,7 @@ class SettingsScreen extends StatelessWidget {
     String two(int x) => x.toString().padLeft(2, '0');
     final name = 'PokeTracker-${now.year}-${two(now.month)}-${two(now.day)}.json';
     try {
-      final location = await getSaveLocation(suggestedName: name, acceptedTypeGroups: const [_json]);
-      if (location == null) return;
-      await File(location.path).writeAsString(store.exportBackup());
+      await exportTextFile(name, store.exportBackup(), mimeType: 'application/json', extension: 'json');
     } catch (e) {
       if (context.mounted) _message(context, '$e');
     }
@@ -89,12 +97,12 @@ class SettingsScreen extends StatelessWidget {
   }
 
   static void _message(BuildContext context, String text) => showDialog<void>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(text),
-          actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK'))],
-        ),
-      );
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(text),
+      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK'))],
+    ),
+  );
 }
 
 /// Sprite style and offline download.
@@ -134,14 +142,14 @@ class _SpriteSettingsSectionState extends State<SpriteSettingsSection> {
         final running = d.runningStyle;
         return Column(
           children: [
-            ListTile(
+            FormRow(
               title: const Text('Style'),
-              trailing: DropdownButton<SpriteStyle>(
+              child: DropdownButton<SpriteStyle>(
+                isExpanded: true,
+                alignment: AlignmentDirectional.centerEnd,
                 value: style,
                 underline: const SizedBox(),
-                items: [
-                  for (final s in SpriteStyle.values) DropdownMenuItem(value: s, child: Text(s.displayName)),
-                ],
+                items: [for (final s in SpriteStyle.values) DropdownMenuItem(value: s, child: Text(s.displayName))],
                 onChanged: d.isRunning ? null : (s) => store.spriteStyle = s!.name,
               ),
             ),

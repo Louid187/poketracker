@@ -8,14 +8,7 @@ import '../data/sprite_store.dart';
 import 'scope.dart';
 
 class SpriteView extends StatefulWidget {
-  const SpriteView({
-    super.key,
-    required this.id,
-    this.shiny = true,
-    this.dimmed = false,
-    this.fixedStyle,
-    this.size,
-  });
+  const SpriteView({super.key, required this.id, this.shiny = true, this.dimmed = false, this.fixedStyle, this.size});
 
   final int id;
   final bool shiny;
@@ -88,14 +81,15 @@ class _SpriteViewState extends State<SpriteView> {
             filterQuality: style == SpriteStyle.pixel ? FilterQuality.none : FilterQuality.medium,
           );
         } else if (_failed && _loadingKey == key) {
-          child = Center(
-            child: Icon(Icons.question_mark, color: Theme.of(context).disabledColor),
-          );
+          child = Center(child: Icon(Icons.question_mark, color: Theme.of(context).disabledColor));
         } else {
           child = const SizedBox.expand();
         }
         if (widget.dimmed) {
-          child = Opacity(opacity: 0.25, child: ColorFiltered(colorFilter: _grey, child: child));
+          child = Opacity(
+            opacity: 0.25,
+            child: ColorFiltered(colorFilter: _grey, child: child),
+          );
         }
         return SizedBox(width: widget.size, height: widget.size, child: child);
       },

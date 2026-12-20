@@ -14,8 +14,8 @@ import '../models/route_plan.dart';
 
 class AppStore extends ChangeNotifier {
   AppStore(this.folder, {Backup? data, Map<String, dynamic>? settings})
-      : data = data ?? Backup(),
-        _settings = settings ?? {};
+    : data = data ?? Backup(),
+      _settings = settings ?? {};
 
   /// Loads from [folder], creating nothing until the first save.
   static Future<AppStore> open(Directory folder) async {
@@ -76,11 +76,7 @@ class AppStore extends ChangeNotifier {
   }
 
   /// A backup of everything now.
-  String exportBackup() => Backup(
-        hunts: data.hunts,
-        shinies: data.shinies,
-        plans: data.plans,
-      ).encode();
+  String exportBackup() => Backup(hunts: data.hunts, shinies: data.shinies, plans: data.plans).encode();
 
   List<Hunt> get hunts => data.hunts;
   List<RoutePlan> get plans => data.plans;
@@ -110,13 +106,17 @@ class AppStore extends ChangeNotifier {
   set collectionLayout(String v) => _set('collectionLayout', v);
 
   /// Games where you have the Shiny Charm (New Hunt remembers it per game).
-  Set<String> get charmGames =>
-      {for (final g in _get<String>('charmGames', '').split(',')) if (g.isNotEmpty) g};
+  Set<String> get charmGames => {
+    for (final g in _get<String>('charmGames', '').split(','))
+      if (g.isNotEmpty) g,
+  };
   set charmGames(Set<String> games) => _set('charmGames', (games.toList()..sort()).join(','));
 
   /// Games whose chance finds count in Stats → By Method (stored as the excluded ones).
-  Set<String> get randomShinyExcludedGames =>
-      {for (final g in _get<String>('randomShinyExcludedGames', '').split(',')) if (g.isNotEmpty) g};
+  Set<String> get randomShinyExcludedGames => {
+    for (final g in _get<String>('randomShinyExcludedGames', '').split(','))
+      if (g.isNotEmpty) g,
+  };
   set randomShinyExcludedGames(Set<String> games) =>
       _set('randomShinyExcludedGames', (games.toList()..sort()).join(','));
 
@@ -128,13 +128,10 @@ class AppStore extends ChangeNotifier {
     return raw is Map<String, dynamic> ? CollectionFilter.fromJson(raw) : CollectionFilter();
   }
 
-  void setFilter(CollectionMode mode, CollectionFilter f) =>
-      _set('filter.${mode.name}', f.isEmpty ? null : f.toJson());
+  void setFilter(CollectionMode mode, CollectionFilter f) => _set('filter.${mode.name}', f.isEmpty ? null : f.toJson());
 
   List<SavedFilter> get savedFilters => [
-        for (final s in _settings['savedFilters'] as List? ?? const [])
-          SavedFilter.fromJson(s as Map<String, dynamic>),
-      ];
-  set savedFilters(List<SavedFilter> list) =>
-      _set('savedFilters', [for (final s in list) s.toJson()]);
+    for (final s in _settings['savedFilters'] as List? ?? const []) SavedFilter.fromJson(s as Map<String, dynamic>),
+  ];
+  set savedFilters(List<SavedFilter> list) => _set('savedFilters', [for (final s in list) s.toJson()]);
 }

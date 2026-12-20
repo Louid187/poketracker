@@ -9,13 +9,13 @@ import '../scope.dart';
 import '../sprite_view.dart';
 
 AppBar _bar(BuildContext context, {required bool canSave, required VoidCallback onSave}) => AppBar(
-      title: const Text('Found a Shiny!'),
-      centerTitle: true,
-      automaticallyImplyLeading: false,
-      leadingWidth: 90,
-      leading: TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
-      actions: [TextButton(onPressed: canSave ? onSave : null, child: const Text('Save'))],
-    );
+  title: const Text('Found a Shiny!'),
+  centerTitle: true,
+  automaticallyImplyLeading: false,
+  leadingWidth: 90,
+  leading: TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+  actions: [TextButton(onPressed: canSave ? onSave : null, child: const Text('Save'))],
+);
 
 /// Records a shiny found during a hunt: the target (ends the hunt) or a phase (another shiny; the hunt goes on).
 class FoundShinyScreen extends StatefulWidget {
@@ -109,10 +109,10 @@ class _AreaFoundShinyScreenState extends State<AreaFoundShinyScreen> {
 
   /// The last open target suggests completing; anything else suggests keeping on.
   void _select(Hunt hunt, int id) => setState(() {
-        pokemonID = id;
-        final open = hunt.slots.where((s) => s.isTarget && !s.found).toList();
-        complete = _isTarget(hunt, id) && open.length <= 1 && open.any((s) => s.pokemonID == id);
-      });
+    pokemonID = id;
+    final open = hunt.slots.where((s) => s.isTarget && !s.found).toList();
+    complete = _isTarget(hunt, id) && open.length <= 1 && open.any((s) => s.pokemonID == id);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -167,8 +167,8 @@ class _AreaFoundShinyScreenState extends State<AreaFoundShinyScreen> {
             ValueRow(title: 'Encounters', value: Format.number(hunt.phaseEncounters)),
             ValueRow(title: 'Odds', value: hunt.odds.label),
             ListTile(
-              title: const Text('Then'),
-              trailing: SegmentedButton<bool>(
+              title: SegmentedButton<bool>(
+                expandedInsets: EdgeInsets.zero,
                 segments: [
                   ButtonSegment(
                     value: false,

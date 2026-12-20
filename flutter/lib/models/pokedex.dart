@@ -24,14 +24,14 @@ class PokemonEntry {
   final int? from;
 
   factory PokemonEntry.fromJson(Map<String, dynamic> j) => PokemonEntry(
-        id: j['id'] as int,
-        dex: j['dex'] as int,
-        name: j['name'] as String,
-        form: j['form'] as String?,
-        generation: j['generation'] as int,
-        types: [for (final t in (j['types'] as List? ?? const [])) t as String],
-        from: j['from'] as int?,
-      );
+    id: j['id'] as int,
+    dex: j['dex'] as int,
+    name: j['name'] as String,
+    form: j['form'] as String?,
+    generation: j['generation'] as int,
+    types: [for (final t in (j['types'] as List? ?? const [])) t as String],
+    from: j['from'] as int?,
+  );
 
   String get displayName {
     final f = form;
@@ -51,15 +51,14 @@ class PokemonEntry {
 /// Every Pokémon and huntable form.
 class Pokedex {
   Pokedex(this.entries)
-      : _byID = {for (final e in entries.reversed) e.id: e},
-        _parentOf = {
-          for (final e in entries.reversed)
-            if (e.from != null) e.dex: e.from!,
-        };
+    : _byID = {for (final e in entries.reversed) e.id: e},
+      _parentOf = {
+        for (final e in entries.reversed)
+          if (e.from != null) e.dex: e.from!,
+      };
 
-  factory Pokedex.fromJsonString(String json) => Pokedex([
-        for (final e in jsonDecode(json) as List) PokemonEntry.fromJson(e as Map<String, dynamic>),
-      ]);
+  factory Pokedex.fromJsonString(String json) =>
+      Pokedex([for (final e in jsonDecode(json) as List) PokemonEntry.fromJson(e as Map<String, dynamic>)]);
 
   /// Set once at startup from the bundled asset.
   static Pokedex shared = Pokedex(const []);

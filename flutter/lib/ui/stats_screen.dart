@@ -17,12 +17,11 @@ class StatsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final store = AppScope.of(context);
     final excluded = {for (final raw in store.randomShinyExcludedGames) ?Game.fromRaw(raw)};
-    final s = ShinyStats(
-      store.records.where((r) => r.isShiny).toList(),
-      store.hunts,
-      randomShinyExcluded: excluded,
-    );
-    final normal = {for (final r in store.records) if (!r.isShiny) r.currentPokemonID}.length;
+    final s = ShinyStats(store.records.where((r) => r.isShiny).toList(), store.hunts, randomShinyExcluded: excluded);
+    final normal = {
+      for (final r in store.records)
+        if (!r.isShiny) r.currentPokemonID,
+    }.length;
     final luckiest = s.luckiest;
     final unluckiest = s.unluckiest;
 
@@ -42,7 +41,8 @@ class StatsScreen extends StatelessWidget {
           ),
           const SectionHeader('Encounters'),
           ValueRow(title: 'Total', value: Format.number(s.totalEncounters)),
-          if (s.averageEncounters != null) ValueRow(title: 'Average per Shiny', value: Format.number(s.averageEncounters!)),
+          if (s.averageEncounters != null)
+            ValueRow(title: 'Average per Shiny', value: Format.number(s.averageEncounters!)),
           ValueRow(title: 'Time Hunted', value: Format.duration(s.totalSeconds)),
           if (s.averageSeconds != null) ValueRow(title: 'Average Hunt Time', value: Format.duration(s.averageSeconds!)),
           if (luckiest != null && unluckiest != null) ...[
@@ -68,11 +68,11 @@ class StatsScreen extends StatelessWidget {
   }
 
   Widget _recordRow(BuildContext context, String title, CaughtRecord r) => ListTile(
-        leading: SpriteView(id: r.pokemonID, size: 44),
-        title: Text(title, style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
-        subtitle: Text(r.pokemonName, style: Theme.of(context).textTheme.bodyLarge),
-        trailing: Text(Format.number(r.encounters), style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()])),
-      );
+    leading: SpriteView(id: r.pokemonID, size: 44),
+    title: Text(title, style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+    subtitle: Text(r.pokemonName, style: Theme.of(context).textTheme.bodyLarge),
+    trailing: Text(Format.number(r.encounters), style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()])),
+  );
 }
 
 /// Games whose chance finds count in Stats → By Method. Stored as the excluded games,

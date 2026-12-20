@@ -14,6 +14,10 @@ if Windows warns about an unsigned app: More info → Run anyway). Your data is 
 `%APPDATA%\app.louid\poketracker`. Move your data between iPhone and PC with Settings → Export /
 Import Backup.
 
+**Android** (since 0.3.2): the same app again. Download `PokeTracker-Android-X.Y.Z.apk` from the same
+release on the phone, open it and allow installing from that source. Newer APKs install over it and
+keep your data.
+
 ## Features
 
 ### Shiny hunts
@@ -71,7 +75,7 @@ xcodegen generate
 open PokeTracker.xcodeproj
 ```
 
-Windows (and later Android) is a Flutter app in `flutter/`: see [flutter/README.md](flutter/README.md).
+Windows and Android are one Flutter app in `flutter/`: see [flutter/README.md](flutter/README.md).
 
 Repo layout and how the Mac and the Windows PC share the work: [docs/dev-setup.md](docs/dev-setup.md).
 File formats any other app must follow: [shared/formats](shared/formats/README.md).

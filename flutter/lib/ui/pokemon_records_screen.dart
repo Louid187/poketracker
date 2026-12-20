@@ -18,9 +18,7 @@ class PokemonRecordsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final store = AppScope.of(context);
     // Listed under the current (evolved) form.
-    final records = store.records
-        .where((r) => r.isShiny == mode.isShiny && r.currentPokemonID == entry.id)
-        .toList()
+    final records = store.records.where((r) => r.isShiny == mode.isShiny && r.currentPokemonID == entry.id).toList()
       ..sort((a, b) => b.date.compareTo(a.date));
     return Scaffold(
       appBar: AppBar(
@@ -35,16 +33,18 @@ class PokemonRecordsScreen extends StatelessWidget {
       ),
       body: ListView(
         children: [
-          Center(child: SpriteView(id: entry.id, shiny: mode.isShiny, size: 160)),
+          Center(
+            child: SpriteView(id: entry.id, shiny: mode.isShiny, size: 160),
+          ),
           if (records.isNotEmpty) ...[
             const SectionHeader('Caught'),
             for (final r in records)
               ListTile(
                 title: RecordRow(record: r),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => RecordDetailScreen(recordID: r.id)),
-                ),
+                onTap: () =>
+                    Navigator.of(context)
+                        .push(MaterialPageRoute<void>(builder: (_) => RecordDetailScreen(recordID: r.id))),
               ),
           ],
         ],
@@ -84,17 +84,10 @@ class RecordRow extends StatelessWidget {
               PillBadge(text: 'Evolved to ${dex.name(r.evolvedToPokemonID!)}', color: Colors.green),
           ],
         ),
-        Text(
-          [r.gameLabel, ?r.methodName].join(' · '),
-          style: TextStyle(color: secondary),
-        ),
+        Text([r.gameLabel, ?r.methodName].join(' · '), style: TextStyle(color: secondary)),
         Text(
           r.isShiny && r.encounters > 0 ? '$dateLabel · ${Format.number(r.encounters)} encounters' : dateLabel,
-          style: TextStyle(
-            fontSize: 12,
-            color: secondary,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
+          style: TextStyle(fontSize: 12, color: secondary, fontFeatures: const [FontFeature.tabularFigures()]),
         ),
       ],
     );
@@ -109,13 +102,10 @@ class PillBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.2),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(text, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+    decoration: BoxDecoration(color: color.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(20)),
+    child: Text(text, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+  );
 }
 
 class SectionHeader extends StatelessWidget {
@@ -125,12 +115,10 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
-        child: Text(
-          title.toUpperCase(),
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-        ),
-      );
+    padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
+    child: Text(
+      title.toUpperCase(),
+      style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+    ),
+  );
 }

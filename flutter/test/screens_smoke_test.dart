@@ -12,6 +12,7 @@ import 'package:poketracker/models/game.dart';
 import 'package:poketracker/models/hunt.dart';
 import 'package:poketracker/models/pokedex.dart';
 import 'package:poketracker/models/route_plan.dart';
+import 'package:poketracker/ui/app_icon_screen.dart';
 import 'package:poketracker/ui/collection_screen.dart';
 import 'package:poketracker/ui/hunts/found_shiny_screen.dart';
 import 'package:poketracker/ui/hunts/hunt_counter_screen.dart';
@@ -29,9 +30,13 @@ late Hunt area;
 late CaughtRecord record;
 late RoutePlan plan;
 
+/// Desktop window, then a small phone (portrait), so layouts are checked on both.
+Size screenSize = const Size(1280, 800);
+
 Future<void> show(WidgetTester t, Widget screen) async {
-  t.view.physicalSize = const Size(1280, 800);
+  t.view.physicalSize = screenSize;
   t.view.devicePixelRatio = 1;
+  addTearDown(t.view.reset);
   await t.pumpWidget(AppScope(store: store, child: MaterialApp(home: screen)));
   await t.pump(const Duration(milliseconds: 100));
   expect(t.takeException(), isNull);
@@ -56,30 +61,36 @@ void main() {
     store.plans.add(plan);
   });
 
-  testWidgets('hunts list', (t) async => show(t, HuntsScreen(downloader: SpriteDownloader(SpriteStore.shared))));
-  testWidgets('new hunt', (t) async {
-    await show(t, const NewHuntScreen());
-    await t.tap(find.text('Area'));
-    await t.pump();
-    expect(t.takeException(), isNull);
-  });
-  testWidgets('counter', (t) async => show(t, HuntCounterScreen(huntID: single.id)));
-  testWidgets('area counter', (t) async => show(t, HuntCounterScreen(huntID: area.id)));
-  testWidgets('edit hunt', (t) async => show(t, HuntEditScreen(huntID: area.id)));
-  testWidgets('found shiny', (t) async {
-    await show(t, FoundShinyScreen(huntID: single.id));
-    await t.tap(find.text('Phase'));
-    await t.pump();
-    expect(t.takeException(), isNull);
-  });
-  testWidgets('area found shiny', (t) async => show(t, AreaFoundShinyScreen(huntID: area.id)));
-  testWidgets('plan', (t) async => show(t, PlanScreen(planID: plan.id)));
-  testWidgets('plan request', (t) async => show(t, const PlanRequestScreen()));
-  testWidgets('paste plan', (t) async => show(t, const PlanPasteScreen()));
-  testWidgets('stats', (t) async => show(t, const StatsScreen()));
-  testWidgets('chance games', (t) async => show(t, const ChanceGamesScreen()));
-  testWidgets('collection', (t) async => show(t, const CollectionScreen()));
-  testWidgets('add pokemon', (t) async => show(t, const AddPokemonScreen(isShiny: true)));
-  testWidgets('record detail', (t) async => show(t, RecordDetailScreen(recordID: record.id)));
-  testWidgets('mass edit', (t) async => show(t, const MassEditScreen(pokemonIDs: {1, 4})));
+  for (final size in const [Size(1280, 800), Size(360, 740)]) {
+    group('${size.width.toInt()}x${size.height.toInt()}', () {
+      setUp(() => screenSize = size);
+      testWidgets('hunts list', (t) async => show(t, HuntsScreen(downloader: SpriteDownloader(SpriteStore.shared))));
+      testWidgets('new hunt', (t) async {
+        await show(t, const NewHuntScreen());
+        await t.tap(find.text('Area'));
+        await t.pump();
+        expect(t.takeException(), isNull);
+      });
+      testWidgets('counter', (t) async => show(t, HuntCounterScreen(huntID: single.id)));
+      testWidgets('area counter', (t) async => show(t, HuntCounterScreen(huntID: area.id)));
+      testWidgets('edit hunt', (t) async => show(t, HuntEditScreen(huntID: area.id)));
+      testWidgets('found shiny', (t) async {
+        await show(t, FoundShinyScreen(huntID: single.id));
+        await t.tap(find.text('Phase'));
+        await t.pump();
+        expect(t.takeException(), isNull);
+      });
+      testWidgets('area found shiny', (t) async => show(t, AreaFoundShinyScreen(huntID: area.id)));
+      testWidgets('plan', (t) async => show(t, PlanScreen(planID: plan.id)));
+      testWidgets('plan request', (t) async => show(t, const PlanRequestScreen()));
+      testWidgets('paste plan', (t) async => show(t, const PlanPasteScreen()));
+      testWidgets('stats', (t) async => show(t, const StatsScreen()));
+      testWidgets('chance games', (t) async => show(t, const ChanceGamesScreen()));
+      testWidgets('collection', (t) async => show(t, const CollectionScreen()));
+      testWidgets('add pokemon', (t) async => show(t, const AddPokemonScreen(isShiny: true)));
+      testWidgets('record detail', (t) async => show(t, RecordDetailScreen(recordID: record.id)));
+      testWidgets('icon preview', (t) async => show(t, const Scaffold(body: IconPreview(pokemonID: 130))));
+      testWidgets('mass edit', (t) async => show(t, const MassEditScreen(pokemonIDs: {1, 4})));
+    });
+  }
 }

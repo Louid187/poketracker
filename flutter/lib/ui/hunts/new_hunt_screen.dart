@@ -134,10 +134,7 @@ class _NewHuntScreenState extends State<NewHuntScreen> {
     if (isArea) {
       hunt.areaName = areaName.trim();
       hunt.slots = slots;
-      hunt.carryOver(
-        slots.fold(0, (a, s) => a + s.count),
-        slots.fold(0.0, (a, s) => a + s.priorSeconds),
-      );
+      hunt.carryOver(slots.fold(0, (a, s) => a + s.count), slots.fold(0.0, (a, s) => a + s.priorSeconds));
     } else {
       hunt.carryOver(startEncounters, startSeconds);
     }
@@ -184,9 +181,9 @@ class AreaSlotsEditor extends StatelessWidget {
           Column(
             key: ValueKey(slots[i].pokemonID),
             children: [
-              ListTile(
-                leading: Row(
-                  mainAxisSize: MainAxisSize.min,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Row(
                   children: [
                     IconButton(
                       tooltip: slots[i].isTarget ? 'Target' : 'Not a target',
@@ -197,12 +194,14 @@ class AreaSlotsEditor extends StatelessWidget {
                       onPressed: () => _update(i, (s) => s.isTarget = !s.isTarget),
                     ),
                     SpriteView(id: slots[i].pokemonID, shiny: slots[i].isTarget, size: 40),
-                  ],
-                ),
-                title: Text(Pokedex.shared.name(slots[i].pokemonID), maxLines: 1, overflow: TextOverflow.ellipsis),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        Pokedex.shared.name(slots[i].pokemonID),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                     DecimalField(
                       value: slots[i].rate,
                       hint: 'Rate',
@@ -249,7 +248,8 @@ class AreaSlotsEditor extends StatelessWidget {
             }
           },
         ),
-        if (slots.any((s) => s.rate != null)) ValueRow(title: 'Total Rate', value: '${Format.number(totalRate.round())}%'),
+        if (slots.any((s) => s.rate != null))
+          ValueRow(title: 'Total Rate', value: '${Format.number(totalRate.round())}%'),
         if (showProgress && slots.any((s) => s.count > 0 || s.priorSeconds > 0)) ...[
           ValueRow(title: 'Total Encounters', value: Format.number(slots.fold(0, (a, s) => a + s.count))),
           ValueRow(title: 'Total Time', value: Format.duration(slots.fold(0.0, (a, s) => a + s.priorSeconds))),
@@ -290,13 +290,19 @@ class HuntSettingsEditor extends StatelessWidget {
         // Shown for every game that has the charm, also where it doesn't change the odds
         // (e.g. raids): the caught record still notes that you had it.
         if (game.hasShinyCharm)
-          SwitchRow(title: 'Shiny Charm', value: settings.shinyCharm, onChanged: (v) => _set(() => settings.shinyCharm = v)),
+          SwitchRow(
+            title: 'Shiny Charm',
+            value: settings.shinyCharm,
+            onChanged: (v) => _set(() => settings.shinyCharm = v),
+          ),
         if (options.contains(SettingOption.lure))
           SwitchRow(title: 'Lure', value: settings.lure, onChanged: (v) => _set(() => settings.lure = v)),
         if (options.contains(SettingOption.sparklingPower))
           LabeledRow(
             title: 'Sparkling Power',
             child: DropdownButton<int>(
+              isExpanded: true,
+              alignment: AlignmentDirectional.centerEnd,
               value: settings.sparklingPower.clamp(0, 3),
               underline: const SizedBox(),
               items: const [
@@ -312,11 +318,11 @@ class HuntSettingsEditor extends StatelessWidget {
           LabeledRow(
             title: 'Research Level',
             child: DropdownButton<ResearchLevel>(
+              isExpanded: true,
+              alignment: AlignmentDirectional.centerEnd,
               value: settings.researchLevel,
               underline: const SizedBox(),
-              items: [
-                for (final r in ResearchLevel.values) DropdownMenuItem(value: r, child: Text(r.displayName)),
-              ],
+              items: [for (final r in ResearchLevel.values) DropdownMenuItem(value: r, child: Text(r.displayName))],
               onChanged: (v) => _set(() => settings.researchLevel = v!),
             ),
           ),

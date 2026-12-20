@@ -21,6 +21,16 @@
 - Not on Windows: the App Icon picker (a Windows program can't change its own icon). Files are saved
   and opened with Save/Open dialogs instead of the share sheet, and plans are opened with + → Import
   Plan File instead of from Files.
+- The app icon is PokeTracker's shiny Gyarados. Forms fit narrow windows.
+
+### Android
+- **First Android release**, the same app as Windows: everything the iPhone app has in 0.3.2, laid
+  out for phones.
+- Backups, plan requests and Obsidian exports open the share sheet, as on iOS.
+- **App Icon** picker in Settings with the same 17 icons as iOS. The new icon appears once you leave
+  the app.
+- Ships as an APK (`PokeTracker-Android-0.3.2.apk`): open it on the phone and allow installing from
+  that source. Backups move between iPhone, Windows and Android.
 
 ## [0.3.1] – 2026-12-20
 

@@ -16,7 +16,8 @@ class ShinyStats {
       for (final k in keys) {
         m[k] = (m[k] ?? 0) + 1;
       }
-      return [for (final e in m.entries) (e.key, e.value)]..sort((a, b) => a.$2 != b.$2 ? b.$2.compareTo(a.$2) : tie(a, b));
+      return [for (final e in m.entries) (e.key, e.value)]
+        ..sort((a, b) => a.$2 != b.$2 ? b.$2.compareTo(a.$2) : tie(a, b));
     }
 
     CaughtRecord? pick(bool Function(int a, int b) better) {
@@ -33,7 +34,8 @@ class ShinyStats {
       uniquePokemon: {for (final r in records) r.currentPokemonID}.length,
       activeHunts: hunts.where((h) => h.isActive).length,
       // Encounters: every hunt's count, plus shinies added by hand.
-      totalEncounters: hunts.fold(0, (a, h) => a + h.encounters) +
+      totalEncounters:
+          hunts.fold(0, (a, h) => a + h.encounters) +
           manual.where((r) => !r.isChance).fold(0, (a, r) => a + r.encounters),
       totalSeconds: hunts.fold(0.0, (a, h) => a + h.elapsed()) + manual.fold(0.0, (a, r) => a + (r.knownDuration ?? 0)),
       averageSeconds: timed.isEmpty ? null : timed.fold(0.0, (a, b) => a + b) / timed.length,
@@ -44,13 +46,10 @@ class ShinyStats {
       byLocation: !records.any((r) => r.currentlyInRaw != null)
           ? const []
           : grouped<String>(records.map((r) => r.location.displayName), (a, b) => a.$1.compareTo(b.$1)),
-      byMethod: grouped<String>(
-        [
-          for (final r in records)
-            if (!(r.isChance && randomShinyExcluded.contains(r.game))) ?r.methodName,
-        ],
-        (a, b) => a.$1.compareTo(b.$1),
-      ),
+      byMethod: grouped<String>([
+        for (final r in records)
+          if (!(r.isChance && randomShinyExcluded.contains(r.game))) ?r.methodName,
+      ], (a, b) => a.$1.compareTo(b.$1)),
     );
   }
 

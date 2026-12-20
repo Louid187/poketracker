@@ -143,11 +143,9 @@ class _HuntEditScreenState extends State<HuntEditScreen> {
   }
 
   Future<void> _delete(Hunt hunt) async {
-    final ok = await confirm(
-      context,
-      'Delete this hunt? Shinies you caught in it stay in your collection.',
-      ['Delete Hunt'],
-    );
+    final ok = await confirm(context, 'Delete this hunt? Shinies you caught in it stay in your collection.', [
+      'Delete Hunt',
+    ]);
     if (ok == null || !mounted) return;
     final store = AppScope.of(context);
     Navigator.of(context).pop(true);

@@ -6,12 +6,26 @@ Read it after every `git pull`; add an entry (and update the open lists) before 
 ## Open for PC
 - [x] Choose the Windows stack: **Flutter**, in `flutter/`.
 - [x] Windows at iOS 0.3.2 parity (1:1 copy: collection, hunts, stats, route plans, settings, backups), tests, portable zip on the `v0.3.2` release.
-- [ ] Android build of the Flutter app (needs the Android SDK on the PC).
+- [x] Android build of the Flutter app: APK builds, checked on the emulator.
+- [x] Android release signing key (on the PC only, outside the repo).
+- [x] Android release: `PokeTracker-Android-X.Y.Z.apk` on the `vX.Y.Z` release (0.3.2 done).
 - [ ] Keep Windows in step with each new iOS version (0.4.0 Pokédex next).
 
 ## Open for Mac
 - [ ] Before a second app needs them: move odds tables, method and game lists from Swift into `shared/data/` as JSON.
 - [ ] 0.4.0: Pokédex (layout in `CLAUDE.md`).
+
+## 2026-12-20 · PC (Android)
+- Android builds from the same `flutter/` code. Checked on the emulator: New Hunt, counter, sprite
+  downloads, Settings, App Icon, backup export (share sheet).
+- App icons: `tools/make_flutter_icons.ps1` makes Android launcher icons (incl. adaptive) and the
+  Windows `.ico` from `apple/.../AppIcon*.appiconset`. Run it again when the iOS icons change.
+- Android App Icon picker = one `activity-alias` per icon; the switch is applied when the app goes to
+  the background (Android closes the app if its launcher entry is turned off while it runs).
+- Forms now use `FormRow` (title left, control shrinks); a smoke test opens every screen at desktop
+  and phone size.
+- Release signing key created; it lives only on the PC (never in git). The APK ships on the
+  `vX.Y.Z` release as `PokeTracker-Android-X.Y.Z.apk` (0.3.2 done).
 
 ## 2026-12-20 · PC (Windows at 0.3.2 parity)
 - Ported everything else from iOS 0.3.2 to `flutter/`: Hunts (New Hunt incl. Area and carry-over,

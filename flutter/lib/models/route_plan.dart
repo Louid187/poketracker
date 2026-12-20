@@ -11,14 +11,7 @@ import 'pokedex.dart';
 /// A route plan as written by an agent: steps → stops → Pokémon and plain tasks.
 /// Every field but the titles is optional, so hand-written or older plans still load.
 class PlanFile {
-  PlanFile({
-    required this.title,
-    required this.game,
-    this.scope,
-    this.allowedGames,
-    this.note,
-    required this.steps,
-  });
+  PlanFile({required this.title, required this.game, this.scope, this.allowedGames, this.note, required this.steps});
 
   String title;
   String game;
@@ -30,23 +23,23 @@ class PlanFile {
   List<PlanStep> steps;
 
   factory PlanFile.fromJson(Map<String, dynamic> j) => PlanFile(
-        title: j['title'] as String? ?? 'Plan',
-        game: j['game'] as String? ?? '',
-        scope: j['scope'] as String?,
-        allowedGames: (j['allowedGames'] as List?)?.map((e) => e as String).toList(),
-        note: j['note'] as String?,
-        steps: [for (final s in j['steps'] as List? ?? const []) PlanStep.fromJson(s as Map<String, dynamic>)],
-      );
+    title: j['title'] as String? ?? 'Plan',
+    game: j['game'] as String? ?? '',
+    scope: j['scope'] as String?,
+    allowedGames: (j['allowedGames'] as List?)?.map((e) => e as String).toList(),
+    note: j['note'] as String?,
+    steps: [for (final s in j['steps'] as List? ?? const []) PlanStep.fromJson(s as Map<String, dynamic>)],
+  );
 
   /// As Swift's synthesized encoder writes it (nil left out, every other field present).
   Map<String, dynamic> toJson() => {
-        'title': title,
-        'game': game,
-        if (scope != null) 'scope': scope,
-        if (allowedGames != null) 'allowedGames': allowedGames,
-        if (note != null) 'note': note,
-        'steps': [for (final s in steps) s.toJson()],
-      };
+    'title': title,
+    'game': game,
+    if (scope != null) 'scope': scope,
+    if (allowedGames != null) 'allowedGames': allowedGames,
+    if (note != null) 'note': note,
+    'steps': [for (final s in steps) s.toJson()],
+  };
 
   Game? get gameValue => parseGame(game);
 
@@ -68,16 +61,16 @@ class PlanStep {
   List<PlanStop> stops;
 
   factory PlanStep.fromJson(Map<String, dynamic> j) => PlanStep(
-        title: j['title'] as String? ?? 'Step',
-        note: j['note'] as String?,
-        stops: [for (final s in j['stops'] as List? ?? const []) PlanStop.fromJson(s as Map<String, dynamic>)],
-      );
+    title: j['title'] as String? ?? 'Step',
+    note: j['note'] as String?,
+    stops: [for (final s in j['stops'] as List? ?? const []) PlanStop.fromJson(s as Map<String, dynamic>)],
+  );
 
   Map<String, dynamic> toJson() => {
-        'title': title,
-        if (note != null) 'note': note,
-        'stops': [for (final s in stops) s.toJson()],
-      };
+    'title': title,
+    if (note != null) 'note': note,
+    'stops': [for (final s in stops) s.toJson()],
+  };
 }
 
 class PlanStop {
@@ -98,22 +91,22 @@ class PlanStop {
   bool unverified;
 
   factory PlanStop.fromJson(Map<String, dynamic> j) => PlanStop(
-        title: j['title'] as String? ?? 'Stop',
-        note: j['note'] as String?,
-        items: [for (final s in j['items'] as List? ?? const []) PlanItem.fromJson(s as Map<String, dynamic>)],
-        tasks: [for (final t in j['tasks'] as List? ?? const []) t as String],
-        sources: [for (final s in j['sources'] as List? ?? const []) PlanSource.fromJson(s as Object)],
-        unverified: j['unverified'] as bool? ?? false,
-      );
+    title: j['title'] as String? ?? 'Stop',
+    note: j['note'] as String?,
+    items: [for (final s in j['items'] as List? ?? const []) PlanItem.fromJson(s as Map<String, dynamic>)],
+    tasks: [for (final t in j['tasks'] as List? ?? const []) t as String],
+    sources: [for (final s in j['sources'] as List? ?? const []) PlanSource.fromJson(s as Object)],
+    unverified: j['unverified'] as bool? ?? false,
+  );
 
   Map<String, dynamic> toJson() => {
-        'title': title,
-        if (note != null) 'note': note,
-        'items': [for (final i in items) i.toJson()],
-        'tasks': tasks,
-        'sources': [for (final s in sources) s.toJson()],
-        'unverified': unverified,
-      };
+    'title': title,
+    if (note != null) 'note': note,
+    'items': [for (final i in items) i.toJson()],
+    'tasks': tasks,
+    'sources': [for (final s in sources) s.toJson()],
+    'unverified': unverified,
+  };
 }
 
 /// Where a plan item is recorded when ticked.
@@ -155,22 +148,22 @@ class PlanItem {
   bool? unverified;
 
   factory PlanItem.fromJson(Map<String, dynamic> j) => PlanItem(
-        pokemon: (j['pokemon'] as num).toInt(),
-        action: j['action'] as String?,
-        role: j['role'] as String?,
-        note: j['note'] as String?,
-        game: j['game'] as String?,
-        unverified: j['unverified'] as bool?,
-      );
+    pokemon: (j['pokemon'] as num).toInt(),
+    action: j['action'] as String?,
+    role: j['role'] as String?,
+    note: j['note'] as String?,
+    game: j['game'] as String?,
+    unverified: j['unverified'] as bool?,
+  );
 
   Map<String, dynamic> toJson() => {
-        'pokemon': pokemon,
-        if (action != null) 'action': action,
-        if (role != null) 'role': role,
-        if (note != null) 'note': note,
-        if (game != null) 'game': game,
-        if (unverified != null) 'unverified': unverified,
-      };
+    'pokemon': pokemon,
+    if (action != null) 'action': action,
+    if (role != null) 'role': role,
+    if (note != null) 'note': note,
+    if (game != null) 'game': game,
+    if (unverified != null) 'unverified': unverified,
+  };
 
   bool get isHelper => role?.toLowerCase() == 'helper';
 
@@ -211,12 +204,22 @@ class PlanSource {
 /// The other versions of the same generation pair or trio, offered as allowed games by default.
 List<Game> counterparts(Game game) {
   const groups = [
-    [Game.gold, Game.silver, Game.crystal], [Game.ruby, Game.sapphire, Game.emerald],
-    [Game.fireRed, Game.leafGreen], [Game.colosseum, Game.xd], [Game.diamond, Game.pearl, Game.platinum],
-    [Game.heartGold, Game.soulSilver], [Game.black, Game.white], [Game.black2, Game.white2], [Game.x, Game.y],
-    [Game.omegaRuby, Game.alphaSapphire], [Game.sun, Game.moon], [Game.ultraSun, Game.ultraMoon],
-    [Game.letsGoPikachu, Game.letsGoEevee], [Game.sword, Game.shield],
-    [Game.brilliantDiamond, Game.shiningPearl], [Game.scarlet, Game.violet],
+    [Game.gold, Game.silver, Game.crystal],
+    [Game.ruby, Game.sapphire, Game.emerald],
+    [Game.fireRed, Game.leafGreen],
+    [Game.colosseum, Game.xd],
+    [Game.diamond, Game.pearl, Game.platinum],
+    [Game.heartGold, Game.soulSilver],
+    [Game.black, Game.white],
+    [Game.black2, Game.white2],
+    [Game.x, Game.y],
+    [Game.omegaRuby, Game.alphaSapphire],
+    [Game.sun, Game.moon],
+    [Game.ultraSun, Game.ultraMoon],
+    [Game.letsGoPikachu, Game.letsGoEevee],
+    [Game.sword, Game.shield],
+    [Game.brilliantDiamond, Game.shiningPearl],
+    [Game.scarlet, Game.violet],
   ];
   final group = groups.where((g) => g.contains(game)).firstOrNull;
   return group == null ? const [] : group.where((g) => g != game).toList();
@@ -242,9 +245,9 @@ Game? parseGame(String text) {
 
 class RoutePlan {
   RoutePlan({String? id, required this.file, DateTime? importedAt, Set<String>? checked})
-      : id = id ?? newUUID(),
-        importedAt = importedAt ?? DateTime.now(),
-        checked = checked ?? {};
+    : id = id ?? newUUID(),
+      importedAt = importedAt ?? DateTime.now(),
+      checked = checked ?? {};
 
   String id;
   PlanFile file;
@@ -261,18 +264,18 @@ class RoutePlan {
   static String helperKey(int step, int stop, int item) => '$step.$stop.h$item';
 
   factory RoutePlan.fromJson(Map<String, dynamic> j) => RoutePlan(
-        id: (j['id'] as String).toUpperCase(),
-        file: PlanFile.fromJson(j['file'] as Map<String, dynamic>),
-        importedAt: parseDate(j['importedAt'] as String),
-        checked: {for (final c in j['checked'] as List? ?? const []) c as String},
-      );
+    id: (j['id'] as String).toUpperCase(),
+    file: PlanFile.fromJson(j['file'] as Map<String, dynamic>),
+    importedAt: parseDate(j['importedAt'] as String),
+    checked: {for (final c in j['checked'] as List? ?? const []) c as String},
+  );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'file': file.toJson(),
-        'importedAt': formatDate(importedAt),
-        'checked': checked.toList()..sort(),
-      };
+    'id': id,
+    'file': file.toJson(),
+    'importedAt': formatDate(importedAt),
+    'checked': checked.toList()..sort(),
+  };
 }
 
 // MARK: - Progress (Dex Pokémon ticks come from the Normal collection)
@@ -286,9 +289,8 @@ class PlanProgress {
   /// Pokémon listed in the Normal collection (by current form).
   final Set<int> caught;
 
-  bool isItemDone(PlanItem item, int step, int stop, int index) => item.isHelper
-      ? checked.contains(RoutePlan.helperKey(step, stop, index))
-      : caught.contains(item.pokemon);
+  bool isItemDone(PlanItem item, int step, int stop, int index) =>
+      item.isHelper ? checked.contains(RoutePlan.helperKey(step, stop, index)) : caught.contains(item.pokemon);
 
   bool isStopDone(int step, int stop) {
     final s = file.steps[step].stops[stop];
@@ -374,24 +376,37 @@ class PlanRequest {
       game: game.raw,
       gameName: game.displayName,
       scope: scope,
-      allowedGames: [for (final g in allowed) if (g != game) g.displayName],
-      missing: [for (final e in pool) if (!caught.contains(e.id)) (e.id, e.displayName)],
-      owned: [for (final e in pool) if (caught.contains(e.id)) (e.id, e.displayName)],
+      allowedGames: [
+        for (final g in allowed)
+          if (g != game) g.displayName,
+      ],
+      missing: [
+        for (final e in pool)
+          if (!caught.contains(e.id)) (e.id, e.displayName),
+      ],
+      owned: [
+        for (final e in pool)
+          if (caught.contains(e.id)) (e.id, e.displayName),
+      ],
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'kind': kind,
-        'version': version,
-        'game': game,
-        'gameName': gameName,
-        'scope': scope,
-        'allowedGames': allowedGames,
-        'missing': [for (final (id, name) in missing) {'id': id, 'name': name}],
-        'owned': [for (final (id, name) in owned) {'id': id, 'name': name}],
-        'instructions': PlanInstructions.text,
-        'planFormat': PlanInstructions.example.toJson(),
-      };
+    'kind': kind,
+    'version': version,
+    'game': game,
+    'gameName': gameName,
+    'scope': scope,
+    'allowedGames': allowedGames,
+    'missing': [
+      for (final (id, name) in missing) {'id': id, 'name': name},
+    ],
+    'owned': [
+      for (final (id, name) in owned) {'id': id, 'name': name},
+    ],
+    'instructions': PlanInstructions.text,
+    'planFormat': PlanInstructions.example.toJson(),
+  };
 
   /// Pretty-printed with sorted keys, like the iOS encoder.
   String encode() => const JsonEncoder.withIndent('  ').convert(sortKeys(toJson()));
@@ -423,48 +438,60 @@ Rules:
 10. Answer with the plan JSON only, in the shape of `planFormat`. Copy `game` and `allowedGames` from this request.''';
 
   static PlanFile get example => PlanFile(
-        title: 'Gen 1–2 SoulSilver Plan',
-        game: 'soulSilver',
-        scope: 'Gen 1–2',
-        allowedGames: ['HeartGold'],
-        note: 'Assumes a finished save.',
-        steps: [
-          PlanStep(title: 'Step 0: Prep', stops: [
-            PlanStop(
-              title: 'Route 34 Day Care',
-              note: 'One Ditto stays in the Day Care, one for the Dex.',
-              items: [
-                PlanItem(pokemon: 132, action: 'catch', role: 'helper'),
-                PlanItem(pokemon: 132, action: 'catch'),
-              ],
-              tasks: ["Collect 2 King's Rocks"],
-              sources: [PlanSource(title: 'Serebii', url: 'https://www.serebii.net/heartgoldsoulsilver/')],
-            ),
-          ]),
-          PlanStep(title: 'Step 1: Johto loop', stops: [
-            PlanStop(
-              title: 'Route 32',
-              note: 'Wooper at night',
-              items: [
-                PlanItem(pokemon: 194, action: 'catch', note: 'Night'),
-                PlanItem(pokemon: 195, action: 'evolve', note: 'Lv 20'),
-              ],
-            ),
-          ]),
-          PlanStep(title: 'HeartGold exclusives', stops: [
-            PlanStop(
-              title: 'Route 2 (HeartGold)',
-              items: [PlanItem(pokemon: 167, action: 'catch', note: 'Night', game: 'HeartGold')],
-            ),
-          ]),
-          PlanStep(title: 'Not available', stops: [
-            PlanStop(
-              title: 'Event only',
-              items: [PlanItem(pokemon: 251, action: 'gift', note: 'Pokémon GO research, then HOME', game: 'other')],
-            ),
-          ]),
+    title: 'Gen 1–2 SoulSilver Plan',
+    game: 'soulSilver',
+    scope: 'Gen 1–2',
+    allowedGames: ['HeartGold'],
+    note: 'Assumes a finished save.',
+    steps: [
+      PlanStep(
+        title: 'Step 0: Prep',
+        stops: [
+          PlanStop(
+            title: 'Route 34 Day Care',
+            note: 'One Ditto stays in the Day Care, one for the Dex.',
+            items: [
+              PlanItem(pokemon: 132, action: 'catch', role: 'helper'),
+              PlanItem(pokemon: 132, action: 'catch'),
+            ],
+            tasks: ["Collect 2 King's Rocks"],
+            sources: [PlanSource(title: 'Serebii', url: 'https://www.serebii.net/heartgoldsoulsilver/')],
+          ),
         ],
-      );
+      ),
+      PlanStep(
+        title: 'Step 1: Johto loop',
+        stops: [
+          PlanStop(
+            title: 'Route 32',
+            note: 'Wooper at night',
+            items: [
+              PlanItem(pokemon: 194, action: 'catch', note: 'Night'),
+              PlanItem(pokemon: 195, action: 'evolve', note: 'Lv 20'),
+            ],
+          ),
+        ],
+      ),
+      PlanStep(
+        title: 'HeartGold exclusives',
+        stops: [
+          PlanStop(
+            title: 'Route 2 (HeartGold)',
+            items: [PlanItem(pokemon: 167, action: 'catch', note: 'Night', game: 'HeartGold')],
+          ),
+        ],
+      ),
+      PlanStep(
+        title: 'Not available',
+        stops: [
+          PlanStop(
+            title: 'Event only',
+            items: [PlanItem(pokemon: 251, action: 'gift', note: 'Pokémon GO research, then HOME', game: 'other')],
+          ),
+        ],
+      ),
+    ],
+  );
 }
 
 // MARK: - Obsidian / Markdown export
@@ -472,7 +499,8 @@ Rules:
 class PlanMarkdown {
   static String make(PlanFile file, PlanProgress progress) {
     final out = StringBuffer(
-        '---\ntags:\n  - pokemon\n  - living-dex\ngame: ${file.gameValue?.displayName ?? file.game}\n');
+      '---\ntags:\n  - pokemon\n  - living-dex\ngame: ${file.gameValue?.displayName ?? file.game}\n',
+    );
     if (file.scope != null) out.write('scope: ${file.scope}\n');
     out.write('---\n\n# ${file.title}\n\n');
     if (file.note != null) out.write('> ${file.note}\n\n');

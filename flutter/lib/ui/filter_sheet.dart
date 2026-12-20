@@ -6,11 +6,28 @@ import 'package:material_ui/material_ui.dart';
 import '../models/collection_filter.dart';
 import '../models/game.dart';
 import '../models/pokedex.dart';
+import 'form_widgets.dart';
 import 'scope.dart';
 
 const pokemonTypes = [
-  'normal', 'fire', 'water', 'grass', 'electric', 'ice', 'fighting', 'poison', 'ground',
-  'flying', 'psychic', 'bug', 'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy',
+  'normal',
+  'fire',
+  'water',
+  'grass',
+  'electric',
+  'ice',
+  'fighting',
+  'poison',
+  'ground',
+  'flying',
+  'psychic',
+  'bug',
+  'rock',
+  'ghost',
+  'dragon',
+  'dark',
+  'steel',
+  'fairy',
 ];
 
 String typeName(String id) => id[0].toUpperCase() + id.substring(1);
@@ -18,15 +35,11 @@ String typeName(String id) => id[0].toUpperCase() + id.substring(1);
 typedef OptionGroup = (String title, List<(String value, String name)> options);
 
 List<OptionGroup> get gameGroups => [
-      for (final (gen, games) in Game.byGeneration)
-        ('Generation $gen', [for (final g in games) (g.raw, g.displayName)]),
-    ];
+  for (final (gen, games) in Game.byGeneration) ('Generation $gen', [for (final g in games) (g.raw, g.displayName)]),
+];
 
 void showFilterSheet(BuildContext context, CollectionMode mode) {
-  Navigator.of(context).push(MaterialPageRoute<void>(
-    fullscreenDialog: true,
-    builder: (_) => FilterSheet(mode: mode),
-  ));
+  Navigator.of(context).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => FilterSheet(mode: mode)));
 }
 
 /// The filter sheet: saved filters, then every section. Every change is stored right away.
@@ -72,9 +85,7 @@ class _FilterSheetState extends State<FilterSheet> {
           onPressed: filter.isEmpty ? null : () => _replace(CollectionFilter()),
           child: const Text('Reset All'),
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Done')),
-        ],
+        actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Done'))],
       ),
       body: ListView(
         children: [
@@ -108,14 +119,14 @@ class _FilterSheetState extends State<FilterSheet> {
             onTap: () => _save(context),
           ),
           const Divider(),
-          ListTile(
+          FormRow(
             title: const Text('Show'),
-            trailing: DropdownButton<FilterStatus>(
+            child: DropdownButton<FilterStatus>(
+              isExpanded: true,
+              alignment: AlignmentDirectional.centerEnd,
               value: filter.status,
               underline: const SizedBox(),
-              items: [
-                for (final s in FilterStatus.values) DropdownMenuItem(value: s, child: Text(s.displayName)),
-              ],
+              items: [for (final s in FilterStatus.values) DropdownMenuItem(value: s, child: Text(s.displayName))],
               onChanged: (v) => _update((f) => f.status = v!),
             ),
           ),
@@ -158,14 +169,14 @@ class _FilterSheetState extends State<FilterSheet> {
             onChanged: (s) => _update((f) => f.currentlyIn = s),
           ),
           if (shiny) ...[
-            ListTile(
+            FormRow(
               title: const Text('Found By'),
-              trailing: DropdownButton<FoundBy>(
+              child: DropdownButton<FoundBy>(
+                isExpanded: true,
+                alignment: AlignmentDirectional.centerEnd,
                 value: filter.foundBy,
                 underline: const SizedBox(),
-                items: [
-                  for (final s in FoundBy.values) DropdownMenuItem(value: s, child: Text(s.displayName)),
-                ],
+                items: [for (final s in FoundBy.values) DropdownMenuItem(value: s, child: Text(s.displayName))],
                 onChanged: (v) => _update((f) => f.foundBy = v!),
               ),
             ),
@@ -173,10 +184,7 @@ class _FilterSheetState extends State<FilterSheet> {
               title: 'Method',
               selection: filter.methods,
               groups: [
-                ('', [
-                  (CollectionFilter.noMethod, 'None'),
-                  for (final m in HuntMethod.values) (m.raw, m.displayName),
-                ]),
+                ('', [(CollectionFilter.noMethod, 'None'), for (final m in HuntMethod.values) (m.raw, m.displayName)]),
               ],
               onChanged: (s) => _update((f) => f.methods = s),
             ),
@@ -186,26 +194,20 @@ class _FilterSheetState extends State<FilterSheet> {
             matchAll: true,
             selection: {for (final f in filter.flags) f.name},
             groups: [
-              ('', [
-                for (final f in FilterFlag.values)
-                  if (shiny ||
-                      (f != FilterFlag.phase && f != FilterFlag.shinyCharm && f != FilterFlag.noDuration))
-                    (f.name, f.displayName),
-              ]),
+              (
+                '',
+                [
+                  for (final f in FilterFlag.values)
+                    if (shiny || (f != FilterFlag.phase && f != FilterFlag.shinyCharm && f != FilterFlag.noDuration))
+                      (f.name, f.displayName),
+                ],
+              ),
             ],
             onChanged: (s) => _update((f) => f.flags = {for (final x in s) FilterFlag.values.byName(x)}),
           ),
           const _Header('Date'),
-          OptionalDateRow(
-            title: 'From',
-            date: filter.dateFrom,
-            onChanged: (d) => _update((f) => f.dateFrom = d),
-          ),
-          OptionalDateRow(
-            title: 'To',
-            date: filter.dateTo,
-            onChanged: (d) => _update((f) => f.dateTo = d),
-          ),
+          OptionalDateRow(title: 'From', date: filter.dateFrom, onChanged: (d) => _update((f) => f.dateFrom = d)),
+          OptionalDateRow(title: 'To', date: filter.dateTo, onChanged: (d) => _update((f) => f.dateTo = d)),
           if (shiny) ...[
             const _Header('Encounters'),
             OptionalNumberRow(
@@ -258,14 +260,12 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
-        child: Text(
-          title.toUpperCase(),
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-        ),
-      );
+    padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
+    child: Text(
+      title.toUpperCase(),
+      style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+    ),
+  );
 }
 
 /// A row that opens a checklist; shows how many are chosen.
@@ -301,33 +301,32 @@ class MultiSelectLink extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => ListTile(
-        title: Text(title),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(_summary, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-            const Icon(Icons.chevron_right),
-          ],
-        ),
-        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-          builder: (_) => _MultiSelectPage(
-            title: title,
-            initial: selection,
-            groups: groups,
-            onChanged: onChanged,
+  Widget build(BuildContext context) => FormRow(
+    title: Text(title),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: Text(
+            _summary,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
-        )),
-      );
+        ),
+        const Icon(Icons.chevron_right),
+      ],
+    ),
+    onTap: () => Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => _MultiSelectPage(title: title, initial: selection, groups: groups, onChanged: onChanged),
+      ),
+    ),
+  );
 }
 
 class _MultiSelectPage extends StatefulWidget {
-  const _MultiSelectPage({
-    required this.title,
-    required this.initial,
-    required this.groups,
-    required this.onChanged,
-  });
+  const _MultiSelectPage({required this.title, required this.initial, required this.groups, required this.onChanged});
 
   final String title;
   final Set<String> initial;
@@ -353,20 +352,15 @@ class _MultiSelectPageState extends State<_MultiSelectPage> {
       appBar: AppBar(title: Text(widget.title)),
       body: ListView(
         children: [
-          ListTile(
-            title: const Text('Clear'),
-            enabled: _selection.isNotEmpty,
-            onTap: () => _set({}),
-          ),
+          ListTile(title: const Text('Clear'), enabled: _selection.isNotEmpty, onTap: () => _set({})),
           for (final (groupTitle, options) in widget.groups) ...[
             if (groupTitle.isNotEmpty) _Header(groupTitle) else const Divider(),
             for (final (value, name) in options)
               ListTile(
                 title: Text(name),
                 trailing: _selection.contains(value) ? Icon(Icons.check, color: tint) : null,
-                onTap: () => _set(_selection.contains(value)
-                    ? ({..._selection}..remove(value))
-                    : {..._selection, value}),
+                onTap: () =>
+                    _set(_selection.contains(value) ? ({..._selection}..remove(value)) : {..._selection, value}),
               ),
           ],
         ],
@@ -416,20 +410,20 @@ class DateRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-        title: labelHidden ? null : Text(title),
-        trailing: OutlinedButton(
-          onPressed: () async {
-            final picked = await showDatePicker(
-              context: context,
-              initialDate: date,
-              firstDate: DateTime(1996),
-              lastDate: DateTime(2100),
-            );
-            if (picked != null) onChanged(picked);
-          },
-          child: Text(Format.date(date)),
-        ),
-      );
+    title: labelHidden ? null : Text(title),
+    trailing: OutlinedButton(
+      onPressed: () async {
+        final picked = await showDatePicker(
+          context: context,
+          initialDate: date,
+          firstDate: DateTime(1996),
+          lastDate: DateTime(2100),
+        );
+        if (picked != null) onChanged(picked);
+      },
+      child: Text(Format.date(date)),
+    ),
+  );
 }
 
 /// A whole number that may be left empty ("Any").
@@ -455,17 +449,17 @@ class _OptionalNumberRowState extends State<OptionalNumberRow> {
 
   @override
   Widget build(BuildContext context) => ListTile(
-        title: Text(widget.title),
-        trailing: SizedBox(
-          width: 120,
-          child: TextField(
-            controller: _controller,
-            textAlign: TextAlign.end,
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: const InputDecoration(hintText: 'Any', border: InputBorder.none),
-            onChanged: (v) => widget.onChanged(int.tryParse(v)),
-          ),
-        ),
-      );
+    title: Text(widget.title),
+    trailing: SizedBox(
+      width: 120,
+      child: TextField(
+        controller: _controller,
+        textAlign: TextAlign.end,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        decoration: const InputDecoration(hintText: 'Any', border: InputBorder.none),
+        onChanged: (v) => widget.onChanged(int.tryParse(v)),
+      ),
+    ),
+  );
 }

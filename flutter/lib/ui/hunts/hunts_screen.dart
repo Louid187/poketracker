@@ -21,19 +21,15 @@ class HuntsScreen extends StatelessWidget {
 
   final SpriteDownloader downloader;
 
-  void _openHunt(BuildContext context, Hunt hunt) => Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => HuntCounterScreen(huntID: hunt.id),
-      ));
+  void _openHunt(BuildContext context, Hunt hunt) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => HuntCounterScreen(huntID: hunt.id)));
 
-  void _openPlan(BuildContext context, RoutePlan plan) => Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => PlanScreen(planID: plan.id),
-      ));
+  void _openPlan(BuildContext context, RoutePlan plan) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PlanScreen(planID: plan.id)));
 
   Future<void> _newHunt(BuildContext context) async {
-    final hunt = await Navigator.of(context).push<Hunt>(MaterialPageRoute(
-      fullscreenDialog: true,
-      builder: (_) => const NewHuntScreen(),
-    ));
+    final hunt = await Navigator.of(context)
+        .push<Hunt>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => const NewHuntScreen()));
     if (hunt != null && context.mounted) _openHunt(context, hunt);
   }
 
@@ -50,15 +46,15 @@ class HuntsScreen extends StatelessWidget {
       case 'new':
         await _newHunt(context);
       case 'paste':
-        final file = await Navigator.of(context).push<PlanFile>(MaterialPageRoute(
-          fullscreenDialog: true,
-          builder: (_) => const PlanPasteScreen(),
-        ));
+        final file = await Navigator.of(context)
+            .push<PlanFile>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => const PlanPasteScreen()));
         if (file != null && context.mounted) await _addPlan(context, file);
       case 'import':
-        final picked = await openFile(acceptedTypeGroups: const [
-          XTypeGroup(label: 'Plan', extensions: ['json', 'txt', 'md']),
-        ]);
+        final picked = await openFile(
+          acceptedTypeGroups: const [
+            XTypeGroup(label: 'Plan', extensions: ['json', 'txt', 'md']),
+          ],
+        );
         if (picked == null || !context.mounted) return;
         try {
           final file = PlanImport.load(utf8.decode(await picked.readAsBytes(), allowMalformed: true));
@@ -67,10 +63,8 @@ class HuntsScreen extends StatelessWidget {
           if (context.mounted) await showMessage(context, "Can't Import", detail: e.toString());
         }
       case 'request':
-        await Navigator.of(context).push(MaterialPageRoute<void>(
-          fullscreenDialog: true,
-          builder: (_) => const PlanRequestScreen(),
-        ));
+        await Navigator.of(context)
+            .push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => const PlanRequestScreen()));
     }
   }
 
@@ -99,10 +93,9 @@ class HuntsScreen extends StatelessWidget {
         leading: IconButton(
           tooltip: 'Settings',
           icon: const Icon(Icons.settings_outlined),
-          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-            fullscreenDialog: true,
-            builder: (_) => SettingsScreen(downloader: downloader),
-          )),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => SettingsScreen(downloader: downloader)),
+          ),
         ),
         actions: [
           PopupMenuButton<String>(
@@ -110,11 +103,23 @@ class HuntsScreen extends StatelessWidget {
             icon: const Icon(Icons.add),
             onSelected: (v) => _menu(context, v),
             itemBuilder: (_) => const [
-              PopupMenuItem(value: 'new', child: ListTile(leading: Icon(Icons.track_changes), title: Text('New Hunt'))),
+              PopupMenuItem(
+                value: 'new',
+                child: ListTile(leading: Icon(Icons.track_changes), title: Text('New Hunt')),
+              ),
               PopupMenuDivider(),
-              PopupMenuItem(value: 'paste', child: ListTile(leading: Icon(Icons.content_paste), title: Text('Paste Plan'))),
-              PopupMenuItem(value: 'import', child: ListTile(leading: Icon(Icons.file_download_outlined), title: Text('Import Plan File'))),
-              PopupMenuItem(value: 'request', child: ListTile(leading: Icon(Icons.file_upload_outlined), title: Text('Plan Request'))),
+              PopupMenuItem(
+                value: 'paste',
+                child: ListTile(leading: Icon(Icons.content_paste), title: Text('Paste Plan')),
+              ),
+              PopupMenuItem(
+                value: 'import',
+                child: ListTile(leading: Icon(Icons.file_download_outlined), title: Text('Import Plan File')),
+              ),
+              PopupMenuItem(
+                value: 'request',
+                child: ListTile(leading: Icon(Icons.file_upload_outlined), title: Text('Plan Request')),
+              ),
             ],
           ),
         ],
@@ -154,7 +159,10 @@ class HuntsScreen extends StatelessWidget {
                     _holdable(
                       context,
                       h,
-                      Opacity(opacity: 0.45, child: HuntRow(hunt: h, onTap: () => _openHunt(context, h))),
+                      Opacity(
+                        opacity: 0.45,
+                        child: HuntRow(hunt: h, onTap: () => _openHunt(context, h)),
+                      ),
                     ),
                 ],
               ],
@@ -224,7 +232,12 @@ class HuntRow extends StatelessWidget {
     return ListTile(
       onTap: onTap,
       leading: SpriteView(id: hunt.pokemonID, size: 56),
-      title: Text(hunt.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
+      title: Text(
+        hunt.title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontWeight: FontWeight.w600),
+      ),
       subtitle: Text(
         '${hunt.isArea ? 'Area · ${hunt.slots.length} Pokémon · ' : ''}'
         '${hunt.game.displayName} · ${hunt.method.nameIn(hunt.game)}',
@@ -238,10 +251,17 @@ class HuntRow extends StatelessWidget {
         children: [
           Text(
             Format.number(hunt.encounters),
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, fontFeatures: [FontFeature.tabularFigures()]),
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
           ),
           if (hunt.isActive)
-            Text(hunt.odds.label, style: secondary.copyWith(fontSize: 12, fontFeatures: const [FontFeature.tabularFigures()]))
+            Text(
+              hunt.odds.label,
+              style: secondary.copyWith(fontSize: 12, fontFeatures: const [FontFeature.tabularFigures()]),
+            )
           else
             const Icon(Icons.auto_awesome, color: Colors.amber, size: 16),
         ],

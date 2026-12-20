@@ -28,6 +28,8 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   **One version line for all apps** (decided 2026-12-20): the Windows app uses the iOS app's version
   number, and its build goes on the same `vX.Y.Z` Release as the IPA. Windows ships as a **portable
   zip** (`PokeTracker-Windows-X.Y.Z.zip`: unzip, run `poketracker.exe`), not an installer.
+  Android ships as `PokeTracker-Android-X.Y.Z.apk` on the same Release, always signed with the one
+  release key that lives only on the PC (see `flutter/README.md`; never in git).
   **Windows previews** (decided 2026-12-20): until Windows matches an iOS version, builds go out as a
   separate **pre-release** (never Latest), tag `vX.Y.Z-windows-preview.N` (X.Y.Z = the iOS version it
   works towards, N counts up), title "PokeTracker for Windows – Preview N", asset
@@ -64,7 +66,7 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - App icon is chosen in Settings from bundled alternate icons (iOS can't use downloaded images as icons).
 
 ## Roadmap
-- **Windows app: at parity with iOS 0.3.2** (Flutter, `flutter/`; zip on the `v0.3.2` release). Next on the PC: Android, and porting each new iOS version. Hand-over notes: `docs/windows-start.md`.
+- **Windows and Android apps: at parity with iOS 0.3.2** (Flutter, `flutter/`; zip and APK on the `v0.3.2` release). Next on the PC: porting each new iOS version. Hand-over notes: `docs/windows-start.md`.
 - **Route plans: shipped in 0.3.0.** Design kept for reference:
   - The app exports a **plan request**: game + the missing Pokémon (ids, names) only. **No encounter
     data in it**: locations, methods, times, items are the agent's own research (with sources).

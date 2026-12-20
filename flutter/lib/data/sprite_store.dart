@@ -21,9 +21,9 @@ enum SpriteStyle {
 
   /// Folder in the sprites repo.
   String remoteFolder(bool shiny) => switch (this) {
-        home => shiny ? 'sprites/pokemon/other/home/shiny' : 'sprites/pokemon/other/home',
-        pixel => shiny ? 'sprites/pokemon/shiny' : 'sprites/pokemon',
-      };
+    home => shiny ? 'sprites/pokemon/other/home/shiny' : 'sprites/pokemon/other/home',
+    pixel => shiny ? 'sprites/pokemon/shiny' : 'sprites/pokemon',
+  };
 
   Uri remoteURL(int id, bool shiny) =>
       Uri.parse('https://raw.githubusercontent.com/PokeAPI/sprites/master/${remoteFolder(shiny)}/$id.png');
@@ -35,8 +35,8 @@ enum SpriteStyle {
 /// Downloads sprites on demand and keeps them in `<app folder>/Sprites/<style>/<normal|shiny>/<id>.png`.
 class SpriteStore {
   SpriteStore(Directory appFolder, {http.Client? client})
-      : root = Directory('${appFolder.path}${Platform.pathSeparator}Sprites'),
-        _client = client ?? http.Client();
+    : root = Directory('${appFolder.path}${Platform.pathSeparator}Sprites'),
+      _client = client ?? http.Client();
 
   static late SpriteStore shared;
 
@@ -51,7 +51,8 @@ class SpriteStore {
   final changes = ValueNotifier<int>(0);
 
   Directory folder(SpriteStyle style, bool shiny) => Directory(
-      '${root.path}${Platform.pathSeparator}${style.name}${Platform.pathSeparator}${shiny ? 'shiny' : 'normal'}');
+    '${root.path}${Platform.pathSeparator}${style.name}${Platform.pathSeparator}${shiny ? 'shiny' : 'normal'}',
+  );
 
   File localFile(int id, bool shiny, SpriteStyle style) =>
       File('${folder(style, shiny).path}${Platform.pathSeparator}$id.png');
@@ -179,7 +180,9 @@ class SpriteDownloader extends ChangeNotifier {
 
   Future<void> start(SpriteStyle style, List<PokemonEntry> entries) async {
     if (runningStyle != null) return;
-    final jobs = [for (final e in entries) ...[(e.id, false), (e.id, true)]];
+    final jobs = [
+      for (final e in entries) ...[(e.id, false), (e.id, true)],
+    ];
     runningStyle = style;
     total = jobs.length;
     done = 0;

@@ -107,25 +107,86 @@ enum Game {
         return of(['randomEncounter', 'softReset', 'runAway', 'fossil', 'breeding', 'masuda']);
       case x:
       case y:
-        return of(['randomEncounter', 'pokeRadar', 'chainFishing', 'friendSafari', 'horde', 'softReset', 'runAway', 'fossil', 'breeding', 'masuda']);
+        return of([
+          'randomEncounter',
+          'pokeRadar',
+          'chainFishing',
+          'friendSafari',
+          'horde',
+          'softReset',
+          'runAway',
+          'fossil',
+          'breeding',
+          'masuda',
+        ]);
       case omegaRuby:
       case alphaSapphire:
-        return of(['randomEncounter', 'dexNav', 'chainFishing', 'horde', 'softReset', 'runAway', 'fossil', 'breeding', 'masuda']);
+        return of([
+          'randomEncounter',
+          'dexNav',
+          'chainFishing',
+          'horde',
+          'softReset',
+          'runAway',
+          'fossil',
+          'breeding',
+          'masuda',
+        ]);
       case sun:
       case moon:
-        return of(['randomEncounter', 'sosChain', 'islandScan', 'pokePelago', 'softReset', 'runAway', 'fossil', 'breeding', 'masuda']);
+        return of([
+          'randomEncounter',
+          'sosChain',
+          'islandScan',
+          'pokePelago',
+          'softReset',
+          'runAway',
+          'fossil',
+          'breeding',
+          'masuda',
+        ]);
       case ultraSun:
       case ultraMoon:
-        return of(['randomEncounter', 'sosChain', 'ultraWormhole', 'islandScan', 'pokePelago', 'softReset', 'runAway', 'fossil', 'breeding', 'masuda']);
+        return of([
+          'randomEncounter',
+          'sosChain',
+          'ultraWormhole',
+          'islandScan',
+          'pokePelago',
+          'softReset',
+          'runAway',
+          'fossil',
+          'breeding',
+          'masuda',
+        ]);
       case letsGoPikachu:
       case letsGoEevee:
         return of(['catchCombo', 'randomEncounter', 'softReset', 'runAway', 'fossil']);
       case sword:
       case shield:
-        return of(['randomEncounter', 'numberBattled', 'dynamaxAdventure', 'maxRaid', 'softReset', 'runAway', 'fossil', 'breeding', 'masuda']);
+        return of([
+          'randomEncounter',
+          'numberBattled',
+          'dynamaxAdventure',
+          'maxRaid',
+          'softReset',
+          'runAway',
+          'fossil',
+          'breeding',
+          'masuda',
+        ]);
       case brilliantDiamond:
       case shiningPearl:
-        return of(['randomEncounter', 'pokeRadar', 'grandUnderground', 'softReset', 'runAway', 'fossil', 'breeding', 'masuda']);
+        return of([
+          'randomEncounter',
+          'pokeRadar',
+          'grandUnderground',
+          'softReset',
+          'runAway',
+          'fossil',
+          'breeding',
+          'masuda',
+        ]);
       case legendsArceus:
         return of(['randomEncounter', 'massOutbreak', 'massiveMassOutbreak', 'softReset']);
       case scarlet:
@@ -139,9 +200,7 @@ enum Game {
   /// Games grouped by generation, newest first, for pickers.
   static List<(int, List<Game>)> get byGeneration {
     final gens = values.map((g) => g.generation).toSet().toList()..sort((a, b) => b - a);
-    return [
-      for (final gen in gens) (gen, values.where((g) => g.generation == gen).toList()),
-    ];
+    return [for (final gen in gens) (gen, values.where((g) => g.generation == gen).toList())];
   }
 }
 
@@ -184,8 +243,7 @@ enum HuntMethod {
     return null;
   }
 
-  String nameIn(Game game) =>
-      this == randomEncounter && game.isOpenWorld ? 'Overworld' : displayName;
+  String nameIn(Game game) => this == randomEncounter && game.isOpenWorld ? 'Overworld' : displayName;
 
   /// The count that raises the odds, if the method has one ("Chain", "Combo", "Battled", "Cleared").
   String? chainLabelIn(Game game) {
@@ -194,18 +252,18 @@ enum HuntMethod {
   }
 
   String? get _chainLabel => switch (this) {
-        pokeRadar || chainFishing || sosChain || dexNav => 'Chain',
-        catchCombo => 'Combo',
-        numberBattled => 'Battled',
-        massOutbreak => 'Cleared',
-        _ => null,
-      };
+    pokeRadar || chainFishing || sosChain || dexNav => 'Chain',
+    catchCombo => 'Combo',
+    numberBattled => 'Battled',
+    massOutbreak => 'Cleared',
+    _ => null,
+  };
 
   /// Whether the count can break (Number Battled and outbreak clears never reset).
   bool get chainCanBreak => switch (this) {
-        numberBattled || massOutbreak => false,
-        _ => _chainLabel != null,
-      };
+    numberBattled || massOutbreak => false,
+    _ => _chainLabel != null,
+  };
 
   int get defaultIncrement => this == horde ? 5 : 1;
 }
@@ -213,9 +271,7 @@ enum HuntMethod {
 /// Where a caught Pokémon is kept: a game, or Pokémon HOME. Raw value: a game's raw name or "home".
 class Location {
   const Location.game(Game this.game) : isHome = false;
-  const Location.home()
-      : game = null,
-        isHome = true;
+  const Location.home() : game = null, isHome = true;
 
   final Game? game;
   final bool isHome;

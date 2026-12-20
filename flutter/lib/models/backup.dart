@@ -14,10 +14,10 @@ class Backup {
     List<Hunt>? hunts,
     List<CaughtRecord>? shinies,
     List<RoutePlan>? plans,
-  })  : exportedAt = exportedAt ?? DateTime.now(),
-        hunts = hunts ?? [],
-        shinies = shinies ?? [],
-        plans = plans ?? [];
+  }) : exportedAt = exportedAt ?? DateTime.now(),
+       hunts = hunts ?? [],
+       shinies = shinies ?? [],
+       plans = plans ?? [];
 
   /// 1 up to iOS 0.1.6 (a hunt's shinies stored the whole hunt time), 2 from 0.2.0.
   static const currentVersion = 2;
@@ -29,29 +29,26 @@ class Backup {
   List<RoutePlan> plans;
 
   factory Backup.fromJson(Map<String, dynamic> j) => Backup(
-        version: (j['version'] as num? ?? 1).toInt(),
-        exportedAt: j['exportedAt'] == null ? null : parseDate(j['exportedAt'] as String),
-        hunts: [for (final h in j['hunts'] as List? ?? const []) Hunt.fromJson(h as Map<String, dynamic>)],
-        shinies: [
-          for (final s in j['shinies'] as List? ?? const []) CaughtRecord.fromJson(s as Map<String, dynamic>),
-        ],
-        plans: [for (final p in j['plans'] as List? ?? const []) RoutePlan.fromJson(p as Map<String, dynamic>)],
-      );
+    version: (j['version'] as num? ?? 1).toInt(),
+    exportedAt: j['exportedAt'] == null ? null : parseDate(j['exportedAt'] as String),
+    hunts: [for (final h in j['hunts'] as List? ?? const []) Hunt.fromJson(h as Map<String, dynamic>)],
+    shinies: [for (final s in j['shinies'] as List? ?? const []) CaughtRecord.fromJson(s as Map<String, dynamic>)],
+    plans: [for (final p in j['plans'] as List? ?? const []) RoutePlan.fromJson(p as Map<String, dynamic>)],
+  );
 
   static Backup load(String text) => Backup.fromJson(jsonDecode(text) as Map<String, dynamic>);
 
   /// [store] = this app's own data file (keeps running timers); otherwise a backup as iOS writes it.
   Map<String, dynamic> toJson({bool store = false}) => {
-        'version': currentVersion,
-        'exportedAt': formatDate(exportedAt),
-        'hunts': [for (final h in hunts) h.toJson(store: store)],
-        'shinies': [for (final s in shinies) s.toJson()],
-        'plans': [for (final p in plans) p.toJson()],
-      };
+    'version': currentVersion,
+    'exportedAt': formatDate(exportedAt),
+    'hunts': [for (final h in hunts) h.toJson(store: store)],
+    'shinies': [for (final s in shinies) s.toJson()],
+    'plans': [for (final p in plans) p.toJson()],
+  };
 
   /// Pretty-printed with sorted keys, like the iOS encoder.
-  String encode({bool store = false}) =>
-      const JsonEncoder.withIndent('  ').convert(sortKeys(toJson(store: store)));
+  String encode({bool store = false}) => const JsonEncoder.withIndent('  ').convert(sortKeys(toJson(store: store)));
 
   /// Adds everything in [incoming] that isn't in this store yet (matched by id); never overwrites.
   /// Returns how many items were added.
@@ -59,9 +56,18 @@ class Backup {
     final huntIDs = {for (final h in hunts) h.id};
     final recordIDs = {for (final r in shinies) r.id};
     final planIDs = {for (final p in plans) p.id};
-    final newHunts = [for (final h in incoming.hunts) if (!huntIDs.contains(h.id)) h];
-    final newRecords = [for (final r in incoming.shinies) if (!recordIDs.contains(r.id)) r];
-    final newPlans = [for (final p in incoming.plans) if (!planIDs.contains(p.id)) p];
+    final newHunts = [
+      for (final h in incoming.hunts)
+        if (!huntIDs.contains(h.id)) h,
+    ];
+    final newRecords = [
+      for (final r in incoming.shinies)
+        if (!recordIDs.contains(r.id)) r,
+    ];
+    final newPlans = [
+      for (final p in incoming.plans)
+        if (!planIDs.contains(p.id)) p,
+    ];
     if (incoming.version < 2) splitShinyTimes(newHunts, newRecords);
     hunts.addAll(newHunts);
     shinies.addAll(newRecords);
@@ -73,8 +79,7 @@ class Backup {
   /// into the time since the previous shiny of the same hunt, and remember the last value on the hunt.
   static void splitShinyTimes(List<Hunt> hunts, List<CaughtRecord> records) {
     for (final hunt in hunts) {
-      final shinies = records.where((r) => r.huntID == hunt.id).toList()
-        ..sort((a, b) => a.date.compareTo(b.date));
+      final shinies = records.where((r) => r.huntID == hunt.id).toList()..sort((a, b) => a.date.compareTo(b.date));
       var previous = 0.0;
       for (final r in shinies) {
         final total = r.elapsedSeconds;

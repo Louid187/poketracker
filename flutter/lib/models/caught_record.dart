@@ -32,10 +32,10 @@ class CaughtRecord {
     this.nickname = '',
     this.notes = '',
     Map<String, dynamic>? extra,
-  })  : id = id ?? newUUID(),
-        gameRaw = gameRaw ?? Game.scarlet.raw,
-        date = date ?? DateTime.now(),
-        extra = extra ?? {};
+  }) : id = id ?? newUUID(),
+       gameRaw = gameRaw ?? Game.scarlet.raw,
+       date = date ?? DateTime.now(),
+       extra = extra ?? {};
 
   String id;
   int pokemonID;
@@ -105,13 +105,11 @@ class CaughtRecord {
   bool get isChance => isShiny && huntID == null && (foundByChance || method == null);
 
   /// Hunt time that counts for stats, or null if unknown / not recorded / found by chance.
-  double? get knownDuration =>
-      durationUnknown || isChance || elapsedSeconds <= 0 ? null : elapsedSeconds;
+  double? get knownDuration => durationUnknown || isChance || elapsedSeconds <= 0 ? null : elapsedSeconds;
 
   /// Where it is now, or null when it's still in the game it was caught in.
   Location? get currentlyIn => Location.fromRaw(currentlyInRaw);
-  set currentlyIn(Location? l) =>
-      currentlyInRaw = (l == null || l == Location.game(game)) ? null : l.raw;
+  set currentlyIn(Location? l) => currentlyInRaw = (l == null || l == Location.game(game)) ? null : l.raw;
 
   /// Where it is now (the caught game unless moved).
   Location get location => currentlyIn ?? Location.game(game);
@@ -128,10 +126,29 @@ class CaughtRecord {
   String get displayName => nickname.isEmpty ? pokemonName : nickname;
 
   static const _known = {
-    'id', 'pokemonID', 'game', 'method', 'encounters', 'totalHuntEncounters', 'oddsLabel', 'date',
-    'elapsedSeconds', 'huntID', 'isPhase', 'nickname', 'notes', 'isShiny', 'needsEvolution',
-    'dateUnknown', 'durationUnknown', 'phaseOfPokemonID', 'shinyCharm', 'evolvedToPokemonID',
-    'currentlyIn', 'foundByChance', 'speciesEncounters',
+    'id',
+    'pokemonID',
+    'game',
+    'method',
+    'encounters',
+    'totalHuntEncounters',
+    'oddsLabel',
+    'date',
+    'elapsedSeconds',
+    'huntID',
+    'isPhase',
+    'nickname',
+    'notes',
+    'isShiny',
+    'needsEvolution',
+    'dateUnknown',
+    'durationUnknown',
+    'phaseOfPokemonID',
+    'shinyCharm',
+    'evolvedToPokemonID',
+    'currentlyIn',
+    'foundByChance',
+    'speciesEncounters',
   };
 
   /// Reads a backup item. Missing optional fields get the same defaults as iOS `Backup.restore`.
@@ -161,8 +178,8 @@ class CaughtRecord {
       shinyCharm: j['shinyCharm'] as bool? ?? false,
       evolvedToPokemonID: (j['evolvedToPokemonID'] as num?)?.toInt(),
       currentlyInRaw: j['currentlyIn'] as String?,
-      foundByChance: j['foundByChance'] as bool? ??
-          (isShiny && huntID == null && HuntMethod.fromRaw(methodRaw) == null),
+      foundByChance:
+          j['foundByChance'] as bool? ?? (isShiny && huntID == null && HuntMethod.fromRaw(methodRaw) == null),
       speciesEncounters: (j['speciesEncounters'] as num? ?? 0).toInt(),
       extra: {
         for (final e in j.entries)
@@ -173,31 +190,31 @@ class CaughtRecord {
 
   /// Writes a backup item, the way iOS does (nil optionals left out).
   Map<String, dynamic> toJson() => {
-        ...extra,
-        'id': id,
-        'pokemonID': pokemonID,
-        'game': gameRaw,
-        if (methodRaw != null) 'method': methodRaw,
-        'encounters': encounters,
-        'totalHuntEncounters': totalHuntEncounters,
-        'oddsLabel': oddsLabel,
-        'date': formatDate(date),
-        'elapsedSeconds': elapsedSeconds,
-        if (huntID != null) 'huntID': huntID,
-        'isPhase': isPhase,
-        'nickname': nickname,
-        'notes': notes,
-        'isShiny': isShiny,
-        'needsEvolution': needsEvolution,
-        'dateUnknown': dateUnknown,
-        'durationUnknown': durationUnknown,
-        if (phaseOfPokemonID != null) 'phaseOfPokemonID': phaseOfPokemonID,
-        'shinyCharm': shinyCharm,
-        if (evolvedToPokemonID != null) 'evolvedToPokemonID': evolvedToPokemonID,
-        if (currentlyInRaw != null) 'currentlyIn': currentlyInRaw,
-        'foundByChance': foundByChance,
-        'speciesEncounters': speciesEncounters,
-      };
+    ...extra,
+    'id': id,
+    'pokemonID': pokemonID,
+    'game': gameRaw,
+    if (methodRaw != null) 'method': methodRaw,
+    'encounters': encounters,
+    'totalHuntEncounters': totalHuntEncounters,
+    'oddsLabel': oddsLabel,
+    'date': formatDate(date),
+    'elapsedSeconds': elapsedSeconds,
+    if (huntID != null) 'huntID': huntID,
+    'isPhase': isPhase,
+    'nickname': nickname,
+    'notes': notes,
+    'isShiny': isShiny,
+    'needsEvolution': needsEvolution,
+    'dateUnknown': dateUnknown,
+    'durationUnknown': durationUnknown,
+    if (phaseOfPokemonID != null) 'phaseOfPokemonID': phaseOfPokemonID,
+    'shinyCharm': shinyCharm,
+    if (evolvedToPokemonID != null) 'evolvedToPokemonID': evolvedToPokemonID,
+    if (currentlyInRaw != null) 'currentlyIn': currentlyInRaw,
+    'foundByChance': foundByChance,
+    'speciesEncounters': speciesEncounters,
+  };
 }
 
 /// ISO 8601 as Swift's `.iso8601` strategy reads it: UTC, whole seconds, "Z".

@@ -1,7 +1,4 @@
 // Port of apple/PokeTracker/Features/Plans/PlanView.swift: plan checklist, plan request, paste.
-import 'dart:convert';
-
-import 'package:file_selector/file_selector.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -11,13 +8,16 @@ import '../../models/caught_record.dart';
 import '../../models/game.dart';
 import '../../models/pokedex.dart';
 import '../../models/route_plan.dart';
+import '../export_file.dart';
 import '../form_widgets.dart';
 import '../pokemon_records_screen.dart';
 import '../scope.dart';
 import '../sprite_view.dart';
 
-Set<int> normalCaught(List<CaughtRecord> records) =>
-    {for (final r in records) if (!r.isShiny) r.currentPokemonID};
+Set<int> normalCaught(List<CaughtRecord> records) => {
+  for (final r in records)
+    if (!r.isShiny) r.currentPokemonID,
+};
 
 /// One route plan: steps, stops, and a checkbox per Pokémon and task. Ticking a Dex Pokémon adds
 /// it to the Normal collection; ticks follow the collection, so Pokémon caught elsewhere are ticked too.
@@ -46,15 +46,12 @@ class PlanScreen extends StatelessWidget {
             onSelected: (v) async {
               if (v == 'export') {
                 final name = file.title.replaceAll('/', '-').replaceAll('\\', '-');
-                final loc = await getSaveLocation(
-                  suggestedName: '$name.md',
-                  acceptedTypeGroups: const [XTypeGroup(label: 'Markdown', extensions: ['md'])],
-                );
-                if (loc == null) return;
-                await XFile.fromData(
-                  Uint8List.fromList(utf8.encode(PlanMarkdown.make(file, progress))),
+                await exportTextFile(
+                  '$name.md',
+                  PlanMarkdown.make(file, progress),
                   mimeType: 'text/markdown',
-                ).saveTo(loc.path);
+                  extension: 'md',
+                );
               } else if (v == 'delete' && context.mounted) {
                 final ok = await confirm(context, 'Delete this plan?', ['Delete Plan']);
                 if (ok == null || !context.mounted) return;
@@ -64,7 +61,10 @@ class PlanScreen extends StatelessWidget {
               }
             },
             itemBuilder: (_) => const [
-              PopupMenuItem(value: 'export', child: ListTile(leading: Icon(Icons.description_outlined), title: Text('Export for Obsidian'))),
+              PopupMenuItem(
+                value: 'export',
+                child: ListTile(leading: Icon(Icons.description_outlined), title: Text('Export for Obsidian')),
+              ),
               PopupMenuItem(
                 value: 'delete',
                 child: ListTile(
@@ -121,7 +121,11 @@ class PlanScreen extends StatelessWidget {
               const Spacer(),
               Text(
                 '$have / $total',
-                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, fontFeatures: [FontFeature.tabularFigures()]),
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
               ),
             ],
           ),
@@ -147,7 +151,10 @@ class PlanScreen extends StatelessWidget {
               children: [
                 Icon(Icons.verified, color: Colors.green, size: 18),
                 SizedBox(width: 6),
-                Text('Plan complete', style: TextStyle(color: Colors.green, fontWeight: FontWeight.w600)),
+                Text(
+                  'Plan complete',
+                  style: TextStyle(color: Colors.green, fontWeight: FontWeight.w600),
+                ),
               ],
             ),
         ],
@@ -157,9 +164,8 @@ class PlanScreen extends StatelessWidget {
 
   Widget _stepHeader(BuildContext context, PlanStep step, (int, int) count) {
     final (have, total) = count;
-    final style = Theme.of(context).textTheme.labelLarge?.copyWith(
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        );
+    final style = Theme.of(context).textTheme.labelLarge
+        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
       child: Row(
@@ -186,7 +192,9 @@ class PlanScreen extends StatelessWidget {
         leading: Icon(done ? Icons.check_circle : Icons.circle_outlined, color: done ? Colors.green : secondary.color),
         title: Row(
           children: [
-            Flexible(child: Text(stop.title, style: const TextStyle(fontWeight: FontWeight.w600))),
+            Flexible(
+              child: Text(stop.title, style: const TextStyle(fontWeight: FontWeight.w600)),
+            ),
             if (stop.unverified) const Padding(padding: EdgeInsets.only(left: 6), child: UnverifiedBadge()),
           ],
         ),
@@ -247,7 +255,10 @@ class PlanScreen extends StatelessWidget {
     };
     final action = item.action;
     final details = [
-      if (item.isHelper) 'Helper' else if (action != null && action.isNotEmpty) action[0].toUpperCase() + action.substring(1),
+      if (item.isHelper)
+        'Helper'
+      else if (action != null && action.isNotEmpty)
+        action[0].toUpperCase() + action.substring(1),
       ?gameLabel,
       ?item.note,
     ];
@@ -267,7 +278,8 @@ class PlanScreen extends StatelessWidget {
                   Row(
                     children: [
                       Flexible(child: Text(Pokedex.shared.name(item.pokemon))),
-                      if (item.unverified == true) const Padding(padding: EdgeInsets.only(left: 6), child: UnverifiedBadge()),
+                      if (item.unverified == true)
+                        const Padding(padding: EdgeInsets.only(left: 6), child: UnverifiedBadge()),
                     ],
                   ),
                   if (details.isNotEmpty) Text(details.join(' · '), style: secondary.copyWith(fontSize: 12)),
@@ -294,11 +306,9 @@ class PlanScreen extends StatelessWidget {
       plan.toggle(RoutePlan.helperKey(step, stop, index));
       await store.save();
     } else if (done) {
-      final ok = await confirm(
-        context,
-        'Remove ${Pokedex.shared.name(item.pokemon)} from your Normal collection?',
-        ['Remove from Collection'],
-      );
+      final ok = await confirm(context, 'Remove ${Pokedex.shared.name(item.pokemon)} from your Normal collection?', [
+        'Remove from Collection',
+      ]);
       if (ok != null) {
         // Removes the newest Normal record listed as this Pokémon.
         final mine = store.records.where((r) => !r.isShiny && r.currentPokemonID == item.pokemon).toList()
@@ -343,7 +353,10 @@ class PlanScreen extends StatelessWidget {
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
           title: Text(Pokedex.shared.name(id)),
-          content: SizedBox(width: 420, child: GamePicker(game: game, onChanged: (g) => setState(() => game = g))),
+          content: SizedBox(
+            width: 420,
+            child: GamePicker(game: game, onChanged: (g) => setState(() => game = g)),
+          ),
           actions: [
             TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
             TextButton(onPressed: () => Navigator.of(context).pop(game), child: const Text('Add')),
@@ -364,13 +377,13 @@ class CheckRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-        title: child,
-        trailing: Icon(
-          done ? Icons.check_box : Icons.check_box_outline_blank,
-          color: done ? Colors.green : Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
-        onTap: onToggle,
-      );
+    title: child,
+    trailing: Icon(
+      done ? Icons.check_box : Icons.check_box_outline_blank,
+      color: done ? Colors.green : Theme.of(context).colorScheme.onSurfaceVariant,
+    ),
+    onTap: onToggle,
+  );
 }
 
 class UnverifiedBadge extends StatelessWidget {
@@ -378,9 +391,9 @@ class UnverifiedBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Tooltip(
-        message: 'Unverified',
-        child: Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 16),
-      );
+    message: 'Unverified',
+    child: Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 16),
+  );
 }
 
 /// A plan in the Hunts list.
@@ -414,7 +427,10 @@ class PlanRow extends StatelessWidget {
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ),
-              Text('$have / $total', style: const TextStyle(fontWeight: FontWeight.w600, fontFeatures: [FontFeature.tabularFigures()])),
+              Text(
+                '$have / $total',
+                style: const TextStyle(fontWeight: FontWeight.w600, fontFeatures: [FontFeature.tabularFigures()]),
+              ),
             ],
           ),
           const SizedBox(height: 6),
@@ -453,15 +469,21 @@ class _PlanRequestScreenState extends State<PlanRequestScreen> {
   bool _loaded = false;
 
   PlanRequest _request(Set<int> caught) => PlanRequest.make(
-        game: game,
-        generations: generations,
-        includeForms: includeForms,
-        caught: caught,
-        allowed: [for (final g in Game.values) if (allowed.contains(g) && g != game) g],
-      );
+    game: game,
+    generations: generations,
+    includeForms: includeForms,
+    caught: caught,
+    allowed: [
+      for (final g in Game.values)
+        if (allowed.contains(g) && g != game) g,
+    ],
+  );
 
   String get _allowedSummary {
-    final names = [for (final g in Game.values) if (allowed.contains(g) && g != game) g.displayName];
+    final names = [
+      for (final g in Game.values)
+        if (allowed.contains(g) && g != game) g.displayName,
+    ];
     return names.isEmpty ? 'None' : names.join(', ');
   }
 
@@ -494,13 +516,12 @@ class _PlanRequestScreenState extends State<PlanRequestScreen> {
               copied = false;
             }),
           ),
-          ListTile(
+          FormRow(
             title: const Text('Also Allowed'),
-            trailing: Row(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 260),
+                Flexible(
                   child: Text(
                     _allowedSummary,
                     maxLines: 1,
@@ -512,9 +533,11 @@ class _PlanRequestScreenState extends State<PlanRequestScreen> {
               ],
             ),
             onTap: () async {
-              final result = await Navigator.of(context).push<Set<Game>>(MaterialPageRoute(
-                builder: (_) => AllowedGamesScreen(main: game, allowed: {...allowed}),
-              ));
+              final result = await Navigator.of(context).push<Set<Game>>(
+                MaterialPageRoute(
+                  builder: (_) => AllowedGamesScreen(main: game, allowed: {...allowed}),
+                ),
+              );
               if (result != null) {
                 setState(() {
                   allowed = result;
@@ -541,19 +564,14 @@ class _PlanRequestScreenState extends State<PlanRequestScreen> {
           const Divider(),
           ListTile(
             enabled: !disabled,
-            leading: const Icon(Icons.save_alt),
-            title: const Text('Save Request'),
-            onTap: () async {
-              final loc = await getSaveLocation(
-                suggestedName: 'Plan Request - ${game.displayName} ${request.scope}.json',
-                acceptedTypeGroups: const [XTypeGroup(label: 'JSON', extensions: ['json'])],
-              );
-              if (loc == null) return;
-              await XFile.fromData(
-                Uint8List.fromList(utf8.encode(request.encode())),
-                mimeType: 'application/json',
-              ).saveTo(loc.path);
-            },
+            leading: Icon(sharesFiles ? Icons.ios_share : Icons.save_alt),
+            title: Text(sharesFiles ? 'Share Request' : 'Save Request'),
+            onTap: () => exportTextFile(
+              'Plan Request - ${game.displayName} ${request.scope}.json',
+              request.encode(),
+              mimeType: 'application/json',
+              extension: 'json',
+            ),
           ),
           ListTile(
             enabled: !disabled,
@@ -586,28 +604,30 @@ class _AllowedGamesScreenState extends State<AllowedGamesScreen> {
 
   @override
   Widget build(BuildContext context) => PopScope<Set<Game>>(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) Navigator.of(context).pop(allowed);
-        },
-        child: Scaffold(
-          appBar: AppBar(title: const Text('Also Allowed'), centerTitle: true),
-          body: ListView(
-            children: [
-              for (final (gen, games) in Game.byGeneration) ...[
-                SectionHeader('Generation $gen'),
-                for (final g in games)
-                  if (g != widget.main)
-                    ListTile(
-                      title: Text(g.displayName),
-                      trailing: allowed.contains(g) ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary) : null,
-                      onTap: () => setState(() => allowed.contains(g) ? allowed.remove(g) : allowed.add(g)),
-                    ),
-              ],
-            ],
-          ),
-        ),
-      );
+    canPop: false,
+    onPopInvokedWithResult: (didPop, _) {
+      if (!didPop) Navigator.of(context).pop(allowed);
+    },
+    child: Scaffold(
+      appBar: AppBar(title: const Text('Also Allowed'), centerTitle: true),
+      body: ListView(
+        children: [
+          for (final (gen, games) in Game.byGeneration) ...[
+            SectionHeader('Generation $gen'),
+            for (final g in games)
+              if (g != widget.main)
+                ListTile(
+                  title: Text(g.displayName),
+                  trailing: allowed.contains(g)
+                      ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary)
+                      : null,
+                  onTap: () => setState(() => allowed.contains(g) ? allowed.remove(g) : allowed.add(g)),
+                ),
+          ],
+        ],
+      ),
+    ),
+  );
 }
 
 // MARK: - Paste
@@ -641,56 +661,58 @@ class _PlanPasteScreenState extends State<PlanPasteScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
-          title: const Text('Paste Plan'),
-          centerTitle: true,
-          automaticallyImplyLeading: false,
-          leadingWidth: 90,
-          leading: TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
-          actions: [
-            ListenableBuilder(
-              listenable: _text,
-              builder: (context, _) =>
-                  TextButton(onPressed: _text.text.isEmpty ? null : _load, child: const Text('Import')),
-            ),
-          ],
+    appBar: AppBar(
+      title: const Text('Paste Plan'),
+      centerTitle: true,
+      automaticallyImplyLeading: false,
+      leadingWidth: 90,
+      leading: TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+      actions: [
+        ListenableBuilder(
+          listenable: _text,
+          builder: (context, _) =>
+              TextButton(onPressed: _text.text.isEmpty ? null : _load, child: const Text('Import')),
         ),
-        body: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: FilledButton.tonalIcon(
-                icon: const Icon(Icons.content_paste),
-                label: const Text('Paste'),
-                onPressed: () async {
-                  final data = await Clipboard.getData(Clipboard.kTextPlain);
-                  if (data?.text == null) return;
-                  _text.text = data!.text!;
-                  _load();
-                },
-              ),
-            ),
-            const SectionHeader('Plan JSON'),
-            TextField(
-              controller: _text,
-              minLines: 10,
-              maxLines: 24,
-              style: const TextStyle(fontFamily: 'Consolas', fontSize: 12),
-              decoration: const InputDecoration(border: OutlineInputBorder()),
-            ),
-            if (_error != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Row(
-                  children: [
-                    const Icon(Icons.warning_amber_rounded, color: Colors.orange),
-                    const SizedBox(width: 8),
-                    Expanded(child: Text(_error!, style: const TextStyle(color: Colors.orange))),
-                  ],
+      ],
+    ),
+    body: ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Align(
+          alignment: Alignment.centerLeft,
+          child: FilledButton.tonalIcon(
+            icon: const Icon(Icons.content_paste),
+            label: const Text('Paste'),
+            onPressed: () async {
+              final data = await Clipboard.getData(Clipboard.kTextPlain);
+              if (data?.text == null) return;
+              _text.text = data!.text!;
+              _load();
+            },
+          ),
+        ),
+        const SectionHeader('Plan JSON'),
+        TextField(
+          controller: _text,
+          minLines: 10,
+          maxLines: 24,
+          style: const TextStyle(fontFamily: 'Consolas', fontSize: 12),
+          decoration: const InputDecoration(border: OutlineInputBorder()),
+        ),
+        if (_error != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Row(
+              children: [
+                const Icon(Icons.warning_amber_rounded, color: Colors.orange),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(_error!, style: const TextStyle(color: Colors.orange)),
                 ),
-              ),
-          ],
-        ),
-      );
+              ],
+            ),
+          ),
+      ],
+    ),
+  );
 }
