@@ -1,0 +1,103 @@
+import SwiftData
+import SwiftUI
+
+/// Edit a hunt's counts, step, bonuses and notes, or delete it.
+struct HuntEditView: View {
+    @Bindable var hunt: Hunt
+    var onDelete: () -> Void
+
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @State private var settings = HuntSettings()
+    @State private var confirmingDelete = false
+    @State private var confirmingReset = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    LabeledContent("Game", value: hunt.game.name)
+                    Picker("Method", selection: $hunt.methodRaw) {
+                        ForEach(hunt.game.methods) { Text($0.name(in: hunt.game)).tag($0.rawValue) }
+                    }
+                }
+                if hunt.isArea {
+                    Section {
+                        TextField("Area Name", text: $hunt.areaName)
+                    }
+                    AreaSlotsEditor(slots: Binding(
+                        get: { hunt.slots },
+                        set: { new in
+                            // Count edits move the hunt total; other edits (stars, rates, add, remove) don't.
+                            let old = hunt.slots
+                            for slot in new {
+                                if let before = old.first(where: { $0.pokemonID == slot.pokemonID }), before.count != slot.count {
+                                    hunt.setCount(slot.count, for: slot.pokemonID)
+                                }
+                            }
+                            var merged = new
+                            for i in merged.indices {
+                                merged[i].count = hunt.slots.first(where: { $0.pokemonID == merged[i].pokemonID })?.count ?? merged[i].count
+                            }
+                            hunt.slots = merged
+                        }), showCounts: true)
+                }
+                Section("Counter") {
+                    numberField("Encounters", value: $hunt.encounters)
+                    if let label = hunt.chainLabel {
+                        numberField(label, value: $hunt.chain)
+                    }
+                    Stepper("Step: \(hunt.increment)", value: $hunt.increment, in: 1...100)
+                }
+                HuntSettingsEditor(game: hunt.game, method: hunt.method, settings: $settings)
+                Section("Notes") {
+                    TextField("Notes", text: $hunt.notes, axis: .vertical)
+                }
+                Section {
+                    Button("Reset Counter") { confirmingReset = true }
+                    Button("Delete Hunt", role: .destructive) { confirmingDelete = true }
+                }
+            }
+            .keyboardDismissable()
+            .navigationTitle("Edit Hunt")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
+            .onAppear { settings = hunt.settings }
+            .onChange(of: settings) { _, new in hunt.settings = new }
+            .confirmationDialog("Reset encounters, chain and timer to zero?", isPresented: $confirmingReset,
+                                titleVisibility: .visible) {
+                Button("Reset", role: .destructive) {
+                    hunt.encounters = 0
+                    hunt.phaseStartEncounters = 0
+                    hunt.chain = 0
+                    hunt.elapsedSeconds = 0
+                    hunt.timerStartedAt = nil
+                    hunt.lastShinyElapsed = 0
+                    var slots = hunt.slots
+                    for i in slots.indices { slots[i].count = 0 }
+                    if hunt.isArea { hunt.slots = slots }
+                }
+            }
+            .confirmationDialog("Delete this hunt? Shinies you caught in it stay in your collection.",
+                                isPresented: $confirmingDelete, titleVisibility: .visible) {
+                Button("Delete Hunt", role: .destructive) {
+                    context.delete(hunt)
+                    try? context.save()
+                    dismiss()
+                    onDelete()
+                }
+            }
+        }
+    }
+
+    private func numberField(_ title: String, value: Binding<Int>) -> some View {
+        LabeledContent(title) {
+            TextField(title, value: value, format: .number)
+                .keyboardType(.numberPad)
+                .multilineTextAlignment(.trailing)
+                .monospacedDigit()
+        }
+    }
+}

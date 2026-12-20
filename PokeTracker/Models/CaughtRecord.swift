@@ -1,0 +1,145 @@
+import Foundation
+import SwiftData
+
+/// A Pokémon in your collection: a shiny (from a hunt, a phase, or found at random) or a normal one.
+@Model
+final class CaughtRecord {
+    var id: UUID = UUID()
+    var pokemonID: Int = 0
+    var isShiny: Bool = true
+    var gameRaw: String = Game.scarlet.rawValue
+    /// The hunt method, or nil for a random shiny / a normal catch.
+    var methodRaw: String?
+    /// Encounters for this shiny (since the previous phase, for hunts).
+    var encounters: Int = 0
+    /// The hunt's whole encounter count when this shiny was found.
+    var totalHuntEncounters: Int = 0
+    var oddsLabel: String = ""
+    var date: Date = Date()
+    /// The catch date isn't known; `date` is then only used for sorting.
+    var dateUnknown: Bool = false
+    var elapsedSeconds: Double = 0
+    /// The hunt time isn't known: left out of time stats.
+    var durationUnknown: Bool = false
+    var huntID: UUID?
+    var isPhase: Bool = false
+    /// For a phase: the Pokémon that was being hunted (optional).
+    var phaseOfPokemonID: Int?
+    /// Reminder: this one still needs to be evolved.
+    var needsEvolution: Bool = false
+    /// Found with the Shiny Charm.
+    var shinyCharm: Bool = false
+    /// The Pokémon this one has evolved into since it was caught. `pokemonID` stays the caught form.
+    var evolvedToPokemonID: Int?
+    /// Where it is now, if not in the game it was caught in: a game's raw value or "home".
+    var currentlyInRaw: String?
+    /// Found by chance rather than in a hunt (method optional). Replaces "Random Shiny" (0.2.0).
+    var foundByChance: Bool = false
+    /// Area Hunt: encounters with this Pokémon itself in the hunt.
+    var speciesEncounters: Int = 0
+    var nickname: String = ""
+    var notes: String = ""
+
+    init(pokemonID: Int, isShiny: Bool = true, game: Game, method: HuntMethod?, encounters: Int = 0,
+         totalHuntEncounters: Int = 0, oddsLabel: String = "", date: Date = Date(), elapsedSeconds: Double = 0,
+         huntID: UUID? = nil, isPhase: Bool = false, needsEvolution: Bool = false,
+         nickname: String = "", notes: String = "") {
+        self.id = UUID()
+        self.pokemonID = pokemonID
+        self.isShiny = isShiny
+        self.gameRaw = game.rawValue
+        self.methodRaw = method?.rawValue
+        self.encounters = encounters
+        self.totalHuntEncounters = totalHuntEncounters
+        self.oddsLabel = oddsLabel
+        self.date = date
+        self.elapsedSeconds = elapsedSeconds
+        self.huntID = huntID
+        self.isPhase = isPhase
+        self.needsEvolution = needsEvolution
+        self.nickname = nickname
+        self.notes = notes
+    }
+
+    var game: Game {
+        get { Game(rawValue: gameRaw) ?? .scarlet }
+        set { gameRaw = newValue.rawValue }
+    }
+
+    var method: HuntMethod? {
+        get { methodRaw.flatMap(HuntMethod.init(rawValue:)) }
+        set { methodRaw = newValue?.rawValue }
+    }
+
+    /// "Masuda Method", "Overworld (Chance)", "Chance", or nil for normal catches.
+    var methodName: String? {
+        guard isShiny else { return nil }
+        if isChance {
+            return method.map { "\($0.name(in: game)) (\(CaughtRecord.chanceName))" } ?? CaughtRecord.chanceName
+        }
+        return method?.name(in: game) ?? CaughtRecord.chanceName
+    }
+
+    static let chanceName = "Chance"
+
+    var pokemonName: String { Pokedex.shared.name(pokemonID) }
+
+    var dateLabel: String { dateUnknown ? "No Date" : Format.date(date) }
+
+    /// A shiny found by chance, not in a hunt. Shinies added by hand without a method (the old
+    /// "Random Shiny") count as chance too.
+    var isChance: Bool { isShiny && huntID == nil && (foundByChance || method == nil) }
+
+    /// Hunt time that counts for stats, or nil if unknown / not recorded / found by chance.
+    var knownDuration: Double? { durationUnknown || isChance || elapsedSeconds <= 0 ? nil : elapsedSeconds }
+
+    /// Where it is now, or nil when it's still in the game it was caught in.
+    var currentlyIn: Location? {
+        get { currentlyInRaw.flatMap(Location.init(raw:)) }
+        set { currentlyInRaw = newValue == .game(game) ? nil : newValue?.raw }
+    }
+
+    /// Where it is now (the caught game unless moved).
+    var location: Location { currentlyIn ?? .game(game) }
+
+    /// "Scarlet" or "Scarlet → Pokémon HOME".
+    var gameLabel: String {
+        guard let moved = currentlyIn else { return game.name }
+        return "\(game.name) → \(moved.name)"
+    }
+
+    /// Where it's listed in the collection: the evolved form if set, otherwise the caught form.
+    var currentPokemonID: Int { evolvedToPokemonID ?? pokemonID }
+
+    var displayName: String { nickname.isEmpty ? pokemonName : nickname }
+}
+
+/// Where a caught Pokémon is kept: a game, or Pokémon HOME.
+enum Location: Hashable, Identifiable {
+    case game(Game)
+    case home
+
+    static let homeRaw = "home"
+
+    init?(raw: String) {
+        if raw == Location.homeRaw { self = .home }
+        else if let g = Game(rawValue: raw) { self = .game(g) }
+        else { return nil }
+    }
+
+    var raw: String {
+        switch self {
+        case .home: return Location.homeRaw
+        case .game(let g): return g.rawValue
+        }
+    }
+
+    var id: String { raw }
+
+    var name: String {
+        switch self {
+        case .home: return "Pokémon HOME"
+        case .game(let g): return g.name
+        }
+    }
+}

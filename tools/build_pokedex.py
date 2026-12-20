@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Build the app's bundled Pokédex (names + forms): PokeTracker/Resources/pokedex.json.
+
+Usage:
+    python3 -I tools/build_pokedex.py <pokeapi-csv-dir> <sprites-repo> <app-resources-dir>
+
+<pokeapi-csv-dir>    folder with pokemon.csv, pokemon_species.csv, pokemon_species_names.csv,
+                     pokemon_forms.csv, pokemon_form_names.csv, pokemon_types.csv, types.csv
+                     (from github.com/PokeAPI/pokeapi, data/v2/csv)
+<sprites-repo>       a clone of github.com/PokeAPI/sprites (a blobless clone is enough: only the
+                     file list is read, to keep Pokémon that have HOME and pixel sprites)
+<app-resources-dir>  PokeTracker/Resources
+
+Sprites are not bundled: the app downloads them from the sprites repo (see SpriteStore.swift).
+"""
+import csv
+import json
+import os
+import subprocess
+import sys
+
+ENGLISH = "9"
+
+# Alternate (non-default) Pokémon worth listing as their own dex entry.
+# Battle-only forms (Mega, Gigantamax, Primal, Zen mode, …) and totems are left out.
+SKIP_WORDS = ("-totem", "-gmax", "-mega", "-primal", "-cap", "-starter", "-eternamax",
+              "-busted", "-zen", "-school", "-crowned", "-complete", "-ash", "-battle-bond",
+              "-power-construct", "-own-tempo", "-blade", "-pirouette", "-ultra",
+              "-stellar", "-terastal", "-noice", "-hangry", "-gulping", "-gorging",
+              "-meteor", "-unbound", "-low-key-gmax", "-amped-gmax", "-hero", "-eternal",
+              "-roaming", "-family-of-three", "-three-segment", "-mode", "-build",
+              "-totem-", "-original")
+
+# Every listed Pokémon must have normal and shiny sprites in each of these folders.
+REQUIRED_SPRITE_DIRS = ("sprites/pokemon/other/home", "sprites/pokemon/other/home/shiny",
+                        "sprites/pokemon", "sprites/pokemon/shiny")
+
+
+def read(path):
+    with open(path, newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def sprite_files(repo, folder):
+    out = subprocess.run(["git", "-C", repo, "ls-tree", "--name-only", "HEAD", folder + "/"],
+                         check=True, capture_output=True, text=True).stdout
+    return {os.path.basename(line) for line in out.splitlines()}
+
+
+def main(csv_dir, repo, out_dir):
+    species = {r["id"]: r for r in read(os.path.join(csv_dir, "pokemon_species.csv"))}
+    names = {r["pokemon_species_id"]: r["name"]
+             for r in read(os.path.join(csv_dir, "pokemon_species_names.csv"))
+             if r["local_language_id"] == ENGLISH}
+    forms = read(os.path.join(csv_dir, "pokemon_forms.csv"))
+    form_names = {r["pokemon_form_id"]: r for r in read(os.path.join(csv_dir, "pokemon_form_names.csv"))
+                  if r["local_language_id"] == ENGLISH}
+    default_form_of = {f["pokemon_id"]: f for f in forms if f["is_default"] == "1"}
+    available = [sprite_files(repo, d) for d in REQUIRED_SPRITE_DIRS]
+    type_names = {r["id"]: r["identifier"] for r in read(os.path.join(csv_dir, "types.csv"))}
+    types_of = {}
+    for r in sorted(read(os.path.join(csv_dir, "pokemon_types.csv")), key=lambda r: int(r["slot"])):
+        types_of.setdefault(int(r["pokemon_id"]), []).append(type_names[r["type_id"]])
+
+    entries = []
+    for p in read(os.path.join(csv_dir, "pokemon.csv")):
+        pid, sid = int(p["id"]), p["species_id"]
+        ident = p["identifier"]
+        sp = species[sid]
+        if p["is_default"] != "1":
+            form = default_form_of.get(p["id"])
+            if form is None or form["is_battle_only"] == "1" or form["is_mega"] == "1":
+                continue
+            if any(w in ident for w in SKIP_WORDS):
+                continue
+        if not all(f"{pid}.png" in files for files in available):
+            continue
+        form_label = None
+        if p["is_default"] != "1":
+            fn = form_names.get(default_form_of[p["id"]]["id"], {})
+            form_label = fn.get("form_name") or default_form_of[p["id"]]["form_identifier"].replace("-", " ").title()
+        entries.append({
+            "id": pid,
+            "dex": int(sid),
+            "name": names[sid],
+            "form": form_label,
+            "generation": int(sp["generation_id"]),
+            "types": types_of.get(pid, []),
+        })
+        if sp["evolves_from_species_id"]:
+            # Species it evolves from (national dex number), for the Evolved To picker.
+            entries[-1]["from"] = int(sp["evolves_from_species_id"])
+
+    entries.sort(key=lambda e: (e["dex"], e["id"]))
+    if not entries:
+        sys.exit("No entries found: check the CSV folder and the sprites repo path.")
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "pokedex.json"), "w", encoding="utf-8") as f:
+        json.dump(entries, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"{len(entries)} entries, {sum(1 for e in entries if e['form'])} alternate forms")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 4:
+        sys.exit(__doc__)
+    main(*sys.argv[1:])

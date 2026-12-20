@@ -1,0 +1,495 @@
+import SwiftData
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// One route plan: steps, stops, and a checkbox per Pokémon and task. Ticking a Dex Pokémon adds
+/// it to the Normal collection; ticks follow the collection, so Pokémon caught elsewhere are ticked too.
+struct PlanView: View {
+    @Bindable var plan: RoutePlan
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @Query private var allRecords: [CaughtRecord]
+    @State private var removing: Int?
+    @State private var choosingGame: Int?
+    @State private var otherGameFor: Int?
+    @State private var otherGame: Game = .scarlet
+    @State private var confirmDelete = false
+
+    private var normalRecords: [CaughtRecord] { allRecords.filter { !$0.isShiny } }
+    private var progress: PlanProgress {
+        PlanProgress(file: plan.file, checked: plan.checked, caught: Set(normalRecords.map(\.currentPokemonID)))
+    }
+
+    var body: some View {
+        let file = plan.file
+        let progress = progress
+        List {
+            Section { header(file: file, progress: progress) }
+            ForEach(file.steps.indices, id: \.self) { i in
+                let step = file.steps[i]
+                let (have, total) = progress.count(inStep: i)
+                Section {
+                    if let note = step.note { Text(note).font(.subheadline) }
+                    ForEach(step.stops.indices, id: \.self) { j in
+                        stopRows(step.stops[j], step: i, stop: j, progress: progress)
+                    }
+                } header: {
+                    HStack {
+                        Text(step.title)
+                        Spacer()
+                        if total > 0 { Text("\(have) / \(total)").monospacedDigit() }
+                    }
+                }
+            }
+        }
+        .navigationTitle(file.title)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .tabBar)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Menu {
+                    if let url = markdownFile(file: file, progress: progress) {
+                        ShareLink(item: url) { Label("Export for Obsidian", systemImage: "doc.text") }
+                    }
+                    Button("Delete Plan", systemImage: "trash", role: .destructive) { confirmDelete = true }
+                } label: {
+                    Label("More", systemImage: "ellipsis.circle")
+                }
+            }
+        }
+        .confirmationDialog("Delete this plan?", isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button("Delete Plan", role: .destructive) {
+                context.delete(plan)
+                try? context.save()
+                dismiss()
+            }
+        }
+        .confirmationDialog(choosingGame.map { "Where did you catch \(Pokedex.shared.name($0))?" } ?? "",
+                            isPresented: Binding(get: { choosingGame != nil }, set: { if !$0 { choosingGame = nil } }),
+                            titleVisibility: .visible) {
+            ForEach(file.gameChoices) { g in
+                Button(g.name) {
+                    if let id = choosingGame { record(id, in: g) }
+                    choosingGame = nil
+                }
+            }
+            Button("Other Game…") {
+                otherGameFor = choosingGame
+                choosingGame = nil
+            }
+        }
+        .sheet(isPresented: Binding(get: { otherGameFor != nil }, set: { if !$0 { otherGameFor = nil } })) {
+            NavigationStack {
+                Form { GamePicker(game: $otherGame) }
+                    .navigationTitle(otherGameFor.map { Pokedex.shared.name($0) } ?? "")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) { Button("Cancel") { otherGameFor = nil } }
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Add") {
+                                if let id = otherGameFor { record(id, in: otherGame) }
+                                otherGameFor = nil
+                            }
+                        }
+                    }
+            }
+            .presentationDetents([.medium])
+        }
+        .confirmationDialog(removalTitle, isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
+                            titleVisibility: .visible) {
+            Button("Remove from Collection", role: .destructive) {
+                if let id = removing { remove(id) }
+                removing = nil
+            }
+        }
+    }
+
+    private var removalTitle: String {
+        guard let id = removing else { return "" }
+        return "Remove \(Pokedex.shared.name(id)) from your Normal collection?"
+    }
+
+    // MARK: Header
+
+    private func header(file: PlanFile, progress: PlanProgress) -> some View {
+        let (have, total) = progress.count()
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(file.gameValue?.name ?? file.game).font(.headline)
+                if let scope = file.scope { Text("· \(scope)").foregroundStyle(.secondary) }
+                if file.gameChoices.count > 1 {
+                    Text("+ " + file.gameChoices.dropFirst().map(\.name).joined(separator: ", "))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                Spacer()
+                Text("\(have) / \(total)").font(.title3.monospacedDigit().weight(.bold))
+            }
+            ProgressView(value: Double(have), total: Double(max(total, 1))).tint(.green)
+            if let note = file.note { Text(note).font(.subheadline) }
+            if let next = progress.nextStop {
+                Label("Next: \(file.steps[next.step].stops[next.stop].title)", systemImage: "arrow.forward.circle")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.tint)
+            } else if total > 0 {
+                Label("Plan complete", systemImage: "checkmark.seal.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.green)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    // MARK: Stops
+
+    @ViewBuilder
+    private func stopRows(_ stop: PlanStop, step: Int, stop j: Int, progress: PlanProgress) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline) {
+                Image(systemName: progress.isDone(step: step, stop: j) ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(progress.isDone(step: step, stop: j) ? .green : .secondary)
+                Text(stop.title).font(.headline)
+                if stop.unverified { UnverifiedBadge() }
+            }
+            if let note = stop.note { Text(note).font(.subheadline) }
+            if !stop.sources.isEmpty {
+                HStack(spacing: 10) {
+                    ForEach(stop.sources.indices, id: \.self) { k in
+                        if let url = URL(string: stop.sources[k].url) {
+                            Link(stop.sources[k].label, destination: url).font(.caption)
+                        }
+                    }
+                }
+            }
+        }
+        .padding(.vertical, 2)
+        ForEach(stop.items.indices, id: \.self) { k in
+            itemRow(stop.items[k], step: step, stop: j, index: k, done: progress.isDone(stop.items[k], step: step, stop: j, index: k))
+        }
+        ForEach(stop.tasks.indices, id: \.self) { k in
+            let key = RoutePlan.taskKey(step: step, stop: j, task: k)
+            CheckRow(done: plan.checked.contains(key)) {
+                Text(stop.tasks[k])
+            } toggle: {
+                plan.toggle(key)
+            }
+        }
+    }
+
+    private func itemRow(_ item: PlanItem, step: Int, stop: Int, index: Int, done: Bool) -> some View {
+        CheckRow(done: done) {
+            HStack(spacing: 10) {
+                SpriteView(id: item.pokemon, shiny: false, dimmed: !done)
+                    .frame(width: 40, height: 40)
+                VStack(alignment: .leading, spacing: 1) {
+                    HStack(spacing: 6) {
+                        Text(Pokedex.shared.name(item.pokemon))
+                        if item.unverified == true { UnverifiedBadge() }
+                    }
+                    let gameLabel: String? = switch item.target {
+                    case .planGame: nil
+                    case .game(let g): g.name
+                    case .unknown: "Other game"
+                    }
+                    let details = [item.isHelper ? "Helper" : item.action?.capitalized, gameLabel, item.note].compactMap { $0 }
+                    if !details.isEmpty {
+                        Text(details.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            }
+        } toggle: {
+            if item.isHelper {
+                plan.toggle(RoutePlan.helperKey(step: step, stop: stop, item: index))
+            } else if done {
+                removing = item.pokemon
+            } else {
+                add(item)
+            }
+        }
+        .padding(.leading, 24)
+    }
+
+    // MARK: Actions
+
+    private func add(_ item: PlanItem) {
+        switch item.target {
+        case .planGame: record(item.pokemon, in: plan.file.gameValue ?? .scarlet)
+        case .game(let g): record(item.pokemon, in: g)
+        case .unknown: choosingGame = item.pokemon
+        }
+    }
+
+    private func record(_ id: Int, in game: Game) {
+        context.insert(CaughtRecord(pokemonID: id, isShiny: false, game: game, method: nil))
+        try? context.save()
+    }
+
+    /// Removes the newest Normal record listed as this Pokémon.
+    private func remove(_ id: Int) {
+        let newest = normalRecords.filter { $0.currentPokemonID == id }.max { $0.date < $1.date }
+        if let newest { context.delete(newest) }
+        try? context.save()
+    }
+
+    private func markdownFile(file: PlanFile, progress: PlanProgress) -> URL? {
+        let name = file.title.replacingOccurrences(of: "/", with: "-")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(name).md")
+        do {
+            try PlanMarkdown.make(file, progress: progress).write(to: url, atomically: true, encoding: .utf8)
+            return url
+        } catch { return nil }
+    }
+}
+
+/// A row with a checkbox on the right.
+struct CheckRow<Content: View>: View {
+    let done: Bool
+    @ViewBuilder var content: Content
+    var toggle: () -> Void
+
+    var body: some View {
+        Button(action: toggle) {
+            HStack {
+                content.foregroundStyle(.primary)
+                Spacer()
+                Image(systemName: done ? "checkmark.square.fill" : "square")
+                    .font(.title3)
+                    .foregroundStyle(done ? Color.green : Color.secondary)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+struct UnverifiedBadge: View {
+    var body: some View {
+        Label("Unverified", systemImage: "exclamationmark.triangle.fill")
+            .labelStyle(.iconOnly)
+            .font(.caption)
+            .foregroundStyle(.orange)
+            .accessibilityLabel("Unverified")
+    }
+}
+
+/// A plan in the Hunts list.
+struct PlanRow: View {
+    let plan: RoutePlan
+    let caught: Set<Int>
+
+    var body: some View {
+        let file = plan.file
+        let progress = PlanProgress(file: file, checked: plan.checked, caught: caught)
+        let (have, total) = progress.count()
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Image(systemName: "map").foregroundStyle(.tint)
+                Text(file.title).font(.headline).lineLimit(1)
+                Spacer()
+                Text("\(have) / \(total)").font(.subheadline.monospacedDigit().weight(.semibold))
+            }
+            ProgressView(value: Double(have), total: Double(max(total, 1))).tint(.green)
+            if let next = progress.nextStop {
+                Text("Next: \(file.steps[next.step].stops[next.stop].title)")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+// MARK: - Import
+
+enum PlanImport {
+    enum Failure: LocalizedError {
+        case notAPlan
+        var errorDescription: String? { "This file isn't a PokeTracker plan." }
+    }
+
+    static func load(_ data: Data) throws -> PlanFile {
+        // Agents sometimes wrap JSON in a Markdown code fence.
+        var text = String(decoding: data, as: UTF8.self)
+        if let start = text.firstIndex(of: "{"), let end = text.lastIndex(of: "}") {
+            text = String(text[start...end])
+        }
+        guard let file = try? JSONDecoder().decode(PlanFile.self, from: Data(text.utf8)),
+              !file.steps.isEmpty, file.gameValue != nil
+        else { throw Failure.notAPlan }
+        return file
+    }
+
+    static func load(url: URL) throws -> PlanFile {
+        let access = url.startAccessingSecurityScopedResource()
+        defer { if access { url.stopAccessingSecurityScopedResource() } }
+        return try load(Data(contentsOf: url))
+    }
+}
+
+// MARK: - Plan request
+
+struct PlanRequestView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Query private var allRecords: [CaughtRecord]
+    @AppStorage("lastGame") private var lastGameRaw = Game.scarlet.rawValue
+    @State private var game: Game = .scarlet
+    @State private var generations: Set<Int> = []
+    @State private var includeForms = false
+    @State private var allowed: Set<Game> = []
+    @State private var copied = false
+
+    private var caught: Set<Int> { Set(allRecords.filter { !$0.isShiny }.map(\.currentPokemonID)) }
+
+    private var request: PlanRequest {
+        PlanRequest.make(game: game, generations: generations, includeForms: includeForms, caught: caught,
+                         allowed: Game.allCases.filter { allowed.contains($0) && $0 != game })
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    GamePicker(game: $game)
+                    NavigationLink {
+                        AllowedGamesView(main: game, allowed: $allowed)
+                    } label: {
+                        LabeledContent("Also Allowed", value: allowedSummary)
+                    }
+                }
+                Section("Generations") {
+                    ForEach(1...9, id: \.self) { gen in
+                        Toggle("Generation \(gen)", isOn: Binding(
+                            get: { generations.contains(gen) },
+                            set: { if $0 { generations.insert(gen) } else { generations.remove(gen) } }))
+                    }
+                    Toggle("Include Forms", isOn: $includeForms)
+                }
+                Section {
+                    LabeledContent("Missing", value: "\(request.missing.count)")
+                    LabeledContent("Owned", value: "\(request.owned.count)")
+                }
+                Section {
+                    if let url = requestFile() {
+                        ShareLink(item: url) { Label("Share Request", systemImage: "square.and.arrow.up") }
+                    }
+                    Button {
+                        if let data = try? request.data() { UIPasteboard.general.string = String(decoding: data, as: UTF8.self) }
+                        copied = true
+                    } label: {
+                        Label(copied ? "Copied" : "Copy Request", systemImage: copied ? "checkmark" : "doc.on.doc")
+                    }
+                }
+                .disabled(generations.isEmpty)
+            }
+            .navigationTitle("Plan Request")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
+            .onAppear {
+                game = Game(rawValue: lastGameRaw) ?? .scarlet
+                if generations.isEmpty { generations = Set(1...game.generation) }
+                if allowed.isEmpty { allowed = Set(game.counterparts) }
+            }
+            .onChange(of: game) { _, g in
+                allowed = Set(g.counterparts)
+                copied = false
+            }
+            .onChange(of: allowed) { copied = false }
+            .onChange(of: generations) { copied = false }
+        }
+    }
+
+    private var allowedSummary: String {
+        let names = Game.allCases.filter { allowed.contains($0) && $0 != game }.map(\.name)
+        return names.isEmpty ? "None" : names.joined(separator: ", ")
+    }
+
+    private func requestFile() -> URL? {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("Plan Request - \(game.name) \(request.scope).json")
+        do {
+            try request.data().write(to: url)
+            return url
+        } catch { return nil }
+    }
+}
+
+// MARK: - Paste
+
+/// Paste a plan copied from a chat: the system Paste button (no permission prompt) or the text box.
+struct PlanPasteView: View {
+    var onImport: (PlanFile) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var text = ""
+    @State private var error: String?
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    PasteButton(payloadType: String.self) { strings in
+                        text = strings.joined(separator: "\n")
+                        load()
+                    }
+                }
+                Section("Plan JSON") {
+                    TextEditor(text: $text)
+                        .font(.caption.monospaced())
+                        .frame(minHeight: 200)
+                }
+                if let error {
+                    Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                }
+            }
+            .keyboardDismissable()
+            .navigationTitle("Paste Plan")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Import") { load() }.disabled(text.isEmpty)
+                }
+            }
+        }
+    }
+
+    private func load() {
+        do {
+            let file = try PlanImport.load(Data(text.utf8))
+            dismiss()
+            onImport(file)
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+}
+
+/// Other games a plan may use, grouped by generation.
+struct AllowedGamesView: View {
+    let main: Game
+    @Binding var allowed: Set<Game>
+
+    var body: some View {
+        List {
+            ForEach(Game.byGeneration, id: \.generation) { group in
+                Section("Generation \(group.generation)") {
+                    ForEach(group.games.filter { $0 != main }) { g in
+                        Button {
+                            if allowed.contains(g) { allowed.remove(g) } else { allowed.insert(g) }
+                        } label: {
+                            HStack {
+                                Text(g.name).foregroundStyle(.primary)
+                                Spacer()
+                                if allowed.contains(g) { Image(systemName: "checkmark").foregroundStyle(.tint) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle("Also Allowed")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}

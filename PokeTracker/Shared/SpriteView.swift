@@ -1,0 +1,236 @@
+import SwiftUI
+import UIKit
+
+/// A sprite art style from github.com/PokeAPI/sprites.
+enum SpriteStyle: String, CaseIterable, Identifiable {
+    case home, pixel
+
+    var id: String { rawValue }
+
+    var name: String {
+        switch self {
+        case .home: "Pokémon HOME"
+        case .pixel: "Pixel"
+        }
+    }
+
+    /// Folder in the sprites repo.
+    func remoteFolder(shiny: Bool) -> String {
+        switch self {
+        case .home: shiny ? "sprites/pokemon/other/home/shiny" : "sprites/pokemon/other/home"
+        case .pixel: shiny ? "sprites/pokemon/shiny" : "sprites/pokemon"
+        }
+    }
+
+    func remoteURL(id: Int, shiny: Bool) -> URL {
+        URL(string: "https://raw.githubusercontent.com/PokeAPI/sprites/master/\(remoteFolder(shiny: shiny))/\(id).png")!
+    }
+
+    /// HOME renders are 512 px; they're stored at this size to save space. Pixel sprites are kept as they are.
+    var storedSize: CGFloat? { self == .home ? 256 : nil }
+
+    static let storageKey = "spriteStyle"
+}
+
+/// Downloads sprites on demand and keeps them in Application Support/Sprites/<style>/<normal|shiny>/<id>.png.
+final class SpriteStore {
+    static let shared = SpriteStore()
+
+    private let memory = NSCache<NSString, UIImage>()
+    private let inFlight = InFlight()
+    private let session: URLSession = {
+        let c = URLSessionConfiguration.default
+        c.httpMaximumConnectionsPerHost = 8
+        c.requestCachePolicy = .reloadIgnoringLocalCacheData
+        return URLSession(configuration: c)
+    }()
+
+    let root: URL = {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        return base.appendingPathComponent("Sprites", isDirectory: true)
+    }()
+
+    init() { memory.countLimit = 600 }
+
+    func folder(style: SpriteStyle, shiny: Bool) -> URL {
+        root.appendingPathComponent(style.rawValue, isDirectory: true)
+            .appendingPathComponent(shiny ? "shiny" : "normal", isDirectory: true)
+    }
+
+    func localURL(id: Int, shiny: Bool, style: SpriteStyle) -> URL {
+        folder(style: style, shiny: shiny).appendingPathComponent("\(id).png")
+    }
+
+    private func key(_ id: Int, _ shiny: Bool, _ style: SpriteStyle) -> NSString {
+        "\(style.rawValue)-\(shiny ? "s" : "n")-\(id)" as NSString
+    }
+
+    /// The sprite if it's in memory already (no disk or network).
+    func cached(id: Int, shiny: Bool, style: SpriteStyle) -> UIImage? {
+        memory.object(forKey: key(id, shiny, style))
+    }
+
+    func isDownloaded(id: Int, shiny: Bool, style: SpriteStyle) -> Bool {
+        FileManager.default.fileExists(atPath: localURL(id: id, shiny: shiny, style: style).path)
+    }
+
+    /// Loads from disk, or downloads and stores the sprite first.
+    func image(id: Int, shiny: Bool, style: SpriteStyle) async -> UIImage? {
+        if let img = cached(id: id, shiny: shiny, style: style) { return img }
+        let url = localURL(id: id, shiny: shiny, style: style)
+        if let img = UIImage(contentsOfFile: url.path) {
+            memory.setObject(img, forKey: key(id, shiny, style))
+            return img
+        }
+        guard (try? await download(id: id, shiny: shiny, style: style)) == true,
+              let img = UIImage(contentsOfFile: url.path) else { return nil }
+        memory.setObject(img, forKey: key(id, shiny, style))
+        return img
+    }
+
+    /// Downloads one sprite to disk unless it's there already. Returns true when the file exists afterwards.
+    @discardableResult
+    func download(id: Int, shiny: Bool, style: SpriteStyle) async throws -> Bool {
+        let dest = localURL(id: id, shiny: shiny, style: style)
+        if FileManager.default.fileExists(atPath: dest.path) { return true }
+        let name = dest.path
+        return try await inFlight.run(name) { [session] in
+            let (data, response) = try await session.data(from: style.remoteURL(id: id, shiny: shiny))
+            guard (response as? HTTPURLResponse)?.statusCode == 200 else { return false }
+            let stored = Self.prepare(data, style: style) ?? data
+            try FileManager.default.createDirectory(at: dest.deletingLastPathComponent(),
+                                                    withIntermediateDirectories: true)
+            try stored.write(to: dest, options: .atomic)
+            return true
+        }
+    }
+
+    /// Shrinks large sprites before storing them.
+    private static func prepare(_ data: Data, style: SpriteStyle) -> Data? {
+        guard let size = style.storedSize, let img = UIImage(data: data), img.size.width > size else { return nil }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = false
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: size, height: size), format: format)
+        return renderer.pngData { _ in img.draw(in: CGRect(x: 0, y: 0, width: size, height: size)) }
+    }
+
+    /// Number of stored sprites for a style (normal + shiny).
+    func downloadedCount(style: SpriteStyle) -> Int {
+        [false, true].reduce(0) { n, shiny in
+            n + ((try? FileManager.default.contentsOfDirectory(atPath: folder(style: style, shiny: shiny).path))?.count ?? 0)
+        }
+    }
+
+    func deleteAll(style: SpriteStyle) {
+        try? FileManager.default.removeItem(at: root.appendingPathComponent(style.rawValue))
+        memory.removeAllObjects()
+    }
+
+    /// Runs at most one download per file at a time.
+    private actor InFlight {
+        private var tasks: [String: Task<Bool, Error>] = [:]
+
+        func run(_ key: String, _ work: @escaping @Sendable () async throws -> Bool) async throws -> Bool {
+            if let t = tasks[key] { return try await t.value }
+            let t = Task { try await work() }
+            tasks[key] = t
+            defer { tasks[key] = nil }
+            return try await t.value
+        }
+    }
+}
+
+/// Downloads every sprite of a style, with progress, for offline use.
+@MainActor @Observable
+final class SpriteDownloader {
+    static let shared = SpriteDownloader()
+
+    private(set) var runningStyle: SpriteStyle?
+    private(set) var done = 0
+    private(set) var total = 0
+    private(set) var failed = 0
+    private var task: Task<Void, Never>?
+
+    var isRunning: Bool { runningStyle != nil }
+
+    func start(style: SpriteStyle) {
+        guard runningStyle == nil else { return }
+        let store = SpriteStore.shared
+        let jobs = Pokedex.shared.entries.flatMap { e in [(e.id, false), (e.id, true)] }
+        runningStyle = style
+        total = jobs.count
+        done = 0
+        failed = 0
+        task = Task {
+            await withTaskGroup(of: Bool.self) { group in
+                var iterator = jobs.makeIterator()
+                func addNext() -> Bool {
+                    guard let (id, shiny) = iterator.next() else { return false }
+                    group.addTask { (try? await store.download(id: id, shiny: shiny, style: style)) == true }
+                    return true
+                }
+                for _ in 0..<8 { _ = addNext() }
+                for await ok in group {
+                    if Task.isCancelled { group.cancelAll(); break }
+                    done += 1
+                    if !ok { failed += 1 }
+                    _ = addNext()
+                }
+            }
+            runningStyle = nil
+            task = nil
+        }
+    }
+
+    func cancel() {
+        task?.cancel()
+    }
+}
+
+struct SpriteView: View {
+    let id: Int
+    var shiny = true
+    /// Shows the sprite greyed out (for Pokémon not caught yet).
+    var dimmed = false
+    /// Forces a style instead of the one picked in Settings.
+    var fixedStyle: SpriteStyle?
+
+    @AppStorage(SpriteStyle.storageKey) private var styleSetting = SpriteStyle.home.rawValue
+    @State private var loaded: UIImage?
+    @State private var loadedKey = ""
+    @State private var failed = false
+
+    private var style: SpriteStyle { fixedStyle ?? SpriteStyle(rawValue: styleSetting) ?? .home }
+    private var key: String { "\(style.rawValue)-\(shiny)-\(id)" }
+
+    var body: some View {
+        let image = loadedKey == key ? loaded : SpriteStore.shared.cached(id: id, shiny: shiny, style: style)
+        Group {
+            if let image {
+                Image(uiImage: image)
+                    .resizable()
+                    .interpolation(style == .pixel ? .none : .medium)
+                    .scaledToFit()
+            } else if failed {
+                Image(systemName: "questionmark")
+                    .font(.title2)
+                    .foregroundStyle(.tertiary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                Color.clear
+            }
+        }
+        .grayscale(dimmed ? 1 : 0)
+        .opacity(dimmed ? 0.25 : 1)
+        .task(id: key) {
+            let k = key
+            failed = false
+            let img = await SpriteStore.shared.image(id: id, shiny: shiny, style: style)
+            guard !Task.isCancelled else { return }
+            loaded = img
+            loadedKey = k
+            failed = img == nil
+        }
+    }
+}

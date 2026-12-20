@@ -1,0 +1,153 @@
+# User guide
+
+Up to date as of 0.3.1
+
+## Hunts
+
+The list shows **Active** and **Completed** hunts. Tap **+** to start one.
+
+### New Hunt
+- **Choose Pokémon**: search by name, form ("alolan") or dex number ("#25").
+- **Game**: grouped by generation. The app remembers the last game you used.
+- **Method**: only the methods that exist in that game.
+- **Bonuses**: only the ones that change the odds for that game and method:
+  - **Shiny Charm**: remembered per game once you turn it on.
+  - **Lure** (Let's Go).
+  - **Sparkling Power** Lv. 1–3 (Scarlet/Violet wild and outbreaks; Legends: Z-A Hyperspace).
+  - **Research Level**: below 10, Level 10 or Perfect (Legends: Arceus).
+  - **Diglett Bonus** (BDSP Grand Underground).
+  - **Shiny Parent** (Gen 2 breeding: 1/64).
+- **Odds** previews the odds before you start.
+
+### Area Hunt
+- In **New Hunt**, switch **Single / Area**. Give the area a name (optional), then **Add Pokémon**
+  for everything you meet there. Tap the **star** to make one a target (optional: without targets
+  the counter shows the normal odds and chance, and every shiny found is simply logged).
+- **Rate**: each Pokémon's encounter rate in % (optional). Rates are scaled to 100 %; Pokémon
+  without a rate share what's left, or count equally when none is known.
+- **Encounters / Time** per Pokémon: what you already have on another counter. The hunt starts
+  from the totals (shown under the list). Single hunts have the same under **So Far**.
+- The counter shows a tile per Pokémon (targets first, gold outline). **Tap a tile** each time you
+  meet it: it counts for that Pokémon and the hunt. **Undo** takes back the last tap; the **+** tile
+  adds a Pokémon you didn't expect. One timer runs for the whole hunt.
+- **Target Odds**: the odds that the shiny is one of the targets you haven't found yet (base odds
+  ÷ the targets' share of encounters). **Target by now**: the chance of a target shiny so far.
+- **Found Shiny**: tap which one is shiny (or **Another Pokémon**), then **Keep Hunting** (a target
+  you'll keep going after), **Phase** (not a target) or **Complete Hunt**. The last open target
+  suggests Complete. Found targets get a check mark.
+- Each shiny gets the encounters and time since the previous shiny of the hunt, and the count of
+  that Pokémon itself.
+- **Edit** (sliders icon) shows each Pokémon's encounters: changing one moves the hunt total by
+  the same amount. Stars, rates and the list can be changed there too.
+
+### Counter screen
+- **+1** (or +step) adds encounters and starts the timer. **−** takes them back.
+- **Odds**: current odds per encounter. A "≈" means the real odds depend on something the app
+  can't track (DexNav search level, Ultra Wormhole distance, XY Poké Radar).
+- **Chance by now**: the chance you'd have found at least one shiny by now at these odds, counted
+  from the start of the current phase.
+- **Time**: hunt timer; **Start Timer / Pause**.
+- **Chain / Combo / Battled / Cleared**: for methods whose odds grow with a count. It goes up with
+  every encounter. **Chain Broke** sets it back to 0 (not shown for Number Battled and outbreak
+  clears, which never reset).
+- **Found Shiny**: pick the target to finish the hunt, or **Phase** plus the Pokémon you found to
+  log it and keep hunting (the phase counter starts again; the total keeps going).
+- **Edit** (sliders icon): change the method, encounters, chain, step, bonuses, notes; reset the
+  counter; delete the hunt (its shinies stay in the collection).
+- A completed hunt can be resumed with **Resume Hunt**.
+
+### Hordes
+Horde Encounters step by 5: odds are per Pokémon and a horde shows five.
+
+## Collection
+- **Shiny / Normal** at the top switches between your shiny collection and your normal one. They
+  are separate: a shiny Charizard doesn't count for the normal dex.
+- Every species plus forms you can hunt (regional forms, Rotom, Lycanroc, Oricorio, etc.). Caught
+  Pokémon show in colour; the rest are greyed out. The top shows caught / total for the current filter.
+- An orange arrow marks a Pokémon you flagged **Needs Evolution** (a reminder; it still counts as caught).
+- **Filter** (top left) opens the filter sheet. The button shows how many sections are set.
+  - **Show**: All, Caught, Missing, Needs Evolution or Evolved.
+  - **Pokémon**: generations, types, Include Forms.
+  - **Caught**: Caught In, Currently In, and in Shiny also Found By and Method; **Flags** (Phase,
+    Shiny Charm, Has Nickname, No Date, No Duration; all ticked flags must match).
+  - **Date** from / to, and in Shiny **Encounters** at least / at most.
+  - Several values in one section match any of them; different sections must all match. A Pokémon
+    shows when at least one of its records matches. Missing ignores the record sections.
+  - **Save Current Filter** names it; tap a saved filter to use it, swipe to delete. **Reset All**
+    clears everything. Shiny and Normal each keep their own filter.
+- **+** adds a Pokémon caught outside the app's hunts: choose it, the game, the date (or **No Date**
+  if you don't know it), and whether it **Needs Evolution**. For a shiny, choose **Found By**: **Hunt**
+  (a method, the encounters and **Hunt Time** if you know them, or **No Duration**) or **Chance**
+  (method optional). Then whether it was a **Phase**, optionally with the Pokémon you were hunting (**Phase Of**). At the bottom, **Shiny
+  Charm** (in games that have it) marks it found with the charm and sets its odds.
+- **Currently In**: where it is now if you moved it: Pokémon HOME or another game. Leave it on
+  "Same as Caught" otherwise. The game it was caught in still sets its odds and By Game stat.
+- **Chance** is a shiny found without hunting, e.g. one walking past in Scarlet. It can still have a
+  method (Overworld, Mass Outbreak…) so its odds are right, but has no encounter count or hunt time.
+  A **Hunt** with 0 encounters means you hunted but didn't count: it's left out of the encounter
+  averages and Luckiest/Longest.
+- **Evolved To**: pick what it has evolved into (only its own evolutions are offered; hidden for
+  Pokémon that don't evolve). Its own screen still shows the form you caught
+  (with an "Evolved to …" badge), but the collection lists and counts it as the evolved form.
+- Close the keyboard with **Done** above it, or by swiping down on the form.
+- Tap a Pokémon to see each one you have of it; tap one to edit its game, date, nickname, notes,
+  flags, or delete it. Deleting a shiny that came from a hunt asks whether to delete the hunt too.
+
+### List view (Shiny and Normal)
+- The **view button** (next to +) switches between **Grid** and **List**.
+- In the list, the **⊕** on a row marks that Pokémon caught at once, in the game you used last. In
+  Shiny it adds a chance find; a shiny row shows ×2, ×3… when you have several.
+- **Select** (in the view menu) lets you tick many rows, then **Edit N Pokémon** sets one thing on
+  all of them: Caught / Not Caught (with the game for new ones), Game, Currently In, Needs Evolution, or Date
+  (including No Date).
+  Not Caught removes those Pokémon from the current collection (in Shiny it asks first, since it
+  deletes every shiny record of them).
+
+## Stats
+Totals, phases, unique Pokémon, total encounters and time (all hunts plus shinies added by hand),
+average encounters per shiny (chance finds and 0-encounter hunts left out), average hunt time
+(time since the previous shiny of the hunt; chance finds and No Duration left out), luckiest and longest finds, and shinies per game and per method.
+
+## Settings
+Open Settings with the **gear** at the top left of the Hunts screen.
+
+- **Sprites**
+  - **Style**: Pokémon HOME (3D renders) or Pixel (classic in-game sprites).
+  - Sprites download as you scroll and stay on the phone. **Download All** fetches every sprite of
+    the chosen style (2,288 images: roughly 40 MB for HOME, about 10 MB for Pixel) so the app works
+    offline. Keep the app open while it runs; if it stops, tap Download All again to continue.
+  - **Delete Downloaded Sprites** frees the space; they download again when needed.
+- **Chance Games**: tick the games whose chance finds count in Stats → By Method. Other stats aren't affected. New games count by default.
+- **App Icon**: pick one of 17 shiny Pokémon icons. iOS confirms the change with a message.
+- **Export Backup** saves a JSON file (e.g. to iCloud Drive). Do this before reinstalling.
+- **Import Backup** adds everything from a backup that isn't already in the app; nothing is
+  overwritten. Backups from ShinyTracker 0.0.1 work too (everything comes in as shiny).
+
+## Route plans
+
+Plans live in the **Plans** section of the Hunts screen.
+
+1. **+ → Plan Request:** pick the game, the generations, and **Also Allowed** games (it starts with
+   the game's counterparts, e.g. Omega Ruby for Alpha Sapphire). The route uses only those games;
+   anything they can't provide is listed under "Not available". The request lists what you're missing and
+   what you own, plus instructions for the agent. Share it to Claude (or copy it into a chat).
+2. Claude researches the route itself (locations, methods, items, trades) and answers with a plan JSON.
+3. **+ → Paste Plan** (tap Paste, or paste into the box) or **Import Plan File**. Opening a plan `.json`
+   from Files also imports it.
+
+In a plan:
+- Every Pokémon has a box. Ticking it adds the Pokémon to your **Normal** collection in the plan's game
+  (or the game the plan names for that Pokémon). Unticking offers to remove the newest record.
+- Pokémon you already have, or catch another way, are ticked automatically.
+- A Pokémon from an allowed game is recorded in that game. If its game isn't one the app knows
+  (Pokémon GO, an event), ticking it asks which game to record.
+- **Helper** Pokémon (a Day Care Ditto, a Scyther for Scizor) and plain tasks are ticked by hand and never
+  count toward the collection.
+- The orange ⚠ marks something the agent couldn't verify. Source links sit under each stop.
+- **… → Export for Obsidian** writes the plan as Markdown with nested checkboxes.
+- A plan moves to **Completed** once every Pokémon in it is caught.
+
+## Hunts on hold
+
+Swipe right on a hunt and tap **Hold**, or tap the pause button on its counter. The timer stops and the
+hunt moves to the greyed-out **On Hold** section at the bottom. Resume the same way.

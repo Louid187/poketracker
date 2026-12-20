@@ -1,0 +1,265 @@
+import SwiftData
+import SwiftUI
+
+enum CollectionMode: String, CaseIterable, Identifiable {
+    case shiny, normal
+    var id: String { rawValue }
+    var name: String { self == .shiny ? "Shiny" : "Normal" }
+    var isShiny: Bool { self == .shiny }
+}
+
+enum CollectionLayout: String {
+    case grid, list
+}
+
+/// The dex: every Pokémon, caught ones in colour. Shiny and normal collections are separate.
+struct CollectionView: View {
+    @Environment(\.modelContext) private var context
+    @Query(sort: \CaughtRecord.date, order: .reverse) private var allRecords: [CaughtRecord]
+    @AppStorage("collectionMode") private var modeRaw = CollectionMode.shiny.rawValue
+    @AppStorage("collectionLayout") private var layoutRaw = CollectionLayout.grid.rawValue
+    @AppStorage("lastGame") private var lastGameRaw = Game.scarlet.rawValue
+
+    @AppStorage(FilterStore.key(.shiny)) private var shinyFilterRaw = ""
+    @AppStorage(FilterStore.key(.normal)) private var normalFilterRaw = ""
+    @State private var showingFilter = false
+    @State private var search = ""
+    @State private var showingAdd = false
+    @State private var selection = Set<Int>()
+    @State private var editMode: EditMode = .inactive
+    @State private var showingMassEdit = false
+
+    private let columns = [GridItem(.adaptive(minimum: 76), spacing: 8)]
+
+    private var mode: CollectionMode { CollectionMode(rawValue: modeRaw) ?? .shiny }
+    private var layout: CollectionLayout { CollectionLayout(rawValue: layoutRaw) ?? .grid }
+
+    /// The current collection's filter, kept per collection.
+    private var filter: Binding<CollectionFilter> {
+        Binding(
+            get: {
+                FilterStore.decode(mode.isShiny ? shinyFilterRaw : normalFilterRaw, as: CollectionFilter.self)
+                    ?? CollectionFilter()
+            },
+            set: {
+                let raw = $0.isEmpty ? "" : FilterStore.encode($0)
+                if mode.isShiny { shinyFilterRaw = raw } else { normalFilterRaw = raw }
+            })
+    }
+
+    var body: some View {
+        let records = allRecords.filter { $0.isShiny == mode.isShiny }
+        let byPokemon = Dictionary(grouping: records, by: \.currentPokemonID)
+        let entries = filter.wrappedValue.entries(Pokedex.shared.search(search), byPokemon: byPokemon)
+        NavigationStack {
+            Group {
+                if layout == .list {
+                    listView(entries: entries, byPokemon: byPokemon)
+                } else {
+                    gridView(entries: entries, byPokemon: byPokemon)
+                }
+            }
+            .navigationTitle("Collection")
+            .navigationBarTitleDisplayMode(.inline)
+            .navigationDestination(for: PokemonEntry.self) { PokemonRecordsView(entry: $0, mode: mode) }
+            .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
+            .searchable(text: $search, prompt: "Name or number")
+            .toolbar { toolbar }
+            .toolbar(editMode.isEditing ? .hidden : .visible, for: .tabBar)
+            .environment(\.editMode, $editMode)
+            .sheet(isPresented: $showingAdd) { AddPokemonView(isShiny: mode.isShiny) }
+            .sheet(isPresented: $showingFilter) { FilterSheet(filter: filter, mode: mode) }
+            .sheet(isPresented: $showingMassEdit) {
+                MassEditView(pokemonIDs: selection, isShiny: mode.isShiny) {
+                    selection = []
+                    editMode = .inactive
+                }
+            }
+            .onChange(of: modeRaw) { _, _ in
+                selection = []
+                editMode = .inactive
+            }
+        }
+    }
+
+    @ToolbarContentBuilder
+    private var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .principal) {
+            Picker("Collection", selection: $modeRaw) {
+                ForEach(CollectionMode.allCases) { Text($0.name).tag($0.rawValue) }
+            }
+            .pickerStyle(.segmented)
+            .frame(width: 200)
+        }
+        ToolbarItem(placement: .topBarLeading) { filterMenu }
+        if editMode.isEditing {
+            ToolbarItem(placement: .primaryAction) {
+                Button("Done") {
+                    editMode = .inactive
+                    selection = []
+                }
+            }
+            ToolbarItem(placement: .bottomBar) {
+                Button("Edit \(selection.count) Pokémon") { showingMassEdit = true }
+                    .disabled(selection.isEmpty)
+            }
+        } else {
+            ToolbarItem(placement: .primaryAction) {
+                Menu {
+                    Picker("Layout", selection: $layoutRaw) {
+                        Label("Grid", systemImage: "square.grid.3x3").tag(CollectionLayout.grid.rawValue)
+                        Label("List", systemImage: "list.bullet").tag(CollectionLayout.list.rawValue)
+                    }
+                    if layout == .list {
+                        Button("Select", systemImage: "checkmark.circle") { editMode = .active }
+                    }
+                } label: {
+                    Label("View", systemImage: layout == .list ? "list.bullet" : "square.grid.3x3")
+                }
+            }
+            ToolbarItem(placement: .primaryAction) {
+                Button { showingAdd = true } label: { Label("Add", systemImage: "plus") }
+            }
+        }
+    }
+
+    // MARK: Grid
+
+    private func gridView(entries: [PokemonEntry], byPokemon: [Int: [CaughtRecord]]) -> some View {
+        ScrollView {
+            progress(byPokemon: byPokemon)
+            LazyVGrid(columns: columns, spacing: 8) {
+                ForEach(entries) { entry in
+                    let recs = byPokemon[entry.id] ?? []
+                    NavigationLink(value: entry) {
+                        DexCell(entry: entry, shiny: mode.isShiny, isCaught: !recs.isEmpty,
+                                needsEvolution: recs.contains(where: \.needsEvolution))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal)
+        }
+    }
+
+    // MARK: List
+
+    private func listView(entries: [PokemonEntry], byPokemon: [Int: [CaughtRecord]]) -> some View {
+        List(selection: $selection) {
+            Section {
+                progress(byPokemon: byPokemon)
+                    .listRowBackground(Color.clear)
+                    .selectionDisabled()
+            }
+            ForEach(entries) { entry in
+                let recs = byPokemon[entry.id] ?? []
+                NavigationLink(value: entry) {
+                    DexListRow(entry: entry, shiny: mode.isShiny, records: recs) { quickAdd(entry) }
+                }
+                .tag(entry.id)
+            }
+        }
+        .listStyle(.plain)
+    }
+
+    /// Normal: caught in the last game. Shiny: found by chance in the last game.
+    private func quickAdd(_ entry: PokemonEntry) {
+        let record = CaughtRecord(pokemonID: entry.id, isShiny: mode.isShiny,
+                                  game: Game(rawValue: lastGameRaw) ?? .scarlet, method: nil)
+        record.foundByChance = mode.isShiny
+        context.insert(record)
+        try? context.save()
+    }
+
+    // MARK: Shared
+
+    private func progress(byPokemon: [Int: [CaughtRecord]]) -> some View {
+        let (have, total) = filter.wrappedValue.progress(byPokemon: byPokemon)
+        return VStack(spacing: 6) {
+            Text("\(have) / \(total)")
+                .font(.title2.monospacedDigit().weight(.bold))
+            ProgressView(value: Double(have), total: Double(max(total, 1)))
+                .tint(mode == .shiny ? .yellow : .green)
+        }
+        .padding()
+    }
+
+    private var filterMenu: some View {
+        let active = filter.wrappedValue.activeCount
+        return Button { showingFilter = true } label: {
+            Label(active > 0 ? "Filter (\(active))" : "Filter",
+                  systemImage: active > 0 ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+        }
+    }
+}
+
+struct DexCell: View {
+    let entry: PokemonEntry
+    let shiny: Bool
+    let isCaught: Bool
+    var needsEvolution = false
+
+    var body: some View {
+        VStack(spacing: 2) {
+            SpriteView(id: entry.id, shiny: shiny && isCaught, dimmed: !isCaught)
+                .frame(width: 64, height: 64)
+            Text(entry.dexLabel)
+                .font(.caption2.monospacedDigit())
+                .foregroundStyle(isCaught ? .primary : .secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 6)
+        .background(isCaught ? AnyShapeStyle((shiny ? Color.yellow : Color.green).opacity(0.15)) : AnyShapeStyle(.fill.quaternary),
+                    in: RoundedRectangle(cornerRadius: 12))
+        .overlay(alignment: .topTrailing) {
+            if needsEvolution {
+                Image(systemName: "arrow.up.circle.fill")
+                    .foregroundStyle(.orange)
+                    .padding(4)
+            }
+        }
+    }
+}
+
+struct DexListRow: View {
+    let entry: PokemonEntry
+    var shiny = false
+    let records: [CaughtRecord]
+    let onQuickAdd: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            SpriteView(id: entry.id, shiny: shiny && !records.isEmpty, dimmed: records.isEmpty)
+                .frame(width: 44, height: 44)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(entry.displayName)
+                HStack(spacing: 6) {
+                    Text(entry.dexLabel).monospacedDigit()
+                    if let first = records.first {
+                        Text(first.gameLabel)
+                    }
+                    if shiny && records.count > 1 {
+                        Text("×\(records.count)")
+                    }
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+            Spacer()
+            if records.contains(where: \.needsEvolution) {
+                Image(systemName: "arrow.up.circle.fill").foregroundStyle(.orange)
+            }
+            if records.isEmpty {
+                Button(action: onQuickAdd) {
+                    Image(systemName: "plus.circle").font(.title2)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel("Add \(entry.displayName)")
+            } else {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.title2)
+                    .foregroundStyle(shiny ? .yellow : .green)
+            }
+        }
+    }
+}

@@ -1,0 +1,72 @@
+import Foundation
+
+/// One huntable Pokémon or form. `id` is the PokeAPI Pokémon id, which also names its sprite files.
+struct PokemonEntry: Codable, Identifiable, Hashable {
+    let id: Int
+    let dex: Int
+    let name: String
+    let form: String?
+    let generation: Int
+    var types: [String] = []
+    /// National dex number of the species it evolves from.
+    var from: Int? = nil
+
+    var displayName: String {
+        guard let form else { return name }
+        return "\(name) (\(form.replacingOccurrences(of: " Form", with: "").replacingOccurrences(of: " Forme", with: "")))"
+    }
+
+    var dexLabel: String { String(format: "#%04d", dex) }
+}
+
+/// The bundled list of every Pokémon and huntable form (built by tools/build_pokedex.py).
+final class Pokedex {
+    static let shared = Pokedex()
+
+    let entries: [PokemonEntry]
+    private let byID: [Int: PokemonEntry]
+    /// Species (dex) → the species it evolves from.
+    private let parentOf: [Int: Int]
+
+    init(entries: [PokemonEntry]) {
+        self.entries = entries
+        self.byID = Dictionary(entries.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        self.parentOf = Dictionary(entries.compactMap { e in e.from.map { (e.dex, $0) } },
+                                   uniquingKeysWith: { a, _ in a })
+    }
+
+    private convenience init() {
+        let url = Bundle.main.url(forResource: "pokedex", withExtension: "json")
+        let data = url.flatMap { try? Data(contentsOf: $0) } ?? Data("[]".utf8)
+        self.init(entries: (try? JSONDecoder().decode([PokemonEntry].self, from: data)) ?? [])
+    }
+
+    func entry(_ id: Int) -> PokemonEntry? { byID[id] }
+
+    /// Every Pokémon (all forms) that the given one can evolve into, directly or later.
+    func evolutions(of id: Int) -> [PokemonEntry] {
+        guard let start = byID[id]?.dex else { return [] }
+        return entries.filter { e in
+            var dex = parentOf[e.dex]
+            while let d = dex {
+                if d == start { return true }
+                dex = parentOf[d]
+            }
+            return false
+        }
+    }
+
+    func name(_ id: Int) -> String { byID[id]?.displayName ?? "#\(id)" }
+
+    /// Entries whose name, form or dex number matches the search text.
+    func search(_ text: String) -> [PokemonEntry] {
+        let q = text.trimmingCharacters(in: .whitespaces)
+        guard !q.isEmpty else { return entries }
+        if let n = Int(q.trimmingCharacters(in: CharacterSet(charactersIn: "#"))) {
+            return entries.filter { $0.dex == n }
+        }
+        return entries.filter { $0.displayName.localizedCaseInsensitiveContains(q) }
+    }
+
+    static let generations = Array(1...9)
+}

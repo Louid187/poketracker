@@ -1,0 +1,122 @@
+import SwiftData
+import SwiftUI
+
+struct StatsView: View {
+    @Query private var records: [CaughtRecord]
+    @Query private var hunts: [Hunt]
+    @AppStorage(RandomShinyGames.storageKey) private var excludedRaw = ""
+
+    var body: some View {
+        let s = ShinyStats(records: records.filter(\.isShiny), hunts: hunts,
+                           randomShinyExcluded: RandomShinyGames.excluded(from: excludedRaw))
+        let normal = Set(records.filter { !$0.isShiny }.map(\.currentPokemonID)).count
+        NavigationStack {
+            List {
+                Section {
+                    LabeledContent("Shinies", value: Format.number(s.totalShinies))
+                    LabeledContent("Phases", value: Format.number(s.phases))
+                    LabeledContent("Unique Pokémon", value: Format.number(s.uniquePokemon))
+                    LabeledContent("Active Hunts", value: Format.number(s.activeHunts))
+                }
+                Section("Normal Collection") {
+                    LabeledContent("Pokémon Caught", value: "\(Format.number(normal)) / \(Format.number(Pokedex.shared.entries.count))")
+                }
+                Section("Encounters") {
+                    LabeledContent("Total", value: Format.number(s.totalEncounters))
+                    if let avg = s.averageEncounters {
+                        LabeledContent("Average per Shiny", value: Format.number(avg))
+                    }
+                    LabeledContent("Time Hunted", value: Format.duration(s.totalSeconds))
+                    if let avg = s.averageSeconds {
+                        LabeledContent("Average Hunt Time", value: Format.duration(avg))
+                    }
+                }
+                if let luckiest = s.luckiest, let unluckiest = s.unluckiest {
+                    Section("Records") {
+                        recordRow("Luckiest", luckiest)
+                        recordRow("Longest", unluckiest)
+                    }
+                }
+                if !s.byGame.isEmpty {
+                    Section("By Game") {
+                        ForEach(s.byGame, id: \.0) { LabeledContent($0.0.name, value: Format.number($0.1)) }
+                    }
+                }
+                if !s.byLocation.isEmpty {
+                    Section("Where They Are Now") {
+                        ForEach(s.byLocation, id: \.0) { LabeledContent($0.0, value: Format.number($0.1)) }
+                    }
+                }
+                if !s.byMethod.isEmpty {
+                    Section("By Method") {
+                        ForEach(s.byMethod, id: \.0) { LabeledContent($0.0, value: Format.number($0.1)) }
+                    }
+                }
+            }
+            .navigationTitle("Stats")
+        }
+    }
+
+    private func recordRow(_ title: String, _ r: CaughtRecord) -> some View {
+        HStack(spacing: 12) {
+            SpriteView(id: r.pokemonID).frame(width: 44, height: 44)
+            VStack(alignment: .leading) {
+                Text(title).font(.caption).foregroundStyle(.secondary)
+                Text(r.pokemonName)
+            }
+            Spacer()
+            Text(Format.number(r.encounters)).monospacedDigit()
+        }
+    }
+}
+
+/// Shiny statistics, computed from shiny records and hunts.
+struct ShinyStats {
+    let totalShinies: Int
+    let phases: Int
+    let uniquePokemon: Int
+    let activeHunts: Int
+    let totalEncounters: Int
+    let averageEncounters: Int?
+    let totalSeconds: Double
+    /// Average time per shiny, over shinies with a known hunt time.
+    let averageSeconds: Double?
+    let luckiest: CaughtRecord?
+    let unluckiest: CaughtRecord?
+    let byGame: [(Game, Int)]
+    let byMethod: [(String, Int)]
+    /// Shinies per current place; empty while none has been moved.
+    let byLocation: [(String, Int)]
+
+    /// `randomShinyExcluded`: games whose chance finds are left out of By Method.
+    init(records: [CaughtRecord], hunts: [Hunt], randomShinyExcluded: Set<Game> = []) {
+        totalShinies = records.count
+        phases = records.filter(\.isPhase).count
+        uniquePokemon = Set(records.map(\.currentPokemonID)).count
+        activeHunts = hunts.filter(\.isActive).count
+
+        // Encounters: every hunt's count, plus shinies added by hand.
+        let manual = records.filter { $0.huntID == nil }
+        totalEncounters = hunts.reduce(0) { $0 + $1.encounters } + manual.filter { !$0.isChance }.reduce(0) { $0 + $1.encounters }
+        totalSeconds = hunts.reduce(0) { $0 + $1.elapsed() } + manual.reduce(0) { $0 + ($1.knownDuration ?? 0) }
+
+        let counted = records.filter { $0.encounters > 0 && !$0.isChance }
+        let timed = records.compactMap(\.knownDuration)
+        averageSeconds = timed.isEmpty ? nil : timed.reduce(0, +) / Double(timed.count)
+        averageEncounters = counted.isEmpty ? nil : counted.reduce(0) { $0 + $1.encounters } / counted.count
+        luckiest = counted.min { $0.encounters < $1.encounters }
+        unluckiest = counted.max { $0.encounters < $1.encounters }
+
+        byGame = Dictionary(grouping: records, by: \.game)
+            .map { ($0.key, $0.value.count) }
+            .sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0.name < $1.0.name }
+        byLocation = !records.contains(where: { $0.currentlyIn != nil }) ? [] :
+            Dictionary(grouping: records, by: { $0.location.name })
+            .map { ($0.key, $0.value.count) }
+            .sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0 < $1.0 }
+        let methodRecords = records.filter { !($0.isChance && randomShinyExcluded.contains($0.game)) }
+        byMethod = Dictionary(grouping: methodRecords.compactMap(\.methodName), by: { $0 })
+            .map { ($0.key, $0.value.count) }
+            .sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0 < $1.0 }
+    }
+}

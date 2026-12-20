@@ -1,0 +1,15 @@
+.DS_Store
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+Cert/
+*.p12
+*.mobileprovision
+*.cer
+password.txt
+*.env
+.env*
+
+# IPAs are attached to GitHub Releases, not committed
+ipas/

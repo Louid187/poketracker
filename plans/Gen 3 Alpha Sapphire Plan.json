@@ -1,0 +1,574 @@
+{
+  "game": "alphaSapphire",
+  "allowedGames": ["Omega Ruby"],
+  "scope": "Gen 3",
+  "title": "Gen 3 Alpha Sapphire Plan",
+  "note": "Assumes a finished save, including the Delta Episode.",
+  "steps": [
+    {
+      "title": "Step 0: Prep",
+      "stops": [
+        {
+          "title": "Mirage spots (Ditto)",
+          "note": "Ditto lives on Mirage Island / in Mirage Caves; which Mirage spot appears changes daily.",
+          "unverified": true,
+          "items": [
+            { "pokemon": 132, "action": "catch", "role": "helper", "note": "Day Care partner for breeding extra starters and other lines" }
+          ],
+          "tasks": ["Check the Mirage spots each day until one has Ditto"],
+          "sources": [{ "title": "Serebii #132", "url": "https://www.serebii.net/pokedex-xy/132.shtml" }]
+        },
+        {
+          "title": "Route 117 Day Care",
+          "note": "Shopping list for the whole route.",
+          "tasks": [
+            "Buy a Sea Incense at Slateport Market (for Azurill)",
+            "Get a Moon Stone (Meteor Falls pickup or Mauville Inverse Battle Stop) for Delcatty",
+            "Get a Water Stone (Mauville Inverse Battle Stop or Blue Shard trade on Route 124) for Ludicolo",
+            "Plan to steal a Deep Sea Tooth (wild Carvanha/Sharpedo, 5%) and a Deep Sea Scale (wild Chinchou/Lanturn/Relicanth, 5%) with Thief or Covet",
+            "Make blue Pokéblocks to max Feebas's Beauty",
+            "Keep an empty party slot and a spare Poké Ball for Shedinja"
+          ],
+          "sources": [
+            { "title": "Bulbapedia Sea Incense", "url": "https://bulbapedia.bulbagarden.net/wiki/Sea_Incense" },
+            { "title": "Bulbapedia Moon Stone", "url": "https://bulbapedia.bulbagarden.net/wiki/Moon_Stone" },
+            { "title": "Bulbapedia Water Stone", "url": "https://bulbapedia.bulbagarden.net/wiki/Water_Stone" },
+            { "title": "Bulbapedia Deep Sea Tooth", "url": "https://bulbapedia.bulbagarden.net/wiki/Deep_Sea_Tooth" },
+            { "title": "Bulbapedia Deep Sea Scale", "url": "https://bulbapedia.bulbagarden.net/wiki/Deep_Sea_Scale" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Step 1: Littleroot to Petalburg Woods",
+      "stops": [
+        {
+          "title": "Hoenn starters (one per game)",
+          "note": "Alpha Sapphire gives one starter, Omega Ruby a different one (trade it over). The third comes from neither game: trade from another player or Pokémon GO via HOME, then breed with Ditto. Ticking asks which game it came from.",
+          "items": [
+            { "pokemon": 252, "action": "gift", "game": "other" },
+            { "pokemon": 253, "action": "evolve", "note": "Lv 16", "game": "other" },
+            { "pokemon": 254, "action": "evolve", "note": "Lv 36", "game": "other" },
+            { "pokemon": 255, "action": "gift", "game": "other" },
+            { "pokemon": 256, "action": "evolve", "note": "Lv 16", "game": "other" },
+            { "pokemon": 257, "action": "evolve", "note": "Lv 36", "game": "other" },
+            { "pokemon": 258, "action": "gift", "game": "other" },
+            { "pokemon": 259, "action": "evolve", "note": "Lv 16", "game": "other" },
+            { "pokemon": 260, "action": "evolve", "note": "Lv 36", "game": "other" }
+          ],
+          "sources": [{ "title": "Bulbapedia Professor Birch", "url": "https://bulbapedia.bulbagarden.net/wiki/Professor_Birch" }]
+        },
+        {
+          "title": "Route 101",
+          "unverified": true,
+          "items": [
+            { "pokemon": 261, "action": "catch" },
+            { "pokemon": 262, "action": "evolve", "note": "Lv 18" },
+            { "pokemon": 263, "action": "catch" },
+            { "pokemon": 264, "action": "evolve", "note": "Lv 20" }
+          ],
+          "sources": [
+            { "title": "Serebii #261", "url": "https://www.serebii.net/pokedex-xy/261.shtml" },
+            { "title": "Serebii #263", "url": "https://www.serebii.net/pokedex-xy/263.shtml" }
+          ]
+        },
+        {
+          "title": "Route 102",
+          "note": "Lotad is an Alpha Sapphire exclusive.",
+          "items": [
+            { "pokemon": 280, "action": "catch", "note": "Rare" },
+            { "pokemon": 281, "action": "evolve", "note": "Lv 20" },
+            { "pokemon": 282, "action": "evolve", "note": "Lv 30" },
+            { "pokemon": 270, "action": "catch" },
+            { "pokemon": 271, "action": "evolve", "note": "Lv 14" },
+            { "pokemon": 272, "action": "evolve", "note": "Water Stone" },
+            { "pokemon": 283, "action": "catch" },
+            { "pokemon": 284, "action": "evolve", "note": "Lv 22" },
+            { "pokemon": 341, "action": "catch", "note": "Fishing" },
+            { "pokemon": 342, "action": "evolve", "note": "Lv 30" },
+            { "pokemon": 183, "action": "catch", "role": "helper", "note": "Marill parent for Azurill" }
+          ],
+          "sources": [
+            { "title": "Serebii #280", "url": "https://www.serebii.net/pokedex-xy/280.shtml" },
+            { "title": "Serebii #270", "url": "https://www.serebii.net/pokedex-xy/270.shtml" },
+            { "title": "Serebii #283", "url": "https://www.serebii.net/pokedex-xy/283.shtml" },
+            { "title": "Serebii #183", "url": "https://www.serebii.net/pokedex-xy/183.shtml" },
+            { "title": "PokémonDB Corphish", "url": "https://pokemondb.net/pokedex/corphish" },
+            { "title": "Serebii ORAS version exclusives", "url": "https://www.serebii.net/omegarubyalphasapphire/exclusives.shtml" }
+          ]
+        },
+        {
+          "title": "Petalburg Woods",
+          "note": "Catch Silcoon and Cascoon directly; Wurmple's evolution is random.",
+          "unverified": true,
+          "items": [
+            { "pokemon": 265, "action": "catch" },
+            { "pokemon": 266, "action": "catch" },
+            { "pokemon": 267, "action": "evolve", "note": "Lv 10" },
+            { "pokemon": 268, "action": "catch" },
+            { "pokemon": 269, "action": "evolve", "note": "Lv 10" },
+            { "pokemon": 285, "action": "catch" },
+            { "pokemon": 286, "action": "evolve", "note": "Lv 23" },
+            { "pokemon": 287, "action": "catch" },
+            { "pokemon": 288, "action": "evolve", "note": "Lv 18" },
+            { "pokemon": 289, "action": "evolve", "note": "Lv 36" }
+          ],
+          "sources": [
+            { "title": "Serebii #265", "url": "https://www.serebii.net/pokedex-xy/265.shtml" },
+            { "title": "Serebii #285", "url": "https://www.serebii.net/pokedex-xy/285.shtml" },
+            { "title": "Serebii #287", "url": "https://www.serebii.net/pokedex-xy/287.shtml" }
+          ]
+        },
+        {
+          "title": "Route 104",
+          "unverified": true,
+          "items": [
+            { "pokemon": 276, "action": "catch" },
+            { "pokemon": 277, "action": "evolve", "note": "Lv 22" },
+            { "pokemon": 278, "action": "catch" },
+            { "pokemon": 279, "action": "evolve", "note": "Lv 25" }
+          ],
+          "sources": [
+            { "title": "Serebii #276", "url": "https://www.serebii.net/pokedex-xy/276.shtml" },
+            { "title": "Serebii #278", "url": "https://www.serebii.net/pokedex-xy/278.shtml" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Step 2: Rustboro and Dewford",
+      "stops": [
+        {
+          "title": "Route 116",
+          "items": [
+            { "pokemon": 290, "action": "catch" },
+            { "pokemon": 291, "action": "evolve", "note": "Lv 20" },
+            { "pokemon": 292, "action": "evolve", "note": "Nincada at Lv 20 with an empty party slot and a Poké Ball in the bag" },
+            { "pokemon": 300, "action": "catch" },
+            { "pokemon": 301, "action": "evolve", "note": "Moon Stone" }
+          ],
+          "sources": [
+            { "title": "Serebii #290", "url": "https://www.serebii.net/pokedex-xy/290.shtml" },
+            { "title": "Serebii #300", "url": "https://www.serebii.net/pokedex-xy/300.shtml" }
+          ]
+        },
+        {
+          "title": "Rusturf Tunnel",
+          "unverified": true,
+          "items": [
+            { "pokemon": 293, "action": "catch" },
+            { "pokemon": 294, "action": "evolve", "note": "Lv 20" },
+            { "pokemon": 295, "action": "evolve", "note": "Lv 40" }
+          ],
+          "sources": [{ "title": "Serebii #293", "url": "https://www.serebii.net/pokedex-xy/293.shtml" }]
+        },
+        {
+          "title": "Granite Cave",
+          "note": "Sableye is an Alpha Sapphire exclusive.",
+          "unverified": true,
+          "items": [
+            { "pokemon": 296, "action": "catch" },
+            { "pokemon": 297, "action": "evolve", "note": "Lv 24" },
+            { "pokemon": 299, "action": "catch" },
+            { "pokemon": 302, "action": "catch" },
+            { "pokemon": 304, "action": "catch" },
+            { "pokemon": 305, "action": "evolve", "note": "Lv 32" },
+            { "pokemon": 306, "action": "evolve", "note": "Lv 42" }
+          ],
+          "sources": [
+            { "title": "Serebii #296", "url": "https://www.serebii.net/pokedex-xy/296.shtml" },
+            { "title": "Serebii #299", "url": "https://www.serebii.net/pokedex-xy/299.shtml" },
+            { "title": "Serebii #302", "url": "https://www.serebii.net/pokedex-xy/302.shtml" },
+            { "title": "Serebii #304", "url": "https://www.serebii.net/pokedex-xy/304.shtml" },
+            { "title": "Serebii ORAS version exclusives", "url": "https://www.serebii.net/omegarubyalphasapphire/exclusives.shtml" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Step 3: Mauville, desert and volcano",
+      "stops": [
+        {
+          "title": "Route 110",
+          "unverified": true,
+          "items": [
+            { "pokemon": 309, "action": "catch" },
+            { "pokemon": 310, "action": "evolve", "note": "Lv 26" },
+            { "pokemon": 311, "action": "catch" },
+            { "pokemon": 312, "action": "catch" },
+            { "pokemon": 316, "action": "catch" },
+            { "pokemon": 317, "action": "evolve", "note": "Lv 26" }
+          ],
+          "sources": [
+            { "title": "Serebii #309", "url": "https://www.serebii.net/pokedex-xy/309.shtml" },
+            { "title": "Serebii #311", "url": "https://www.serebii.net/pokedex-xy/311.shtml" },
+            { "title": "Serebii #312", "url": "https://www.serebii.net/pokedex-xy/312.shtml" },
+            { "title": "Serebii #316", "url": "https://www.serebii.net/pokedex-xy/316.shtml" }
+          ]
+        },
+        {
+          "title": "Route 117 and Day Care",
+          "unverified": true,
+          "items": [
+            { "pokemon": 313, "action": "catch" },
+            { "pokemon": 314, "action": "catch" },
+            { "pokemon": 315, "action": "catch" },
+            { "pokemon": 298, "action": "breed", "note": "Marill holding Sea Incense + Ditto" }
+          ],
+          "tasks": ["Leave your starter (or the OR starter) with Ditto to breed the extra copies"],
+          "sources": [
+            { "title": "Serebii #313", "url": "https://www.serebii.net/pokedex-xy/313.shtml" },
+            { "title": "Serebii #314", "url": "https://www.serebii.net/pokedex-xy/314.shtml" },
+            { "title": "Serebii #315", "url": "https://www.serebii.net/pokedex-xy/315.shtml" },
+            { "title": "Serebii #298", "url": "https://www.serebii.net/pokedex-xy/298.shtml" },
+            { "title": "Bulbapedia Sea Incense", "url": "https://bulbapedia.bulbagarden.net/wiki/Sea_Incense" }
+          ]
+        },
+        {
+          "title": "Route 111 desert",
+          "unverified": true,
+          "items": [
+            { "pokemon": 328, "action": "catch", "note": "Go-Goggles" },
+            { "pokemon": 329, "action": "evolve", "note": "Lv 35" },
+            { "pokemon": 330, "action": "evolve", "note": "Lv 45" },
+            { "pokemon": 331, "action": "catch" },
+            { "pokemon": 332, "action": "evolve", "note": "Lv 32" },
+            { "pokemon": 343, "action": "catch" },
+            { "pokemon": 344, "action": "evolve", "note": "Lv 36" },
+            { "pokemon": 339, "action": "catch", "note": "Fishing" },
+            { "pokemon": 340, "action": "evolve", "note": "Lv 30" }
+          ],
+          "sources": [
+            { "title": "Serebii #328", "url": "https://www.serebii.net/pokedex-xy/328.shtml" },
+            { "title": "Serebii #331", "url": "https://www.serebii.net/pokedex-xy/331.shtml" },
+            { "title": "Serebii #343", "url": "https://www.serebii.net/pokedex-xy/343.shtml" },
+            { "title": "PokémonDB Barboach", "url": "https://pokemondb.net/pokedex/barboach" }
+          ]
+        },
+        {
+          "title": "Route 111 fossils (one per game)",
+          "note": "Each save gets only one fossil: take the Root Fossil in one game and the Claw Fossil in the other, revive at Devon Corp in Rustboro, and trade one over. Ticking asks which game it came from.",
+          "unverified": true,
+          "items": [
+            { "pokemon": 345, "action": "fossil", "note": "Root Fossil", "game": "other" },
+            { "pokemon": 346, "action": "evolve", "note": "Lv 40", "game": "other" },
+            { "pokemon": 347, "action": "fossil", "note": "Claw Fossil", "game": "other" },
+            { "pokemon": 348, "action": "evolve", "note": "Lv 40", "game": "other" }
+          ],
+          "sources": [
+            { "title": "Serebii #345", "url": "https://www.serebii.net/pokedex-xy/345.shtml" },
+            { "title": "Serebii #347", "url": "https://www.serebii.net/pokedex-xy/347.shtml" }
+          ]
+        },
+        {
+          "title": "Fiery Path and Route 112",
+          "unverified": true,
+          "items": [
+            { "pokemon": 322, "action": "catch" },
+            { "pokemon": 323, "action": "evolve", "note": "Lv 33" },
+            { "pokemon": 324, "action": "catch" }
+          ],
+          "sources": [
+            { "title": "Serebii #322", "url": "https://www.serebii.net/pokedex-xy/322.shtml" },
+            { "title": "Serebii #324", "url": "https://www.serebii.net/pokedex-xy/324.shtml" }
+          ]
+        },
+        {
+          "title": "Jagged Pass",
+          "unverified": true,
+          "items": [
+            { "pokemon": 325, "action": "catch" },
+            { "pokemon": 326, "action": "evolve", "note": "Lv 32" }
+          ],
+          "sources": [{ "title": "Serebii #325", "url": "https://www.serebii.net/pokedex-xy/325.shtml" }]
+        },
+        {
+          "title": "Lavaridge Town",
+          "items": [{ "pokemon": 360, "action": "gift", "note": "Egg from the old woman by the sand baths" }],
+          "sources": [
+            { "title": "Serebii ORAS gift Pokémon", "url": "https://serebii.net/omegarubyalphasapphire/gift.shtml" },
+            { "title": "Bulbapedia ORAS in-game event Pokémon", "url": "https://bulbapedia.bulbagarden.net/wiki/List_of_in-game_event_Pokémon_(Omega_Ruby_and_Alpha_Sapphire)" }
+          ]
+        },
+        {
+          "title": "Route 113",
+          "unverified": true,
+          "items": [{ "pokemon": 327, "action": "catch" }],
+          "sources": [{ "title": "Serebii #327", "url": "https://www.serebii.net/pokedex-xy/327.shtml" }]
+        },
+        {
+          "title": "Route 114",
+          "note": "Seviper is an Alpha Sapphire exclusive.",
+          "unverified": true,
+          "items": [
+            { "pokemon": 333, "action": "catch" },
+            { "pokemon": 334, "action": "evolve", "note": "Lv 35" },
+            { "pokemon": 336, "action": "catch" }
+          ],
+          "sources": [
+            { "title": "Serebii #333", "url": "https://www.serebii.net/pokedex-xy/333.shtml" },
+            { "title": "Serebii #336", "url": "https://www.serebii.net/pokedex-xy/336.shtml" },
+            { "title": "Serebii ORAS version exclusives", "url": "https://www.serebii.net/omegarubyalphasapphire/exclusives.shtml" }
+          ]
+        },
+        {
+          "title": "Meteor Falls",
+          "note": "Lunatone is an Alpha Sapphire exclusive.",
+          "unverified": true,
+          "items": [
+            { "pokemon": 337, "action": "catch" },
+            { "pokemon": 371, "action": "catch", "note": "Back room, needs Waterfall" },
+            { "pokemon": 372, "action": "evolve", "note": "Lv 30" },
+            { "pokemon": 373, "action": "evolve", "note": "Lv 50" }
+          ],
+          "tasks": ["Pick up the Moon Stone"],
+          "sources": [
+            { "title": "Serebii #337", "url": "https://www.serebii.net/pokedex-xy/337.shtml" },
+            { "title": "Serebii #371", "url": "https://www.serebii.net/pokedex-xy/371.shtml" },
+            { "title": "Serebii ORAS version exclusives", "url": "https://www.serebii.net/omegarubyalphasapphire/exclusives.shtml" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Step 4: Fortree, Mt. Pyre and Lilycove",
+      "stops": [
+        {
+          "title": "Route 118",
+          "unverified": true,
+          "items": [
+            { "pokemon": 318, "action": "catch", "note": "Good Rod" },
+            { "pokemon": 319, "action": "evolve", "note": "Lv 30" }
+          ],
+          "tasks": ["Thief/Covet wild Carvanha for a Deep Sea Tooth (5%)"],
+          "sources": [
+            { "title": "Serebii #318", "url": "https://www.serebii.net/pokedex-xy/318.shtml" },
+            { "title": "Bulbapedia Deep Sea Tooth", "url": "https://bulbapedia.bulbagarden.net/wiki/Deep_Sea_Tooth" }
+          ]
+        },
+        {
+          "title": "Route 119 and Weather Institute",
+          "unverified": true,
+          "items": [
+            { "pokemon": 357, "action": "catch" },
+            { "pokemon": 349, "action": "catch", "note": "Fishing near the Weather Institute bridge" },
+            { "pokemon": 350, "action": "evolve", "note": "Max Beauty with Pokéblocks, then level up" },
+            { "pokemon": 351, "action": "gift", "note": "Weather Institute scientists" },
+            { "pokemon": 352, "action": "catch", "note": "Invisible; reveal with the Devon Scope" }
+          ],
+          "sources": [
+            { "title": "Serebii #357", "url": "https://www.serebii.net/pokedex-xy/357.shtml" },
+            { "title": "Serebii #349", "url": "https://www.serebii.net/pokedex-xy/349.shtml" },
+            { "title": "Serebii #352", "url": "https://www.serebii.net/pokedex-xy/352.shtml" },
+            { "title": "Serebii ORAS gift Pokémon", "url": "https://serebii.net/omegarubyalphasapphire/gift.shtml" }
+          ]
+        },
+        {
+          "title": "Route 120",
+          "unverified": true,
+          "items": [{ "pokemon": 359, "action": "catch" }],
+          "sources": [{ "title": "Serebii #359", "url": "https://www.serebii.net/pokedex-xy/359.shtml" }]
+        },
+        {
+          "title": "Mt. Pyre",
+          "unverified": true,
+          "items": [
+            { "pokemon": 353, "action": "catch" },
+            { "pokemon": 354, "action": "evolve", "note": "Lv 37" },
+            { "pokemon": 355, "action": "catch", "note": "Night" },
+            { "pokemon": 356, "action": "evolve", "note": "Lv 37" },
+            { "pokemon": 307, "action": "catch" },
+            { "pokemon": 308, "action": "evolve", "note": "Lv 37" },
+            { "pokemon": 358, "action": "catch", "note": "Summit" }
+          ],
+          "tasks": ["Pick up the Sea Incense if you skipped Slateport"],
+          "sources": [
+            { "title": "Serebii #353", "url": "https://www.serebii.net/pokedex-xy/353.shtml" },
+            { "title": "Serebii #355", "url": "https://www.serebii.net/pokedex-xy/355.shtml" },
+            { "title": "Serebii #307", "url": "https://www.serebii.net/pokedex-xy/307.shtml" },
+            { "title": "Serebii #358", "url": "https://www.serebii.net/pokedex-xy/358.shtml" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Step 5: The seas and Mossdeep",
+      "stops": [
+        {
+          "title": "Ocean routes (Surf / Good Rod)",
+          "items": [
+            { "pokemon": 320, "action": "catch" },
+            { "pokemon": 321, "action": "evolve", "note": "Lv 40" }
+          ],
+          "sources": [{ "title": "PokémonDB Wailmer", "url": "https://pokemondb.net/pokedex/wailmer" }]
+        },
+        {
+          "title": "Shoal Cave",
+          "unverified": true,
+          "items": [
+            { "pokemon": 361, "action": "catch" },
+            { "pokemon": 362, "action": "evolve", "note": "Lv 42" },
+            { "pokemon": 363, "action": "catch" },
+            { "pokemon": 364, "action": "evolve", "note": "Lv 32" },
+            { "pokemon": 365, "action": "evolve", "note": "Lv 44" }
+          ],
+          "sources": [
+            { "title": "PokémonDB Snorunt", "url": "https://pokemondb.net/pokedex/snorunt" },
+            { "title": "Serebii #363", "url": "https://www.serebii.net/pokedex-xy/363.shtml" }
+          ]
+        },
+        {
+          "title": "Routes 124 and 126 (Dive)",
+          "note": "Trade to Omega Ruby and back to evolve.",
+          "unverified": true,
+          "items": [
+            { "pokemon": 366, "action": "catch", "note": "Catch 3" },
+            { "pokemon": 367, "action": "trade", "note": "Clamperl holding Deep Sea Tooth" },
+            { "pokemon": 368, "action": "trade", "note": "Clamperl holding Deep Sea Scale" },
+            { "pokemon": 369, "action": "catch" }
+          ],
+          "tasks": ["Thief/Covet wild Relicanth for a Deep Sea Scale (5%)"],
+          "sources": [
+            { "title": "Serebii #367", "url": "https://www.serebii.net/pokedex-xy/367.shtml" },
+            { "title": "Serebii #368", "url": "https://www.serebii.net/pokedex-xy/368.shtml" },
+            { "title": "PokémonDB Relicanth", "url": "https://pokemondb.net/pokedex/relicanth" },
+            { "title": "Bulbapedia Deep Sea Scale", "url": "https://bulbapedia.bulbagarden.net/wiki/Deep_Sea_Scale" }
+          ]
+        },
+        {
+          "title": "Route 128",
+          "items": [{ "pokemon": 370, "action": "catch", "note": "Fishing" }],
+          "sources": [{ "title": "PokémonDB Luvdisc", "url": "https://pokemondb.net/pokedex/luvdisc" }]
+        },
+        {
+          "title": "Mossdeep City (Steven's house)",
+          "unverified": true,
+          "items": [
+            { "pokemon": 374, "action": "gift", "note": "After the Delta Episode" },
+            { "pokemon": 375, "action": "evolve", "note": "Lv 20" },
+            { "pokemon": 376, "action": "evolve", "note": "Lv 45" }
+          ],
+          "sources": [{ "title": "Serebii #374", "url": "https://www.serebii.net/pokedex-xy/374.shtml" }]
+        }
+      ]
+    },
+    {
+      "title": "Step 6: Legendaries",
+      "stops": [
+        {
+          "title": "Southern Island",
+          "items": [{ "pokemon": 380, "action": "legendary", "note": "Story gift, Lv 30" }],
+          "sources": [
+            { "title": "Serebii ORAS gift Pokémon", "url": "https://serebii.net/omegarubyalphasapphire/gift.shtml" },
+            { "title": "Bulbapedia ORAS in-game event Pokémon", "url": "https://bulbapedia.bulbagarden.net/wiki/List_of_in-game_event_Pokémon_(Omega_Ruby_and_Alpha_Sapphire)" }
+          ]
+        },
+        {
+          "title": "Latios",
+          "note": "Omega Ruby's story gift. Alpha Sapphire may also offer it on Southern Island after the Hall of Fame: check before trading. Ticking asks which game it came from.",
+          "unverified": true,
+          "items": [{ "pokemon": 381, "action": "legendary", "game": "other" }],
+          "sources": [
+            { "title": "Serebii ORAS gift Pokémon", "url": "https://serebii.net/omegarubyalphasapphire/gift.shtml" },
+            { "title": "Serebii ORAS legendaries", "url": "https://serebii.net/omegarubyalphasapphire/legendary.shtml" }
+          ]
+        },
+        {
+          "title": "Cave of Origin",
+          "unverified": true,
+          "items": [{ "pokemon": 382, "action": "legendary", "note": "Lv 45; returns here if you defeated it in the story" }],
+          "sources": [
+            { "title": "Serebii ORAS legendaries", "url": "https://serebii.net/omegarubyalphasapphire/legendary.shtml" },
+            { "title": "Serebii ORAS version exclusives", "url": "https://www.serebii.net/omegarubyalphasapphire/exclusives.shtml" }
+          ]
+        },
+        {
+          "title": "Regi chambers",
+          "unverified": true,
+          "items": [
+            { "pokemon": 377, "action": "legendary", "note": "Desert Ruins, Route 111" },
+            { "pokemon": 378, "action": "legendary", "note": "Island Cave, Route 105" },
+            { "pokemon": 379, "action": "legendary", "note": "Ancient Tomb, Route 120" }
+          ],
+          "tasks": ["Solve the Sealed Chamber on Route 134 first: Relicanth first and Wailord last in the party, plus a Pokémon that knows Dig"],
+          "sources": [
+            { "title": "Serebii ORAS legendaries", "url": "https://serebii.net/omegarubyalphasapphire/legendary.shtml" },
+            { "title": "Bulbapedia ORAS in-game event Pokémon", "url": "https://m.bulbapedia.bulbagarden.net/wiki/List_of_in-game_event_Pok%C3%A9mon_in_Pok%C3%A9mon_Omega_Ruby_and_Alpha_Sapphire" }
+          ]
+        },
+        {
+          "title": "Sky Pillar",
+          "unverified": true,
+          "items": [{ "pokemon": 384, "action": "legendary", "note": "Lv 70, after the Delta Episode" }],
+          "sources": [{ "title": "Serebii ORAS legendaries", "url": "https://serebii.net/omegarubyalphasapphire/legendary.shtml" }]
+        },
+        {
+          "title": "Space (Delta Episode)",
+          "unverified": true,
+          "items": [{ "pokemon": 386, "action": "legendary", "note": "Lv 80, end of the Delta Episode" }],
+          "sources": [{ "title": "Serebii ORAS legendaries", "url": "https://serebii.net/omegarubyalphasapphire/legendary.shtml" }]
+        }
+      ]
+    },
+    {
+      "title": "Omega Ruby exclusives",
+      "stops": [
+        {
+          "title": "Route 102 / 114 (Omega Ruby)",
+          "unverified": true,
+          "items": [
+            { "pokemon": 273, "action": "catch", "game": "Omega Ruby" },
+            { "pokemon": 274, "action": "evolve", "note": "Lv 14", "game": "Omega Ruby" },
+            { "pokemon": 275, "action": "evolve", "note": "Leaf Stone", "game": "Omega Ruby" },
+            { "pokemon": 335, "action": "catch", "note": "Route 114", "game": "Omega Ruby" }
+          ],
+          "sources": [
+            { "title": "Serebii #273", "url": "https://www.serebii.net/pokedex-xy/273.shtml" },
+            { "title": "Serebii #335", "url": "https://www.serebii.net/pokedex-xy/335.shtml" },
+            { "title": "Serebii ORAS version exclusives", "url": "https://www.serebii.net/omegarubyalphasapphire/exclusives.shtml" }
+          ]
+        },
+        {
+          "title": "Granite Cave (Omega Ruby)",
+          "unverified": true,
+          "items": [{ "pokemon": 303, "action": "catch", "game": "Omega Ruby" }],
+          "sources": [
+            { "title": "Serebii #303", "url": "https://www.serebii.net/pokedex-xy/303.shtml" },
+            { "title": "Serebii ORAS version exclusives", "url": "https://www.serebii.net/omegarubyalphasapphire/exclusives.shtml" }
+          ]
+        },
+        {
+          "title": "Meteor Falls (Omega Ruby)",
+          "unverified": true,
+          "items": [{ "pokemon": 338, "action": "catch", "game": "Omega Ruby" }],
+          "sources": [
+            { "title": "Serebii #338", "url": "https://www.serebii.net/pokedex-xy/338.shtml" },
+            { "title": "Serebii ORAS version exclusives", "url": "https://www.serebii.net/omegarubyalphasapphire/exclusives.shtml" }
+          ]
+        },
+        {
+          "title": "Cave of Origin (Omega Ruby)",
+          "unverified": true,
+          "items": [{ "pokemon": 383, "action": "legendary", "note": "Lv 45", "game": "Omega Ruby" }],
+          "sources": [
+            { "title": "Serebii ORAS legendaries", "url": "https://serebii.net/omegarubyalphasapphire/legendary.shtml" },
+            { "title": "Serebii ORAS version exclusives", "url": "https://www.serebii.net/omegarubyalphasapphire/exclusives.shtml" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Not available",
+      "stops": [
+        {
+          "title": "Event only",
+          "unverified": true,
+          "items": [
+            { "pokemon": 385, "action": "gift", "note": "Mythical, not in ORAS: event distributions or Pokémon GO Special Research, then HOME", "game": "other" }
+          ],
+          "sources": [{ "title": "Serebii ORAS legendaries", "url": "https://serebii.net/omegarubyalphasapphire/legendary.shtml" }]
+        }
+      ]
+    }
+  ]
+}

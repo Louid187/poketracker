@@ -1,0 +1,273 @@
+import SwiftData
+import SwiftUI
+
+/// Sheet to set up a new hunt: target, game, method and odds modifiers.
+struct NewHuntView: View {
+    var onCreate: (Hunt) -> Void = { _ in }
+
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage("lastGame") private var lastGameRaw = Game.scarlet.rawValue
+    @AppStorage("charmGames") private var charmGamesRaw = ""
+
+    @State private var pokemonID: Int?
+    @State private var isArea = false
+    @State private var areaName = ""
+    @State private var slots: [AreaSlot] = []
+    @State private var startEncounters = 0
+    @State private var startSeconds: Double = 0
+    @State private var game: Game = .scarlet
+    @State private var method: HuntMethod = .randomEncounter
+    @State private var settings = HuntSettings()
+    @State private var loaded = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Picker("Hunt", selection: $isArea) {
+                        Text("Single").tag(false)
+                        Text("Area").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    if isArea {
+                        TextField("Area Name", text: $areaName)
+                    } else {
+                        NavigationLink {
+                            PokemonPickerView(selection: $pokemonID)
+                        } label: {
+                            if let id = pokemonID {
+                                HStack {
+                                    SpriteView(id: id).frame(width: 44, height: 44)
+                                    Text(Pokedex.shared.name(id))
+                                }
+                            } else {
+                                Label("Choose Pokémon", systemImage: "magnifyingglass")
+                            }
+                        }
+                    }
+                }
+                if isArea {
+                    AreaSlotsEditor(slots: $slots, showProgress: true)
+                } else {
+                    Section("So Far") {
+                        LabeledContent("Encounters") {
+                            TextField("0", value: $startEncounters, format: .number)
+                                .keyboardType(.numberPad)
+                                .multilineTextAlignment(.trailing)
+                        }
+                        DurationField(title: "Time", seconds: $startSeconds)
+                    }
+                }
+                Section {
+                    GamePicker(game: $game)
+                    Picker("Method", selection: $method) {
+                        ForEach(game.methods) { m in
+                            Text(m.name(in: game)).tag(m)
+                        }
+                    }
+                }
+                HuntSettingsEditor(game: game, method: method, settings: $settings)
+                Section {
+                    LabeledContent("Odds") {
+                        Text(OddsCalculator.odds(game: game, method: method, settings: settings, chain: 0).label)
+                            .monospacedDigit()
+                    }
+                }
+            }
+            .keyboardDismissable()
+            .navigationTitle("New Hunt")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Start") { create() }
+                        .disabled(isArea ? slots.isEmpty : pokemonID == nil)
+                }
+            }
+            .onAppear(perform: loadDefaults)
+            .onChange(of: game) { _, newGame in
+                if !newGame.methods.contains(method) { method = newGame.methods[0] }
+                settings.shinyCharm = charmGames.contains(newGame.rawValue)
+            }
+        }
+    }
+
+    private var charmGames: Set<String> {
+        Set(charmGamesRaw.split(separator: ",").map(String.init))
+    }
+
+    private func loadDefaults() {
+        guard !loaded else { return }
+        loaded = true
+        game = Game(rawValue: lastGameRaw) ?? .scarlet
+        method = game.methods[0]
+        settings.shinyCharm = charmGames.contains(game.rawValue)
+    }
+
+    private func create() {
+        guard let pokemonID = isArea ? (slots.first(where: \.isTarget) ?? slots.first)?.pokemonID : pokemonID
+        else { return }
+        lastGameRaw = game.rawValue
+        var games = charmGames
+        if settings.shinyCharm { games.insert(game.rawValue) } else if game.hasShinyCharm { games.remove(game.rawValue) }
+        charmGamesRaw = games.sorted().joined(separator: ",")
+
+        let hunt = Hunt(pokemonID: pokemonID, game: game, method: method, settings: settings)
+        if isArea {
+            hunt.areaName = areaName.trimmingCharacters(in: .whitespaces)
+            hunt.slots = slots
+            hunt.carryOver(encounters: slots.reduce(0) { $0 + $1.count },
+                           seconds: slots.reduce(0) { $0 + $1.priorSeconds })
+        } else {
+            hunt.carryOver(encounters: startEncounters, seconds: startSeconds)
+        }
+        context.insert(hunt)
+        try? context.save()
+        dismiss()
+        onCreate(hunt)
+    }
+}
+
+/// The Pokémon of an Area Hunt: targets (star), encounter rates in %, add and remove.
+struct AreaSlotsEditor: View {
+    @Binding var slots: [AreaSlot]
+    /// When creating: each Pokémon's encounters and time so far (summed into the hunt).
+    var showProgress = false
+    /// When editing: each Pokémon's encounters (changes move the hunt total).
+    var showCounts = false
+    @State private var adding: Int?
+
+    var body: some View {
+        Section("Pokémon") {
+            ForEach($slots) { $slot in
+                VStack(spacing: 6) {
+                HStack(spacing: 10) {
+                    Button {
+                        slot.isTarget.toggle()
+                    } label: {
+                        Image(systemName: slot.isTarget ? "star.fill" : "star")
+                            .foregroundStyle(slot.isTarget ? .yellow : .secondary)
+                            .font(.title3)
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel(slot.isTarget ? "Target" : "Not a target")
+                    SpriteView(id: slot.pokemonID, shiny: slot.isTarget).frame(width: 40, height: 40)
+                    Text(Pokedex.shared.name(slot.pokemonID)).lineLimit(1)
+                    Spacer()
+                    TextField("Rate", value: $slot.rate, format: .number)
+                        .keyboardType(.decimalPad)
+                        .multilineTextAlignment(.trailing)
+                        .frame(width: 56)
+                    Text("%").foregroundStyle(.secondary)
+                }
+                if showProgress || showCounts {
+                    LabeledContent("Encounters") {
+                        TextField("0", value: $slot.count, format: .number)
+                            .keyboardType(.numberPad)
+                            .multilineTextAlignment(.trailing)
+                    }
+                    .font(.subheadline)
+                }
+                if showProgress {
+                    DurationField(title: "Time", seconds: $slot.priorSeconds)
+                        .font(.subheadline)
+                }
+                }
+            }
+            .onDelete { slots.remove(atOffsets: $0) }
+            NavigationLink {
+                PokemonPickerView(selection: $adding)
+            } label: {
+                Label("Add Pokémon", systemImage: "plus")
+            }
+            if slots.contains(where: { $0.rate != nil }) {
+                LabeledContent("Total Rate", value: "\(Format.number(Int(slots.compactMap(\.rate).reduce(0, +).rounded())))%")
+            }
+            if showProgress && slots.contains(where: { $0.count > 0 || $0.priorSeconds > 0 }) {
+                LabeledContent("Total Encounters", value: Format.number(slots.reduce(0) { $0 + $1.count }))
+                LabeledContent("Total Time", value: Format.duration(slots.reduce(0) { $0 + $1.priorSeconds }))
+            }
+        }
+        .onChange(of: adding) { _, id in
+            guard let id else { return }
+            if !slots.contains(where: { $0.pokemonID == id }) {
+                slots.append(AreaSlot(pokemonID: id))
+            }
+            adding = nil
+        }
+    }
+}
+
+struct GamePicker: View {
+    @Binding var game: Game
+
+    var body: some View {
+        Picker("Game", selection: $game) {
+            ForEach(Game.byGeneration, id: \.generation) { group in
+                Section("Generation \(group.generation)") {
+                    ForEach(group.games) { g in Text(g.name).tag(g) }
+                }
+            }
+        }
+    }
+}
+
+/// Where it is now: "Same as Caught", Pokémon HOME, or a game. Stores a `Location.raw` or nil.
+struct LocationPicker: View {
+    var title = "Currently In"
+    @Binding var raw: String?
+    var sameLabel = "Same as Caught"
+
+    var body: some View {
+        Picker(title, selection: $raw) {
+            Text(sameLabel).tag(String?.none)
+            Text(Location.home.name).tag(String?.some(Location.homeRaw))
+            ForEach(Game.byGeneration, id: \.generation) { group in
+                Section("Generation \(group.generation)") {
+                    ForEach(group.games) { g in Text(g.name).tag(String?.some(g.rawValue)) }
+                }
+            }
+        }
+    }
+}
+
+/// The odds modifiers that apply to a game and method.
+struct HuntSettingsEditor: View {
+    let game: Game
+    let method: HuntMethod
+    @Binding var settings: HuntSettings
+
+    var body: some View {
+        let options = OddsCalculator.options(game: game, method: method)
+        if !options.isEmpty {
+            Section("Bonuses") {
+                if options.contains(.shinyCharm) {
+                    Toggle("Shiny Charm", isOn: $settings.shinyCharm)
+                }
+                if options.contains(.lure) {
+                    Toggle("Lure", isOn: $settings.lure)
+                }
+                if options.contains(.sparklingPower) {
+                    Picker("Sparkling Power", selection: $settings.sparklingPower) {
+                        Text("None").tag(0)
+                        Text("Lv. 1").tag(1)
+                        Text("Lv. 2").tag(2)
+                        Text("Lv. 3").tag(3)
+                    }
+                }
+                if options.contains(.researchLevel) {
+                    Picker("Research Level", selection: $settings.researchLevel) {
+                        ForEach(ResearchLevel.allCases) { Text($0.name).tag($0) }
+                    }
+                }
+                if options.contains(.diglettBonus) {
+                    Toggle("Diglett Bonus", isOn: $settings.diglettBonus)
+                }
+                if options.contains(.shinyParent) {
+                    Toggle("Shiny Parent", isOn: $settings.shinyParent)
+                }
+            }
+        }
+    }
+}

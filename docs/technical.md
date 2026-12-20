@@ -1,0 +1,150 @@
+# Technical notes
+
+Up to date as of 0.3.1
+
+## Architecture
+- SwiftUI, iOS 18+, iPhone only, portrait. Project defined in `project.yml` (XcodeGen).
+- Storage: SwiftData, two models, local only (a Flarestore re-signed app can't rely on CloudKit):
+  - `Hunt`: target, game, method, `HuntSettings` (stored as JSON data), encounters, phase start,
+    chain, step, timer (`elapsedSeconds` + `timerStartedAt`), completion date, notes,
+    `lastShinyElapsed` (timer at the previous shiny; each shiny stores the time since then), and for
+    an Area Hunt `areaName` + `slotsData` (JSON `[AreaSlot]`: Pokémon, target, rate %, count, found,
+    carried-over time). `pokemonID` is then the first target (or the first Pokémon when there's none; targets are
+    optional, `targetOdds` is nil without one, and shinies then aren't phases). Target odds = odds × the open targets'
+    share of encounters (`Hunt.shares`: rates scaled to 100 %, unknown rates share the rest).
+  - `CaughtRecord`: a Pokémon in the collection: `isShiny`, game, optional method, `foundByChance`
+    (`isChance` also covers old hand-added shinies without a method), `speciesEncounters` (Area Hunt), `needsEvolution`, `dateUnknown` (date kept only for sorting), `elapsedSeconds`
+    (hunt time, also for shinies added by hand), `durationUnknown`, `phaseOfPokemonID` (optional
+    target of a phase), `shinyCharm`, `evolvedToPokemonID` (the collection groups by
+    `currentPokemonID` = evolved form, else caught form), `currentlyInRaw` (`Location`: a game's raw
+    value or "home"; nil = still in the caught game), linked to its hunt by `huntID` (or none if added by hand).
+- `Models/Game.swift`: games, generation, base odds, Shiny Charm rolls, available methods.
+- `Models/HuntMethod.swift`: methods, chain labels, default step.
+- `Models/Odds.swift`: `OddsCalculator` (pure functions) and `Odds`.
+- `Models/Backup.swift`: JSON export/import (merge by id, never overwrites).
+- `Models/DataMigration.swift`: one-time 0.2.0 fix on first launch (flag `migration.0.2.0`): old
+  hand-added shinies without a method become chance finds; each hunt's shiny times, stored as the
+  whole hunt time up to 0.1.6, become time since the previous shiny (sorted by date).
+- `Features/Collection/CollectionFilter.swift`: `CollectionFilter` (Codable, stored per collection
+  as JSON in `filter.shiny` / `filter.normal`), saved filters (`savedFilters`), the filter sheet.
+- `HuntMethod.name(in:)`: random encounters are "Overworld" in open-world games (`Game.isOpenWorld`).
+- `Features/`: Hunts, Collection (grid, list, mass edit, record views), Stats, Settings (sprites,
+  app icon, backup). `Shared/SpriteView.swift`: sprite styles, `SpriteStore`, `SpriteDownloader`.
+- Was ShinyTracker (`app.louid.shinytracker`) in 0.0.1; the 0.1.0 rename is a separate app. The
+  backup format is unchanged except optional fields (`isShiny`, `needsEvolution` in 0.1.0, `dateUnknown` in 0.1.1, `durationUnknown` and `phaseOfPokemonID` in 0.1.2, `shinyCharm` in 0.1.3, `evolvedToPokemonID` in 0.1.4, `currentlyIn` in 0.1.6, `foundByChance`, `speciesEncounters` and hunt `lastShinyElapsed` / `areaName` /
+  `slots` in 0.2.0). Backup `version` 2 (0.2.0); importing a version 1 backup splits its hunts' shiny
+  times like the migration below. So 0.0.1
+  backups import (as shiny).
+
+## Data build
+`tools/build_pokedex.py` builds `PokeTracker/Resources/pokedex.json` (the only bundled data):
+
+1. Blobless-clone https://github.com/PokeAPI/sprites (`git clone --filter=blob:none --sparse`);
+   only its file list is read.
+2. Download `pokemon`, `pokemon_species`, `pokemon_species_names`, `pokemon_forms`,
+   `pokemon_form_names`, `pokemon_types`, `types` CSVs from https://github.com/PokeAPI/pokeapi `data/v2/csv`.
+3. `python3 -I tools/build_pokedex.py <csv dir> <sprites clone> PokeTracker/Resources`
+
+It keeps every default species plus non-default forms that aren't battle-only (no Mega,
+Gigantamax, Totem, cap Pikachu, etc.) and that have normal and shiny sprites in both HOME and pixel
+folders. Each entry also gets `from` (the species it evolves from, `evolves_from_species_id`);
+`Pokedex.evolutions(of:)` walks these links for the Evolved To picker, so every form of a later
+species is offered (Pikachu → Raichu and Alolan Raichu). Each entry has its current `types`
+(for the type filter). Result: 1,144 entries (119 forms), 108 KB.
+
+## Sprites
+- Not bundled. `SpriteStore` downloads `https://raw.githubusercontent.com/PokeAPI/sprites/master/<folder>/<id>.png`
+  on first use and keeps it in `Application Support/Sprites/<style>/<normal|shiny>/<id>.png`,
+  with an in-memory cache; concurrent requests for one file are merged.
+- Styles: HOME (`sprites/pokemon/other/home[/shiny]`, 512 px, stored resized to 256 px) and Pixel
+  (`sprites/pokemon[/shiny]`, 96 px, drawn without smoothing).
+- `SpriteDownloader` fetches all 2,288 files of a style, 8 at a time, skipping files already on disk.
+  It runs only while the app is open.
+
+## App icons
+- Primary `AppIcon` (shiny Gyarados) plus `AppIcon-<id>` alternates, all included via
+  `ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS`. Switched with `setAlternateIconName`.
+- Icons are 1024 px: the shiny HOME render (from the sprites clone) at 820 px on a radial purple
+  gradient with three gold sparkles, drawn by a small CoreGraphics Swift script. About 15 MB in total.
+
+## Odds
+
+### Sources
+- **ShinyHunt.com**: method list and its odds engine (read from the site's JavaScript bundle; the site needs a sign-in for its pages).
+- **Serebii** shiny pages for SV, Legends: Arceus, SwSh, BDSP (incl. Poké Radar table), Let's Go,
+  Legends: Z-A and the general shiny page.
+- Bulbapedia blocks automated access, so it was not used.
+
+### Model
+Most odds are "rolls": the game checks *n* times at 1/base, so p = 1 − (1 − 1/base)ⁿ. Base is 8192
+up to Gen 5 and 4096 from Gen 6. Labels round 1/p (e.g. 3 rolls at 4096 → 1/1366).
+
+| Game / method | Rolls / odds |
+|---|---|
+| Shiny Charm | +2 (B2W2, Gen 6–9), +3 (Legends: Arceus, Legends: Z-A) |
+| Charm doesn't apply | BDSP except eggs; SV soft resets (fixed encounters); Max Raids; Tera Raids |
+| Masuda | Gen 4: 5 rolls of 8192 (1/1638). Gen 5+: 6 rolls (+charm → 1/512 in Gen 6+) |
+| Gen 2 breeding with a shiny parent | 1/64 |
+| Poké Radar DPPt | table out of 65536, 1/8192 at 0 → ≈1/200 at chain 40+ |
+| Poké Radar BDSP | Serebii table out of 65536, 1/4096 → 1/99 at 40+; no charm |
+| Poké Radar XY | ≈ DPPt curve ×2 (≈1/100 at 40) + charm; approximate |
+| Chain Fishing (XY/ORAS) | +2 per chain, max chain 20 (≈1/100) |
+| Friend Safari | +4 rolls (1/819, charm 1/585) |
+| Horde | per Pokémon; step is 5 |
+| DexNav | base + charm only, marked ≈ (search level not tracked) |
+| SOS (SM/USUM) | chain 11–20 +4, 21–30 +8, 31+ +12 |
+| Ultra Wormhole | base + charm, marked ≈ (depends on distance and rarity) |
+| Island Scan, Poké Pelago | base + charm |
+| Let's Go Catch Combo | 11–20 +3, 21–30 +7, 31+ +11; Lure +1; charm +2 (max 1/273) |
+| SwSh Number Battled | 50 +1, 100 +2, 200 +3, 300 +4, 500 +5 (max with charm 1/512) |
+| Dynamax Adventures | 1/300, charm 1/100 |
+| BDSP Grand Underground | Diglett bonus +1 |
+| Legends: Arceus | Research Lv 10 +1, Perfect +3, charm +3, Mass Outbreak +25, Massive +12 |
+| Scarlet/Violet | outbreak cleared 30+ +1, 60+ +2; Sparkling Power +1/+2/+3; charm +2 |
+| Legends: Z-A | charm +3; Hyperspace Sparkling Power +1/+2/+3 |
+
+### Where sources disagree
+- **Gen 4 Masuda**: Serebii's general page says 1/2048; ShinyHunt and the commonly cited research
+  give 5/8192 ≈ 1/1638. The app uses 1/1638.
+- **SwSh Number Battled**: Serebii lists one extra roll from the first battle (1/2048 at 1–49,
+  up to 1/455 with charm at 500+). ShinyHunt and the datamined table give +0 below 50 and max 1/512
+  with charm. The app uses the datamined table. Brilliant Pokémon aura chances aren't modelled.
+- **Friend Safari**: ShinyHunt uses 8 rolls (1/512); the app uses 5 rolls (1/819), the value
+  most research gives.
+- **Legends: Z-A charm**: Serebii's text says one extra roll, its table shows +3 (1/1024). The app uses +3.
+- **XY Poké Radar**: no exact table found; approximation marked ≈.
+
+### Not covered
+Pokémon GO, Pokémon Quest, event/gift Pokémon, shiny locks (no warning when a target is shiny-locked).
+
+## Testing
+```bash
+xcodegen generate
+xcodebuild build-for-testing -project PokeTracker.xcodeproj -scheme PokeTracker -destination 'platform=iOS Simulator,id=2BDEE2A4-5AD7-4FF9-B403-3DDFFF8B626B' -derivedDataPath ~/Library/Caches/PokeTracker/dd
+perl -e 'alarm 240; exec @ARGV' xcodebuild test-without-building -project PokeTracker.xcodeproj -scheme PokeTracker -destination 'platform=iOS Simulator,id=2BDEE2A4-5AD7-4FF9-B403-3DDFFF8B626B' -derivedDataPath ~/Library/Caches/PokeTracker/dd
+```
+`OddsTests` checks every table above against the source numbers; `HuntTests` covers the counter,
+chain, phases, settings and backup round trip; `CollectionTests` covers 0.0.1 backup import, normal
+records, Random Shiny and sprite URLs.
+
+## Release
+Unsigned IPA (Flarestore signs it): archive with `CODE_SIGNING_ALLOWED=NO`, put the `.app` in
+`Payload/`, zip to `ipas/<version>/PokeTracker-<version>.ipa`; previous IPAs go to `ipas/archive/`.
+
+## Route plans (0.3.0)
+- `Models/RoutePlan.swift`: `PlanFile` (steps → stops → `items` / `tasks` / `sources` / `unverified`),
+  tolerant decoding (missing keys default; sources may be strings), `Game.parse` (raw value, name or
+  squashed name), the `RoutePlan` model (file JSON + ticked task/helper keys `step.stop.tN` / `.hN`),
+  `PlanProgress` (Dex ticks derived from Normal records by `currentPokemonID`; helpers excluded; each
+  Pokémon counted once), `PlanRequest` (missing/owned + `PlanInstructions` + example), `PlanMarkdown`.
+- `allowedGames` (request and plan, by name): the agent may only use these besides `game`; items
+  set `game` to an allowed name, `"other"` for sources outside them. `PlanItem.target` resolves
+  planGame / game / unknown (unknown → the app asks). `Game.counterparts` gives the defaults.
+- The request contains **no encounter data**: the agent researches it and must cite sources and mark
+  `unverified`. The app doesn't validate locations.
+- `PlanImport` strips code fences / surrounding text before decoding. Paste uses `PasteButton` (a silent
+  `UIPasteboard` read is blocked by iOS's paste prompt).
+- `CFBundleDocumentTypes` (public.json, Alternate) + `onOpenURL` import plans opened from Files.
+- `tools/md_plan_to_json.py` converts an Obsidian plan note with nested checkboxes into a plan JSON
+  (used for `plans/Gen 1-2 SoulSilver Plan.json`).
+- Hunts on hold: `Hunt.onHoldSince`; `setOnHold` pauses the timer. In backups since 0.3.0.

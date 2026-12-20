@@ -1,0 +1,73 @@
+# PokeTracker
+
+iOS app to track Pokémon collections (shiny and normal) and shiny hunts. Follows the ios-app-build workflow.
+Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generalized in 0.1.0.
+
+- **App name:** PokeTracker
+- **Bundle ID:** `app.louid.poketracker` (never change: iOS would treat it as a new app with no data)
+- **Simulator:** iPhone 17 Pro Max (`2BDEE2A4-5AD7-4FF9-B403-3DDFFF8B626B`); iPhone only, portrait
+- **Derived data:** `~/Library/Caches/PokeTracker/`
+- **Project folder:** still `~/Documents/XCode/ShinyTracker` (sources in `PokeTracker/`)
+- **Git:** https://github.com/Louid187/poketracker (private), branch `main`. Set up at 0.3.1.
+  `ipas/` is **not** in git (user's choice): IPAs go on GitHub Releases, one release per version tag.
+
+## User preferences
+- Sprites come from https://github.com/PokeAPI/sprites and are **not bundled**: the app downloads
+  them (Settings → Sprites). Styles offered: **Pokémon HOME** and **Pixel** (user's choice).
+- Every shiny hunting method must be present with **accurate odds**. ShinyHunt.com is the
+  inspiration for the method list; odds checked against Serebii (Bulbapedia blocks automated
+  access). Sources and disagreements are listed in `docs/technical.md`.
+- Collection has Shiny and Normal modes. "Needs Evolution" is a **reminder on a caught Pokémon**
+  (it still counts as caught), not a placeholder.
+- Both Shiny and Normal modes have a list view with quick add and multi-select mass edit.
+- Toggles that switch a value off ("No Date", "No Duration", Random Shiny for encounters) **hide
+  the field they replace**. Toggles that add something (Phase → Phase Of) show their extra field only when on.
+- **Currently In** locations: games and Pokémon HOME only (no Pokémon Bank).
+- **Found By: Hunt / Chance** (0.2.0, replaced Random Shiny). Chance = found without a hunt (method
+  optional, no encounters/time). A hunt with 0 encounters = hunted without counting: excluded from
+  encounter averages. Random encounters in open-world games are named "Overworld".
+- Shiny time = time since the previous shiny in the same hunt (never the whole hunt time).
+- **Area Hunt**: several Pokémon, targets, manual encounter rates for now, one timer; creation lets
+  you carry over encounters and time from other counter apps.
+- Hunts screen sections: Active · Plans · Completed · **On Hold** (greyed, bottom; 0.3.0).
+- Settings is not a tab: gear button at the top left of Hunts (0.2.1). Rarely needed.
+- App icon is chosen in Settings from bundled alternate icons (iOS can't use downloaded images as icons).
+
+## Roadmap
+- **Next patch (0.3.2), not started:**
+  - Shiny Charm toggle when creating a hunt, and in the hunt's Edit screen (settings of a running hunt).
+    Today New Hunt only shows it inside the bonuses for games/methods where the charm applies (remembered
+    per game), and Edit has no charm toggle at all.
+  - Plan instructions: new rule for "pick one of" choices (starters, fossils, story legendaries that
+    differ per version): each option goes in the game where it's actually obtained, with `game` set to
+    an allowed game, or `"other"` when no allowed game provides it. (Found in the agent's first Gen 3
+    AS plan: all 3 starter lines and both fossils were left in Alpha Sapphire.)
+- **Route plans: shipped in 0.3.0.** Design kept for reference:
+  - The app exports a **plan request**: game + the missing Pokémon (ids, names) only. **No encounter
+    data in it**: locations, methods, times, items are the agent's own research (with sources).
+  - The user gives it to Claude (here or claude.ai, with a short instruction file); Claude returns a
+    **plan JSON** (steps → stops → Pokémon items with action catch/breed/evolve/trade/gift/fossil/legendary,
+    plain tasks, `role: helper` for Day Care Ditto etc., sources per stop). Opened in the app via Files/share.
+  - Plan screen = checklist. Ticking a Pokémon adds it to the **Normal** collection (plan's game, today);
+    unticking asks to remove it. Ticks are derived from the collection (caught elsewhere = ticked).
+    Helpers never count. Progress per plan/step, "Next stop". Export as Obsidian Markdown.
+  - **Allowed games** (0.3.1): the request lists other games the route may use (default: the game's
+    counterparts, e.g. AS → OR, FR → LG). Nothing outside them gets planned; it's listed as Not available.
+  - In-app generation with an API key: maybe later.
+- **0.4.0: Pokédex**, decided layout:
+  - Tabs: Hunts · Collection · **Dex** · Stats (4 tabs). Settings already lives behind the gear on
+    Hunts (since 0.2.1).
+  - One shared Pokémon page everywhere: sprite (normal/shiny toggle), dex no., types, your catches,
+    evolution chain, where to find (per game, routes/methods/rates/levels/conditions), forms, Start Hunt.
+  - Dex tab: Pokémon | Places. Places = game → location → encounter tables per method (with
+    season/time/weather choice) → "Start Area Hunt" prefilled. New Hunt → Area gets "From a Place".
+  - Data: PokeAPI encounter CSVs, downloaded like sprites. Covered: Gen 1–8 incl. SwSh DLC (ORAS thin,
+    Colosseum/XD minimal). **No data** for BDSP, Legends: Arceus, Scarlet/Violet, Legends: Z-A → manual
+    entry stays there. Spot-check against Serebii like the odds (e.g. Black Route 3 Super Rod differs).
+
+## Data
+- `PokeTracker/Resources/pokedex.json` is generated by `tools/build_pokedex.py` (PokeAPI CSVs +
+  the sprites repo file list).
+- Alternate icons: `Assets.xcassets/AppIcon-<pokemon id>.appiconset`, listed in
+  `AppIconPicker.iconPokemon`; drawn by the icon script described in `docs/technical.md`.
+- Odds live in `PokeTracker/Models/Odds.swift` with tests in `PokeTrackerTests/OddsTests.swift`.

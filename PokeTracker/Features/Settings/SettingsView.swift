@@ -1,0 +1,251 @@
+import SwiftData
+import SwiftUI
+import UIKit
+
+struct SettingsView: View {
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @Query private var hunts: [Hunt]
+    @Query private var records: [CaughtRecord]
+    @Query private var plans: [RoutePlan]
+
+    @State private var exportDoc: BackupDocument?
+    @State private var showingExport = false
+    @State private var showingImport = false
+    @State private var message: String?
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                SpriteSettingsSection()
+                Section("Stats") {
+                    NavigationLink {
+                        RandomShinyGamesView()
+                    } label: {
+                        Label("Chance Games", systemImage: "sparkles")
+                    }
+                }
+                Section {
+                    NavigationLink {
+                        AppIconPicker()
+                    } label: {
+                        Label("App Icon", systemImage: "app.badge")
+                    }
+                }
+                Section("Backup") {
+                    Button("Export Backup", systemImage: "square.and.arrow.up") { export() }
+                    Button("Import Backup", systemImage: "square.and.arrow.down") { showingImport = true }
+                }
+                Section("About") {
+                    LabeledContent("Version", value: Self.version)
+                    LabeledContent("Sprites", value: "PokeAPI")
+                }
+            }
+            .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
+            .fileExporter(isPresented: $showingExport, document: exportDoc, contentType: .json,
+                          defaultFilename: "PokeTracker-\(Date().formatted(.iso8601.year().month().day()))") { result in
+                if case .failure(let error) = result { message = error.localizedDescription }
+            }
+            .fileImporter(isPresented: $showingImport, allowedContentTypes: [.json]) { result in
+                importBackup(result)
+            }
+            .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
+                Button("OK") { message = nil }
+            }
+        }
+    }
+
+    static var version: String {
+        let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
+        let b = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
+        return "\(v) (\(b))"
+    }
+
+    private func export() {
+        do {
+            exportDoc = BackupDocument(data: try Backup(hunts: hunts, shinies: records, plans: plans).data())
+            showingExport = true
+        } catch {
+            message = error.localizedDescription
+        }
+    }
+
+    private func importBackup(_ result: Result<URL, Error>) {
+        do {
+            let url = try result.get()
+            let access = url.startAccessingSecurityScopedResource()
+            defer { if access { url.stopAccessingSecurityScopedResource() } }
+            let added = try Backup.load(Data(contentsOf: url)).restore(into: context)
+            message = added == 0 ? "Nothing new to import." : "Imported \(added) items."
+        } catch {
+            message = "Import failed: \(error.localizedDescription)"
+        }
+    }
+}
+
+/// Sprite style and offline download.
+/// Games whose chance finds count in Stats → By Method. Stored as the excluded games,
+/// so new games count by default.
+enum RandomShinyGames {
+    static let storageKey = "randomShinyExcludedGames"
+
+    static func excluded(from raw: String) -> Set<Game> {
+        Set(raw.split(separator: ",").compactMap { Game(rawValue: String($0)) })
+    }
+
+    static func raw(_ excluded: Set<Game>) -> String {
+        excluded.map(\.rawValue).sorted().joined(separator: ",")
+    }
+}
+
+struct RandomShinyGamesView: View {
+    @AppStorage(RandomShinyGames.storageKey) private var excludedRaw = ""
+
+    var body: some View {
+        let excluded = RandomShinyGames.excluded(from: excludedRaw)
+        List {
+            Section {
+                Button("Include All") { excludedRaw = "" }
+                    .disabled(excluded.isEmpty)
+                Button("Include None") { excludedRaw = RandomShinyGames.raw(Set(Game.allCases)) }
+                    .disabled(excluded.count == Game.allCases.count)
+            }
+            ForEach(Game.byGeneration, id: \.generation) { group in
+                Section("Generation \(group.generation)") {
+                    ForEach(group.games, id: \.self) { game in
+                        Button {
+                            var set = excluded
+                            if set.contains(game) { set.remove(game) } else { set.insert(game) }
+                            excludedRaw = RandomShinyGames.raw(set)
+                        } label: {
+                            HStack {
+                                Text(game.name).foregroundStyle(.primary)
+                                Spacer()
+                                if !excluded.contains(game) {
+                                    Image(systemName: "checkmark").foregroundStyle(.tint)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle("Chance Games")
+    }
+}
+
+struct SpriteSettingsSection: View {
+    @AppStorage(SpriteStyle.storageKey) private var styleRaw = SpriteStyle.home.rawValue
+    @State private var downloader = SpriteDownloader.shared
+    @State private var downloaded = 0
+    @State private var confirmingDelete = false
+
+    private var style: SpriteStyle { SpriteStyle(rawValue: styleRaw) ?? .home }
+    private var total: Int { Pokedex.shared.entries.count * 2 }
+
+    var body: some View {
+        Section("Sprites") {
+            Picker("Style", selection: $styleRaw) {
+                ForEach(SpriteStyle.allCases) { Text($0.name).tag($0.rawValue) }
+            }
+            .disabled(downloader.isRunning)
+            if let running = downloader.runningStyle {
+                VStack(alignment: .leading, spacing: 6) {
+                    ProgressView(value: Double(downloader.done), total: Double(max(downloader.total, 1)))
+                    Text("\(running.name): \(Format.number(downloader.done)) / \(Format.number(downloader.total))")
+                        .font(.subheadline.monospacedDigit())
+                }
+                Button("Stop Download", role: .cancel) { downloader.cancel() }
+            } else {
+                LabeledContent("Downloaded", value: "\(Format.number(downloaded)) / \(Format.number(total))")
+                if downloaded < total {
+                    Button("Download All", systemImage: "arrow.down.circle") { downloader.start(style: style) }
+                }
+                if downloaded > 0 {
+                    Button("Delete Downloaded Sprites", role: .destructive) { confirmingDelete = true }
+                }
+            }
+        }
+        .task(id: "\(styleRaw)-\(downloader.isRunning)") { refresh() }
+        .confirmationDialog("Delete all downloaded \(style.name) sprites?", isPresented: $confirmingDelete,
+                            titleVisibility: .visible) {
+            Button("Delete", role: .destructive) {
+                SpriteStore.shared.deleteAll(style: style)
+                refresh()
+            }
+        }
+    }
+
+    private func refresh() { downloaded = SpriteStore.shared.downloadedCount(style: style) }
+}
+
+/// Alternate app icons bundled in the asset catalog (AppIcon-<pokemon id>).
+struct AppIconPicker: View {
+    static let iconPokemon = [130, 6, 25, 94, 133, 149, 150, 151, 197, 249, 384, 445, 448, 658, 700, 1007, 1008]
+    /// The primary icon (shiny Gyarados).
+    static let defaultPokemon = 130
+
+    @State private var current: String? = UIApplication.shared.alternateIconName
+    @State private var error: String?
+
+    private let columns = [GridItem(.adaptive(minimum: 90), spacing: 16)]
+
+    var body: some View {
+        ScrollView {
+            LazyVGrid(columns: columns, spacing: 16) {
+                ForEach(Self.iconPokemon, id: \.self) { id in
+                    let name = id == Self.defaultPokemon ? nil : "AppIcon-\(id)"
+                    Button { set(name) } label: {
+                        VStack(spacing: 6) {
+                            IconPreview(pokemonID: id)
+                                .frame(width: 80, height: 80)
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 18)
+                                        .stroke(current == name ? Color.accentColor : .clear, lineWidth: 3)
+                                }
+                            Text(Pokedex.shared.name(id))
+                                .font(.caption)
+                                .lineLimit(1)
+                                .foregroundStyle(.primary)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding()
+        }
+        .navigationTitle("App Icon")
+        .navigationBarTitleDisplayMode(.inline)
+        .alert(error ?? "", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+            Button("OK") { error = nil }
+        }
+    }
+
+    private func set(_ name: String?) {
+        guard name != current else { return }
+        UIApplication.shared.setAlternateIconName(name) { err in
+            Task { @MainActor in
+                if let err { error = err.localizedDescription } else { current = name }
+            }
+        }
+    }
+}
+
+/// Looks like the bundled icon: the shiny sprite on the dark purple background.
+struct IconPreview: View {
+    let pokemonID: Int
+
+    var body: some View {
+        ZStack {
+            RadialGradient(colors: [Color(red: 0.20, green: 0.14, blue: 0.40), Color(red: 0.04, green: 0.04, blue: 0.10)],
+                           center: UnitPoint(x: 0.5, y: 0.42), startRadius: 0, endRadius: 60)
+            SpriteView(id: pokemonID, shiny: true, fixedStyle: .home)
+                .padding(8)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 18))
+    }
+}
