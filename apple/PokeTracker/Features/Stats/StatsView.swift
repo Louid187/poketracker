@@ -43,7 +43,14 @@ struct StatsView: View {
                 }
                 if !s.byGame.isEmpty {
                     Section("By Game") {
-                        ForEach(s.byGame, id: \.0) { LabeledContent($0.0.name, value: Format.number($0.1)) }
+                        ForEach(s.byGame, id: \.0) { g in
+                            LabeledContent { Text(Format.number(g.1)) } label: {
+                                HStack(spacing: 10) {
+                                    GameImage(game: g.0).frame(width: 32, height: 32)
+                                    Text(g.0.name)
+                                }
+                            }
+                        }
                     }
                 }
                 if !s.byLocation.isEmpty {

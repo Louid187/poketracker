@@ -139,3 +139,16 @@ struct GenderPicker: View {
         }
     }
 }
+
+/// A game's picture: its box-art Pokémon from the downloaded sprites.
+struct GameImage: View {
+    let game: Game
+
+    var body: some View {
+        if let id = game.mascot {
+            SpriteView(id: id)
+        } else {
+            Image(systemName: "gamecontroller.fill").foregroundStyle(.secondary)
+        }
+    }
+}

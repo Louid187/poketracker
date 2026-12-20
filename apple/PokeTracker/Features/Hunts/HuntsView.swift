@@ -209,10 +209,7 @@ struct ProfileCard: View {
     var body: some View {
         let records = allRecords.filter { $0.profileID == profile.id }
         HStack(spacing: 12) {
-            Image(systemName: "gamecontroller.fill")
-                .font(.title2)
-                .foregroundStyle(.green)
-                .frame(width: 44, height: 44)
+            GameImage(game: profile.game).frame(width: 44, height: 44)
             VStack(alignment: .leading, spacing: 4) {
                 Text(profile.displayName).font(.headline)
                 if let dex = RegionalDexes.shared.dex(for: profile.game) {

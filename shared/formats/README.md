@@ -50,7 +50,8 @@ Returned by the agent and imported by the app. Source: `RoutePlan.swift` (`PlanF
 ## Odds table (`shared/data/odds.json`, version 1)
 The only definition of games, methods and shiny odds. Apps evaluate it; they don't hard-code odds.
 
-- `games[]`: `id` (the raw game name), `name`, `generation`, `baseOdds` (8192 or 4096), `charmRolls`
+- `games[]`: `id` (the raw game name), `name`, `mascot` (Pokédex id of the box-art Pokémon, shown as
+  the game's picture), `generation`, `baseOdds` (8192 or 4096), `charmRolls`
   (0 = no Shiny Charm), `openWorld?`, and `methods[]` in display order. Each method entry:
   `method`, `charm` (does the charm change the odds here), `bonuses?` (ids below), `chainLabel?`
   (shown counter name; absent = no chain), `rule`.

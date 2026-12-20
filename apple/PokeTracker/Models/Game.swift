@@ -22,6 +22,9 @@ enum Game: String, CaseIterable, Identifiable, Codable {
 
     var generation: Int { OddsTable.game(self).generation }
 
+    /// Pokédex id of the box-art Pokémon, used as the game's picture.
+    var mascot: Int? { OddsTable.game(self).mascot }
+
     /// Base odds denominator: 1/8192 up to Gen 5, 1/4096 from Gen 6 on.
     var baseOdds: Double { OddsTable.game(self).baseOdds }
 

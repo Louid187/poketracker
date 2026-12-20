@@ -246,6 +246,7 @@
   {
    "id": "gold",
    "name": "Gold",
+   "mascot": 250,
    "generation": 2,
    "baseOdds": 8192,
    "charmRolls": 0,
@@ -286,6 +287,7 @@
   {
    "id": "silver",
    "name": "Silver",
+   "mascot": 249,
    "generation": 2,
    "baseOdds": 8192,
    "charmRolls": 0,
@@ -326,6 +328,7 @@
   {
    "id": "crystal",
    "name": "Crystal",
+   "mascot": 245,
    "generation": 2,
    "baseOdds": 8192,
    "charmRolls": 0,
@@ -366,6 +369,7 @@
   {
    "id": "ruby",
    "name": "Ruby",
+   "mascot": 383,
    "generation": 3,
    "baseOdds": 8192,
    "charmRolls": 0,
@@ -410,6 +414,7 @@
   {
    "id": "sapphire",
    "name": "Sapphire",
+   "mascot": 382,
    "generation": 3,
    "baseOdds": 8192,
    "charmRolls": 0,
@@ -454,6 +459,7 @@
   {
    "id": "emerald",
    "name": "Emerald",
+   "mascot": 384,
    "generation": 3,
    "baseOdds": 8192,
    "charmRolls": 0,
@@ -498,6 +504,7 @@
   {
    "id": "fireRed",
    "name": "FireRed",
+   "mascot": 6,
    "generation": 3,
    "baseOdds": 8192,
    "charmRolls": 0,
@@ -542,6 +549,7 @@
   {
    "id": "leafGreen",
    "name": "LeafGreen",
+   "mascot": 3,
    "generation": 3,
    "baseOdds": 8192,
    "charmRolls": 0,
@@ -586,6 +594,7 @@
   {
    "id": "colosseum",
    "name": "Colosseum",
+   "mascot": 197,
    "generation": 3,
    "baseOdds": 8192,
    "charmRolls": 0,
@@ -609,6 +618,7 @@
   {
    "id": "xd",
    "name": "XD: Gale of Darkness",
+   "mascot": 249,
    "generation": 3,
    "baseOdds": 8192,
    "charmRolls": 0,
@@ -632,6 +642,7 @@
   {
    "id": "diamond",
    "name": "Diamond",
+   "mascot": 483,
    "generation": 4,
    "baseOdds": 8192,
    "charmRolls": 0,
@@ -693,6 +704,7 @@
   {
    "id": "pearl",
    "name": "Pearl",
+   "mascot": 484,
    "generation": 4,
    "baseOdds": 8192,
    "charmRolls": 0,
@@ -754,6 +766,7 @@
   {
    "id": "platinum",
    "name": "Platinum",
+   "mascot": 10007,
    "generation": 4,
    "baseOdds": 8192,
    "charmRolls": 0,
@@ -815,6 +828,7 @@
   {
    "id": "heartGold",
    "name": "HeartGold",
+   "mascot": 250,
    "generation": 4,
    "baseOdds": 8192,
    "charmRolls": 0,
@@ -867,6 +881,7 @@
   {
    "id": "soulSilver",
    "name": "SoulSilver",
+   "mascot": 249,
    "generation": 4,
    "baseOdds": 8192,
    "charmRolls": 0,
@@ -919,6 +934,7 @@
   {
    "id": "black",
    "name": "Black",
+   "mascot": 643,
    "generation": 5,
    "baseOdds": 8192,
    "charmRolls": 0,
@@ -971,6 +987,7 @@
   {
    "id": "white",
    "name": "White",
+   "mascot": 644,
    "generation": 5,
    "baseOdds": 8192,
    "charmRolls": 0,
@@ -1023,6 +1040,7 @@
   {
    "id": "black2",
    "name": "Black 2",
+   "mascot": 10022,
    "generation": 5,
    "baseOdds": 8192,
    "charmRolls": 2,
@@ -1075,6 +1093,7 @@
   {
    "id": "white2",
    "name": "White 2",
+   "mascot": 10023,
    "generation": 5,
    "baseOdds": 8192,
    "charmRolls": 2,
@@ -1127,6 +1146,7 @@
   {
    "id": "x",
    "name": "X",
+   "mascot": 716,
    "generation": 6,
    "baseOdds": 4096,
    "charmRolls": 2,
@@ -1216,6 +1236,7 @@
   {
    "id": "y",
    "name": "Y",
+   "mascot": 717,
    "generation": 6,
    "baseOdds": 4096,
    "charmRolls": 2,
@@ -1305,6 +1326,7 @@
   {
    "id": "omegaRuby",
    "name": "Omega Ruby",
+   "mascot": 383,
    "generation": 6,
    "baseOdds": 4096,
    "charmRolls": 2,
@@ -1383,6 +1405,7 @@
   {
    "id": "alphaSapphire",
    "name": "Alpha Sapphire",
+   "mascot": 382,
    "generation": 6,
    "baseOdds": 4096,
    "charmRolls": 2,
@@ -1461,6 +1484,7 @@
   {
    "id": "sun",
    "name": "Sun",
+   "mascot": 791,
    "generation": 7,
    "baseOdds": 4096,
    "charmRolls": 2,
@@ -1549,6 +1573,7 @@
   {
    "id": "moon",
    "name": "Moon",
+   "mascot": 792,
    "generation": 7,
    "baseOdds": 4096,
    "charmRolls": 2,
@@ -1637,6 +1662,7 @@
   {
    "id": "ultraSun",
    "name": "Ultra Sun",
+   "mascot": 10155,
    "generation": 7,
    "baseOdds": 4096,
    "charmRolls": 2,
@@ -1733,6 +1759,7 @@
   {
    "id": "ultraMoon",
    "name": "Ultra Moon",
+   "mascot": 10156,
    "generation": 7,
    "baseOdds": 4096,
    "charmRolls": 2,
@@ -1829,6 +1856,7 @@
   {
    "id": "letsGoPikachu",
    "name": "Let's Go, Pikachu!",
+   "mascot": 25,
    "generation": 7,
    "baseOdds": 4096,
    "charmRolls": 2,
@@ -1894,6 +1922,7 @@
   {
    "id": "letsGoEevee",
    "name": "Let's Go, Eevee!",
+   "mascot": 133,
    "generation": 7,
    "baseOdds": 4096,
    "charmRolls": 2,
@@ -1959,6 +1988,7 @@
   {
    "id": "sword",
    "name": "Sword",
+   "mascot": 888,
    "generation": 8,
    "baseOdds": 4096,
    "charmRolls": 2,
@@ -2057,6 +2087,7 @@
   {
    "id": "shield",
    "name": "Shield",
+   "mascot": 889,
    "generation": 8,
    "baseOdds": 4096,
    "charmRolls": 2,
@@ -2155,6 +2186,7 @@
   {
    "id": "brilliantDiamond",
    "name": "Brilliant Diamond",
+   "mascot": 483,
    "generation": 8,
    "baseOdds": 4096,
    "charmRolls": 2,
@@ -2226,6 +2258,7 @@
   {
    "id": "shiningPearl",
    "name": "Shining Pearl",
+   "mascot": 484,
    "generation": 8,
    "baseOdds": 4096,
    "charmRolls": 2,
@@ -2297,6 +2330,7 @@
   {
    "id": "legendsArceus",
    "name": "Legends: Arceus",
+   "mascot": 493,
    "generation": 8,
    "baseOdds": 4096,
    "charmRolls": 3,
@@ -2346,6 +2380,7 @@
   {
    "id": "scarlet",
    "name": "Scarlet",
+   "mascot": 1007,
    "generation": 9,
    "baseOdds": 4096,
    "charmRolls": 2,
@@ -2416,6 +2451,7 @@
   {
    "id": "violet",
    "name": "Violet",
+   "mascot": 1008,
    "generation": 9,
    "baseOdds": 4096,
    "charmRolls": 2,
@@ -2486,6 +2522,7 @@
   {
    "id": "legendsZA",
    "name": "Legends: Z-A",
+   "mascot": 718,
    "generation": 9,
    "baseOdds": 4096,
    "charmRolls": 3,

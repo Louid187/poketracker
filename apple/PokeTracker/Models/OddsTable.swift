@@ -39,6 +39,7 @@ struct OddsTable: Decodable {
     struct GameEntry: Decodable {
         let id: String
         let name: String
+        let mascot: Int?
         let generation: Int
         let baseOdds: Double
         let charmRolls: Int
