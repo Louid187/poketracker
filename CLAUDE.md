@@ -15,7 +15,8 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 ## Two machines, one repo (since 0.3.1)
 - **Mac** builds the Apple apps (`apple/`: iOS now, macOS later as a second target sharing the
   SwiftUI code). **Windows PC** builds Windows and Android, and later the sync server (`server/`,
-  hosted with Docker). Their stack is **not decided yet**: pick it when that work starts.
+  hosted with Docker). **Windows and Android: Flutter (Dart)**, one codebase in `flutter/`
+  (chosen 2026-12-20). The server's stack is not decided yet: pick it when that work starts.
 - Each machine only edits its own platform folder. `shared/` (data + file formats), `tools/`,
   `docs/`, `README.md`, `CHANGELOG.md` and this file are shared: `git pull` before starting,
   commit and push when done, small commits.
@@ -54,7 +55,7 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - App icon is chosen in Settings from bundled alternate icons (iOS can't use downloaded images as icons).
 
 ## Roadmap
-- **Next: Windows app** (built on the PC; stack not chosen yet). Hand-over: `docs/windows-start.md`. 0.3.2 shipped the Shiny Charm switch and plan rule 9.
+- **Next: Windows app** (built on the PC with Flutter in `flutter/`). Hand-over: `docs/windows-start.md`. 0.3.2 shipped the Shiny Charm switch and plan rule 9.
 - **Route plans: shipped in 0.3.0.** Design kept for reference:
   - The app exports a **plan request**: game + the missing Pokémon (ids, names) only. **No encounter
     data in it**: locations, methods, times, items are the agent's own research (with sources).

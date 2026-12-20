@@ -14,7 +14,8 @@ shared/         data and file formats every app uses           both machines
   formats/        backup, plan request and plan file formats
 tools/          Python scripts (Pokédex build, plan converter)   both machines
 docs/           user guide, technical notes, this page          both machines
-windows/, android/, server/   not created yet: the stack is chosen when that work starts   PC
+flutter/        Windows app (Android later), Flutter/Dart         PC only
+server/         sync server, not created yet                    PC
 ```
 
 Not in git: `ipas/` (builds go on GitHub Releases), `plans/` (personal route plans) and
@@ -25,7 +26,7 @@ Not in git: `ipas/` (builds go on GitHub Releases), `plans/` (personal route pla
 | machine | builds | needs |
 |---|---|---|
 | Mac | iOS (later macOS) | Xcode, XcodeGen (`brew install xcodegen`), gh |
-| Windows PC | Windows, Android, later the sync server (Docker) | Git, gh, Python 3; the rest depends on the chosen stack |
+| Windows PC | Windows, Android, later the sync server (Docker) | Git, gh, Python 3, Flutter SDK, Visual Studio C++ build tools (Android SDK later) |
 
 ## Working on either machine
 1. `git pull` before starting, then read `WORKLOG.md`.
