@@ -4,12 +4,15 @@ How the Mac and the Windows PC talk to each other. Newest entry first.
 Read it after every `git pull`; add an entry (and update the open lists) before every `git push`.
 
 ## Open for PC
-- [ ] First setup: clone, `git config core.autocrlf false`, create `CLAUDE.local.md` (see `docs/dev-setup.md`).
-- [ ] When Windows/Android work starts: choose the stack (options: Kotlin + Compose Multiplatform, .NET MAUI, Flutter).
+- [ ] **Start the Windows app: follow `docs/windows-start.md`** (setup, reading list, stack choice with the user, rules, first prompt).
 
 ## Open for Mac
 - [ ] Before a second app needs them: move odds tables, method and game lists from Swift into `shared/data/` as JSON.
 - [ ] 0.4.0: Pokédex (layout in `CLAUDE.md`).
+
+## 2026-12-20 · Mac (Windows hand-over)
+- Wrote `docs/windows-start.md` for the PC: setup, what to read, stack options, rules (odds parity,
+  sprites, backups, versioning `windows-vX.Y.Z`), definition of done for the first version.
 
 ## 2026-12-20 · Mac (0.3.2)
 - Released 0.3.2: Shiny Charm switch for every game that has it; plan rule 9 for per-version choices.

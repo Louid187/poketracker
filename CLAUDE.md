@@ -54,7 +54,7 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - App icon is chosen in Settings from bundled alternate icons (iOS can't use downloaded images as icons).
 
 ## Roadmap
-- **Next: Windows app** (built on the PC; stack not chosen yet). 0.3.2 shipped the Shiny Charm switch and plan rule 9.
+- **Next: Windows app** (built on the PC; stack not chosen yet). Hand-over: `docs/windows-start.md`. 0.3.2 shipped the Shiny Charm switch and plan rule 9.
 - **Route plans: shipped in 0.3.0.** Design kept for reference:
   - The app exports a **plan request**: game + the missing Pokémon (ids, names) only. **No encounter
     data in it**: locations, methods, times, items are the agent's own research (with sources).

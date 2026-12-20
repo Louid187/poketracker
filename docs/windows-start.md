@@ -1,0 +1,83 @@
+# Starting the Windows app (on the PC)
+
+Up to date as of 0.3.2. For Claude Code on the Windows PC, and for you.
+
+## 1. Set up the PC (once)
+
+Install Git, the GitHub CLI (`gh auth login`), Python 3 and Claude Code. Then:
+
+```powershell
+git clone https://github.com/Louid187/poketracker.git
+cd poketracker
+git config core.autocrlf false
+```
+
+Open Claude Code in that folder (not a new empty folder: the Windows app lives in this repo) and
+paste the prompt in section 6.
+
+## 2. Read first
+1. `CLAUDE.md`: the app, its rules and the user's preferences. They apply to every platform.
+2. `WORKLOG.md`: what the Mac did last and what's open for the PC.
+3. `docs/dev-setup.md`: repo layout and who edits what.
+4. `docs/user-guide.md`: what every screen does. That's the feature spec.
+5. `shared/formats/README.md`: backup and plan formats the Windows app must read and write exactly.
+
+The Mac's `ios-app-build` skill is not on the PC. Its rules that matter here are written below.
+
+## 3. Choose the stack with the user
+Not decided yet. Present the options with a recommendation and let the user choose. Android comes
+later on the same PC, so a stack that covers both counts for a lot.
+
+| stack | Windows | Android later | notes |
+|---|---|---|---|
+| Kotlin + Compose Multiplatform | desktop (JVM), .msi/.exe | same code | one codebase for both; JVM app on Windows |
+| .NET MAUI (C#) | WinUI, native look | same code | best Windows integration; Android less polished |
+| Flutter (Dart) | desktop | same code | fast UI work; could cover macOS too |
+| WinUI 3 / WPF (C#) | most native | separate app | Windows only |
+
+Write the choice into `CLAUDE.md` (two-machine section) and `WORKLOG.md`.
+
+## 4. Rules for the Windows app
+- **Folder:** `windows/` (or one folder for Windows + Android if the stack shares code, e.g. `pc/`).
+  Its own `README.md`. Don't edit `apple/`.
+- **Feature parity, in this order:** collection (Shiny/Normal, grid and list, filters, mass edit) →
+  hunts (counter, timer, odds, Area Hunts, on hold) → stats → route plans → backup import/export.
+  Read the iOS code in `apple/PokeTracker/` for exact behaviour.
+- **Odds must match iOS exactly.** Every method and bonus is in `apple/PokeTracker/Models/Odds.swift`,
+  `HuntMethod.swift` and `Game.swift`; the expected numbers are in
+  `apple/PokeTrackerTests/OddsTests.swift`. Best: move the tables into `shared/data/` (JSON) plus test
+  vectors that both apps check, and note in `WORKLOG.md` that the Mac must switch iOS to them.
+  At minimum, port every case of `OddsTests.swift` into the Windows tests.
+- **Pokédex:** use `shared/data/pokedex.json` (id, dex, name, form, generation, types, `from` = pre-evolution).
+- **Sprites are downloaded, never shipped:**
+  `https://raw.githubusercontent.com/PokeAPI/sprites/master/<folder>/<id>.png` with folder
+  `sprites/pokemon/other/home[/shiny]` (HOME, store at 256 px) or `sprites/pokemon[/shiny]` (Pixel,
+  falls back to HOME when missing). Cache them locally; offer "download all" in Settings.
+- **Backups must round-trip** between iPhone and Windows (`shared/formats/`). Data stays local;
+  the sync server comes later.
+- **UI:** no grey explanation text under settings or fields; labels speak for themselves,
+  explanations go in the docs. Toggles that switch a value off hide the field they replace.
+- **Versions:** own version line, starting 0.1.0 (ask the user before a minor/major bump, bump the
+  patch for every build handed over). Tag `windows-vX.Y.Z`; `vX.Y.Z` stays the iOS app's.
+  Own `windows/CHANGELOG.md`.
+- **Releases:** build on the PC, attach the installer/zip to a GitHub Release `windows-vX.Y.Z`
+  titled "PokeTracker for Windows X.Y.Z", notes = that version's changelog section. Builds never
+  go in git.
+- **Tests always**, with small inline samples, no network.
+- **Git:** pull first, read `WORKLOG.md`; before every push add a `## YYYY-MM-DD · PC` entry and
+  update the open lists. Before every commit this must print nothing:
+  `git diff --cached --name-only | grep -iE "cert|p12|password|provision|\.env$"`.
+  Never force-push.
+- **Machine notes** (SDK paths, emulator names) go in the PC's own git-ignored `CLAUDE.local.md`.
+
+## 5. Done for the first Windows version
+Collection works with the real Pokédex and downloaded sprites, a backup exported from the iPhone
+imports with every record, tests pass, a release `windows-v0.1.0` exists, and `WORKLOG.md` says what
+came next.
+
+## 6. First prompt to paste on the PC
+```
+We're starting the Windows version of PokeTracker in this repo. Read docs/windows-start.md and
+everything it lists under "Read first", then give me the stack options with your recommendation.
+Don't create any project before I choose.
+```
