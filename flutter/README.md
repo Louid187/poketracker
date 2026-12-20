@@ -38,10 +38,19 @@ Leave linking and LAN checks to the user.
 Refresh the bundled odds and changelog before a release from the Flutter directory.
 
 ```powershell
-Copy-Item ../shared/data/odds.json assets/odds.json
+foreach ($name in 'odds', 'pokedex', 'availability', 'regional-dexes', 'shiny-locks', 'balls') {
+    Copy-Item "../shared/data/$name.json" assets/
+}
 Copy-Item ../CHANGELOG.md assets/CHANGELOG.md
 ```
 
 Update the version in pubspec.yaml and lib/data/sync.dart. Increment the Android build number.
 The Windows secure storage plugin uses two ATL string conversions. On build tools without ATL,
 CMake supplies equivalents in windows/storage_compat for that plugin only.
+
+## 0.6.0
+
+Protocol 4 adds profiles, wishes, bingo cards, catch metadata and filter fields.
+Backups keep schema version 2 with optional fields. The 0.6.0 in-app notes include
+0.4.1 and 0.5.0 for direct upgrades. Encounter files are downloaded per game and
+stored locally. Offline tests read the repository fixtures without bundling them.

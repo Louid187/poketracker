@@ -1,5 +1,6 @@
 // Port of apple/PokeTracker/Features/Collection/CollectionFilter.swift (the model and matching).
 import 'caught_record.dart';
+import 'catalog.dart';
 import 'pokedex.dart';
 
 enum CollectionMode {
@@ -63,6 +64,9 @@ class CollectionFilter {
   Set<String> caughtIn = {};
   Set<String> currentlyIn = {};
   FoundBy foundBy = FoundBy.any;
+  Set<String> balls = {};
+  Set<String> genders = {};
+  Set<String> tags = {};
   Set<String> methods = {};
   Set<FilterFlag> flags = {};
   DateTime? dateFrom;
@@ -76,6 +80,9 @@ class CollectionFilter {
       caughtIn.isNotEmpty ||
       currentlyIn.isNotEmpty ||
       foundBy != FoundBy.any ||
+      balls.isNotEmpty ||
+      genders.isNotEmpty ||
+      tags.isNotEmpty ||
       methods.isNotEmpty ||
       flags.isNotEmpty ||
       dateFrom != null ||
@@ -92,6 +99,9 @@ class CollectionFilter {
     caughtIn.isNotEmpty,
     currentlyIn.isNotEmpty,
     foundBy != FoundBy.any,
+    balls.isNotEmpty,
+    genders.isNotEmpty,
+    tags.isNotEmpty,
     methods.isNotEmpty,
     flags.isNotEmpty,
     dateFrom != null || dateTo != null,
@@ -110,6 +120,15 @@ class CollectionFilter {
   static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
   bool matchesRecord(CaughtRecord r) {
+    if (balls.isNotEmpty && !balls.contains(r.extra['ball'] ?? 'none')) return false;
+    if (genders.isNotEmpty && !genders.contains(effectiveGender(r) ?? 'none')) return false;
+    final labels = r.extra['tags'] as List? ?? [];
+    if (tags.isNotEmpty &&
+        !(labels.isEmpty
+            ? tags.contains('none')
+            : labels.any((label) => tags.any((tag) => tag.toLowerCase() == label.toString().toLowerCase())))) {
+      return false;
+    }
     if (caughtIn.isNotEmpty && !caughtIn.contains(r.gameRaw)) return false;
     if (currentlyIn.isNotEmpty && !currentlyIn.contains(r.location.raw)) return false;
     if (r.isShiny) {
@@ -175,6 +194,9 @@ class CollectionFilter {
       ..caughtIn = {for (final t in j['caughtIn'] as List? ?? const []) t as String}
       ..currentlyIn = {for (final t in j['currentlyIn'] as List? ?? const []) t as String}
       ..foundBy = byName(FoundBy.values, j['foundBy'], FoundBy.any)
+      ..balls = {for (final v in j['balls'] ?? []) v as String}
+      ..genders = {for (final v in j['genders'] ?? []) v as String}
+      ..tags = {for (final v in j['tags'] ?? []) v as String}
       ..methods = {for (final t in j['methods'] as List? ?? const []) t as String}
       ..flags = {
         for (final f in j['flags'] as List? ?? const []) ?FilterFlag.values.where((v) => v.name == f).firstOrNull,
@@ -193,6 +215,9 @@ class CollectionFilter {
     'caughtIn': caughtIn.toList()..sort(),
     'currentlyIn': currentlyIn.toList()..sort(),
     'foundBy': foundBy.name,
+    if (balls.isNotEmpty) 'balls': balls.toList()..sort(),
+    if (genders.isNotEmpty) 'genders': genders.toList()..sort(),
+    if (tags.isNotEmpty) 'tags': tags.toList()..sort(),
     'methods': methods.toList()..sort(),
     'flags': [for (final f in flags) f.name]..sort(),
     if (dateFrom != null) 'dateFrom': formatDate(dateFrom!),

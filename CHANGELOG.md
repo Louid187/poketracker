@@ -26,6 +26,9 @@
 - Sync protocol 4: devices on 0.5.0 or older are asked to update before syncing. Windows and Android
   sync again once they reach 0.6.0.
 
+### Windows and Android
+- Includes the Pokédex, game profiles, catch details, luck and yearly stats from 0.5.0 together with all 0.6.0 features. Update every linked device to 0.6.0 for sync.
+
 ## [0.5.0] – 2026-12-20
 
 ### Added

@@ -1,3 +1,5 @@
+import '../features.dart';
+
 // Port of apple/PokeTracker/Features/Hunts/HuntsView.swift: Active · Plans · Completed · On Hold.
 import 'dart:convert';
 
@@ -43,6 +45,8 @@ class HuntsScreen extends StatelessWidget {
 
   Future<void> _menu(BuildContext context, String action) async {
     switch (action) {
+      case 'wish':
+        await openPage(context, const Wishlist());
       case 'new':
         await _newHunt(context);
       case 'paste':
@@ -107,6 +111,10 @@ class HuntsScreen extends StatelessWidget {
                 value: 'new',
                 child: ListTile(leading: Icon(Icons.track_changes), title: Text('New Hunt')),
               ),
+              PopupMenuItem(
+                value: 'wish',
+                child: ListTile(leading: Icon(Icons.star_outline), title: Text('Wishlist')),
+              ),
               PopupMenuDivider(),
               PopupMenuItem(
                 value: 'paste',
@@ -124,7 +132,7 @@ class HuntsScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: empty
+      body: empty && store.data.profiles.isEmpty && store.data.wishes.isEmpty && store.data.cards.isEmpty
           ? Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -140,6 +148,8 @@ class HuntsScreen extends StatelessWidget {
           : ListView(
               padding: const EdgeInsets.only(bottom: 24),
               children: [
+                playing(context),
+                wishlistCard(context),
                 if (active.isNotEmpty) ...[
                   const SectionHeader('Active'),
                   for (final h in active) _holdable(context, h, HuntRow(hunt: h, onTap: () => _openHunt(context, h))),

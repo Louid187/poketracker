@@ -1,3 +1,6 @@
+import 'features.dart';
+import '../models/catalog.dart';
+
 // Port of apple/PokeTracker/Features/Collection/CollectionView.swift.
 import 'package:material_ui/material_ui.dart';
 
@@ -40,6 +43,10 @@ class _CollectionScreenState extends State<CollectionScreen> {
   @override
   Widget build(BuildContext context) {
     final store = AppScope.of(context);
+    final scope = store.local('collectionScope');
+    if (store.data.profiles.any((p) => p['id'] == scope)) {
+      return ProfilePage(scope, key: ValueKey(scope), embedded: true);
+    }
     final mode = store.collectionMode;
     if (_lastMode != null && _lastMode != mode && _selecting) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _setSelecting(false));
@@ -58,21 +65,30 @@ class _CollectionScreenState extends State<CollectionScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          tooltip: active > 0 ? 'Filter ($active)' : 'Filter',
-          icon: Badge(
-            isLabelVisible: active > 0,
-            label: Text('$active'),
-            child: Icon(active > 0 ? Icons.filter_alt : Icons.filter_alt_outlined),
-          ),
-          onPressed: () => showFilterSheet(context, mode),
+        leadingWidth: 96,
+        leading: Row(
+          children: [
+            if (!_selecting) profilesMenu(context),
+            IconButton(
+              tooltip: active > 0 ? 'Filter ($active)' : 'Filter',
+              icon: Badge(
+                isLabelVisible: active > 0,
+                label: Text('$active'),
+                child: Icon(active > 0 ? Icons.filter_alt : Icons.filter_alt_outlined),
+              ),
+              onPressed: () => showFilterSheet(context, mode),
+            ),
+          ],
         ),
         centerTitle: true,
-        title: SegmentedButton<CollectionMode>(
-          segments: [for (final m in CollectionMode.values) ButtonSegment(value: m, label: Text(m.displayName))],
-          selected: {mode},
-          showSelectedIcon: false,
-          onSelectionChanged: (s) => store.collectionMode = s.first,
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: SegmentedButton<CollectionMode>(
+            segments: [for (final m in CollectionMode.values) ButtonSegment(value: m, label: Text(m.displayName))],
+            selected: {mode},
+            showSelectedIcon: false,
+            onSelectionChanged: (s) => store.collectionMode = s.first,
+          ),
         ),
         actions: _selecting
             ? [TextButton(onPressed: () => _setSelecting(false), child: const Text('Done'))]
@@ -322,7 +338,17 @@ class DexListRow extends StatelessWidget {
     return ListTile(
       onTap: onTap,
       leading: SpriteView(id: entry.id, shiny: shiny && records.isNotEmpty, dimmed: records.isEmpty, size: 44),
-      title: Text(entry.displayName),
+      title: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(entry.displayName),
+          if (records.isNotEmpty) ...[
+            ballImage(records.first.extra['ball']),
+            if (effectiveGender(records.first) == 'female') const Text('♀'),
+            if (effectiveGender(records.first) == 'male') const Text('♂'),
+          ],
+        ],
+      ),
       subtitle: Text(
         [
           entry.dexLabel,

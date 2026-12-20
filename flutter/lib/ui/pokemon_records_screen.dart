@@ -1,3 +1,6 @@
+import 'features.dart';
+import '../models/catalog.dart';
+
 // Port of PokemonRecordsView, RecordRow and Badge (apple/PokeTracker/Features/Collection/RecordViews.swift).
 import 'package:material_ui/material_ui.dart';
 
@@ -72,6 +75,9 @@ class RecordRow extends StatelessWidget {
           runSpacing: 4,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
+            ballImage(r.extra['ball']),
+            if (effectiveGender(r) == 'female') const Text('♀'),
+            if (effectiveGender(r) == 'male') const Text('♂'),
             Text(r.displayName, style: Theme.of(context).textTheme.titleMedium),
             if (r.isPhase)
               PillBadge(

@@ -1,5 +1,10 @@
 // Opens every screen once with real data, so layout errors show up in tests and not in the app.
 import 'dart:io';
+import 'dart:convert';
+
+import 'package:poketracker/models/catalog.dart';
+import 'package:poketracker/ui/features.dart';
+import 'package:poketracker/ui/settings_screen.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -49,6 +54,7 @@ Future<void> show(WidgetTester t, Widget screen) async {
 
 void main() {
   setUpAll(() async {
+    await loadCatalog();
     Pokedex.shared = Pokedex.fromJsonString(File('assets/pokedex.json').readAsStringSync());
     final dir = Directory.systemTemp.createTempSync('pt_smoke');
     SpriteStore.shared = SpriteStore(dir, client: MockClient((_) async => http.Response('', 404)));
@@ -66,11 +72,38 @@ void main() {
     store.hunts.addAll([single, area]);
     store.records.add(record);
     store.plans.add(plan);
+    store.data.profiles.add({...fresh(), 'game': 'scarlet', 'name': 'Test', 'registered': <int>[]});
+    store.data.wishes.add({...fresh(), 'pokemonID': 25, 'priority': 'high', 'notes': ''});
+    store.data.cards.add({...fresh(), 'size': 5, 'cells': List.generate(25, (i) => i), 'name': 'Test'});
+    final file = Encounters(dir).file(Game.gold);
+    file.parent.createSync(recursive: true);
+    File('../shared/data/encounters/gold.json').copySync(file.path);
+    addTearDown(() => dir.deleteSync(recursive: true));
   });
 
   for (final size in const [Size(1280, 800), Size(360, 740)]) {
     group('${size.width.toInt()}x${size.height.toInt()}', () {
       setUp(() => screenSize = size);
+      testWidgets('Dex and Places', (t) async {
+        await show(t, const DexScreen());
+        await t.tap(find.text('Places'));
+        await t.pump();
+      });
+      testWidgets('Pokemon', (t) async => show(t, const PokemonPage(25, game: Game.gold)));
+      testWidgets('Location', (t) async {
+        final data = jsonDecode(Encounters(store.folder).file(Game.gold).readAsStringSync());
+        await show(t, LocationPage(Game.gold, data, data['locations'][0]));
+      });
+      testWidgets('Game Profile', (t) async => show(t, ProfilePage(store.data.profiles.first['id'])));
+      testWidgets('Wishlist and Bingo', (t) async {
+        await show(t, const Wishlist());
+        await t.tap(find.text('Bingo'));
+        await t.pump();
+      });
+      testWidgets('Card editor', (t) async => show(t, const BingoEditor()));
+      testWidgets('Calculator', (t) async => show(t, const Calculator()));
+      testWidgets('Recap', (t) async => show(t, const Recap()));
+      testWidgets('Settings', (t) async => show(t, SettingsScreen(downloader: SpriteDownloader(SpriteStore.shared))));
       testWidgets('hunts list', (t) async => show(t, HuntsScreen(downloader: SpriteDownloader(SpriteStore.shared))));
       testWidgets('new hunt', (t) async {
         await show(t, const NewHuntScreen());

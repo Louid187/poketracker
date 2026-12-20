@@ -1,3 +1,6 @@
+import '../features.dart';
+import '../../models/catalog.dart';
+
 // Port of apple/PokeTracker/Features/Hunts/NewHuntView.swift: New Hunt, AreaSlotsEditor and
 // HuntSettingsEditor.
 import 'package:material_ui/material_ui.dart';
@@ -13,13 +16,25 @@ import '../sprite_view.dart';
 
 /// Sheet to set up a new hunt: target, game, method and odds modifiers. Returns the new hunt.
 class NewHuntScreen extends StatefulWidget {
-  const NewHuntScreen({super.key});
+  const NewHuntScreen({super.key, this.target, this.initialGame, this.initialMethod, this.area, this.initialSlots});
+  final int? target;
+  final Game? initialGame;
+  final HuntMethod? initialMethod;
+  final String? area;
+  final List<AreaSlot>? initialSlots;
 
   @override
   State<NewHuntScreen> createState() => _NewHuntScreenState();
 }
 
 class _NewHuntScreenState extends State<NewHuntScreen> {
+  final extra = <String, dynamic>{};
+  void defaultProfile(Game g) {
+    extra.remove('profileID');
+    final list = AppScope.of(context).data.profiles.where((p) => p['game'] == g.raw);
+    if (list.length == 1) extra['profileID'] = list.first['id'];
+  }
+
   int? pokemonID;
   bool isArea = false;
   String areaName = '';
@@ -33,8 +48,13 @@ class _NewHuntScreenState extends State<NewHuntScreen> {
 
   void _loadDefaults() {
     final store = AppScope.of(context);
-    game = store.lastGame;
-    method = game.methods.first;
+    game = widget.initialGame ?? store.lastGame;
+    defaultProfile(game);
+    method = widget.initialMethod ?? game.methods.first;
+    pokemonID = widget.target;
+    isArea = widget.initialSlots != null;
+    slots = widget.initialSlots ?? [];
+    areaName = widget.area ?? '';
     settings.shinyCharm = store.charmGames.contains(game.raw);
   }
 
@@ -42,6 +62,7 @@ class _NewHuntScreenState extends State<NewHuntScreen> {
     final store = AppScope.of(context);
     setState(() {
       game = g;
+      defaultProfile(g);
       if (!g.methods.contains(method)) method = g.methods.first;
       settings.shinyCharm = store.charmGames.contains(g.raw);
     });
@@ -98,6 +119,7 @@ class _NewHuntScreenState extends State<NewHuntScreen> {
           ],
           const Divider(),
           GamePicker(game: game, onChanged: _setGame),
+          profileChoice(context, game, extra, () => setState(() {})),
           LabeledRow(
             title: 'Method',
             child: GroupedDropdown<HuntMethod>(
@@ -117,10 +139,30 @@ class _NewHuntScreenState extends State<NewHuntScreen> {
     );
   }
 
-  void _create() {
+  void _create() async {
     final id = isArea ? (slots.where((s) => s.isTarget).firstOrNull ?? slots.firstOrNull)?.pokemonID : pokemonID;
     if (id == null) return;
     final store = AppScope.of(context);
+    final warnings = [
+      for (final target
+          in isArea ? slots.where((s) => s.isTarget || !slots.any((v) => v.isTarget)).map((s) => s.pokemonID) : [id])
+        ?warning(target, game),
+    ];
+    if (warnings.isNotEmpty) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: const Text('Shiny Locked'),
+          scrollable: true,
+          content: Text(warnings.join('\n')),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancel')),
+            FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Start Anyway')),
+          ],
+        ),
+      );
+      if (ok != true || !mounted) return;
+    }
     store.lastGame = game;
     final games = store.charmGames;
     if (settings.shinyCharm) {
@@ -138,6 +180,7 @@ class _NewHuntScreenState extends State<NewHuntScreen> {
     } else {
       hunt.carryOver(startEncounters, startSeconds);
     }
+    hunt.extra.addAll(extra);
     store.hunts.add(hunt);
     store.save();
     Navigator.of(context).pop(hunt);

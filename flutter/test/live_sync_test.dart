@@ -205,8 +205,9 @@ void main() {
   test('Version gate before sync', () {
     expect(compatible({'protocol': 1, 'dataVersion': 2}), isFalse);
     expect(compatible({'protocol': 2, 'dataVersion': 3}), isFalse);
-    expect(compatible({'protocol': 2, 'dataVersion': 2}), isTrue);
-    expect(versions, {'protocol': 2, 'dataVersion': 2});
+    expect(compatible({'protocol': 2, 'dataVersion': 2}), isFalse);
+    expect(compatible({'protocol': 4, 'dataVersion': 4}), isTrue);
+    expect(versions, {'protocol': 4, 'dataVersion': 4});
   });
 
   test('Timer conflict and invalid field clock', () async {

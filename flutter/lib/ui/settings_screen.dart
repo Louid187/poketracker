@@ -1,3 +1,5 @@
+import 'features.dart';
+
 // Port of apple/PokeTracker/Features/Settings/SettingsView.swift: Sprites, Backup, About.
 // App Icon is Android only: a Windows program can't change its own icon.
 import 'dart:io';
@@ -38,6 +40,15 @@ class SettingsScreen extends StatelessWidget {
           children: [
             const SectionHeader('Sprites'),
             SpriteSettingsSection(downloader: downloader),
+            const SectionHeader('Encounter Data'),
+            const EncounterSettings(),
+            const SectionHeader('Hunt Screen'),
+            choice(
+              'Theme',
+              AppScope.of(context).local('huntTheme'),
+              themes,
+              (v) => AppScope.of(context).setLocal('huntTheme', v),
+            ),
             const SectionHeader('Stats'),
             ListTile(
               leading: const Icon(Icons.auto_awesome),

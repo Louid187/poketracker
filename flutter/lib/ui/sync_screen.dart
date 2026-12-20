@@ -36,17 +36,7 @@ Uri? release(Map data, bool windows) {
 Future<void> notices(BuildContext context, AppStore store) async {
   if (store.seen != appVersion) {
     final text = await rootBundle.loadString('assets/CHANGELOG.md');
-    final section = text
-        .split('## [$appVersion]')
-        .last
-        .split('\n## [')
-        .first
-        .split('\n')
-        .skip(1)
-        .join('\n')
-        .replaceAll('### ', '')
-        .replaceAll('**', '')
-        .trim();
+    final section = whatsNew(text);
     if (!context.mounted) return;
     await showDialog<void>(
       context: context,
@@ -124,6 +114,8 @@ class SyncScreen extends StatelessWidget {
   String conflictTitle(String k) {
     final p = sync.ledger.current[k]?['payload'] ?? sync.ledger.conflicts[k]['payload'];
     if (p == null) return 'Deleted';
+    if (k.startsWith('profile:') || k.startsWith('bingo:')) return p['name'];
+    if (k.startsWith('wish:')) return 'Wish - ${Pokedex.shared.name(p['pokemonID'])}';
     if (k.startsWith('plan:')) return p['file']['title'] ?? 'Route Plan';
     if (k.startsWith('filter:')) return 'Saved Filter - ${p['name']}';
     if (k.startsWith('preference:')) return 'Setting - ${p['key']}';
@@ -345,4 +337,27 @@ class _SyncUpdateNoticeState extends State<SyncUpdateNotice> {
 
   @override
   Widget build(BuildContext context) => widget.child;
+}
+
+String whatsNew(String text) {
+  final sections = text.replaceAll('\r', '').split('\n## [').skip(1);
+  final result = <String>[];
+  for (final section in sections) {
+    final version = section.split(']').first;
+    if (appVersion == '0.6.0' ? !const ['0.6.0', '0.5.0', '0.4.1'].contains(version) : version != appVersion) continue;
+    var body = section.substring(section.indexOf('\n') + 1).trim();
+    if (version == '0.5.0') body = body.split('### Changed').first;
+    if (version == '0.4.1') body = body.replaceAll(' Update all linked devices to 0.4.1 to sync.', '');
+    if (version == '0.6.0') {
+      body = body
+          .split('### Windows and Android')
+          .first
+          .replaceAll(
+            ' Windows and Android\n  sync again once they reach 0.6.0.',
+            ' Update all linked devices to 0.6.0.',
+          );
+    }
+    result.add('$version\n${body.replaceAll('### ', '').replaceAll('**', '').trim()}');
+  }
+  return result.join('\n\n');
 }

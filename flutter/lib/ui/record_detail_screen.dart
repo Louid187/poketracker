@@ -1,3 +1,6 @@
+import 'features.dart';
+import '../models/catalog.dart';
+
 // Port of RecordDetailView, AddPokemonView and MassEditView
 // (apple/PokeTracker/Features/Collection/RecordViews.swift).
 import 'package:material_ui/material_ui.dart';
@@ -122,6 +125,9 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
             SwitchRow(title: 'Shiny Charm', value: r.shinyCharm, onChanged: (v) => _edit(r, () => r.shinyCharm = v)),
           const Divider(),
           TextRow(hint: 'Nickname', value: r.nickname, onChanged: (v) => _edit(r, () => r.nickname = v)),
+          profileChoice(context, r.game, r.extra, () => _edit(r, () {})),
+          ...details(r.extra, r.pokemonID, () => _edit(r, () {})),
+          if (luck(r) != null) ListTile(title: Text(luckLabel(luck(r)!))),
           TextRow(hint: 'Notes', value: r.notes, multiline: true, onChanged: (v) => _edit(r, () => r.notes = v)),
           const Divider(),
           ListTile(
@@ -151,7 +157,8 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
 
 /// Add a Pokémon caught outside the app's hunts.
 class AddPokemonScreen extends StatefulWidget {
-  const AddPokemonScreen({super.key, this.pokemonID, required this.isShiny});
+  const AddPokemonScreen({super.key, this.pokemonID, required this.isShiny, this.profile});
+  final Data? profile;
 
   final int? pokemonID;
   final bool isShiny;
@@ -179,10 +186,12 @@ class _AddPokemonScreenState extends State<AddPokemonScreen> {
   bool needsEvolution = false;
   String nickname = '';
   String notes = '';
+  final extra = <String, dynamic>{};
   bool _loaded = false;
 
   void _setGame(Game g) => setState(() {
     game = g;
+    extra.remove('profileID');
     final m = method;
     if (m != null && !g.methods.contains(m)) method = chance ? null : g.methods.first;
   });
@@ -204,7 +213,8 @@ class _AddPokemonScreenState extends State<AddPokemonScreen> {
     if (!_loaded) {
       _loaded = true;
       selected = widget.pokemonID;
-      game = store.lastGame;
+      game = Game.fromRaw(widget.profile?['game']) ?? store.lastGame;
+      if (widget.profile != null) extra['profileID'] = widget.profile!['id'];
     }
     final evolutions = selected == null ? const <PokemonEntry>[] : Pokedex.shared.evolutions(selected!);
 
@@ -269,6 +279,8 @@ class _AddPokemonScreenState extends State<AddPokemonScreen> {
             SwitchRow(title: 'Shiny Charm', value: shinyCharm, onChanged: (v) => setState(() => shinyCharm = v)),
           const Divider(),
           TextRow(hint: 'Nickname', value: nickname, onChanged: (v) => nickname = v),
+          profileChoice(context, game, extra, () => setState(() {})),
+          ...details(extra, selected, () => setState(() {})),
           TextRow(hint: 'Notes', value: notes, multiline: true, onChanged: (v) => notes = v),
           const SizedBox(height: 24),
         ],
@@ -310,6 +322,7 @@ class _AddPokemonScreenState extends State<AddPokemonScreen> {
       record.oddsLabel = OddsCalculator.odds(game, m, HuntSettings(shinyCharm: record.shinyCharm), 0).label;
     }
     record.phaseOfPokemonID = shiny && isPhase ? phaseOf : null;
+    applyDetails(record.extra, extra, record.pokemonID);
     store.add(record);
     Navigator.of(context).pop();
   }
@@ -339,6 +352,11 @@ class MassEdit {
 }
 
 enum MassEditField {
+  ball('Ball'),
+  gender('Gender'),
+  profile('Assign to Profile'),
+  addTag('Add Tag'),
+  removeTag('Remove Tag'),
   caught('Caught'),
   game('Game'),
   currentlyIn('Currently In'),
@@ -361,6 +379,8 @@ class MassEditScreen extends StatefulWidget {
 }
 
 class _MassEditScreenState extends State<MassEditScreen> {
+  String tag = '';
+  final extra = <String, dynamic>{};
   MassEditField field = MassEditField.caught;
   bool caught = true;
   Game game = Game.scarlet;
@@ -420,6 +440,17 @@ class _MassEditScreenState extends State<MassEditScreen> {
             ),
           ),
           ...switch (field) {
+            MassEditField.ball => [ballChoice(extra, () => setState(() {}))],
+            MassEditField.gender => [genderChoice(extra, null, () => setState(() {}))],
+            MassEditField.profile => [
+              choice('Profile', extra['profileID'] ?? '', {
+                '': 'None',
+                for (final p in store.data.profiles)
+                  if (selected.any((r) => r.gameRaw == p['game'])) p['id']: "${p['name']} (${p['game']})",
+              }, (v) => setState(() => put(extra, 'profileID', v))),
+            ],
+            MassEditField.addTag ||
+            MassEditField.removeTag => [TextRow(hint: 'Tag', value: tag, onChanged: (v) => tag = v)],
             MassEditField.caught => [
               ListTile(
                 title: SegmentedButton<bool>(
@@ -458,6 +489,31 @@ class _MassEditScreenState extends State<MassEditScreen> {
   Future<void> _apply(List<CaughtRecord> selected) async {
     final s = AppScope.of(context);
     switch (field) {
+      case MassEditField.ball:
+      case MassEditField.gender:
+      case MassEditField.profile:
+        final k = field == MassEditField.profile ? 'profileID' : field.name;
+        for (final r in selected) {
+          final value = extra[k] ?? '';
+          if (k == 'profileID' &&
+              value != '' &&
+              !s.data.profiles.any((p) => p['id'] == value && p['game'] == r.gameRaw)) {
+            continue;
+          }
+          if (k == 'gender' && value != '' && !genders(r.pokemonID).contains(value)) continue;
+          put(r.extra, k, value);
+        }
+      case MassEditField.addTag:
+      case MassEditField.removeTag:
+        for (final r in selected) {
+          final tags = cleanTags([...r.extra['tags'] ?? [], if (field == MassEditField.addTag) tag]);
+          if (field == MassEditField.removeTag) tags.removeWhere((v) => v.toLowerCase() == tag.trim().toLowerCase());
+          if (tags.isEmpty) {
+            r.extra.remove('tags');
+          } else {
+            r.extra['tags'] = tags;
+          }
+        }
       case MassEditField.caught:
         if (caught) {
           s.records.addAll(

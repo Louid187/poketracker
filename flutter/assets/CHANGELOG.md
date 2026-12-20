@@ -1,5 +1,58 @@
 # Changelog
 
+## [0.6.0] – 2026-12-21
+
+### Added
+- **Wishlist**: the shinies you want next, by priority (High, Medium, Low), optionally for one game.
+  A wish shows as caught once you catch that shiny; one tap starts a hunt for it. Add from the Hunts
+  menu or with the star on any Pokémon page; a Wishlist card appears on the Hunts screen.
+- **Shiny Bingo** beside the wishlist: 3×3, 4×4 or 5×5 cards, filled at random (from your wishlist,
+  all Pokémon, a generation or a game) or by you. Cells fill as you catch the shinies, with lines,
+  a free centre and a full-card win. Choose a game and whether earlier shinies count.
+- **Odds calculator** (Dex tab, top left): any game, method, bonuses and chain, with the odds,
+  expected encounters, 50 / 90 / 99 % points and the odds curve, without starting a hunt.
+- **Version exclusive hints**: in a game profile, a missing Pokémon your game can't get shows the
+  version that has it (Gold to Sword/Shield; no data yet for BDSP, Legends and Scarlet/Violet).
+- **Tags**: your own labels on catches (catch details, or Add Tag / Remove Tag in mass edit), with
+  a Tags filter.
+- **Hunt screen themes** (Settings → Hunt Screen): your target's type colour or a colour you pick.
+
+### Fixed
+- The Shiny / Normal switch in Collection no longer runs into the buttons beside it.
+- Linked devices on 0.5.0 didn't find each other on the network on their own (they expected the old
+  sync version).
+
+### Changed
+- Sync protocol 4: devices on 0.5.0 or older are asked to update before syncing. Windows and Android
+  sync again once they reach 0.6.0.
+
+### Windows and Android
+- Includes the Pokédex, game profiles, catch details, luck and yearly stats from 0.5.0 together with all 0.6.0 features. Update every linked device to 0.6.0 for sync.
+
+## [0.5.0] – 2026-12-20
+
+### Added
+- **Dex tab**: every Pokémon with its own page: normal and shiny sprite, types, your catches,
+  evolutions, forms, where to find it in each game (with rates and levels) and a Start Hunt button.
+- **Places**: pick a game and a location to see its encounter tables, with time, season or swarm
+  choices where they matter, and start an Area Hunt with the rates filled in. Encounter data covers
+  Gold/Silver to Sword/Shield and downloads per game (Settings → Encounter Data).
+- **Best Odds** on each Pokémon page: every game and method it can be hunted with, best first.
+  Hide Dynamax Adventures with a switch.
+- **Shiny-lock warning** when you start a hunt for a Pokémon that can't be shiny in that game.
+- **Game profiles**: one per save file, with that game's regional Dex in order, Owned and Registered
+  counts, an import of your catches from that game, and a card on the Hunts screen. Pick a profile
+  in a hunt and its shiny lands there.
+- **Ball and gender** for each catch, with ball pictures, and filters for both.
+- **Luck**: how lucky each hunted shiny was and your overall luck in Stats.
+- **Odds curve** on the counter screen: your chance by each encounter count, where you are now,
+  and the chance within the next 500 and 1,000.
+- **Year in Shinies** in Stats: a recap of each year.
+- Games show their box-art Pokémon.
+
+### Changed
+- Sync needs every linked device on 0.5.0. Windows and Android follow in a later release.
+
 ## [0.4.1] – 2026-12-20
 
 ### Added

@@ -1,3 +1,5 @@
+import '../features.dart';
+
 // Port of apple/PokeTracker/Features/Hunts/HuntCounterView.swift: big counter, odds, chain, timer,
 // Area Hunt grid.
 import 'dart:async';
@@ -57,58 +59,97 @@ class _HuntCounterScreenState extends State<HuntCounterScreen> {
     final odds = hunt.odds;
     final label = hunt.chainLabel;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(hunt.title),
-        centerTitle: true,
-        actions: [
-          if (hunt.isActive)
-            IconButton(
-              tooltip: hunt.isOnHold ? 'Resume' : 'Put on Hold',
-              icon: Icon(hunt.isOnHold ? Icons.play_circle_outline : Icons.pause_circle_outline),
-              onPressed: () => _change(() => hunt.setOnHold(!hunt.isOnHold)),
+    final color = huntColor(context, hunt);
+    final base = Theme.of(context);
+    return Theme(
+      data: color == null
+          ? base
+          : base.copyWith(
+              colorScheme: ColorScheme.fromSeed(seedColor: color, brightness: base.brightness),
             ),
-          IconButton(
-            tooltip: 'Edit',
-            icon: const Icon(Icons.tune),
-            onPressed: () async {
-              final deleted = await Navigator.of(
-                context,
-              ).push<bool>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => HuntEditScreen(huntID: hunt.id)));
-              if (deleted == true && context.mounted) Navigator.of(context).pop();
-            },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(hunt.title),
+          centerTitle: true,
+          actions: [
+            IconButton(
+              tooltip: 'Odds Curve',
+              icon: const Icon(Icons.show_chart),
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                builder: (c) => SafeArea(
+                  child: FractionallySizedBox(
+                    heightFactor: .82,
+                    child: ListView(
+                      children: [
+                        const ListTile(title: Text('Odds Curve')),
+                        ...curve(c, odds, hunt.phaseEncounters),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (hunt.isActive)
+              IconButton(
+                tooltip: hunt.isOnHold ? 'Resume' : 'Put on Hold',
+                icon: Icon(hunt.isOnHold ? Icons.play_circle_outline : Icons.pause_circle_outline),
+                onPressed: () => _change(() => hunt.setOnHold(!hunt.isOnHold)),
+              ),
+            IconButton(
+              tooltip: 'Edit',
+              icon: const Icon(Icons.tune),
+              onPressed: () async {
+                final deleted = await Navigator.of(context).push<bool>(
+                  MaterialPageRoute(fullscreenDialog: true, builder: (_) => HuntEditScreen(huntID: hunt.id)),
+                );
+                if (deleted == true && context.mounted) Navigator.of(context).pop();
+              },
+            ),
+          ],
+        ),
+        body: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: color == null
+                ? null
+                : LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [color.withAlpha(97), color.withAlpha(15)],
+                  ),
           ),
-        ],
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              if (hunt.isArea) ...[
-                _areaStatsRow(hunt, odds),
-                const SizedBox(height: 16),
-                _counter(hunt),
-                const SizedBox(height: 16),
-                Expanded(child: _areaGrid(hunt)),
-                if (label != null) ...[const SizedBox(height: 12), _chainRow(hunt, label)],
-              ] else ...[
-                _header(hunt),
-                const SizedBox(height: 16),
-                _statsRow(hunt, odds),
-                const Spacer(),
-                _counter(hunt),
-                if (label != null) ...[const SizedBox(height: 12), _chainRow(hunt, label)],
-                const Spacer(),
-              ],
-              const SizedBox(height: 16),
-              if (!hunt.isActive)
-                _completedBanner(hunt)
-              else if (hunt.isOnHold)
-                _onHoldBanner(hunt)
-              else
-                _controls(hunt),
-            ],
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  if (hunt.isArea) ...[
+                    _areaStatsRow(hunt, odds),
+                    const SizedBox(height: 16),
+                    _counter(hunt),
+                    const SizedBox(height: 16),
+                    Expanded(child: _areaGrid(hunt)),
+                    if (label != null) ...[const SizedBox(height: 12), _chainRow(hunt, label)],
+                  ] else ...[
+                    _header(hunt),
+                    const SizedBox(height: 16),
+                    _statsRow(hunt, odds),
+                    const Spacer(),
+                    _counter(hunt),
+                    if (label != null) ...[const SizedBox(height: 12), _chainRow(hunt, label)],
+                    const Spacer(),
+                  ],
+                  const SizedBox(height: 16),
+                  if (!hunt.isActive)
+                    _completedBanner(hunt)
+                  else if (hunt.isOnHold)
+                    _onHoldBanner(hunt)
+                  else
+                    _controls(hunt),
+                ],
+              ),
+            ),
           ),
         ),
       ),

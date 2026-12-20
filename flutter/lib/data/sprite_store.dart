@@ -2,6 +2,9 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:io';
+
+import '../models/catalog.dart';
+
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -34,6 +37,22 @@ enum SpriteStyle {
 
 /// Downloads sprites on demand and keeps them in `<app folder>/Sprites/<style>/<normal|shiny>/<id>.png`.
 class SpriteStore {
+  Future<Uint8List?> ball(Map b) async {
+    final file = File('${root.path}/Balls/${b['id']}.png');
+    try {
+      if (await file.exists()) return await file.readAsBytes();
+      final res = await _client
+          .get(Uri.parse('https://raw.githubusercontent.com/PokeAPI/sprites/master/${b['sprite']}'))
+          .timeout(const Duration(seconds: 12));
+      if (res.statusCode != 200) return null;
+      await file.parent.create(recursive: true);
+      await file.writeAsBytes(res.bodyBytes);
+      return res.bodyBytes;
+    } catch (_) {
+      return null;
+    }
+  }
+
   SpriteStore(Directory appFolder, {http.Client? client})
     : root = Directory('${appFolder.path}${Platform.pathSeparator}Sprites'),
       _client = client ?? http.Client();
@@ -204,6 +223,10 @@ class SpriteDownloader extends ChangeNotifier {
     }
 
     await Future.wait([for (var i = 0; i < 8; i++) worker()]);
+    for (final b in balls) {
+      if (_cancelled) break;
+      await store.ball(b);
+    }
     runningStyle = null;
     notifyListeners();
   }

@@ -3,7 +3,16 @@
 How the Mac and the Windows PC talk to each other. Newest entry first.
 Read it after every `git pull`; add an entry (and update the open lists) before every `git push`.
 
-Entry heading: `## YYYY-MM-DD · <machine> · <agent>`, e.g. `## 2026-12-21 · Mac · Claude (Opus 5.5)`
+Entry heading: `## YYYY-MM-DD · <machine> · <agent>`, e.g. `## 2026-12-21 · PC · Codex (GPT-6)
+- Flutter 0.6.0+4 includes the Dex, Places, game profiles, catch details, luck, odds curve,
+  year recap, wishlist, bingo, calculator, version hints, tags and hunt themes. Sync uses protocol 4.
+- Windows and Android What's New covers 0.4.1 through 0.6.0 for users upgrading from 0.4.0.
+  The previous published builds were 0.4.1. The backup remains version 2.
+- 137 offline tests passed including direct upgrade, sync, all encounter tables and two widget sizes.
+  All 2,890 odds vectors matched. No simulator, emulator, LAN linking or physical device tests.
+- Builds and tests only per request. Leave the existing v0.6.0 release unchanged until publication.
+
+## 2026-12-21 · Mac · Claude (Opus 5.5)`
 or `## 2026-12-21 · PC · Codex (GPT-5)`. **Every AI writes its own name** (and model if it knows it),
 so the user can tell who did what. Entries before 2026-12-20 evening were all Claude.
 
@@ -19,9 +28,8 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Android build of the Flutter app: APK builds, checked on the emulator.
 - [x] Android release signing key (on the PC only, outside the repo).
 - [x] Android release: `PokeTracker-Android-X.Y.Z.apk` on the `vX.Y.Z` release (0.3.2 done).
-- [ ] Port iOS 0.5.0 + 0.6.0 following **`docs/port-0.5.0.md`** (Windows zip + Android APK go on the `v0.6.0` release). See the
-  2026-12-20 Mac entries: sync protocol 3, profiles, ball/gender, luck, odds curve, Year in Shinies,
-  Dex tab, encounters download, shiny locks, Best Odds, mascots. Until then 0.4.1 apps can't sync with iOS 0.5.0.
+- [x] Port 0.5.0 and 0.6.0 to Flutter together using protocol 4.
+- [ ] Publish the verified Windows zip and Android APK on v0.6.0 and update the release notes when requested.
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.

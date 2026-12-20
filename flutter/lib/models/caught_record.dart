@@ -87,7 +87,10 @@ class CaughtRecord {
   static const chanceName = 'Chance';
 
   Game get game => Game.fromRaw(gameRaw) ?? Game.scarlet;
-  set game(Game g) => gameRaw = g.raw;
+  set game(Game g) {
+    if (gameRaw != g.raw) extra.remove('profileID');
+    gameRaw = g.raw;
+  }
 
   HuntMethod? get method => HuntMethod.fromRaw(methodRaw);
 
@@ -183,7 +186,8 @@ class CaughtRecord {
       speciesEncounters: (j['speciesEncounters'] as num? ?? 0).toInt(),
       extra: {
         for (final e in j.entries)
-          if (!_known.contains(e.key)) e.key: e.value,
+          if (!_known.contains(e.key) && e.key != 'tags') e.key: e.value,
+        if (j['tags'] is List && cleanTags(j['tags']).isNotEmpty) 'tags': cleanTags(j['tags']),
       },
     );
   }
@@ -236,4 +240,12 @@ String newUUID() {
   final h = b.map((x) => x.toRadixString(16).padLeft(2, '0')).join().toUpperCase();
   return '${h.substring(0, 8)}-${h.substring(8, 12)}-${h.substring(12, 16)}-'
       '${h.substring(16, 20)}-${h.substring(20)}';
+}
+
+List<String> cleanTags(Iterable values) {
+  final seen = <String>{};
+  return [
+    for (final v in values.map((v) => v.toString().trim()))
+      if (v.isNotEmpty && seen.add(v.toLowerCase())) v,
+  ]..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
 }

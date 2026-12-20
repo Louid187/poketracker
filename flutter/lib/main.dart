@@ -3,6 +3,9 @@ import 'ui/sync_screen.dart';
 
 import 'dart:convert';
 
+import 'models/catalog.dart';
+import 'ui/features.dart';
+
 import 'models/game.dart';
 
 import 'package:flutter/services.dart';
@@ -24,6 +27,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   oddsTable = jsonDecode(await rootBundle.loadString('assets/odds.json'));
   Pokedex.shared = Pokedex.fromJsonString(await rootBundle.loadString(pokedexAsset));
+  await loadCatalog();
   final folder = await getApplicationSupportDirectory();
   SpriteStore.shared = SpriteStore(folder);
   final store = await AppStore.open(folder);
@@ -82,6 +86,7 @@ class _RootViewState extends State<RootView> {
         children: [
           HuntsScreen(downloader: widget.downloader),
           const CollectionScreen(),
+          const DexScreen(),
           const StatsScreen(),
         ],
       ),
@@ -95,6 +100,7 @@ class _RootViewState extends State<RootView> {
                 destinations: const [
                   NavigationDestination(icon: Icon(Icons.track_changes), label: 'Hunts'),
                   NavigationDestination(icon: Icon(Icons.auto_awesome), label: 'Collection'),
+                  NavigationDestination(icon: Icon(Icons.menu_book), label: 'Dex'),
                   NavigationDestination(icon: Icon(Icons.bar_chart), label: 'Stats'),
                 ],
               ),

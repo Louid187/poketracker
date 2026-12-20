@@ -1,3 +1,5 @@
+import '../features.dart';
+
 // Port of apple/PokeTracker/Features/Hunts/HuntEditView.swift. Pops `true` when the hunt was deleted.
 import 'package:material_ui/material_ui.dart';
 
@@ -43,6 +45,7 @@ class _HuntEditScreenState extends State<HuntEditScreen> {
       body: ListView(
         children: [
           ValueRow(title: 'Game', value: hunt.game.displayName),
+          profileChoice(context, hunt.game, hunt.extra, () => _change(() {})),
           LabeledRow(
             title: 'Method',
             child: GroupedDropdown<HuntMethod>(

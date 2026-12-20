@@ -1,10 +1,12 @@
-// Sync protocol 2 item store (shared/formats/sync.md). Port of apple/PokeTracker/Sync/SyncStore.swift,
+// Sync protocol 4 item store (shared/formats/sync.md). Port of apple/PokeTracker/Sync/SyncStore.swift,
 // SyncItem.swift, SyncFields.swift and SyncPreferences.swift.
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 
 import '../models/caught_record.dart';
+import '../models/backup.dart';
+
 import '../models/collection_filter.dart';
 import '../models/game.dart';
 import '../models/hunt.dart';
@@ -176,6 +178,11 @@ class Ledger {
     for (final r in store.records) {
       collect('record', r.toJson());
     }
+    for (final e in store.data.items.entries) {
+      for (final row in e.value) {
+        collect(e.key, Json.of(row));
+      }
+    }
     for (final p in store.plans) {
       collect('plan', p.toJson());
     }
@@ -235,7 +242,7 @@ class Ledger {
     'version': item['version'],
     'fields': item['fields'],
     'decreases': item['decreases'],
-    'previous': item['payload'],
+    'previous': item['payload'] == null ? null : Json.of(item['payload']),
   };
 
   Json summary(bool deleted) => {
@@ -250,6 +257,7 @@ class Ledger {
     final Json payload = switch (item['kind']) {
       'hunt' => Hunt.fromJson(p).toJson(store: true),
       'record' => CaughtRecord.fromJson(p).toJson(),
+      'profile' || 'wish' || 'bingo' => canonicalItem(item['kind'], p),
       'plan' => RoutePlan.fromJson(p).toJson(),
       'filter' => SavedFilter.fromJson(p).toJson(),
       'preference' => preference(p['key'], p['value']),
@@ -278,6 +286,10 @@ class Ledger {
         replace(store.hunts, Hunt.fromJson, (v) => v.id);
       case 'record':
         replace(store.records, CaughtRecord.fromJson, (v) => v.id);
+      case 'profile':
+      case 'wish':
+      case 'bingo':
+        replace<Json>(store.data.items[item['kind']]!, (v) => v, (v) => v['id']);
       case 'plan':
         replace(store.plans, RoutePlan.fromJson, (v) => v.id);
       case 'filter':
@@ -326,7 +338,7 @@ class Ledger {
     final Map? version = x['version'];
     final Json? p = x['payload'];
     final ok =
-        const {'hunt', 'record', 'plan', 'filter', 'preference'}.contains(x['kind']) &&
+        const {'hunt', 'record', 'plan', 'profile', 'wish', 'bingo', 'filter', 'preference'}.contains(x['kind']) &&
         x['id'] is String &&
         _uuid.hasMatch(x['id']) &&
         _validVector(version) &&
@@ -336,6 +348,7 @@ class Ledger {
           ...(x['decreases'] as Map? ?? {}).values,
         ].every((s) => _validVector(s) && covers(version, s)) &&
         (p == null || p['id'] == x['id']) &&
+        (p == null || !sections.containsKey(x['kind']) || validItem(x['kind'], p)) &&
         (p == null || x['kind'] != 'preference' || validPreference(p)) &&
         (x['kind'] != 'preference' || p != null) &&
         (p == null ||

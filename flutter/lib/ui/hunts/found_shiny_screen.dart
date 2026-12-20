@@ -1,3 +1,5 @@
+import '../features.dart';
+
 // Port of apple/PokeTracker/Features/Hunts/FoundShinyView.swift: FoundShinyView and AreaFoundShinyView.
 import 'package:material_ui/material_ui.dart';
 
@@ -32,6 +34,7 @@ class _FoundShinyScreenState extends State<FoundShinyScreen> {
   int? phasePokemonID;
   String nickname = '';
   String notes = '';
+  final extra = <String, dynamic>{};
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +73,7 @@ class _FoundShinyScreenState extends State<FoundShinyScreen> {
           ValueRow(title: 'Odds', value: hunt.odds.label),
           const Divider(),
           TextRow(hint: 'Nickname', value: nickname, onChanged: (v) => nickname = v),
+          ...details(extra, shownID, () => setState(() {})),
           TextRow(hint: 'Notes', value: notes, multiline: true, onChanged: (v) => notes = v),
         ],
       ),
@@ -84,6 +88,10 @@ class _FoundShinyScreenState extends State<FoundShinyScreen> {
       nickname: nickname.trim(),
       notes: notes.trim(),
     );
+    applyDetails(record.extra, {
+      ...extra,
+      ...hunt.extra.containsKey('profileID') ? {'profileID': hunt.extra['profileID']} : <String, dynamic>{},
+    }, record.pokemonID);
     store.add(record);
     Navigator.of(context).pop();
   }
@@ -104,6 +112,7 @@ class _AreaFoundShinyScreenState extends State<AreaFoundShinyScreen> {
   bool complete = false;
   String nickname = '';
   String notes = '';
+  final extra = <String, dynamic>{};
 
   bool _isTarget(Hunt hunt, int id) => hunt.slots.where((s) => s.pokemonID == id).firstOrNull?.isTarget ?? false;
 
@@ -183,6 +192,7 @@ class _AreaFoundShinyScreenState extends State<AreaFoundShinyScreen> {
             ),
             const Divider(),
             TextRow(hint: 'Nickname', value: nickname, onChanged: (v) => nickname = v),
+            ...details(extra, id, () => setState(() {})),
             TextRow(hint: 'Notes', value: notes, multiline: true, onChanged: (v) => notes = v),
           ],
         ],
@@ -202,6 +212,10 @@ class _AreaFoundShinyScreenState extends State<AreaFoundShinyScreen> {
       nickname: nickname.trim(),
       notes: notes.trim(),
     );
+    applyDetails(record.extra, {
+      ...extra,
+      ...hunt.extra.containsKey('profileID') ? {'profileID': hunt.extra['profileID']} : <String, dynamic>{},
+    }, record.pokemonID);
     store.add(record);
     Navigator.of(context).pop();
   }

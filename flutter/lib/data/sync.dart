@@ -13,10 +13,10 @@ import 'app_store.dart';
 import 'channel.dart';
 import 'ledger.dart';
 
-const appVersion = '0.4.1';
+const appVersion = '0.6.0';
 const serviceType = '_poketracker._tcp';
-const versions = {'protocol': 2, 'dataVersion': 2};
-bool compatible(Map m) => m['protocol'] == 2 && m['dataVersion'] == 2;
+const versions = {'protocol': 4, 'dataVersion': 4};
+bool compatible(Map m) => m['protocol'] == 4 && m['dataVersion'] == 4;
 String updateMessage(String name) => 'Update PokeTracker on $name';
 
 class Sync extends ChangeNotifier {
@@ -183,8 +183,8 @@ class Sync extends ChangeNotifier {
           type: serviceType,
           port: listener!.port,
           attributes: {
-            'v': '2',
-            'd': '2',
+            'v': '4',
+            'd': '4',
             if (group != null) 'g': tag!,
             if (find) ...{'pair': '1', 'name': name, 'platform': Platform.operatingSystem},
           },
@@ -206,7 +206,7 @@ class Sync extends ChangeNotifier {
         addresses.remove(s.name);
         if (e is BonsoirDiscoveryServiceResolvedEvent || e is BonsoirDiscoveryServiceUpdatedEvent) {
           final host = address(s);
-          if (host != null && s.name != instance && (s.attributes['v'] != '2' || s.attributes['d'] != '2')) {
+          if (host != null && s.name != instance && (s.attributes['v'] != '4' || s.attributes['d'] != '4')) {
             warnVersion(s.attributes['name'] ?? 'the other device');
           } else if (host != null && s.name != instance) {
             if (find && s.attributes['pair'] == '1' && (tag == null || s.attributes['g'] != tag)) {
@@ -534,10 +534,7 @@ class Sync extends ChangeNotifier {
         final changes = ledger.current.entries
             .where((x) => !covers(inventory[x.key] ?? {}, x.value['version']))
             .toList();
-        for (int i = 0; i < changes.length; i += 50) {
-          final batch = changes.skip(i).take(50).toList();
-          await publish(c, batch, inventory);
-        }
+        if (changes.isNotEmpty) await publish(c, changes, inventory);
         if (ticks % 30 == 0) await c.send({'type': 'ping'});
       }
     } catch (e) {

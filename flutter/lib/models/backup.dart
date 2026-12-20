@@ -7,14 +7,48 @@ import 'hunt.dart';
 import 'route_plan.dart';
 
 /// Everything the app stores, in the backup format. The app's own data file uses it too.
+const sections = {'profile': 'profiles', 'wish': 'wishes', 'bingo': 'bingoCards'};
+typedef Payload = Map<String, dynamic>;
+bool validItem(String kind, Payload v) {
+  if (v['id'] is! String || v['createdAt'] is! String || DateTime.tryParse(v['createdAt']) == null) return false;
+  return switch (kind) {
+    'profile' =>
+      v['name'] is String &&
+          v['game'] is String &&
+          v['registered'] is List &&
+          (v['registered'] as List).every((n) => n is int),
+    'bingo' =>
+      v['name'] is String &&
+          [3, 4, 5].contains(v['size']) &&
+          v['cells'] is List &&
+          v['cells'].length == v['size'] * v['size'] &&
+          (v['cells'] as List).every((n) => n is int && n >= 0),
+    'wish' => v['pokemonID'] is int && ['high', 'medium', 'low'].contains(v['priority']) && v['notes'] is String,
+    _ => false,
+  };
+}
+
+Payload canonicalItem(String kind, Payload v) => {
+  ...v,
+  'id': (v['id'] as String).toUpperCase(),
+  if (kind == 'profile') 'registered': Set<int>.from(v['registered']).toList()..sort(),
+};
+
 class Backup {
+  final Map<String, List<Payload>> items;
+  List<Payload> get profiles => items['profile']!;
+  List<Payload> get wishes => items['wish']!;
+  List<Payload> get cards => items['bingo']!;
+
   Backup({
     this.version = currentVersion,
+    Map<String, List<Payload>>? items,
     DateTime? exportedAt,
     List<Hunt>? hunts,
     List<CaughtRecord>? shinies,
     List<RoutePlan>? plans,
-  }) : exportedAt = exportedAt ?? DateTime.now(),
+  }) : items = items ?? {for (final k in sections.keys) k: <Payload>[]},
+       exportedAt = exportedAt ?? DateTime.now(),
        hunts = hunts ?? [],
        shinies = shinies ?? [],
        plans = plans ?? [];
@@ -29,6 +63,13 @@ class Backup {
   List<RoutePlan> plans;
 
   factory Backup.fromJson(Map<String, dynamic> j) => Backup(
+    items: {
+      for (final e in sections.entries)
+        e.key: [
+          for (final v in j[e.value] ?? [])
+            if (v is Payload && validItem(e.key, v)) canonicalItem(e.key, v),
+        ],
+    },
     version: (j['version'] as num? ?? 1).toInt(),
     exportedAt: j['exportedAt'] == null ? null : parseDate(j['exportedAt'] as String),
     hunts: [for (final h in j['hunts'] as List? ?? const []) Hunt.fromJson(h as Map<String, dynamic>)],
@@ -41,6 +82,8 @@ class Backup {
   /// [store] = this app's own data file (keeps running timers); otherwise a backup as iOS writes it.
   Map<String, dynamic> toJson({bool store = false}) => {
     'version': currentVersion,
+    for (final e in sections.entries)
+      if (items[e.key]!.isNotEmpty) e.value: items[e.key],
     'exportedAt': formatDate(exportedAt),
     'hunts': [for (final h in hunts) h.toJson(store: store)],
     'shinies': [for (final s in shinies) s.toJson()],
@@ -72,7 +115,18 @@ class Backup {
     hunts.addAll(newHunts);
     shinies.addAll(newRecords);
     plans.addAll(newPlans);
-    return newHunts.length + newRecords.length + newPlans.length;
+    int added = 0;
+    for (final k in sections.keys) {
+      final list = items[k]!;
+      final ids = list.map((v) => v['id']).toSet();
+      for (final v in incoming.items[k]!) {
+        if (ids.add(v['id'])) {
+          list.add(v);
+          added++;
+        }
+      }
+    }
+    return added + newHunts.length + newRecords.length + newPlans.length;
   }
 
   /// Up to iOS 0.1.6 every shiny of a hunt stored the hunt's whole timer at that moment. Turn that

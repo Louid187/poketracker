@@ -89,7 +89,8 @@ class AppStore extends ChangeNotifier {
   }
 
   /// A backup of everything now.
-  String exportBackup() => Backup(hunts: data.hunts, shinies: data.shinies, plans: data.plans).encode();
+  String exportBackup() =>
+      Backup(items: data.items, hunts: data.hunts, shinies: data.shinies, plans: data.plans).encode();
 
   List<Hunt> get hunts => data.hunts;
   List<RoutePlan> get plans => data.plans;
@@ -105,6 +106,16 @@ class AppStore extends ChangeNotifier {
       _settings[key] = value;
     }
     await _saveSettings();
+  }
+
+  String local(String key) => _get(key, '');
+  void setLocal(String key, String value) => _set(key, value);
+  Future<void> deleteProfile(String id) async {
+    data.profiles.removeWhere((p) => p['id'] == id);
+    for (final extra in [...hunts.map((h) => h.extra), ...records.map((r) => r.extra)]) {
+      if (extra['profileID'] == id) extra.remove('profileID');
+    }
+    await save();
   }
 
   Game get lastGame => Game.fromRaw(_get<String>('lastGame', '')) ?? Game.scarlet;

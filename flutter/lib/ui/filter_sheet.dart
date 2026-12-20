@@ -1,3 +1,7 @@
+import 'features.dart';
+import '../models/caught_record.dart' show cleanTags;
+import '../models/catalog.dart';
+
 // Port of FilterSheet, MultiSelectLink, OptionalDateRow, OptionalNumberRow
 // (apple/PokeTracker/Features/Collection/CollectionFilter.swift).
 import 'package:flutter/services.dart';
@@ -153,6 +157,37 @@ class _FilterSheetState extends State<FilterSheet> {
             onChanged: (v) => _update((f) => f.includeForms = v),
           ),
           const _Header('Caught'),
+          MultiSelectLink(
+            title: 'Ball',
+            selection: filter.balls,
+            groups: [
+              ('', [('none', 'Not Set'), for (final b in balls) (b['id'] as String, b['name'] as String)]),
+            ],
+            onChanged: (v) => _update((f) => f.balls = v),
+          ),
+          MultiSelectLink(
+            title: 'Gender',
+            selection: filter.genders,
+            groups: [
+              ('', [('none', 'Not Set'), for (final g in genderNames.entries) (g.key, g.value)]),
+            ],
+            onChanged: (v) => _update((f) => f.genders = v),
+          ),
+          MultiSelectLink(
+            title: 'Tags',
+            selection: filter.tags,
+            groups: [
+              (
+                '',
+                [
+                  ('none', 'No Tags'),
+                  for (final tag in cleanTags([for (final r in AppScope.of(context).records) ...r.extra['tags'] ?? []]))
+                    (tag, tag),
+                ],
+              ),
+            ],
+            onChanged: (v) => _update((f) => f.tags = v),
+          ),
           MultiSelectLink(
             title: 'Caught In',
             selection: filter.caughtIn,
