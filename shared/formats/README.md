@@ -38,3 +38,34 @@ Returned by the agent and imported by the app. Source: `RoutePlan.swift` (`PlanF
   `"other"` (or anything unknown) = the app asks which game when it's ticked.
 - `role: "helper"` items (a Day Care Ditto) never count toward the collection.
 - Importers take the text between the first `{` and the last `}`, so a chat reply around the JSON is fine.
+
+## Odds table (`shared/data/odds.json`, version 1)
+The only definition of games, methods and shiny odds. Apps evaluate it; they don't hard-code odds.
+
+- `games[]`: `id` (the raw game name), `name`, `generation`, `baseOdds` (8192 or 4096), `charmRolls`
+  (0 = no Shiny Charm), `openWorld?`, and `methods[]` in display order. Each method entry:
+  `method`, `charm` (does the charm change the odds here), `bonuses?` (ids below), `chainLabel?`
+  (shown counter name; absent = no chain), `rule`.
+- `methods[]`: `id`, `name`, `overworldName?` (used in open-world games), `chainCanBreak?`,
+  `defaultIncrement?` (default 1).
+- `bonuses`: `lure`, `diglettBonus` (toggle, + `rolls`), `sparklingPower` (level 0…`max`,
+  `rollsPerLevel`), `researchLevel` (choice: `options[]` with `id`, `name`, `rolls`), `shinyParent`
+  (toggle; when on the odds are exactly 1/`fixedOneIn`).
+- `radarCurves.gen4` / `.bdsp`: odds out of 65536 for chain 0…40; higher chains use the last value.
+
+Evaluating a hunt (`chain` below 0 counts as 0; `charm` = `charmRolls` if the entry's `charm` is true
+and the hunt has the charm on, else 0; `extra` starts with the bonus rolls):
+
+| `rule.type` | result |
+|---|---|
+| `rolls` | extra += `extra` (default 0) |
+| `chainLinear` | extra += `perChain` × min(chain, `cap`) |
+| `chainSteps` | extra += the value of the highest `[threshold, rolls]` step with chain ≥ threshold, else 0 |
+| `fixed` | p = 1/`charmOneIn` if charm > 0, else 1/`oneIn` |
+| `radar` | p = curve[min(chain, 40)] / 65536 × `multiplier` (default 1), + charm/4096 if `charmAddsRolls`; max 1 |
+
+For `rolls`, `chainLinear` and `chainSteps`: p = 1 − (1 − 1/`baseOdds`)^(1 + charm + extra).
+`approximate` comes from the rule (default false) and is shown as "≈". `odds-vectors.json` lists the
+expected p and `approximate` for 2,890 combinations; settings keys there are `shinyCharm`, `lure`,
+`diglettBonus`, `shinyParent` (bool), `sparklingPower` (int) and `researchLevel` (option id).
+

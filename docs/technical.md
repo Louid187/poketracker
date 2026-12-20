@@ -18,9 +18,11 @@ Up to date as of 0.3.2
     target of a phase), `shinyCharm`, `evolvedToPokemonID` (the collection groups by
     `currentPokemonID` = evolved form, else caught form), `currentlyInRaw` (`Location`: a game's raw
     value or "home"; nil = still in the caught game), linked to its hunt by `huntID` (or none if added by hand).
-- `Models/Game.swift`: games, generation, base odds, Shiny Charm rolls, available methods.
-- `Models/HuntMethod.swift`: methods, chain labels, default step.
-- `Models/Odds.swift`: `OddsCalculator` (pure functions) and `Odds`.
+- `Models/OddsTable.swift`: loads `shared/data/odds.json` (bundled by `project.yml`).
+- `Models/Game.swift`, `Models/HuntMethod.swift`: the enums; names, generation, base odds, Shiny Charm
+  rolls, methods per game, chain labels and default step all come from the table. Only the SF Symbol
+  per method stays in Swift.
+- `Models/Odds.swift`: `OddsCalculator` evaluates the table's rules (pure functions) and `Odds`.
 - `Models/Backup.swift`: JSON export/import (merge by id, never overwrites).
 - `Models/DataMigration.swift`: one-time 0.2.0 fix on first launch (flag `migration.0.2.0`): old
   hand-added shinies without a method become chance finds; each hunt's shiny times, stored as the
@@ -76,6 +78,9 @@ species is offered (Pikachu → Raichu and Alolan Raichu). Each entry has its cu
 - Bulbapedia blocks automated access, so it was not used.
 
 ### Model
+The tables are data in `shared/data/odds.json`, shared with the Windows/Android app; the format is in
+`shared/formats/README.md`. The table below describes what that file encodes.
+
 Most odds are "rolls": the game checks *n* times at 1/base, so p = 1 − (1 − 1/base)ⁿ. Base is 8192
 up to Gen 5 and 4096 from Gen 6. Labels round 1/p (e.g. 3 rolls at 4096 → 1/1366).
 

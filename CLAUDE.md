@@ -36,8 +36,9 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   `PokeTracker-Windows-Preview-N.zip`, notes = what works and what's missing. The `vX.Y.Z` release
   stays iOS-only until parity.
 - Any new app must read and write the formats in `shared/formats/` exactly (backups must move
-  between platforms). Odds/method tables still live in Swift: move them to `shared/data/` before
-  a second app needs them.
+  between platforms). **Odds, games and methods live in `shared/data/odds.json`** (since 2026-12-20);
+  every app computes odds from it and must pass `shared/data/odds-vectors.json`. Change odds only
+  there, then `python3 -I tools/odds_vectors.py --write`, and note it in `WORKLOG.md` for the other side.
 - Line endings are LF everywhere (`.gitattributes`).
 - **`WORKLOG.md`** is how the machines talk: read it after every `git pull`; before every
   `git push`, add a dated entry (`## YYYY-MM-DD · Mac` or `· PC`: what was done, what's next, notes
@@ -95,4 +96,6 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   the sprites repo file list).
 - Alternate icons: `apple/PokeTracker/Resources/Assets.xcassets/AppIcon-<pokemon id>.appiconset`, listed in
   `AppIconPicker.iconPokemon`; drawn by the icon script described in `docs/technical.md`.
-- Odds live in `apple/PokeTracker/Models/Odds.swift` with tests in `apple/PokeTrackerTests/OddsTests.swift`.
+- Odds tables: `shared/data/odds.json` (games, methods, bonuses, rules, radar curves); expected results in
+  `shared/data/odds-vectors.json`, checked by `tools/odds_vectors.py` and `apple/PokeTrackerTests/SharedOddsTests.swift`.
+  `apple/PokeTracker/Models/Odds.swift` only evaluates the table; `OddsTests.swift` still checks the source numbers.

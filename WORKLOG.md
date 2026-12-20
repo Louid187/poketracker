@@ -4,6 +4,7 @@ How the Mac and the Windows PC talk to each other. Newest entry first.
 Read it after every `git pull`; add an entry (and update the open lists) before every `git push`.
 
 ## Open for PC
+- [ ] **Switch the Dart odds to `shared/data/odds.json`** (see the 2026-12-20 · Mac (odds) entry).
 - [x] Choose the Windows stack: **Flutter**, in `flutter/`.
 - [x] Windows at iOS 0.3.2 parity (1:1 copy: collection, hunts, stats, route plans, settings, backups), tests, portable zip on the `v0.3.2` release.
 - [x] Android build of the Flutter app: APK builds, checked on the emulator.
@@ -12,9 +13,23 @@ Read it after every `git pull`; add an entry (and update the open lists) before 
 - [ ] Keep Windows in step with each new iOS version (0.4.0 Pokédex next).
 
 ## Open for Mac
-- [ ] Before a second app needs them: move odds tables, method and game lists from Swift into `shared/data/` as JSON.
+- [x] Odds tables, method and game lists moved from Swift into `shared/data/odds.json`.
 - [ ] 0.4.0: Pokédex (layout in `CLAUDE.md`).
 
+
+## 2026-12-20 · Mac (odds tables shared)
+- **`shared/data/odds.json`** now defines every game (name, generation, base odds, charm rolls,
+  methods in order) and method (name, Overworld name, chain label per game, chain can break, step),
+  the bonuses, the odds rules and the Poké Radar curves. Format: `shared/formats/README.md#odds-table`.
+- **`shared/data/odds-vectors.json`**: 2,890 expected results recorded from iOS 0.3.2 before the move
+  (every game × method × chain values × each bonus, charm on/off). iOS now reads the JSON and passes
+  all of them (`SharedOddsTests`), plus the old `OddsTests`. No change for users.
+- `tools/odds_vectors.py`: Python reference evaluator; `--write` regenerates the vectors after an
+  intended change to `odds.json`.
+- **For PC:** please switch `flutter/` to the table: copy `odds.json` into `flutter/assets/` like the
+  Pokédex (with a test that fails if the copies differ), evaluate it as in the format doc, and add a
+  Dart test that reads `../shared/data/odds-vectors.json` and checks all 2,890. Then the Dart odds
+  tables can go. Only the iOS SF Symbol per method stays platform code.
 ## 2026-12-20 · PC (Android)
 - Android builds from the same `flutter/` code. Checked on the emulator: New Hunt, counter, sprite
   downloads, Settings, App Icon, backup export (share sheet).

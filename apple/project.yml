@@ -18,6 +18,8 @@ targets:
       - path: PokeTracker
       - path: ../shared/data/pokedex.json
         buildPhase: resources
+      - path: ../shared/data/odds.json
+        buildPhase: resources
     info:
       path: PokeTracker/Info.plist
       properties:

@@ -9,5 +9,8 @@ and pull on the other machine before building there.
 - `formats/`: the JSON files the apps exchange with each other and with the user (backups, route
   plans, plan requests). Any new app must read and write these exactly.
 
-Still inside the Swift code and to move here before a second app needs them: the odds tables and
-method list (`apple/PokeTracker/Models/Odds.swift`, `HuntMethod.swift`, `Game.swift`).
+- `data/odds.json`: every game (name, generation, base odds, Shiny Charm rolls, methods) and every
+  method with its odds rule, bonuses and chain counter. The only place odds are defined.
+- `data/odds-vectors.json`: 2,890 expected results (game × method × chain × bonuses). Every app's
+  tests must reproduce them. `tools/odds_vectors.py` checks them in Python and, with `--write`,
+  regenerates them after an intended change to `odds.json`.
