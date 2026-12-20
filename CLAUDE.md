@@ -13,6 +13,11 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   (always). `plans/` (personal route plans) is git-ignored too. `README.md` (top level) has the feature list: keep it current when features change.
 
 ## Two machines, one repo (since 0.3.1)
+- **iOS comes first** (user's rule, 2026-12-20). New features are built and released on iOS.
+  **Windows and Android only get a release once a major feature is implemented** (e.g. sync, the
+  Pokédex): the PC then ports everything up to the current iOS version and attaches its zip/APK to
+  that version's release. iOS patch releases (like 0.3.3) stay iOS-only; the PC folds them into the
+  next major-feature release instead of releasing them on their own.
 - **Mac** builds the Apple apps (`apple/`: iOS now, macOS later as a second target sharing the
   SwiftUI code). **Windows PC** builds Windows and Android, and later the sync server (`server/`,
   hosted with Docker). **Windows and Android: Flutter (Dart)**, one codebase in `flutter/`

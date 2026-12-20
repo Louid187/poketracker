@@ -61,6 +61,9 @@ Write the choice into `CLAUDE.md` (two-machine section) and `WORKLOG.md`.
   explanations go in the docs. Toggles that switch a value off hide the field they replace.
 - **Versions:** same version number as the iOS app (`flutter/pubspec.yaml`), one shared `CHANGELOG.md`
   (Windows-only changes under a **Windows** heading in that version's section).
+- **iOS comes first.** Windows and Android only get a release once a major feature is implemented
+  (e.g. sync, the Pokédex). Port iOS patch versions as they come, but don't release them on their
+  own: the next major-feature release carries them.
 - **Releases:** build on the PC with `tools/package_windows.ps1` and attach
   `PokeTracker-Windows-X.Y.Z.zip` (portable, no installer) to the same GitHub Release `vX.Y.Z` as
   the IPA. Notes stay that version's changelog section. Builds never go in git.

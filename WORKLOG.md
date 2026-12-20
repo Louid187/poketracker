@@ -4,7 +4,7 @@ How the Mac and the Windows PC talk to each other. Newest entry first.
 Read it after every `git pull`; add an entry (and update the open lists) before every `git push`.
 
 ## Open for PC
-- [ ] **Port 0.3.3** (update notice, What's New, Check for Updates switch): see the 2026-12-20 · Mac (0.3.3) entry.
+- [ ] Port 0.3.3 (update notice, What's New, Check for Updates switch) **without a release**: it ships with the next major-feature release (0.4.0 sync). See the 2026-12-20 · Mac (0.3.3) entry.
 - [ ] **Switch the Dart odds to `shared/data/odds.json`** (see the 2026-12-20 · Mac (odds) entry).
 - [x] Choose the Windows stack: **Flutter**, in `flutter/`.
 - [x] Windows at iOS 0.3.2 parity (1:1 copy: collection, hunts, stats, route plans, settings, backups), tests, portable zip on the `v0.3.2` release.
@@ -22,6 +22,12 @@ Read it after every `git pull`; add an entry (and update the open lists) before 
 
 
 
+
+## 2026-12-20 · Mac (priorities)
+- **iOS comes first.** Windows and Android only get a release once a major feature is done
+  (next: 0.4.0 sync, then 0.5.0 Pokédex). Port iOS patches as they come, but don't release them on
+  their own; attach the zip/APK to the release of the iOS version you've caught up with. Rule in
+  `CLAUDE.md` → Two machines.
 ## 2026-12-20 · Mac (0.3.3)
 - Released iOS 0.3.3: update notice, What's New, Check for Updates switch (Settings → About).
   Code: `apple/PokeTracker/Features/Updates/Updates.swift`; behaviour in `docs/technical.md` →
