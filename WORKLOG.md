@@ -21,6 +21,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Android release: `PokeTracker-Android-X.Y.Z.apk` on the `vX.Y.Z` release (0.3.2 done).
 - [x] Port 0.5.0 and 0.6.0 to Flutter together using protocol 4.
 - [x] Publish Windows and Android builds on v0.6.0 and update the release notes.
+- [ ] Port iOS 0.6.1 together with the next major feature (`docs/port-0.5.0.md` section 3.8). No release on its own.
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -31,6 +32,16 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.4.0: device identity, signed membership, discovery, live sessions, Settings and conflict UI.
 - [ ] Physical device linking and LAN sync checks by the user.
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
+
+## 2026-12-21 · Mac · Claude (Opus 5.6)
+- **iOS 0.6.1 released** (iOS only): achievements, hunt milestones, Done Today, encounter data for
+  BDSP, Legends: Arceus, Scarlet/Violet and Legends: Z-A.
+- **Shared data changed**: six new files in `shared/data/encounters/`, `availability.json` rebuilt.
+  Flutter 0.6.0 keeps working: it doesn't list the new games. New builder
+  `tools/build_encounters_new.py`; sources and limits in `docs/technical.md`.
+- **Sync protocol and dataVersion are unchanged (4)**: 0.6.1 syncs with 0.6.0. New optional backup key
+  `huntDays`; please check the Flutter import ignores unknown keys.
+- For the PC: section 3.8 of `docs/port-0.5.0.md`, with the next major feature.
 
 ## 2026-12-21 · PC · Codex (GPT-6)
 - Flutter 0.6.0+4 includes the Dex, Places, game profiles, catch details, luck, odds curve,

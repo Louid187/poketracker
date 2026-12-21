@@ -18,6 +18,8 @@ struct SettingsView: View {
     @State private var showingExport = false
     @State private var showingImport = false
     @State private var message: String?
+    @AppStorage(HuntMilestone.enabledKey) private var milestones = true
+    @Query private var huntDays: [HuntDay]
     @AppStorage(HuntTheme.storageKey) private var huntTheme = HuntTheme.standard.rawValue
 
     private func themeSwatch(_ t: HuntTheme) -> Color {
@@ -46,6 +48,7 @@ struct SettingsView: View {
                         }
                     }
                     .pickerStyle(.navigationLink)
+                    Toggle("Milestones", isOn: $milestones)
                 }
                 Section("Stats") {
                     NavigationLink {
@@ -106,7 +109,7 @@ struct SettingsView: View {
     private func export() {
         do {
             exportDoc = BackupDocument(data: try Backup(hunts: hunts, shinies: records, plans: plans, profiles: profiles,
-                                                         wishes: wishes, bingoCards: bingoCards).data())
+                                                         wishes: wishes, bingoCards: bingoCards, huntDays: huntDays).data())
             showingExport = true
         } catch {
             message = error.localizedDescription
@@ -119,6 +122,8 @@ struct SettingsView: View {
             let access = url.startAccessingSecurityScopedResource()
             defer { if access { url.stopAccessingSecurityScopedResource() } }
             let added = try Backup.load(Data(contentsOf: url)).restore(into: context)
+            // Achievements in the backup were already celebrated.
+            _ = Achievements.newlyReached(AchievementPrompts.current(context))
             message = added == 0 ? "Nothing new to import." : "Imported \(added) items."
         } catch {
             message = "Import failed: \(error.localizedDescription)"

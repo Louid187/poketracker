@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.6.0
+Up to date as of 0.6.1
 
 ## Architecture
 - SwiftUI, iOS 18+, iPhone only, portrait. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -151,7 +151,7 @@ records, Random Shiny and sprite URLs.
 - **Encounters**: `tools/build_encounters.py <pokeapi-csv-dir>` writes `shared/data/encounters/<game>.json`
   (format in `shared/formats/README.md`). The app downloads them from the repo's raw GitHub URL on
   first use (`EncounterStore`, Application Support/Encounters) and keeps them. PokeAPI covers Gen 2–8;
-  ORAS is thin, Colosseum/XD minimal; BDSP, Legends: Arceus, SV and Z-A have no data. Two wrong
+  ORAS is thin, Colosseum/XD minimal; the newer games come from another builder (next section). Two wrong
   PokeAPI rows are excluded in the builder (Tornadus/Thundurus at Team Flare HQ in B/W, New
   Mauville in Sun). Spot-checked: Black Route 3 (grass 40/20/20/10/10).
 - **Shiny locks**: hand-kept in `tools/build_shiny_locks.py` from https://www.serebii.net/games/shiny.shtml
@@ -178,6 +178,34 @@ records, Random Shiny and sprite URLs.
   Re-run after `build_encounters.py`.
 - Hunt screen theme: `HuntTheme` (per device, `huntTheme` in UserDefaults, not synced); type colours
   in `PokemonType.color`.
+
+## Encounters of the newer games (0.6.1)
+`python3 -I tools/build_encounters_new.py <source-dir>` writes BDSP, Legends: Arceus, Scarlet/Violet and
+Z-A; its header lists the source files. Then run `tools/build_availability.py`.
+- **Sources** (read 2026-12-21; both GPL-3.0 projects, only facts are taken, no code):
+  [altissimo1.github.io](https://github.com/altissimo1/altissimo1.github.io) commit `85ab988` for BDSP grass,
+  surfing, fishing and honey trees with slot rates;
+  [PKHeX](https://github.com/kwsch/PKHeX) commit `64cacb5` for everything else. PKHeX lists what is
+  legal where, so the wild tables of the open-world games have no rates.
+- **Checks**: the builder compares both sources for BDSP (they agree on every location; it adds the
+  daily Pokémon of the Great Marsh and Trophy Garden and Feebas from PKHeX). Version exclusives match
+  [Serebii's BDSP list](https://www.serebii.net/brilliantdiamondshiningpearl/exclusives.shtml) and
+  [SV list](https://www.serebii.net/scarletviolet/exclusives.shtml); the SV raid data must agree with it
+  or the build stops. Every regional Dex species of the four is available in the data except
+  Manaphy, Walking Wake and Iron Leaves (events). Places spot-checked: Z-A Wild Zone 1 matches Serebii; in
+  Scarlet's areas Serebii lists fewer Pokémon in most, because PKHeX includes every legal spawn.
+- **Limits**: SV weather and regular mass outbreaks are left out. Forms without their own Pokédex entry
+  (Unown letters, Minior's shell) count as the base form. PKHeX entries that crossed from a
+  neighbouring SV area are listed under "Near the Border" only if the area doesn't have them itself.
+
+## Achievements, milestones, Done Today (0.6.1)
+- `Achievements.all` derives every value; only the highest celebrated tier per id is stored
+  (UserDefaults `achievementTiers`). Ids missing there are filled in silently, so a first run, a new
+  achievement in an update and a backup import don't celebrate old progress.
+- `HuntMilestone` (50 %, 1×, 2×, 90 %, 3×; in order of encounters) uses `targetOdds ?? odds` over
+  `phaseEncounters`. The hunt screen announces the highest new one, once per phase while it's open.
+- `HuntDay` (SwiftData) is written by `Hunt.addEncounters` and `Hunt.pauseTimer`; per device, not
+  synced, in the backup as `huntDays`. A running timer is added when showing the day.
 
 ## Release
 Every version: a GitHub Release `vX.Y.Z` with the IPA (and later the Windows zip and APK) and that

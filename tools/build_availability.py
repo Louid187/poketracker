@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """Build shared/data/availability.json: which Pokémon each game can get on its own.
 
-Run from the repo root after build_encounters.py or build_pokedex.py:
+Run from the repo root after build_encounters.py, build_encounters_new.py or build_pokedex.py:
     python3 -I tools/build_availability.py
 
 A Pokémon counts as available in a game when it, or an earlier stage of its evolution line,
 appears in that game's encounter data (wild, static, gift, in-game trade, raids), or when it can be
 bred from one that does (Gen 2+, except Let's Go and Colosseum/XD). Evolutions of available Pokémon
-count too. Games without encounter data (BDSP, Legends: Arceus, Scarlet/Violet, Legends: Z-A) are
-left out: the apps show no exclusive hints for them.
+count too. Games without encounter data are left out: the apps show no exclusive hints for them.
 
 The apps use it for version exclusive hints: a Pokémon your game can't get that a counterpart can.
 """
@@ -17,10 +16,17 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-NO_BREEDING = {"letsGoPikachu", "letsGoEevee", "colosseum", "xd"}
+NO_BREEDING = {"letsGoPikachu", "letsGoEevee", "colosseum", "xd", "legendsArceus", "legendsZA"}
+# Remakes that only have the originals' Pokémon.
+NEWEST = {"brilliantDiamond": 4, "shiningPearl": 4}
+# Evolutions only within the game's own Dex.
+DEX_ONLY = {"legendsArceus", "legendsZA"}
+# Evolutions whose item is only in the other version.
+BLOCKED = {"violet": {936}, "scarlet": {937}}
 # A regional form reached by evolving a normal-form Pokémon only in its own region's games.
 REGIONAL = {"sun": "Alolan", "moon": "Alolan", "ultraSun": "Alolan", "ultraMoon": "Alolan",
-            "sword": "Galarian", "shield": "Galarian"}
+            "sword": "Galarian", "shield": "Galarian",
+            "legendsArceus": "Hisuian"}
 
 
 def main():
@@ -38,8 +44,17 @@ def main():
             i = by_id[i]["from"]
         return i
 
+    regional = json.load(open(os.path.join(ROOT, "shared/data/regional-dexes.json")))["games"]
+    in_dex = {g: {i for s in regional[g]["sections"] for i in s["species"]} for g in DEX_ONLY}
+
     def allowed(child, parent, game, generation):
         c = by_id[child]
+        if child in BLOCKED.get(game, ()) or (game in in_dex and c["dex"] not in in_dex[game]):
+            return False
+        if not c.get("form") and any(REGIONAL.get(game, "-") in (by_id[x].get("form") or "") and
+                                     by_id[x]["dex"] == c["dex"] for x in children.get(parent, [])) \
+                and game == "legendsArceus":
+            return False  # evolves into its Hisuian form there
         if c["generation"] > generation:
             return False
         if c.get("form") and not by_id[parent].get("form"):
@@ -67,7 +82,7 @@ def main():
         wild = {e["p"] for loc in data["locations"] for area in loc["areas"]
                 for table in area["tables"] for e in table["entries"]}
         wild &= by_id.keys()
-        gen = generation_of[game]
+        gen = NEWEST.get(game, generation_of[game])
         have = descendants(wild, game, gen)
         if game not in NO_BREEDING:
             bred = {root(i) for i in have if by_id[root(i)].get("eggs", True) and by_id[root(i)]["generation"] <= gen}

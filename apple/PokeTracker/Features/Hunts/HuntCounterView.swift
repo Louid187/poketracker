@@ -16,6 +16,11 @@ struct HuntCounterView: View {
     @State private var showingAddSlot = false
     @State private var showingCurve = false
     @Query private var allRecords: [CaughtRecord]
+    @AppStorage(HuntMilestone.enabledKey) private var milestonesOn = true
+    /// Milestones already announced in this phase.
+    @State private var announced: Set<HuntMilestone> = []
+    @State private var milestone: HuntMilestone?
+    @State private var milestoneCount = 0
     @AppStorage(HuntTheme.storageKey) private var themeRaw = HuntTheme.standard.rawValue
 
     var body: some View {
@@ -38,6 +43,17 @@ struct HuntCounterView: View {
         }
         .padding()
         .modifier(HuntThemeModifier(color: (HuntTheme(rawValue: themeRaw) ?? .standard).color(for: hunt)))
+        .overlay(alignment: .top) {
+            if let milestone { MilestoneBanner(milestone: milestone).id(milestoneCount) }
+        }
+        .onAppear { announced = hunt.milestones }
+        .onChange(of: hunt.phaseStartEncounters) { announced = hunt.milestones }
+        .task(id: milestoneCount) {
+            guard milestone != nil else { return }
+            try? await Task.sleep(for: .seconds(3))
+            if !Task.isCancelled { withAnimation { milestone = nil } }
+        }
+        .sensoryFeedback(.success, trigger: milestoneCount)
         .navigationTitle(hunt.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
@@ -77,8 +93,21 @@ struct HuntCounterView: View {
         }
         .sheet(isPresented: $showingEdit) { HuntEditView(hunt: hunt, onDelete: { dismiss() }) }
         .sensoryFeedback(.impact(weight: .light), trigger: tapCount)
-        .onDisappear { try? context.save() }
+        .onDisappear {
+            try? context.save()
+            NotificationCenter.default.post(name: Achievements.checkNotification, object: nil)
+        }
         .onChange(of: scenePhase) { _, phase in if phase != .active { try? context.save() } }
+    }
+
+    /// Announces the highest milestone just passed, once per phase.
+    private func checkMilestones() {
+        let new = hunt.milestones.subtracting(announced)
+        guard let top = HuntMilestone.all.last(where: new.contains) else { return }
+        announced.formUnion(new)
+        guard milestonesOn else { return }
+        withAnimation(.bouncy) { milestone = top }
+        milestoneCount += 1
     }
 
     private var header: some View {
@@ -140,6 +169,7 @@ struct HuntCounterView: View {
                         taps.append(slot.pokemonID)
                         hunt.startTimer()
                         tapCount += 1
+                        checkMilestones()
                     } label: {
                         AreaSlotCell(slot: slot, share: shares[slot.pokemonID] ?? 0)
                     }
@@ -224,6 +254,7 @@ struct HuntCounterView: View {
                     withAnimation(.snappy) { hunt.addEncounters(hunt.increment) }
                     hunt.startTimer()
                     tapCount += 1
+                    checkMilestones()
                 } label: {
                     Text("+\(hunt.increment)")
                         .font(.system(size: 44, weight: .heavy, design: .rounded))
@@ -283,6 +314,24 @@ struct HuntCounterView: View {
             }
             .buttonStyle(.bordered)
         }
+    }
+}
+
+/// The notice for a passed milestone, shown over the hunt for three seconds.
+struct MilestoneBanner: View {
+    let milestone: HuntMilestone
+
+    var body: some View {
+        Label(milestone.title, systemImage: milestone.symbol)
+            .font(.title3.bold().monospacedDigit())
+            .foregroundStyle(.black)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .background(LinearGradient(colors: MedalStyle.colors(tier: 3), startPoint: .top, endPoint: .bottom), in: Capsule())
+            .shadow(color: .yellow.opacity(0.5), radius: 14)
+            .padding(.top, 8)
+            .transition(.move(edge: .top).combined(with: .opacity))
+            .allowsHitTesting(false)
     }
 }
 

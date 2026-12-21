@@ -32,8 +32,8 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 - **Dex tab**: a page for every Pokémon with shiny and normal sprites, types, evolutions, forms,
   your catches and **where to find it** in each game, with rates and levels.
 - **Places**: a game's locations and their encounter tables (time, season, swarm…), with
-  **Start Area Hunt** prefilled. Encounter data from PokeAPI (Gold/Silver to Sword/Shield),
-  downloaded per game.
+  **Start Area Hunt** prefilled. Encounter data for every game from Gold/Silver to Legends: Z-A
+  (no wild spawn rates for Legends: Arceus, Scarlet/Violet and Z-A), downloaded per game.
 - **Best Odds**: every game and method a Pokémon can be hunted with, best first.
 - **Shiny-lock warning** when a hunt can't give a shiny (list sourced from Serebii).
 
@@ -44,6 +44,11 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 - **Odds calculator** for any game, method and bonuses, without a hunt.
 - **Version exclusive hints** in game profiles: what your version can't get and who has it.
 - **Tags** on catches, with a filter. **Hunt screen themes**: the target's type colour or your pick.
+
+### Achievements, milestones and Done Today (0.6.1)
+- **Achievements** with medals in several tiers, confetti and haptics.
+- **Milestones** while hunting: 50 % and 90 % chance, 1×, 2× and 3× the odds.
+- **Done Today**: the day's encounters, time, shinies and catches, per hunt, for any day.
 
 ### Shiny hunts
 - **Every hunting method with accurate odds**, from Gold/Silver to Legends: Z-A: random encounters,
@@ -97,6 +102,12 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 - [User guide](docs/user-guide.md): every screen and setting.
 - [Technical notes](docs/technical.md): architecture, odds sources, data and release steps.
 - [Changelog](CHANGELOG.md)
+
+## Data sources
+Pokémon data and sprites: [PokeAPI](https://github.com/PokeAPI). Odds, shiny locks and version exclusives:
+[Serebii](https://www.serebii.net). Encounters of the newer games: facts read from
+[altissimo1.github.io](https://github.com/altissimo1/altissimo1.github.io) and
+[PKHeX](https://github.com/kwsch/PKHeX).
 
 ## Building
 SwiftUI + SwiftData, project generated with [XcodeGen](https://github.com/yonaskolb/XcodeGen):

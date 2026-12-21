@@ -223,7 +223,9 @@ final class Hunt {
     // MARK: Counter
 
     func addEncounters(_ n: Int) {
+        let before = encounters
         encounters = max(0, encounters + n)
+        HuntDay.log(self, encounters: encounters - before)
         if chainLabel != nil { chain = max(0, chain + n) }
         if n > 0 { lastEncounterAt = Date() }
     }
@@ -243,6 +245,7 @@ final class Hunt {
     func pauseTimer(at now: Date = Date()) {
         guard let start = timerStartedAt else { return }
         elapsedSeconds += max(0, now.timeIntervalSince(start))
+        HuntDay.logTime(self, from: start, to: now)
         timerStartedAt = nil
     }
 

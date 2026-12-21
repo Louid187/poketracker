@@ -81,6 +81,16 @@ struct Backup: Codable {
     /// Wishlist and bingo cards (0.6.0+).
     var wishes: [WishDTO]?
     var bingoCards: [BingoDTO]?
+    /// Encounters and time per day and hunt (0.6.1+), for Done Today.
+    var huntDays: [HuntDayDTO]?
+
+    struct HuntDayDTO: Codable {
+        var day: String
+        var huntID: UUID
+        var pokemonID: Int
+        var encounters: Int
+        var seconds: Double
+    }
 
     struct WishDTO: Codable {
         var id: UUID
@@ -149,7 +159,10 @@ struct Backup: Codable {
     }
 
     init(hunts: [Hunt], shinies: [CaughtRecord], plans: [RoutePlan] = [], profiles: [GameProfile] = [],
-         wishes: [Wish] = [], bingoCards: [BingoCard] = []) {
+         wishes: [Wish] = [], bingoCards: [BingoCard] = [], huntDays: [HuntDay] = []) {
+        self.huntDays = huntDays.isEmpty ? nil : huntDays.map {
+            HuntDayDTO(day: $0.day, huntID: $0.huntID, pokemonID: $0.pokemonID, encounters: $0.encounters, seconds: $0.seconds)
+        }
         self.profiles = profiles.isEmpty ? nil : profiles.map(ProfileDTO.init)
         self.wishes = wishes.isEmpty ? nil : wishes.map(WishDTO.init)
         self.bingoCards = bingoCards.isEmpty ? nil : bingoCards.map(BingoDTO.init)
@@ -281,6 +294,16 @@ struct Backup: Codable {
             c.apply(to: card)
             context.insert(card)
             added += 1
+        }
+        // The day log comes along quietly: a day already logged here for that hunt is kept.
+        if let huntDays, !huntDays.isEmpty {
+            var known = Set(try context.fetch(FetchDescriptor<HuntDay>()).map { "\($0.day)|\($0.huntID)" })
+            for d in huntDays where known.insert("\(d.day)|\(d.huntID)").inserted {
+                let row = HuntDay(day: d.day, huntID: d.huntID, pokemonID: d.pokemonID)
+                row.encounters = max(d.encounters, 0)
+                row.seconds = max(d.seconds, 0)
+                context.insert(row)
+            }
         }
         if version < 2 { DataMigration.splitShinyTimes(hunts: newHunts, records: newRecords) }
         try context.save()

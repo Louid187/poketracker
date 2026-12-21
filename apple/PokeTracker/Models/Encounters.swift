@@ -1,8 +1,8 @@
 import Foundation
 import Observation
 
-/// One game's encounter data (shared/data/encounters/<game>.json, built from PokeAPI by
-/// tools/build_encounters.py). Downloaded on demand, never bundled. Format: shared/formats/README.md → Encounters.
+/// One game's encounter data (shared/data/encounters/<game>.json, built by tools/build_encounters.py
+/// from PokeAPI and tools/build_encounters_new.py for the newer games). Downloaded on demand, never bundled. Format: shared/formats/README.md → Encounters.
 struct EncounterFile: Decodable {
     struct Method: Decodable {
         let name: String
@@ -155,7 +155,10 @@ extension EncounterFile {
         let test: (String, Entry) -> Bool
         switch method {
         case .randomEncounter, .numberBattled, .catchCombo, .dexNav:
-            test = { m, _ in methods[m]?.random ?? false }
+            test = { m, _ in
+                (methods[m]?.random ?? false) && m != "tera-raid" && m != "grand-underground" && !m.hasPrefix("hyperspace")
+                    || m == "wild-tera"
+            }
         case .pokeRadar: test = { m, _ in m == "walk" }
         case .chainFishing: test = { m, _ in m.hasSuffix("-rod") || m == "super-rod-spots" }
         case .horde: test = { m, _ in m == "horde" }
@@ -163,8 +166,21 @@ extension EncounterFile {
         case .islandScan: test = { m, _ in m == "island-scan" }
         case .dynamaxAdventure: test = { m, _ in m == "dynamax-adventure" }
         case .maxRaid: test = { m, _ in m == "max-raid" }
+        case .teraRaid: test = { m, _ in m == "tera-raid" }
+        case .grandUnderground: test = { m, _ in m == "grand-underground" }
+        case .hyperspace: test = { m, _ in m.hasPrefix("hyperspace") }
+        // Scarlet/Violet's data has no outbreaks: can't tell there.
+        case .massOutbreak:
+            guard methods["mass-outbreak"] != nil else { return nil }
+            test = { m, _ in m == "mass-outbreak" }
+        case .massiveMassOutbreak:
+            guard methods["massive-mass-outbreak"] != nil else { return nil }
+            test = { m, _ in m == "massive-mass-outbreak" }
         case .softReset:
-            test = { m, _ in !(methods[m]?.random ?? true) && !["npc-trade", "dynamax-adventure", "max-raid"].contains(m) }
+            test = { m, _ in
+                !(methods[m]?.random ?? true) && !["npc-trade", "dynamax-adventure", "max-raid", "mass-outbreak",
+                                                   "massive-mass-outbreak", "wild-tera"].contains(m)
+            }
         case .runAway: test = { m, _ in m.hasPrefix("roaming") || m == "static" }
         case .fossil: test = { _, e in (e.c ?? []).contains { $0.contains("fossil") } }
         case .friendSafari: test = { _, e in (e.c ?? []).contains { $0.hasPrefix("friend-safari") } }
@@ -201,12 +217,12 @@ struct EncounterPlace: Identifiable, Hashable {
 final class EncounterStore {
     static let shared = EncounterStore()
 
-    /// Games PokeAPI has encounter data for (files in shared/data/encounters/).
+    /// Games with encounter data (files in shared/data/encounters/).
     static let games: [Game] = [
         .gold, .silver, .crystal, .ruby, .sapphire, .emerald, .fireRed, .leafGreen, .colosseum, .xd,
         .diamond, .pearl, .platinum, .heartGold, .soulSilver, .black, .white, .black2, .white2, .x, .y,
         .omegaRuby, .alphaSapphire, .sun, .moon, .ultraSun, .ultraMoon, .letsGoPikachu, .letsGoEevee,
-        .sword, .shield,
+        .sword, .shield, .brilliantDiamond, .shiningPearl, .legendsArceus, .scarlet, .violet, .legendsZA,
     ]
     static let baseURL = URL(string: "https://raw.githubusercontent.com/Louid187/poketracker/main/shared/data/encounters/")!
 
@@ -349,6 +365,11 @@ extension HuntMethod {
         case "island-scan": candidates = [.islandScan]
         case "old-rod", "good-rod", "super-rod", "super-rod-spots": candidates = [.chainFishing, .randomEncounter]
         case "max-raid": candidates = [.maxRaid]
+        case "tera-raid": candidates = [.teraRaid]
+        case "grand-underground": candidates = [.grandUnderground]
+        case "hyperspace", "hyperspace-alpha": candidates = [.hyperspace]
+        case "mass-outbreak": candidates = [.massOutbreak]
+        case "massive-mass-outbreak": candidates = [.massiveMassOutbreak]
         case "dynamax-adventure": candidates = [.dynamaxAdventure]
         case "gift", "gift-egg": candidates = [.softReset]
         case "static", "roaming-grass", "roaming-water": candidates = [.softReset, .randomEncounter]

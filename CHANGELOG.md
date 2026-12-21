@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.6.1] – 2026-12-21
+
+### Added
+- **Achievements** (Stats → Achievements): 16 achievements in several tiers, each with a medal that goes
+  from bronze over silver and gold to gem colours. A new tier gets a full-screen moment with confetti
+  and haptics. What you already reached before this update just counts, without a celebration.
+- **Milestones** on the hunt screen: a notice and a haptic when you pass 50 % and 90 % chance and
+  1×, 2× and 3× the odds. Every phase starts over. Switch: Settings → Hunt Screen → Milestones.
+- **Done Today** (button beside the + on the Hunts screen, and in Stats): encounters, time,
+  shinies and catches of the day, and what you did in each hunt with your pace per hour. Step back to
+  earlier days; encounters and time count from this version on, catches from any day.
+- **Encounter data for the newer games**: Brilliant Diamond/Shining Pearl (with rates, Grand
+  Underground, honey trees), Legends: Arceus (areas, alphas, distortions, outbreaks),
+  Scarlet/Violet (wild, by time of day, and Tera Raids with rates) and Legends: Z-A (wild zones, Hyperspace).
+  The open-world games have no spawn rates in the wild. Download it in Settings → Encounter Data.
+- **Version exclusive hints** and random bingo cards now work for these games too.
+
+### Changed
+- Backups include the day log behind Done Today. Older versions ignore it. Sync is unchanged: 0.6.1
+  syncs with 0.6.0.
+
 ## [0.6.0] – 2026-12-21
 
 ### Added

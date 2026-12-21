@@ -1,6 +1,6 @@
 # Porting 0.5.0 and 0.6.0 to Windows and Android (on the PC)
 
-Up to date as of 0.6.0. For the coding agent on the Windows PC, and for you.
+Up to date as of 0.6.1. For the coding agent on the Windows PC, and for you.
 
 iOS 0.5.0 is released (`v0.5.0`, IPA attached). 0.5.0 is a major feature release, so Windows and
 Android get it too: port everything to the Flutter app in `flutter/`, then attach the Windows zip
@@ -132,6 +132,20 @@ instead (one release with everything; `v0.5.0` then stays iOS-only).
 - **Tags**: catch details, mass edit Add Tag / Remove Tag, Tags filter.
 - **Hunt screen theme**: Settings → Hunt Screen → Theme (per device; type colours as in `HuntTheme.swift`).
 - Tests to mirror: `apple/PokeTrackerTests/WishlistTests.swift` and `testWishesCardsAndTagsSync`.
+
+### 3.8 iOS 0.6.1 (goes out with the next major feature, not on its own)
+- **Encounter data**: add `brilliantDiamond, shiningPearl, legendsArceus, scarlet, violet, legendsZA` to the
+  games with data. Port the changes in `Encounters.swift`: `supports` (Tera Raids, Grand Underground, Hyperspace,
+  outbreaks; `nil` where the file has no outbreak table) and `HuntMethod.from`. Tables without
+  `s`/`r` show no rates. `availability.json` has new content: bundle it again.
+- **Milestones**: `Models/Milestone.swift`, `MilestoneBanner` in `HuntCounterView.swift`, setting (default on).
+- **Done Today**: `Models/HuntDay.swift`, `Features/Stats/DoneTodayView.swift`, opened by a
+  button beside the + on Hunts and from Stats. Local log, never synced; backup
+  key `huntDays` (`shared/formats/README.md`).
+- **Achievements**: `Models/Achievements.swift` (ids, goals and rules must stay the same),
+  `Features/Achievements/AchievementViews.swift`. Celebrated tiers are stored per device; stay quiet
+  on the first run and after a backup import.
+- Expected results: `Release061Tests.swift`.
 
 ## 4. Tests (offline only)
 Mirror the Swift tests in `apple/PokeTrackerTests/ProfileTests.swift` and the updated

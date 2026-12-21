@@ -111,6 +111,7 @@ struct HuntsView: View {
             .navigationTitle("Hunts")
             .navigationDestination(for: Hunt.self) { HuntCounterView(hunt: $0) }
             .navigationDestination(for: RoutePlan.self) { PlanView(plan: $0) }
+            .navigationDestination(for: DayRoute.self) { _ in DoneTodayView() }
             .navigationDestination(for: WishlistRoute.self) { _ in WishlistView() }
             .navigationDestination(for: GameProfile.self) { p in
                 ProfileDexView(profile: p, mode: CollectionMode(rawValue: modeRaw) ?? .shiny) { path.append($0) }
@@ -124,6 +125,9 @@ struct HuntsView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button { showingSettings = true } label: { Label("Settings", systemImage: "gearshape") }
+                }
+                ToolbarItem(placement: .primaryAction) {
+                    Button { path.append(DayRoute.today) } label: { Label("Done Today", systemImage: "checkmark.seal") }
                 }
                 ToolbarItem(placement: .primaryAction) {
                     Menu {

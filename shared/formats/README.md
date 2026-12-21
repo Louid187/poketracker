@@ -17,6 +17,7 @@ Written and read by Settings → Backup. Source: `Backup.swift`.
 | `profiles` | [Profile]? | game profiles (0.5.0): id, game, name, createdAt, registered ([Int], species ids) |
 | `wishes` | [Wish]? | wishlist (0.6.0): id, pokemonID, game?, priority, notes, createdAt |
 | `bingoCards` | [BingoCard]? | bingo cards (0.6.0): id, name, size, cells, game?, countFrom?, createdAt |
+| `huntDays` | [HuntDay]? | day log for Done Today (0.6.1): `day` ("YYYY-MM-DD", device calendar), `huntID`, `pokemonID`, `encounters`, `seconds`; at most one per day and hunt |
 
 Added in 0.5.0 (all optional, absent = not set):
 - Record `profileID`: the game profile it belongs to (its `game` must equal the profile's game).
@@ -29,6 +30,10 @@ Added in 0.6.0 (optional, absent = not set; see Wishlist and bingo below):
 - Record `tags`: the user's labels, trimmed, without duplicates (compared ignoring case), sorted
   case-insensitively; omitted when empty.
 - `wishes` and `bingoCards`: omitted when empty.
+
+Added in 0.6.1 (optional): `huntDays`. Per device, **not synced** (protocol unchanged). Counts +N, area
+taps and Undo (never below 0 for a day) and timer runs split at midnight; not carried-over totals or
+corrections in Edit. Restore keeps an existing row for the same day and hunt. Rows whose hunt is gone stay.
 
 Optional fields were added in later versions: readers must treat a missing field as its default.
 Restore only adds items whose `id` isn't there yet; it never overwrites.
@@ -113,8 +118,11 @@ A profile is one save file of one game. Rules every app follows:
 
 ## Encounters (`shared/data/encounters/<game>.json`, 0.5.0)
 Where each Pokémon appears, per game. Built by `tools/build_encounters.py` from PokeAPI's CSVs
-(Gen 2–8 incl. Sword/Shield DLC; ORAS thin; Colosseum/XD minimal). **No file** for Brilliant Diamond/
-Shining Pearl, Legends: Arceus, Scarlet/Violet, Legends: Z-A. Not bundled: apps download a game's file
+(Gen 2–8 incl. Sword/Shield DLC; ORAS thin; Colosseum/XD minimal) and, since 0.6.1, by
+`tools/build_encounters_new.py` for Brilliant Diamond/Shining Pearl, Legends: Arceus, Scarlet/Violet and
+Legends: Z-A (method ids of our own, e.g. `overworld`, `alpha`, `mass-outbreak`, `tera-raid`,
+`grand-underground`, `hyperspace`). A random table without `s`/`r` has **no known rates**: show no rate,
+Start Area Hunt still works. Not bundled: apps download a game's file
 from `https://raw.githubusercontent.com/Louid187/poketracker/main/shared/data/encounters/<game>.json`
 when it is first needed (or all at once from Settings → Encounter Data) and keep it.
 
@@ -154,7 +162,7 @@ Evaluating a table:
 ## Availability (`shared/data/availability.json`, 0.6.0)
 Built by `tools/build_availability.py` from the encounter data and the Pokédex. `games`: game id →
 sorted Pokédex ids that game can get on its own (wild, static, gift, in-game trade, raids, then
-evolving, and breeding from Gen 2 except Let's Go and Colosseum/XD; evolutions limited to the game's
+evolving, and breeding from Gen 2 except Let's Go, Colosseum/XD and the Legends games; evolutions limited to the game's
 generation, regional forms by evolution only in their region). Games without encounter data are
 missing. **Version exclusive hints**: in a game profile, a missing species whose forms are all absent
 from the profile's game but present in a counterpart game (the generation's other versions) shows

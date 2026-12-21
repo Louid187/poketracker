@@ -14,6 +14,10 @@ struct StatsView: View {
         NavigationStack {
             List {
                 Section {
+                    NavigationLink { DoneTodayView() } label: { Label("Done Today", systemImage: "checkmark.seal") }
+                    NavigationLink { AchievementsView() } label: { Label("Achievements", systemImage: "medal") }
+                }
+                Section {
                     LabeledContent("Shinies", value: Format.number(s.totalShinies))
                     LabeledContent("Phases", value: Format.number(s.phases))
                     LabeledContent("Unique Pokémon", value: Format.number(s.uniquePokemon))

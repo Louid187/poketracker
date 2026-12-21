@@ -11,7 +11,7 @@ struct PokeTrackerApp: App {
             RootView()
             #endif
         }
-        .modelContainer(for: [Hunt.self, CaughtRecord.self, RoutePlan.self, GameProfile.self, Wish.self, BingoCard.self, SyncMeta.self])
+        .modelContainer(for: [Hunt.self, CaughtRecord.self, RoutePlan.self, GameProfile.self, Wish.self, BingoCard.self, HuntDay.self, SyncMeta.self])
     }
 }
 
@@ -38,6 +38,7 @@ struct RootView: View {
             } else if value == .background { sync.setActive(false) }
         }
         .modifier(PairPrompt(sync: sync, settings: false))
+        .achievementPrompts()
         .updatePrompts()
         // A plan JSON opened from Files or the share sheet.
         .onOpenURL { url in

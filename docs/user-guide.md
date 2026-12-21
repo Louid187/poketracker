@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.6.0
+Up to date as of 0.6.1
 
 ## Hunts
 
@@ -52,6 +52,9 @@ The list shows **Active** and **Completed** hunts. Tap **+** to start one.
 - **Chain / Combo / Battled / Cleared**: for methods whose odds grow with a count. It goes up with
   every encounter. **Chain Broke** sets it back to 0 (not shown for Number Battled and outbreak
   clears, which never reset).
+- **Milestones**: passing 50 % or 90 % chance, or 1×, 2× or 3× the odds, shows a short notice with a
+  haptic (for an Area Hunt with targets: the target odds). Each phase starts over. Switch it off in
+  Settings → Hunt Screen.
 - **Found Shiny**: pick the target to finish the hunt, or **Phase** plus the Pokémon you found to
   log it and keep hunting (the phase counter starts again; the total keeps going).
 - **Edit** (sliders icon): change the method, encounters, chain, step, bonuses, notes; reset the
@@ -110,6 +113,16 @@ shows Pokémon with any of the chosen tags, or **No Tags**.
   Not Caught removes those Pokémon from the current collection (in Shiny it asks first, since it
   deletes every shiny record of them).
 
+## Done Today
+The seal button beside the **+** on the Hunts screen, or the first row in Stats.
+
+- **Encounters, Time, Shinies** of the day, then the shinies, each hunt with its encounters, time
+  and pace per hour (from five minutes on), and other catches.
+- The arrows or the date go to earlier days. Encounters and time are logged since 0.6.1; shinies
+  and catches show for any day by their date.
+- Only what you count on this device: linked devices each keep their own day log. Encounters and
+  time carried over or corrected in Edit don't count as done today.
+
 ## Dex
 The **Dex** tab has two views, picked at the top.
 
@@ -123,13 +136,16 @@ The **Dex** tab has two views, picked at the top.
     every bonus on, longest chain). A lock marks games where an encounter of it is shiny locked.
     **Hide Dynamax Adventures** leaves those out.
   - **Start Hunt** (top right) opens New Hunt with this Pokémon.
-- **Places**: pick a game (Gold/Silver to Sword/Shield), then a location. Each method (walking,
+- **Places**: pick a game (Gold/Silver to Legends: Z-A), then a location. Each method (walking,
   fishing, surfing…) has its table with rates and levels; choose time of day, season, swarm and
   the like where they change the table. **Start Area Hunt** opens New Hunt as an Area Hunt with
   every Pokémon and its rate filled in. Locked Pokémon of that place are listed under Shiny Locked.
 
-No encounter data exists for Brilliant Diamond/Shining Pearl, Legends: Arceus, Scarlet/Violet and
-Legends: Z-A; enter rates by hand there.
+**Newer games**: Brilliant Diamond/Shining Pearl have full rates, except the Grand Underground.
+Legends: Arceus, Scarlet/Violet and Legends: Z-A list what appears where with levels, but no spawn rates
+in the wild (add your own in the Area Hunt); Tera Raids do have rates. In Scarlet/Violet, **Near
+the Border** lists Pokémon that only wander in from a neighbouring area, weather isn't shown, and
+its mass outbreaks aren't in the data.
 
 **Shiny-lock warning**: starting a hunt for a Pokémon that is shiny locked in that game (or can
 never be shiny) asks first. **Start Anyway** if you're hunting a different encounter of it.
@@ -150,7 +166,7 @@ fine). If you already logged catches from that game, it offers to add them.
 - The Hunts screen shows a card for one profile; choose which (or Hide) from its menu.
 - **Version exclusives**: a missing Pokémon your game can't get on its own shows an orange label
   with the version that can (e.g. **Shield** in a Sword profile); tap it for the details. Based on
-  the encounter data, so there are no hints for BDSP, Legends: Arceus, Scarlet/Violet and Legends: Z-A.
+  the encounter data.
 
 ## Wishlist and Bingo
 Open it from the Hunts **+** menu (**Wishlist & Bingo**) or the Wishlist card on the Hunts screen.
@@ -186,6 +202,12 @@ average encounters per shiny (chance finds and 0-encounter hunts left out), aver
   encounter count, where you are now, the chance within the next 500 and 1,000, and when you
   reach 50 % and 90 %.
 
+## Achievements
+**Stats → Achievements**: every achievement with its medal, your progress to the next tier and a dot per
+tier. They are worked out from your collection, hunts, profiles, wishes and bingo cards. Reaching a
+tier shows the medal with confetti and haptics (tap to go on), after saving a catch or leaving a hunt.
+Each device celebrates on its own.
+
 ## Settings
 Open Settings with the **gear** at the top left of the Hunts screen.
 
@@ -195,10 +217,11 @@ Open Settings with the **gear** at the top left of the Hunts screen.
     the chosen style (2,288 images: roughly 40 MB for HOME, about 10 MB for Pixel) so the app works
     offline. Keep the app open while it runs; if it stops, tap Download All again to continue.
   - **Delete Downloaded Sprites** frees the space; they download again when needed.
-- **Encounter Data**: how many games' encounter data is downloaded (about 7.5 MB for all 31),
+- **Encounter Data**: how many games' encounter data is downloaded (about 9 MB for all 37),
   **Download All**, and **Delete Encounter Data**.
 - **Hunt Screen → Theme**: Default, **Target's Type** (the colour of the hunted Pokémon's type) or a
   colour. Only this device; other screens keep the normal look.
+- **Hunt Screen → Milestones**: the notices on the counter screen (default on).
 - **Chance Games**: tick the games whose chance finds count in Stats → By Method. Other stats aren't affected. New games count by default.
 - **App Icon**: pick one of 17 shiny Pokémon icons. iOS confirms the change with a message.
 - **Export Backup** saves a JSON file (e.g. to iCloud Drive). Do this before reinstalling.
