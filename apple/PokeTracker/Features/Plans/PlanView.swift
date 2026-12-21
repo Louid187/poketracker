@@ -42,6 +42,7 @@ struct PlanView: View {
                 }
             }
         }
+        .themed()
         .navigationTitle(file.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
@@ -80,6 +81,7 @@ struct PlanView: View {
         .sheet(isPresented: Binding(get: { otherGameFor != nil }, set: { if !$0 { otherGameFor = nil } })) {
             NavigationStack {
                 Form { GamePicker(game: $otherGame) }
+                    .themed()
                     .navigationTitle(otherGameFor.map { Pokedex.shared.name($0) } ?? "")
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
@@ -380,6 +382,7 @@ struct PlanRequestView: View {
                 }
                 .disabled(generations.isEmpty)
             }
+            .themed()
             .navigationTitle("Plan Request")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -442,6 +445,7 @@ struct PlanPasteView: View {
                 }
             }
             .keyboardDismissable()
+            .themed()
             .navigationTitle("Paste Plan")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -487,6 +491,7 @@ struct AllowedGamesView: View {
                 }
             }
         }
+        .themed()
         .navigationTitle("Also Allowed")
         .navigationBarTitleDisplayMode(.inline)
     }

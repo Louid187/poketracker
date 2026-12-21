@@ -52,6 +52,7 @@ struct OddsCurveView: View {
                     if let luck { LabeledContent("Luck", value: Luck.label(luck)) }
                 }
             }
+            .themed()
             .navigationTitle("Odds Curve")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
@@ -118,6 +119,7 @@ struct YearRecapView: View {
                     }
                 }
             }
+            .themed()
             .navigationTitle("Year in Shinies")
             .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
             .navigationBarTitleDisplayMode(.inline)

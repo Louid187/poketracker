@@ -69,6 +69,7 @@ struct StatsView: View {
                     }
                 }
             }
+            .themed()
             .navigationTitle("Stats")
             .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
             .toolbar {

@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.6.2
+Up to date as of 0.6.3
 
 ## Hunts
 
@@ -109,8 +109,19 @@ Give catches your own labels (competitive, event, favourite…): **Tags** in a c
 existing ones or add a new one), or **Add Tag** / **Remove Tag** in mass edit. Filter → **Tags**
 shows Pokémon with any of the chosen tags, or **No Tags**.
 
+### Boxes (Shiny and Normal)
+The living Dex as boxes of 30, 6 across, in Dex order like in Pokémon HOME. Every Pokémon keeps its place;
+missing ones are shown pale, so you see where a gap is.
+
+- Each box shows its Dex numbers and how many you have; a seal marks a full one. **Go to Box** jumps to a box.
+- Tap a Pokémon for its catches. Hold it for **Add Catch** or **Add Shiny** (last game, today, like the quick add in the list).
+- Generation, type and **Include Forms** in the filter decide which Pokémon get a place. Turn forms off for boxes that
+  match the National Dex (Box 1 = #0001 to #0030). All other filters and the search fade what doesn't match, and a
+  search shows only the boxes with a match.
+- Game profiles keep their own regional Dex view.
+
 ### List view (Shiny and Normal)
-- The **view button** (next to +) switches between **Grid** and **List**.
+- The **view button** (next to +) switches between **Grid**, **List** and **Boxes**.
 - In the list, the **⊕** on a row marks that Pokémon caught at once, in the game you used last. In
   Shiny it adds a chance find; a shiny row shows ×2, ×3… when you have several.
 - **Select** (in the view menu) lets you tick many rows, then **Edit N Pokémon** sets one thing on
@@ -246,8 +257,10 @@ Open Settings with the **gear** at the top left of the Hunts screen.
 - **Names and Pictures → Game Logos**: logos for the 11 games that have a freely licensed one (Gold, Silver,
   Ruby, Sapphire, Emerald, FireRed, LeafGreen, Colosseum, Platinum, Shining Pearl, Legends: Arceus). Off: every game shows
   its box-art Pokémon.
-- **Hunt Screen → Theme**: Default, **Target's Type** (the colour of the hunted Pokémon's type) or a
-  colour. Only this device; other screens keep the normal look.
+- **Theme → App**: the colour of the whole app. **Default**, eight colours, or **Current Hunt's Type**: the type of the hunt
+  whose timer runs, else the one you counted last (not one on hold). Without an open hunt it looks like Default.
+- **Theme → Hunt Screen**: **Same as App**, **Target's Type** (the colour of the hunted Pokémon's type) or a colour of its own.
+  With the app on Current Hunt's Type, each hunt shows its own type. Both are per device.
 - **Hunt Screen → Milestones**: the notices on the counter screen (default on).
 - **Chance Games**: tick the games whose chance finds count in Stats → By Method. Other stats aren't affected. New games count by default.
 - **App Icon**: pick one of 17 shiny Pokémon icons. iOS confirms the change with a message.

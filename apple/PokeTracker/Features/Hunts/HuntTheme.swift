@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Colour of the hunt screen, per device (0.6.0). More of the app may follow later.
+/// Colour of the hunt screen, per device (0.6.0). `standard` follows the app theme (`AppTheme`).
 enum HuntTheme: String, CaseIterable, Identifiable {
     case standard, targetType, red, orange, yellow, green, teal, blue, purple, pink
     static let storageKey = "huntTheme"
@@ -8,7 +8,7 @@ enum HuntTheme: String, CaseIterable, Identifiable {
 
     var name: String {
         switch self {
-        case .standard: "Default"
+        case .standard: "Same as App"
         case .targetType: "Target's Type"
         default: rawValue.capitalized
         }
@@ -18,12 +18,22 @@ enum HuntTheme: String, CaseIterable, Identifiable {
     func color(for hunt: Hunt) -> Color? {
         switch self {
         case .standard: return nil
-        case .targetType:
-            let id = hunt.isArea ? (hunt.slots.first(where: \.isTarget) ?? hunt.slots.first)?.pokemonID ?? hunt.pokemonID
-                                 : hunt.pokemonID
-            return Pokedex.shared.entry(id)?.types.first.map(PokemonType.color)
+        case .targetType: return Self.typeColor(hunt)
         default: return fixedColor
         }
+    }
+
+    /// The colour the hunt screen shows. With the app on "Current Hunt's Type", the open hunt's own type wins.
+    func screenColor(for hunt: Hunt, app: AppTheme, appColor: Color?) -> Color? {
+        guard self == .standard else { return color(for: hunt) }
+        return app == .currentHunt ? Self.typeColor(hunt) : appColor
+    }
+
+    /// The colour of the target's first type.
+    static func typeColor(_ hunt: Hunt) -> Color? {
+        let id = hunt.isArea ? (hunt.slots.first(where: \.isTarget) ?? hunt.slots.first)?.pokemonID ?? hunt.pokemonID
+                             : hunt.pokemonID
+        return Pokedex.shared.entry(id)?.types.first.map(PokemonType.color)
     }
 
     /// The colour of the fixed themes.

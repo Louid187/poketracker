@@ -58,6 +58,7 @@ struct SandwichView: View {
                 }
             }
         }
+        .themed()
         .navigationTitle("Sandwich")
         .navigationBarTitleDisplayMode(.inline)
     }

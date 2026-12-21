@@ -191,6 +191,7 @@ struct WhatsNewView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding()
             }
+            .themed()
             .navigationTitle("What's New in \(version)")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

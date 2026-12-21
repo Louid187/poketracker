@@ -38,6 +38,7 @@ struct TrashView: View {
             }
         }
         .overlay { if items.isEmpty { ContentUnavailableView("Trash Is Empty", systemImage: "trash") } }
+        .themed()
         .navigationTitle("Trash")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

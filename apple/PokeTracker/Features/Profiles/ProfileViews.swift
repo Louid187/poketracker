@@ -246,6 +246,7 @@ struct NewProfileView: View {
                 }
                 TextField(game.name, text: $name)
             }
+            .themed()
             .navigationTitle("New Profile")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

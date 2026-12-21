@@ -95,6 +95,7 @@ struct AchievementsView: View {
             }
         }
         .contentMargins(16, for: .scrollContent)
+        .themed()
         .navigationTitle("Achievements")
         .navigationBarTitleDisplayMode(.inline)
     }

@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.6.3] – 2026-12-21
+
+### Added
+- **Living Dex boxes**: a third Collection layout beside Grid and List. Boxes of 30 in Dex order, like in
+  Pokémon HOME; every Pokémon keeps its place and missing ones leave theirs empty. Each box shows its progress,
+  **Go to Box** jumps to one, and holding a Pokémon adds it. Works for Shiny and Normal.
+- **Themes for the whole app** (Settings → Theme → App): eight colours, or the type of the hunt you're working on.
+
+### Changed
+- The hunt screen's theme moved to Settings → Theme → Hunt Screen. Its Default is now called **Same as App**.
+- Sync is unchanged: 0.6.3 syncs with 0.6.0 to 0.6.2. The theme and the layout stay on each device.
+
 ## [0.6.2] – 2026-12-21
 
 ### Added

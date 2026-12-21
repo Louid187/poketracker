@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.6.2
+Up to date as of 0.6.3
 
 ## Architecture
 - SwiftUI, iOS 18+, iPhone only, portrait. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -32,7 +32,7 @@ Up to date as of 0.6.2
 - `Features/Collection/CollectionFilter.swift`: `CollectionFilter` (Codable, stored per collection
   as JSON in `filter.shiny` / `filter.normal`), saved filters (`savedFilters`), the filter sheet.
 - `HuntMethod.name(in:)`: random encounters are "Overworld" in open-world games (`Game.isOpenWorld`).
-- `Features/`: Hunts, Collection (grid, list, mass edit, record views), Stats, Settings (sprites,
+- `Features/`: Hunts, Collection (grid, list, boxes, mass edit, record views), Stats, Settings (sprites,
   app icon, backup). `Shared/SpriteView.swift`: sprite styles, `SpriteStore`, `SpriteDownloader`.
 - Was ShinyTracker (`app.louid.shinytracker`) in 0.0.1; the 0.1.0 rename is a separate app. The
   backup format is unchanged except optional fields (`isShiny`, `needsEvolution` in 0.1.0, `dateUnknown` in 0.1.1, `durationUnknown` and `phaseOfPokemonID` in 0.1.2, `shinyCharm` in 0.1.3, `evolvedToPokemonID` in 0.1.4, `currentlyIn` in 0.1.6, `foundByChance`, `speciesEncounters` and hunt `lastShinyElapsed` / `areaName` /
@@ -176,6 +176,10 @@ records, Random Shiny and sprite URLs.
   against the known Gold/Silver, HeartGold/SoulSilver, Black/White, Sun/Moon and Sword/Shield
   exclusives. X/Y and ORAS are thin in PokeAPI (Friend Safari, hordes), so their hints are incomplete.
   Re-run after `build_encounters.py`.
+- App theme (0.6.3): `AppTheme` (per device, `appTheme`, not synced). `AppThemeModifier` at the root sets the tint and
+  `\.themeColor`; every screen and sheet calls `.themed()` next to its title (new screens need it too), plain lists also
+  `.themedPlainRow()`. `HuntTheme.standard` follows the app theme (`screenColor`).
+- Boxes (0.6.3): `BoxView.swift`. `CollectionFilter.pool` (Pokémon sections only) decides the places, `isFilled` the catches.
 - Hunt screen theme: `HuntTheme` (per device, `huntTheme` in UserDefaults, not synced); type colours
   in `PokemonType.color`.
 

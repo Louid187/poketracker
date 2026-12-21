@@ -66,6 +66,7 @@ struct DoneTodayView: View {
                 if !s.caught.isEmpty { catches("Caught", s.caught, shiny: false) }
             }
         }
+        .themed()
         .navigationTitle(isToday ? "Done Today" : Format.date(day))
         .navigationBarTitleDisplayMode(.inline)
     }

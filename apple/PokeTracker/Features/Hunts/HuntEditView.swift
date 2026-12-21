@@ -62,6 +62,7 @@ struct HuntEditView: View {
                 }
             }
             .keyboardDismissable()
+            .themed()
             .navigationTitle("Edit Hunt")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

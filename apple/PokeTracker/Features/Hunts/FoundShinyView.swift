@@ -55,6 +55,7 @@ struct FoundShinyView: View {
                 }
             }
             .keyboardDismissable()
+            .themed()
             .navigationTitle("Found a Shiny!")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -141,6 +142,7 @@ struct AreaFoundShinyView: View {
                 }
             }
             .keyboardDismissable()
+            .themed()
             .navigationTitle("Found a Shiny!")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

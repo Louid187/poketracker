@@ -23,6 +23,8 @@ struct HuntCounterView: View {
     @State private var milestone: HuntMilestone?
     @State private var milestoneCount = 0
     @AppStorage(HuntTheme.storageKey) private var themeRaw = HuntTheme.standard.rawValue
+    @AppStorage(AppTheme.storageKey) private var appThemeRaw = AppTheme.standard.rawValue
+    @Environment(\.themeColor) private var appColor
 
     var body: some View {
         let odds = hunt.odds
@@ -45,7 +47,8 @@ struct HuntCounterView: View {
             if !hunt.isActive { completedBanner } else if hunt.isOnHold { onHoldBanner } else { controls }
         }
         .padding()
-        .modifier(HuntThemeModifier(color: (HuntTheme(rawValue: themeRaw) ?? .standard).color(for: hunt)))
+        .modifier(HuntThemeModifier(color: (HuntTheme(rawValue: themeRaw) ?? .standard)
+            .screenColor(for: hunt, app: AppTheme(rawValue: appThemeRaw) ?? .standard, appColor: appColor)))
         .overlay(alignment: .top) {
             if let milestone { MilestoneBanner(milestone: milestone).id(milestoneCount) }
         }

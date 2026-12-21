@@ -8,8 +8,23 @@ enum CollectionMode: String, CaseIterable, Identifiable {
     var isShiny: Bool { self == .shiny }
 }
 
-enum CollectionLayout: String {
-    case grid, list
+enum CollectionLayout: String, CaseIterable {
+    case grid, list, boxes
+
+    var name: String {
+        switch self {
+        case .grid: "Grid"
+        case .list: "List"
+        case .boxes: "Boxes"
+        }
+    }
+    var icon: String {
+        switch self {
+        case .grid: "square.grid.3x3"
+        case .list: "list.bullet"
+        case .boxes: "archivebox"
+        }
+    }
 }
 
 /// The dex: every Pokémon, caught ones in colour. Shiny and normal collections are separate.
@@ -74,6 +89,7 @@ struct CollectionView: View {
 
     private func profileScreen(_ profile: GameProfile) -> some View {
         ProfileDexView(profile: profile, mode: mode) { path.append($0) }
+            .themed()
             .navigationTitle(profile.displayName)
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
@@ -124,12 +140,13 @@ struct CollectionView: View {
 
     private func globalScreen(entries: [PokemonEntry], byPokemon: [Int: [CaughtRecord]]) -> some View {
             Group {
-                if layout == .list {
-                    listView(entries: entries, byPokemon: byPokemon)
-                } else {
-                    gridView(entries: entries, byPokemon: byPokemon)
+                switch layout {
+                case .list: listView(entries: entries, byPokemon: byPokemon)
+                case .grid: gridView(entries: entries, byPokemon: byPokemon)
+                case .boxes: boxesView(entries: entries, byPokemon: byPokemon)
                 }
             }
+            .themed()
             .navigationTitle("Collection")
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: PokemonEntry.self) { PokemonRecordsView(entry: $0, mode: mode) }
@@ -175,14 +192,15 @@ struct CollectionView: View {
             ToolbarItem(placement: .primaryAction) {
                 Menu {
                     Picker("Layout", selection: $layoutRaw) {
-                        Label("Grid", systemImage: "square.grid.3x3").tag(CollectionLayout.grid.rawValue)
-                        Label("List", systemImage: "list.bullet").tag(CollectionLayout.list.rawValue)
+                        ForEach(CollectionLayout.allCases, id: \.self) {
+                            Label($0.name, systemImage: $0.icon).tag($0.rawValue)
+                        }
                     }
                     if layout == .list {
                         Button("Select", systemImage: "checkmark.circle") { editMode = .active }
                     }
                 } label: {
-                    Label("View", systemImage: layout == .list ? "list.bullet" : "square.grid.3x3")
+                    Label("View", systemImage: layout.icon)
                 }
             }
             ToolbarItem(placement: .primaryAction) {
@@ -210,6 +228,21 @@ struct CollectionView: View {
         }
     }
 
+    // MARK: Boxes
+
+    private func boxesView(entries: [PokemonEntry], byPokemon: [Int: [CaughtRecord]]) -> some View {
+        let f = filter.wrappedValue
+        let searching = !search.trimmingCharacters(in: .whitespaces).isEmpty
+        let shown = Set(entries.map(\.id))
+        let boxes = DexBox.boxes(f.pool) { f.isFilled($0, byPokemon: byPokemon) }
+        return BoxesView(
+            boxes: searching ? boxes.filter { $0.entries.contains { shown.contains($0.id) } } : boxes,
+            mode: mode, byPokemon: byPokemon,
+            highlighted: searching || f.status != .all || f.hasRecordFilters ? shown : nil,
+            isFilled: { f.isFilled($0, byPokemon: byPokemon) },
+            onQuickAdd: quickAdd) { progress(byPokemon: byPokemon) }
+    }
+
     // MARK: List
 
     private func listView(entries: [PokemonEntry], byPokemon: [Int: [CaughtRecord]]) -> some View {
@@ -225,6 +258,7 @@ struct CollectionView: View {
                     DexListRow(entry: entry, shiny: mode.isShiny, records: recs) { quickAdd(entry) }
                 }
                 .tag(entry.id)
+                .themedPlainRow()
             }
         }
         .listStyle(.plain)

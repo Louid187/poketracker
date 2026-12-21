@@ -81,6 +81,7 @@ struct NewHuntView: View {
                 }
             }
             .keyboardDismissable()
+            .themed()
             .navigationTitle("New Hunt")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

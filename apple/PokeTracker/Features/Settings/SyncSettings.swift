@@ -95,6 +95,7 @@ struct SyncSettings: View {
                 }
             }
         }
+        .themed()
         .navigationTitle("Sync")
         .alert("Connect by IP Address", isPresented: $showAddress) {
             TextField("IP address", text: $address)
@@ -155,6 +156,7 @@ struct SyncConflicts: View {
                 }
             }
         }
+        .themed()
         .navigationTitle("Conflicts")
         .task(id: conflicts.map(\.pending)) { reload() }
         .alert(error ?? "", isPresented: Binding(get: { error != nil }, set: { _ in error = nil })) {

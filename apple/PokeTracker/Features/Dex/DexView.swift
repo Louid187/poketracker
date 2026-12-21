@@ -19,6 +19,7 @@ struct DexView: View {
                 case .places: PlacesGamesView()
                 }
             }
+            .themed()
             .navigationTitle("Dex")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -55,6 +56,7 @@ struct DexView: View {
                     }
                 }
             }
+            .themedPlainRow()
         }
         .listStyle(.plain)
         .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Name or number")
@@ -122,6 +124,7 @@ struct PokemonPageView: View {
                 }
             }
         }
+        .themed()
         .navigationTitle(entry.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -380,6 +383,7 @@ struct PlacesListView: View {
                 ProgressView()
             }
         }
+        .themed()
         .navigationTitle(game.name)
         .navigationBarTitleDisplayMode(.inline)
         .task { await store.load(game) }
@@ -421,6 +425,7 @@ struct LocationView: View {
                 }
             }
         }
+        .themed()
         .navigationTitle(route.location)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $prefill) { NewHuntView(prefill: $0) }

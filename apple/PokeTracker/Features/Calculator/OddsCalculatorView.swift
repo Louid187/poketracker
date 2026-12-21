@@ -48,6 +48,7 @@ struct OddsCalculatorView: View {
                 }
             }
             .keyboardDismissable()
+            .themed()
             .navigationTitle("Odds Calculator")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

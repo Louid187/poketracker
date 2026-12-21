@@ -43,7 +43,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
   filling as you catch, with lines and a full-card win.
 - **Odds calculator** for any game, method and bonuses, without a hunt.
 - **Version exclusive hints** in game profiles: what your version can't get and who has it.
-- **Tags** on catches, with a filter. **Hunt screen themes**: the target's type colour or your pick.
+- **Tags** on catches, with a filter. **Themes** for the whole app and the hunt screen: the hunt's type colour or your pick.
 
 ### Achievements, milestones and Done Today (0.6.1)
 - **Achievements** with medals in several tiers, confetti and haptics.
@@ -76,7 +76,8 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
   500 and 1,000 encounters.
 
 ### Collection
-- **Shiny and Normal collections** of all 1,025 species plus their forms, as a grid or a list.
+- **Shiny and Normal collections** of all 1,025 species plus their forms, as a grid, a list or
+  **boxes of 30** like in Pokémon HOME.
 - **Quick add** from the list, and **multi-select mass edit** (caught, game, currently in,
   needs evolution, date).
 - For each catch: game, **where it is now** (any game or Pokémon HOME), hunt or chance find, method,

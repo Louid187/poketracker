@@ -197,13 +197,15 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - **0.6.2: shipped on iOS (2026-12-21)**: time left at your pace, phase timeline, hunting calendar, trash with undo,
   share card, Pokémon names in eight languages, Scarlet/Violet outbreaks and weather, sandwich helper, game logos (11
   games). Sync protocol unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.9.
+- **0.6.3: shipped on iOS (2026-12-21)**: Living Dex boxes, themes for the whole app. Sync protocol unchanged (4).
+  Port notes: `docs/port-0.5.0.md` section 3.10.
 
 ### Ideas board (round 2, rated by the user 2026-12-20, after 0.5.0)
 Ratings, priorities and feedback live in the user's page
 https://claude.ai/artifact/Swkj6N9wf1gouPAvPxMjfS (read it with the artifacts tools, collection `ideas`;
 `before` holds the round-1 choice). Shipped in 0.5.0: Pokédex, shiny-lock warning, best method,
 ball and gender, luck, Year in Shinies, odds curve, game profiles.
-- **Next** (rated 2026-12-21): Living Dex box view, themes for the whole app. Everything rated Now shipped in 0.6.2.
+- **Now / Next**: nothing left; everything rated so far shipped by 0.6.3.
 - **Later**, in no fixed order (user notes in quotes): Apple Watch app (discussed 2026-12-21, parked: the
   user's own signing certificate has no Apple Watch support, a FlareStore certificate does; switching the
   real app to another certificate may force a reinstall, so back up first and test with a separate test app;

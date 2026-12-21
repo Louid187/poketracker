@@ -26,6 +26,7 @@ struct WishlistView: View {
         Group {
             if mode == .list { list } else { bingo }
         }
+        .themed()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) {
@@ -196,6 +197,7 @@ struct WishEditView: View {
                 }
             }
             .keyboardDismissable()
+            .themed()
             .navigationTitle("Wish")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -328,6 +330,7 @@ struct BingoSettingsView: View {
                 }
             }
             .keyboardDismissable()
+            .themed()
             .navigationTitle("Card Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -398,6 +401,7 @@ struct NewBingoCardView: View {
                 }
             }
             .keyboardDismissable()
+            .themed()
             .navigationTitle("New Card")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

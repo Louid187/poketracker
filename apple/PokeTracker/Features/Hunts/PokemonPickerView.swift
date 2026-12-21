@@ -32,9 +32,11 @@ struct PokemonPickerView: View {
                     }
                 }
             }
+            .themedPlainRow()
         }
         .listStyle(.plain)
         .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Name or number")
+        .themed()
         .navigationTitle("Pokémon")
         .navigationBarTitleDisplayMode(.inline)
     }

@@ -114,6 +114,7 @@ struct ShareCardView: View {
                 }
             }
             .frame(maxHeight: .infinity)
+            .themed()
             .navigationTitle("Share Card")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }

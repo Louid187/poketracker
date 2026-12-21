@@ -36,6 +36,7 @@ struct PokemonRecordsView: View {
                 }
             }
         }
+        .themed()
         .navigationTitle(entry.displayName)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -196,6 +197,7 @@ struct RecordDetailView: View {
             }
         }
         .keyboardDismissable()
+        .themed()
         .navigationTitle(record.displayName)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -352,6 +354,7 @@ struct AddPokemonView: View {
                 }
             }
             .keyboardDismissable()
+            .themed()
             .navigationTitle(shiny ? "Add Shiny" : "Add Pokémon")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -576,6 +579,7 @@ struct MassEditView: View {
                     }
                 }
             }
+            .themed()
             .navigationTitle("Edit \(pokemonIDs.count) Pokémon")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -703,6 +707,7 @@ struct TagEditor: View {
                 }
             }
         }
+        .themed()
         .navigationTitle("Tags")
         .keyboardDismissable()
     }

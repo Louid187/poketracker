@@ -24,11 +24,15 @@ struct SettingsView: View {
     @AppStorage(GameLogos.enabledKey) private var gameLogos = true
     @AppStorage(HuntTheme.storageKey) private var huntTheme = HuntTheme.standard.rawValue
 
-    private func themeSwatch(_ t: HuntTheme) -> Color {
-        switch t {
-        case .standard: .secondary
-        case .targetType: .orange
-        default: t.fixedColor ?? .secondary
+    @AppStorage(AppTheme.storageKey) private var appTheme = AppTheme.standard.rawValue
+
+    /// A theme's row: a filled dot in its colour, or a half dot for the ones that follow something.
+    private func themeLabel(_ name: String, _ color: Color?) -> some View {
+        Label {
+            Text(name)
+        } icon: {
+            Image(systemName: color == nil ? "circle.lefthalf.filled" : "circle.fill")
+                .foregroundStyle(color ?? .secondary)
         }
     }
 
@@ -44,19 +48,19 @@ struct SettingsView: View {
                     }
                     Toggle("Game Logos", isOn: $gameLogos)
                 }
-                Section("Hunt Screen") {
-                    Picker("Theme", selection: $huntTheme) {
-                        ForEach(HuntTheme.allCases) { t in
-                            Label {
-                                Text(t.name)
-                            } icon: {
-                                Image(systemName: t == .standard || t == .targetType ? "circle.lefthalf.filled" : "circle.fill")
-                                    .foregroundStyle(themeSwatch(t))
-                            }
-                            .tag(t.rawValue)
+                Section("Theme") {
+                    Picker("App", selection: $appTheme) {
+                        ForEach(AppTheme.allCases) { t in
+                            themeLabel(t.name, HuntTheme(rawValue: t.rawValue)?.fixedColor).tag(t.rawValue)
                         }
                     }
                     .pickerStyle(.navigationLink)
+                    Picker("Hunt Screen", selection: $huntTheme) {
+                        ForEach(HuntTheme.allCases) { t in themeLabel(t.name, t.fixedColor).tag(t.rawValue) }
+                    }
+                    .pickerStyle(.navigationLink)
+                }
+                Section("Hunt Screen") {
                     Toggle("Milestones", isOn: $milestones)
                 }
                 Section("Stats") {
@@ -93,6 +97,7 @@ struct SettingsView: View {
                     LabeledContent("Sprites", value: "PokeAPI")
                 }
             }
+            .themed()
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -192,6 +197,7 @@ struct RandomShinyGamesView: View {
                 }
             }
         }
+        .themed()
         .navigationTitle("Chance Games")
     }
 }
@@ -293,7 +299,7 @@ struct AppIconPicker: View {
                                 .frame(width: 80, height: 80)
                                 .overlay {
                                     RoundedRectangle(cornerRadius: 18)
-                                        .stroke(current == name ? Color.accentColor : .clear, lineWidth: 3)
+                                        .stroke(current == name ? AnyShapeStyle(.tint) : AnyShapeStyle(.clear), lineWidth: 3)
                                 }
                             Text(Pokedex.shared.name(id))
                                 .font(.caption)
@@ -306,6 +312,7 @@ struct AppIconPicker: View {
             }
             .padding()
         }
+        .themed()
         .navigationTitle("App Icon")
         .navigationBarTitleDisplayMode(.inline)
         .alert(error ?? "", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {

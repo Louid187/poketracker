@@ -204,12 +204,17 @@ struct CollectionFilter: Codable, Equatable {
 
     /// Caught / total among Pokémon that match the Pokémon sections, counting caught ones by the record sections.
     func progress(byPokemon: [Int: [CaughtRecord]]) -> (have: Int, total: Int) {
-        let pool = Pokedex.shared.entries.filter(matches)
-        let have = pool.filter { e in
-            let recs = byPokemon[e.id] ?? []
-            return hasRecordFilters ? recs.contains(where: matches) : !recs.isEmpty
-        }.count
-        return (have, pool.count)
+        let pool = pool
+        return (pool.filter { isFilled($0, byPokemon: byPokemon) }.count, pool.count)
+    }
+
+    /// The Pokémon that match the Pokémon sections (generation, type, forms), in Dex order.
+    var pool: [PokemonEntry] { Pokedex.shared.entries.filter(matches) }
+
+    /// Whether a Pokémon counts as caught under the record sections.
+    func isFilled(_ e: PokemonEntry, byPokemon: [Int: [CaughtRecord]]) -> Bool {
+        let recs = byPokemon[e.id] ?? []
+        return hasRecordFilters ? recs.contains(where: matches) : !recs.isEmpty
     }
 }
 
@@ -337,6 +342,7 @@ struct FilterSheet: View {
                 }
             }
             .keyboardDismissable()
+            .themed()
             .navigationTitle("Filter")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -395,6 +401,7 @@ struct MultiSelectLink: View {
                     }
                 }
             }
+            .themed()
             .navigationTitle(title)
         } label: {
             LabeledContent(title, value: summary)

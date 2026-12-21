@@ -42,6 +42,7 @@ struct RootView: View {
         .modifier(UndoBar())
         .achievementPrompts()
         .updatePrompts()
+        .modifier(AppThemeModifier())
         // A plan JSON opened from Files or the share sheet.
         .onOpenURL { url in
             do {
