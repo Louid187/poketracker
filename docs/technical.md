@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.6.5
+Up to date as of 0.6.6
 
 ## Architecture
 - SwiftUI, iOS 18+, iPhone only, portrait. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -179,6 +179,8 @@ records, Random Shiny and sprite URLs.
 - App theme (0.6.3): `AppTheme` (per device, `appTheme`, not synced). `AppThemeModifier` at the root sets the tint and
   `\.themeColor`; every screen and sheet calls `.themed()` next to its title (new screens need it too), plain lists also
   `.themedPlainRow()`. `HuntTheme.standard` follows the app theme (`screenColor`).
+- Shiny and normal together (0.6.6): `boxesCombined` in UserDefaults (default on, boxes layout only). `mode` is then `.normal`
+  with all records passed in; `shinyBorder` draws the border. `PokemonRecordsView(mode: nil)` lists both kinds.
 - Filling boxes (0.6.5): `BoxFill.swift`. `marked` holds Pokémon ids in the collection, dex numbers in a profile. Box order
   options: `boxesByGeneration`, `boxesFormsApart` in UserDefaults, applied in `DexBox.boxes`.
 - Boxes in profiles (0.6.4): `ProfileBoxes.swift`, regional order, sharing `BoxStack` with the collection's boxes.

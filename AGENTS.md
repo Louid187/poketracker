@@ -202,6 +202,7 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - **0.6.4: shipped on iOS (2026-12-21)**: boxes in game profiles, in the game's own Dex order (the user's main use for boxes:
   one save file). New collection views should work in profiles too.
 - **0.6.5: shipped on iOS (2026-12-21)**: fill boxes by tapping, box order options (optional, off by default).
+- **0.6.6: shipped on iOS (2026-12-21)**: boxes show shiny and normal together like the in-game Dex, shinies with a golden border.
 
 ### Ideas board (round 2, rated by the user 2026-12-20, after 0.5.0)
 Ratings, priorities and feedback live in the user's page

@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.6.6] – 2026-12-21
+
+### Added
+- **Boxes like the Dex in the games**: the collection's boxes have a new **All** view beside Shiny and Normal. It shows
+  every Pokémon you have; the ones you have as a shiny appear shiny with a **golden border**. Box view starts on All.
+- The golden border also shows in game profiles' boxes, for shinies that are in that save.
+
+### Changed
+- A Pokémon opened from All or from a game profile lists its shiny and normal catches together.
+- Sync is unchanged: 0.6.6 syncs with 0.6.0 to 0.6.5.
+
 ## [0.6.5] – 2026-12-21
 
 ### Added

@@ -60,8 +60,10 @@ struct ProfileDexView: View {
                     if !fill.active { picked = s } else if !taken.contains(s) { fill.toggle(s) }
                 } label: {
                     ProfileBoxSlot(species: s, state: marked ? .owned : state,
-                                   shiny: marked ? mode.isShiny : bySpecies[s]?.contains(where: \.isShiny) ?? false,
-                                   mythical: progress.mythical.contains(s),
+                                   shiny: marked ? mode.isShiny
+                                       // Only a shiny that is still in the save.
+                                       : bySpecies[s]?.contains { $0.isShiny && $0.currentlyIn == nil } ?? false,
+                                   mythical: progress.mythical.contains(s), marked: marked,
                                    exclusiveTo: state == .missing
                                        ? Availability.shared.exclusiveTo(species: s, missingFrom: profile.game) : [])
                         .boxMark(marked)

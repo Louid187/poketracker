@@ -54,13 +54,18 @@ struct CollectionView: View {
     @AppStorage("boxesByGeneration") private var boxesByGeneration = false
     @AppStorage("boxesFormsApart") private var boxesFormsApart = false
     @State private var fill = BoxFill()
+    /// Boxes show shiny and normal catches together, like the Dex in the games.
+    @AppStorage("boxesCombined") private var boxesCombined = true
+    @State private var addingShiny = false
 
     /// The chosen game profile, or nil for the global collection.
     private var profile: GameProfile? { profiles.first { $0.id.uuidString == scopeRaw } }
 
     private let columns = [GridItem(.adaptive(minimum: 76), spacing: 8)]
 
-    private var mode: CollectionMode { CollectionMode(rawValue: modeRaw) ?? .shiny }
+    private var combined: Bool { boxesCombined && layout == .boxes && profile == nil }
+    /// Together, the boxes use the normal collection's filter, and filling adds normal catches.
+    private var mode: CollectionMode { combined ? .normal : CollectionMode(rawValue: modeRaw) ?? .shiny }
     private var layout: CollectionLayout { CollectionLayout(rawValue: layoutRaw) ?? .grid }
 
     /// The current collection's filter, kept per collection.
@@ -77,7 +82,7 @@ struct CollectionView: View {
     }
 
     var body: some View {
-        let records = allRecords.filter { $0.isShiny == mode.isShiny }
+        let records = combined ? allRecords : allRecords.filter { $0.isShiny == mode.isShiny }
         let byPokemon = Dictionary(grouping: records, by: \.currentPokemonID)
         let entries = filter.wrappedValue.entries(Pokedex.shared.search(search), byPokemon: byPokemon)
         NavigationStack(path: $path) {
@@ -99,7 +104,7 @@ struct CollectionView: View {
             .navigationTitle(profile.displayName)
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
-            .navigationDestination(for: PokemonEntry.self) { PokemonRecordsView(entry: $0, mode: mode) }
+            .navigationDestination(for: PokemonEntry.self) { PokemonRecordsView(entry: $0, mode: nil) }
             .toolbar {
                 ToolbarItem(placement: .principal) { modePicker }
                 ToolbarItem(placement: .topBarLeading) {
@@ -144,6 +149,22 @@ struct CollectionView: View {
         .fixedSize()
     }
 
+    /// All (boxes only), Shiny or Normal.
+    private var boxModePicker: some View {
+        Picker("Collection", selection: Binding(
+            get: { boxesCombined ? "all" : modeRaw },
+            set: {
+                boxesCombined = $0 == "all"
+                if $0 != "all" { modeRaw = $0 }
+            })) {
+                Text("All").tag("all")
+                ForEach(CollectionMode.allCases) { Text($0.name).tag($0.rawValue) }
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal)
+            .padding(.top, 8)
+    }
+
     private func globalScreen(entries: [PokemonEntry], byPokemon: [Int: [CaughtRecord]]) -> some View {
             Group {
                 switch layout {
@@ -155,13 +176,13 @@ struct CollectionView: View {
             .themed()
             .navigationTitle("Collection")
             .navigationBarTitleDisplayMode(.inline)
-            .navigationDestination(for: PokemonEntry.self) { PokemonRecordsView(entry: $0, mode: mode) }
+            .navigationDestination(for: PokemonEntry.self) { PokemonRecordsView(entry: $0, mode: combined ? nil : mode) }
             .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
             .searchable(text: $search, prompt: "Name or number")
             .toolbar { toolbar }
             .toolbar(editMode.isEditing || fill.active ? .hidden : .visible, for: .tabBar)
             .environment(\.editMode, $editMode)
-            .sheet(isPresented: $showingAdd) { AddPokemonView(isShiny: mode.isShiny) }
+            .sheet(isPresented: $showingAdd) { AddPokemonView(isShiny: addingShiny) }
             .sheet(isPresented: $showingFilter) { FilterSheet(filter: filter, mode: mode) }
             .sheet(isPresented: $showingMassEdit) {
                 MassEditView(pokemonIDs: selection, isShiny: mode.isShiny) {
@@ -178,7 +199,9 @@ struct CollectionView: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .principal) { modePicker }
+        ToolbarItem(placement: .principal) {
+            if layout == .boxes { Text("Collection").font(.headline) } else { modePicker }
+        }
         ToolbarItem(placement: .topBarLeading) {
             ScopeMenu(scopeRaw: $scopeRaw, profiles: profiles, creating: $creatingProfile)
         }
@@ -217,7 +240,16 @@ struct CollectionView: View {
                 .disabled(fill.active)
             }
             ToolbarItem(placement: .primaryAction) {
-                Button { showingAdd = true } label: { Label("Add", systemImage: "plus") }
+                if combined {
+                    Menu {
+                        Button("Add Pokémon", systemImage: "plus") { add(shiny: false) }
+                        Button("Add Shiny", systemImage: "sparkles") { add(shiny: true) }
+                    } label: {
+                        Label("Add", systemImage: "plus")
+                    }
+                } else {
+                    Button { add(shiny: mode.isShiny) } label: { Label("Add", systemImage: "plus") }
+                }
             }
         }
     }
@@ -252,10 +284,13 @@ struct CollectionView: View {
         }
         return BoxesView(
             boxes: searching ? boxes.filter { $0.entries.contains { shown.contains($0.id) } } : boxes,
-            mode: mode, byPokemon: byPokemon,
+            mode: mode, combined: combined, byPokemon: byPokemon,
             highlighted: searching || f.status != .all || f.hasRecordFilters ? shown : nil,
             isFilled: { f.isFilled($0, byPokemon: byPokemon) },
-            onQuickAdd: quickAdd, fill: $fill) { progress(byPokemon: byPokemon) }
+            onQuickAdd: { quickAdd($0, shiny: $1) }, fill: $fill) {
+                boxModePicker.disabled(fill.active)
+                progress(byPokemon: byPokemon)
+            }
             .modifier(BoxFillControls(fill: $fill, isShiny: mode.isShiny) { game, date in
                 // Dex order, so the newest-first lists stay readable.
                 let ids = Pokedex.shared.entries.map(\.id).filter(fill.marked.contains)
@@ -276,7 +311,7 @@ struct CollectionView: View {
             ForEach(entries) { entry in
                 let recs = byPokemon[entry.id] ?? []
                 NavigationLink(value: entry) {
-                    DexListRow(entry: entry, shiny: mode.isShiny, records: recs) { quickAdd(entry) }
+                    DexListRow(entry: entry, shiny: mode.isShiny, records: recs) { quickAdd(entry, shiny: mode.isShiny) }
                 }
                 .tag(entry.id)
                 .themedPlainRow()
@@ -286,12 +321,17 @@ struct CollectionView: View {
     }
 
     /// Normal: caught in the last game. Shiny: found by chance in the last game.
-    private func quickAdd(_ entry: PokemonEntry) {
-        let record = CaughtRecord(pokemonID: entry.id, isShiny: mode.isShiny,
+    private func quickAdd(_ entry: PokemonEntry, shiny: Bool) {
+        let record = CaughtRecord(pokemonID: entry.id, isShiny: shiny,
                                   game: Game(rawValue: lastGameRaw) ?? .scarlet, method: nil)
-        record.foundByChance = mode.isShiny
+        record.foundByChance = shiny
         context.insert(record)
         try? context.save()
+    }
+
+    private func add(shiny: Bool) {
+        addingShiny = shiny
+        showingAdd = true
     }
 
     // MARK: Shared
@@ -303,6 +343,13 @@ struct CollectionView: View {
                 .font(.title2.monospacedDigit().weight(.bold))
             ProgressView(value: Double(have), total: Double(max(total, 1)))
                 .tint(mode == .shiny ? .yellow : .green)
+            if combined {
+                let pool = Set(filter.wrappedValue.pool.map(\.id))
+                let shinies = byPokemon.filter { pool.contains($0.key) && $0.value.contains(where: \.isShiny) }.count
+                Label("\(shinies) Shiny", systemImage: "sparkles")
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(.yellow)
+            }
         }
         .padding()
     }

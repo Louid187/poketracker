@@ -122,7 +122,7 @@ struct HuntsView: View {
             }
             .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
             .navigationDestination(for: PokemonEntry.self) {
-                PokemonRecordsView(entry: $0, mode: CollectionMode(rawValue: modeRaw) ?? .shiny)
+                PokemonRecordsView(entry: $0, mode: nil)
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

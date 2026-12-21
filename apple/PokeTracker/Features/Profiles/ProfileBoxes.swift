@@ -57,6 +57,7 @@ struct ProfileBoxSlot: View {
     let state: ProfileProgress.State
     let shiny: Bool
     var mythical = false
+    var marked = false
     var exclusiveTo: [Game] = []
 
     var body: some View {
@@ -85,6 +86,7 @@ struct ProfileBoxSlot: View {
                         .padding(2)
                 }
             }
+            .shinyBorder(shiny && state == .owned && !marked)
             .contentShape(Rectangle())
             .accessibilityElement()
             .accessibilityAddTraits(.isButton)
@@ -93,7 +95,7 @@ struct ProfileBoxSlot: View {
 
     private var stateName: String {
         switch state {
-        case .owned: "owned"
+        case .owned: shiny ? "shiny" : "owned"
         case .registered: "registered"
         case .missing: "missing"
         }

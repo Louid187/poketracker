@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.6.5
+Up to date as of 0.6.6
 
 ## Hunts
 
@@ -118,6 +118,10 @@ missing ones are shown pale, so you see where a gap is.
 - Generation, type and **Include Forms** in the filter decide which Pokémon get a place. Turn forms off for boxes that
   match the National Dex (Box 1 = #0001 to #0030). All other filters and the search fade what doesn't match, and a
   search shows only the boxes with a match.
+- **All / Shiny / Normal** above the boxes (collection only). **All** is like the Dex in the games: every Pokémon you have, and
+  the ones you have as a shiny appear shiny with a **golden border**. All uses the Normal collection's filter, and Fill Boxes
+  adds normal catches there. **+** and holding a Pokémon offer both kinds. Tapping a Pokémon lists its shiny and normal catches.
+  Game profiles always show both kinds, with the same border for shinies still in that save.
 - **Fill Boxes**: tap every Pokémon you have, or **Mark Box** for all open places of a box (tap again to clear it), then
   **Save**. Choose **No Date** or a date, and the game (in a profile it's the profile's game). Nothing is added before you save;
   **Cancel** discards the marks. Pokémon you already have can't be marked. In a profile, Mark Box leaves out Mythicals; tap

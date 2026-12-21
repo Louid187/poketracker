@@ -1,49 +1,63 @@
 import SwiftData
 import SwiftUI
 
-/// Every catch of one Pokémon in the current collection (shiny or normal).
+/// Every catch of one Pokémon in the shiny or normal collection, or in both (`mode` nil).
 struct PokemonRecordsView: View {
     let entry: PokemonEntry
-    let mode: CollectionMode
-    @Query private var records: [CaughtRecord]
+    let mode: CollectionMode?
+    @Query(sort: \CaughtRecord.date, order: .reverse) private var allRecords: [CaughtRecord]
     @State private var showingAdd = false
-
-    init(entry: PokemonEntry, mode: CollectionMode) {
-        self.entry = entry
-        self.mode = mode
-        let shiny = mode.isShiny
-        _records = Query(filter: #Predicate<CaughtRecord> { $0.isShiny == shiny },
-                         sort: \CaughtRecord.date, order: .reverse)
-    }
+    @State private var addingShiny = false
 
     var body: some View {
         // Listed under the current (evolved) form.
-        let records = self.records.filter { $0.currentPokemonID == entry.id }
+        let records = allRecords.filter { $0.currentPokemonID == entry.id && (mode == nil || $0.isShiny == mode?.isShiny) }
+        let shinies = records.filter(\.isShiny), normals = records.filter { !$0.isShiny }
         List {
             Section {
                 HStack {
                     Spacer()
-                    SpriteView(id: entry.id, shiny: mode.isShiny).frame(width: 160, height: 160)
+                    SpriteView(id: entry.id, shiny: mode?.isShiny ?? !shinies.isEmpty).frame(width: 160, height: 160)
                     Spacer()
                 }
                 .listRowBackground(Color.clear)
             }
-            if !records.isEmpty {
-                Section("Caught") {
-                    ForEach(records) { r in
-                        NavigationLink(value: r) { RecordRow(record: r) }
-                    }
-                }
-            }
+            section(mode == nil ? "Shiny" : "Caught", shinies)
+            section(mode == nil ? "Normal" : "Caught", normals)
         }
         .themed()
         .navigationTitle(entry.displayName)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button { showingAdd = true } label: { Label("Add", systemImage: "plus") }
+                if let mode {
+                    Button { add(shiny: mode.isShiny) } label: { Label("Add", systemImage: "plus") }
+                } else {
+                    Menu {
+                        Button("Add Catch", systemImage: "plus") { add(shiny: false) }
+                        Button("Add Shiny", systemImage: "sparkles") { add(shiny: true) }
+                    } label: {
+                        Label("Add", systemImage: "plus")
+                    }
+                }
             }
         }
-        .sheet(isPresented: $showingAdd) { AddPokemonView(pokemonID: entry.id, isShiny: mode.isShiny) }
+        .sheet(isPresented: $showingAdd) { AddPokemonView(pokemonID: entry.id, isShiny: addingShiny) }
+    }
+
+    @ViewBuilder
+    private func section(_ title: String, _ records: [CaughtRecord]) -> some View {
+        if !records.isEmpty {
+            Section(title) {
+                ForEach(records) { r in
+                    NavigationLink(value: r) { RecordRow(record: r) }
+                }
+            }
+        }
+    }
+
+    private func add(shiny: Bool) {
+        addingShiny = shiny
+        showingAdd = true
     }
 }
 

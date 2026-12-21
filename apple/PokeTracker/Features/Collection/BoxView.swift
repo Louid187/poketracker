@@ -139,11 +139,14 @@ struct BoxStack<Header: View, Slots: View>: View {
 struct BoxesView<Header: View>: View {
     let boxes: [DexBox]
     let mode: CollectionMode
+    /// Shiny and normal catches together; a shiny one wins.
+    var combined = false
     let byPokemon: [Int: [CaughtRecord]]
     /// Pokémon that match the search and filter; the others are faded. nil = all.
     let highlighted: Set<Int>?
     let isFilled: (PokemonEntry) -> Bool
-    let onQuickAdd: (PokemonEntry) -> Void
+    /// Adds a catch; true = shiny.
+    let onQuickAdd: (PokemonEntry, Bool) -> Void
     @Binding var fill: BoxFill
     @ViewBuilder let header: Header
 
@@ -173,7 +176,12 @@ struct BoxesView<Header: View>: View {
                 .buttonStyle(.plain)
                 .contextMenu {
                     Section("\(entry.displayName) \(entry.dexLabel)") {
-                        Button(mode.isShiny ? "Add Shiny" : "Add Catch", systemImage: "plus") { onQuickAdd(entry) }
+                        if combined || !mode.isShiny {
+                            Button("Add Catch", systemImage: "plus") { onQuickAdd(entry, false) }
+                        }
+                        if combined || mode.isShiny {
+                            Button("Add Shiny", systemImage: "sparkles") { onQuickAdd(entry, true) }
+                        }
                     }
                 }
         }
@@ -181,11 +189,12 @@ struct BoxesView<Header: View>: View {
 
     private func place(_ entry: PokemonEntry, marked: Bool) -> some View {
         let filled = isFilled(entry) || marked
-        return SpriteView(id: entry.id, shiny: mode.isShiny && filled, dimmed: !filled)
+        let shiny = filled && (mode.isShiny || (byPokemon[entry.id] ?? []).contains(where: \.isShiny))
+        return SpriteView(id: entry.id, shiny: shiny, dimmed: !filled)
             .opacity(filled ? 1 : 0.5)
             .aspectRatio(1, contentMode: .fit)
             .frame(maxWidth: .infinity)
-            .background(filled ? AnyShapeStyle((mode.isShiny ? Color.yellow : .green).opacity(0.15))
+            .background(filled ? AnyShapeStyle((shiny ? Color.yellow : .green).opacity(0.15))
                                : AnyShapeStyle(.fill.quaternary),
                         in: RoundedRectangle(cornerRadius: 8))
             .overlay(alignment: .topTrailing) {
@@ -193,11 +202,26 @@ struct BoxesView<Header: View>: View {
                     Image(systemName: "arrow.up.circle.fill").font(.caption2).foregroundStyle(.orange).padding(2)
                 }
             }
+            .shinyBorder(shiny && !marked)
             .boxMark(marked)
             .opacity(highlighted?.contains(entry.id) ?? true ? 1 : 0.2)
             .contentShape(Rectangle())
             .accessibilityElement()
             .accessibilityAddTraits(.isButton)
-            .accessibilityLabel("\(entry.displayName), \(marked ? "marked" : filled ? "caught" : "missing")")
+            .accessibilityLabel("\(entry.displayName), \(marked ? "marked" : shiny ? "shiny" : filled ? "caught" : "missing")")
+    }
+}
+
+extension View {
+    /// The golden border of a place that holds a shiny.
+    func shinyBorder(_ on: Bool) -> some View {
+        overlay {
+            if on {
+                RoundedRectangle(cornerRadius: 8)
+                    .strokeBorder(LinearGradient(colors: [Color(red: 1, green: 0.88, blue: 0.45),
+                                                          Color(red: 0.85, green: 0.6, blue: 0.1)],
+                                                 startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 2.5)
+            }
+        }
     }
 }
