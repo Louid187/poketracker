@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.6.1
+Up to date as of 0.6.2
 
 ## Architecture
 - SwiftUI, iOS 18+, iPhone only, portrait. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -194,9 +194,40 @@ Z-A; its header lists the source files. Then run `tools/build_availability.py`.
   or the build stops. Every regional Dex species of the four is available in the data except
   Manaphy, Walking Wake and Iron Leaves (events). Places spot-checked: Z-A Wild Zone 1 matches Serebii; in
   Scarlet's areas Serebii lists fewer Pokémon in most, because PKHeX includes every legal spawn.
-- **Limits**: SV weather and regular mass outbreaks are left out. Forms without their own Pokédex entry
+- **Limits**: Forms without their own Pokédex entry
   (Unown letters, Minior's shell) count as the base form. PKHeX entries that crossed from a
   neighbouring SV area are listed under "Near the Border" only if the area doesn't have them itself.
+
+### Scarlet/Violet outbreaks and weather (0.6.2)
+- Outbreaks: [Serebii's list](https://www.serebii.net/scarletviolet/massoutbreaks.shtml) (read 2026-12-21), as method
+  `mass-outbreak` in "Mass Outbreaks (<region>)", one area per biome, version exclusives removed. It has no levels
+  (0 = unknown). PKHeX's outbreak file only covers event outbreaks, so it isn't used.
+- Weather: PKHeX's weather flags. They are the same for nearly every Pokémon of an area, so they describe
+  the place, not the spawn: stored as `weather` on the location and never used as a condition.
+- Both files have `revision` 2. Raise it in `REVISIONS` (build tool) and `EncounterStore.revisions` (app) whenever a
+  file changes: the apps download newer files again, once per start.
+
+## Sandwiches (0.6.2)
+`shared/data/sandwiches.json`: recipes per type, taken as facts from the results of
+[pokemon-sandwich-simulator](https://github.com/cecilbowen/pokemon-sandwich-simulator), one-filling recipes compared with
+[VGC's list](https://www.videogameschronicle.com/guide/shiny-sandwich-pokemon-scarlet-and-violet-all-shiny-sandwich-recipes/).
+None were cooked in the game. Outbreak rolls match
+[Serebii](https://www.serebii.net/scarletviolet/massoutbreaks.shtml) (60+, Lv. 3, charm = 1 in 512.44).
+
+## Pokémon names (0.6.2)
+`python3 -I tools/build_names.py <pokeapi-csv-dir>` writes `shared/data/names.json` from PokeAPI. `PokemonEntry.displayName`
+uses `PokemonNames.shared`; `englishName` is for plan requests. All 1,025 species have a name in every
+language; German lacks 10 form names, Spanish, Italian and Korean 31 each (the English one is shown).
+
+## Game logos (0.6.2)
+`shared/data/game-logos.json`: 11 files from Wikimedia Commons marked public domain there (simple text logos, still
+trademarks), checked 2026-12-21, downloaded at run time through `Special:FilePath`. Left out: combined logos (Black/White,
+BDSP), the French Diamond/Pearl logo and X/Y (its CC BY-SA licence looks wrong). No free file was found for the rest.
+
+## Trash (0.6.2)
+`TrashItem` holds a one-item `Backup`; `Trash.restore` uses the normal restore with the same id. The next sync scan
+sees a changed digest and advances the version past the delete marker, so the restore travels. `SyncStore`
+keeps a copy before applying a remote delete. Purged after 30 days on launch. Saved filters aren't covered.
 
 ## Achievements, milestones, Done Today (0.6.1)
 - `Achievements.all` derives every value; only the highest celebrated tier per id is stored

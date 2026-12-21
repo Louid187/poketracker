@@ -15,6 +15,7 @@ struct HuntCounterView: View {
     @State private var addingSlot: Int?
     @State private var showingAddSlot = false
     @State private var showingCurve = false
+    @State private var showingPhases = false
     @Query private var allRecords: [CaughtRecord]
     @AppStorage(HuntMilestone.enabledKey) private var milestonesOn = true
     /// Milestones already announced in this phase.
@@ -28,12 +29,14 @@ struct HuntCounterView: View {
         VStack(spacing: 16) {
             if hunt.isArea {
                 areaStatsRow(odds: odds)
+                paceAndSandwich
                 counter
                 areaGrid
                 if let label = hunt.chainLabel { chainRow(label: label) }
             } else {
                 header
                 statsRow(odds: odds)
+                paceAndSandwich
                 Spacer(minLength: 0)
                 counter
                 if let label = hunt.chainLabel { chainRow(label: label) }
@@ -69,6 +72,11 @@ struct HuntCounterView: View {
                     }
                 }
             }
+            if allRecords.contains(where: { $0.huntID == hunt.id }) {
+                ToolbarItem(placement: .primaryAction) {
+                    Button { showingPhases = true } label: { Label("Phases", systemImage: "point.topleft.down.to.point.bottomright.curvepath") }
+                }
+            }
             ToolbarItem(placement: .primaryAction) {
                 Button { showingCurve = true } label: { Label("Odds Curve", systemImage: "chart.line.uptrend.xyaxis") }
             }
@@ -91,6 +99,12 @@ struct HuntCounterView: View {
             OddsCurveView(odds: hunt.odds, encounters: hunt.phaseEncounters,
                           luck: Luck.average(allRecords.filter { $0.huntID == hunt.id }))
         }
+        .sheet(isPresented: $showingPhases) {
+            NavigationStack {
+                PhaseTimelineView(huntID: hunt.id)
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showingPhases = false } } }
+            }
+        }
         .sheet(isPresented: $showingEdit) { HuntEditView(hunt: hunt, onDelete: { dismiss() }) }
         .sensoryFeedback(.impact(weight: .light), trigger: tapCount)
         .onDisappear {
@@ -108,6 +122,13 @@ struct HuntCounterView: View {
         guard milestonesOn else { return }
         withAnimation(.bouncy) { milestone = top }
         milestoneCount += 1
+    }
+
+    @ViewBuilder private var paceAndSandwich: some View {
+        if hunt.isActive && !hunt.isOnHold {
+            PaceRow(hunt: hunt)
+            if SandwichBook.helps(game: hunt.game, method: hunt.method) { SandwichPill(hunt: hunt) }
+        }
     }
 
     private var header: some View {

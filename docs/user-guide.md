@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.6.1
+Up to date as of 0.6.2
 
 ## Hunts
 
@@ -49,6 +49,12 @@ The list shows **Active** and **Completed** hunts. Tap **+** to start one.
 - **Chance by now**: the chance you'd have found at least one shiny by now at these odds, counted
   from the start of the current phase.
 - **Time**: hunt timer; **Start Timer / Pause**.
+- **per Hour, to 50 %, to 90 %**: your pace in this hunt and about how much more hunting time it takes until
+  the chance is reached (for an Area Hunt with targets: the target odds). It uses the encounters and time
+  counted since 0.6.1, or the hunt's totals, and needs five minutes on the timer.
+- **Phases** (path button, once the hunt has a shiny): every shiny of the hunt in order with its
+  encounters, time and running total, then the phase you're in. Also on each catch from a hunt.
+- **Sandwich** (Scarlet/Violet wild hunts): see [Sandwich helper](#sandwich-helper).
 - **Chain / Combo / Battled / Cleared**: for methods whose odds grow with a count. It goes up with
   every encounter. **Chain Broke** sets it back to 0 (not shown for Number Battled and outbreak
   clears, which never reset).
@@ -58,7 +64,7 @@ The list shows **Active** and **Completed** hunts. Tap **+** to start one.
 - **Found Shiny**: pick the target to finish the hunt, or **Phase** plus the Pokémon you found to
   log it and keep hunting (the phase counter starts again; the total keeps going).
 - **Edit** (sliders icon): change the method, encounters, chain, step, bonuses, notes; reset the
-  counter; delete the hunt (its shinies stay in the collection).
+  counter; delete the hunt (its shinies stay in the collection; see [Trash](#trash)).
 - A completed hunt can be resumed with **Resume Hunt**.
 
 ### Hordes
@@ -144,8 +150,9 @@ The **Dex** tab has two views, picked at the top.
 **Newer games**: Brilliant Diamond/Shining Pearl have full rates, except the Grand Underground.
 Legends: Arceus, Scarlet/Violet and Legends: Z-A list what appears where with levels, but no spawn rates
 in the wild (add your own in the Area Hunt); Tera Raids do have rates. In Scarlet/Violet, **Near
-the Border** lists Pokémon that only wander in from a neighbouring area, weather isn't shown, and
-its mass outbreaks aren't in the data.
+the Border** lists Pokémon that only wander in from a neighbouring area. **Mass Outbreaks** (Paldea, Kitakami,
+Terarium) list which Pokémon can have an outbreak in which biome, without levels. **Weather** is what a
+place can have; it doesn't decide which Pokémon appear.
 
 **Shiny-lock warning**: starting a hunt for a Pokémon that is shiny locked in that game (or can
 never be shiny) asks first. **Start Anyway** if you're hunting a different encounter of it.
@@ -183,6 +190,17 @@ Open it from the Hunts **+** menu (**Wishlist & Bingo**) or the Wishlist card on
   it or make it free. **Card Settings** changes name, game and start date; several cards can be
   switched in the ⋯ menu.
 
+## Sandwich helper
+For Scarlet/Violet: the **Sandwich** button on a wild hunt, or on a Pokémon's page.
+
+- **Type** starts with your target's. The recipes give Sparkling, Encounter and Title Power Lv. 3 for that type;
+  the easiest comes first. Make them in creative mode; the pieces listed must stay on the bread. Every recipe
+  needs two Herba Mystica.
+- **Odds** compares hunting without and with the sandwich. In a hunt you can set its Sparkling Power right there.
+- **Timer**: 30 minutes, also shown on the hunt screen. It turns orange when the sandwich is over. The app
+  must be open for the haptic; there is no notification.
+- Sparkling Power works for wild Pokémon only, not for eggs or raids.
+
 ## Odds calculator
 Dex tab, top left. Pick a game, method, bonuses and (for chains) the chain length: it shows the odds,
 the expected encounters, when you reach 50 / 90 / 99 %, the chance within 500 and 1,000, the chance
@@ -191,13 +209,17 @@ by your own encounter count, and the odds curve.
 ## Stats
 Totals, phases, unique Pokémon, total encounters and time (all hunts plus shinies added by hand),
 average encounters per shiny (chance finds and 0-encounter hunts left out), average hunt time
-(time since the previous shiny of the hunt; chance finds and No Duration left out), luckiest and longest finds, and shinies per game and per method.
+(time since the previous shiny of the hunt; chance finds and No Duration left out), luckiest and longest finds (tap one to
+open that catch), and shinies per game and per method.
 
 - **Luck**: for each hunted shiny, the share of hunters at the same odds who would still be
   hunting after that many encounters ("Luckier than 72 %"). Stats shows your average; a catch's
   details show its own. Chance finds have none.
-- **Year in Shinies** (calendar button): a year's shinies, encounters, time, luck, favourite
-  method, top game, best month, luckiest find and longest hunt.
+- **Hunting Calendar**: a year with every day shaded by its encounters (four steps, from your quietest to your
+  busiest days) and a yellow frame on days with a shiny. Tap a day to open it.
+- **Year in Shinies** (button at the top right): a year's shinies, encounters, time, luck, favourite
+  method, top game, best month, luckiest find and longest hunt. Tap a highlighted Pokémon to open
+  that catch.
 - **Odds curve** (chart button on the counter screen): your chance of having found it by each
   encounter count, where you are now, the chance within the next 500 and 1,000, and when you
   reach 50 % and 90 %.
@@ -219,11 +241,17 @@ Open Settings with the **gear** at the top left of the Hunts screen.
   - **Delete Downloaded Sprites** frees the space; they download again when needed.
 - **Encounter Data**: how many games' encounter data is downloaded (about 9 MB for all 37),
   **Download All**, and **Delete Encounter Data**.
+- **Names and Pictures → Pokémon Names**: the language of Pokémon names, on this device. The rest of the app
+  stays English. A few forms have no translated name and keep the English one. Plan requests always use English names.
+- **Names and Pictures → Game Logos**: logos for the 11 games that have a freely licensed one (Gold, Silver,
+  Ruby, Sapphire, Emerald, FireRed, LeafGreen, Colosseum, Platinum, Shining Pearl, Legends: Arceus). Off: every game shows
+  its box-art Pokémon.
 - **Hunt Screen → Theme**: Default, **Target's Type** (the colour of the hunted Pokémon's type) or a
   colour. Only this device; other screens keep the normal look.
 - **Hunt Screen → Milestones**: the notices on the counter screen (default on).
 - **Chance Games**: tick the games whose chance finds count in Stats → By Method. Other stats aren't affected. New games count by default.
 - **App Icon**: pick one of 17 shiny Pokémon icons. iOS confirms the change with a message.
+- **Trash**: see [Trash](#trash).
 - **Export Backup** saves a JSON file (e.g. to iCloud Drive). Do this before reinstalling.
 - **Import Backup** adds everything from a backup that isn't already in the app; nothing is
   overwritten. Backups from ShinyTracker 0.0.1 work too (everything comes in as shiny).
@@ -231,6 +259,17 @@ Open Settings with the **gear** at the top left of the Hunts screen.
   is one for iPhone, a pop-up offers **Open Release** (the release page, to download the new IPA) or
   **Later** (asks again next launch). Off: the app never contacts GitHub.
 - **What's New**: the first time you open a new version, a sheet shows that version's changes.
+
+## Trash
+Deleting a hunt, catch, route plan, profile, wish or bingo card shows an **Undo** bar for a few seconds and
+puts it into **Settings → Trash** for 30 days. **Restore** puts it back as it was, and it returns on linked devices
+too. A restored profile gets its catches and hunts back, unless they joined another profile. Items that another
+device deleted land in this device's trash as well. Swipe to delete one for good, or **Empty Trash**. The trash isn't
+in backups.
+
+## Share card
+The share button on a catch makes a picture of it: sprite, name, game, date, encounters, odds and time (what's
+known). **Share** sends or saves it.
 
 ## Local sync
 

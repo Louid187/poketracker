@@ -20,6 +20,8 @@ struct SettingsView: View {
     @State private var message: String?
     @AppStorage(HuntMilestone.enabledKey) private var milestones = true
     @Query private var huntDays: [HuntDay]
+    @Query private var trash: [TrashItem]
+    @AppStorage(GameLogos.enabledKey) private var gameLogos = true
     @AppStorage(HuntTheme.storageKey) private var huntTheme = HuntTheme.standard.rawValue
 
     private func themeSwatch(_ t: HuntTheme) -> Color {
@@ -35,6 +37,13 @@ struct SettingsView: View {
             Form {
                 SpriteSettingsSection()
                 EncounterDataSection()
+                Section("Names and Pictures") {
+                    Picker("Pokémon Names", selection: Binding(get: { PokemonNames.shared.code }, set: { PokemonNames.shared.code = $0 })) {
+                        Text("English").tag(PokemonNames.english)
+                        ForEach(PokemonNames.shared.languages, id: \.code) { Text($0.name).tag($0.code) }
+                    }
+                    Toggle("Game Logos", isOn: $gameLogos)
+                }
                 Section("Hunt Screen") {
                     Picker("Theme", selection: $huntTheme) {
                         ForEach(HuntTheme.allCases) { t in
@@ -67,6 +76,11 @@ struct SettingsView: View {
                 Section {
                     NavigationLink { SyncSettings() } label: {
                         Label("Sync", systemImage: "arrow.triangle.2.circlepath")
+                    }
+                }
+                Section {
+                    NavigationLink { TrashView() } label: {
+                        LabeledContent { Text(Format.number(trash.count)) } label: { Label("Trash", systemImage: "trash") }
                     }
                 }
                 Section("Backup") {

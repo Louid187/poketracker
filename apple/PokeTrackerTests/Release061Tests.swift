@@ -176,7 +176,8 @@ final class Release061Tests: XCTestCase {
         let sv = try file(.scarlet)
         XCTAssertEqual(sv.supports(.teraRaid, pokemonID: 633), true)     // Deino
         XCTAssertEqual(try file(.violet).supports(.teraRaid, pokemonID: 633), false)
-        XCTAssertNil(sv.supports(.massOutbreak, pokemonID: 194), "Scarlet's data has no outbreaks")
+        XCTAssertEqual(sv.supports(.massOutbreak, pokemonID: 194), true)      // Wooper, Kitakami
+        XCTAssertEqual(sv.supports(.massOutbreak, pokemonID: 1007), false)    // Koraidon
         XCTAssertEqual(try file(.legendsArceus).supports(.massiveMassOutbreak, pokemonID: 403), true)   // Shinx
         XCTAssertEqual(HuntMethod.from(encounterMethod: "hyperspace", game: .legendsZA), .hyperspace)
         XCTAssertEqual(HuntMethod.from(encounterMethod: "overworld", game: .violet), .randomEncounter)

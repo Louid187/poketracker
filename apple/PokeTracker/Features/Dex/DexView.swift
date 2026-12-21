@@ -116,6 +116,11 @@ struct PokemonPageView: View {
             }
             whereSection
             oddsSection
+            if [Game.scarlet, .violet].contains(where: { RegionalDexes.shared.dex(for: $0)?.species.contains(entry.dex) ?? false }) {
+                Section("Scarlet/Violet") {
+                    NavigationLink { SandwichView(types: entry.types) } label: { Label("Sandwich", systemImage: "fork.knife") }
+                }
+            }
         }
         .navigationTitle(entry.displayName)
         .navigationBarTitleDisplayMode(.inline)
@@ -123,7 +128,7 @@ struct PokemonPageView: View {
             ToolbarItem(placement: .primaryAction) {
                 Button {
                     if let w = wishes.first(where: { $0.pokemonID == entry.id }) {
-                        context.delete(w)
+                        Trash.delete([w], in: context, offerUndo: false)
                     } else {
                         context.insert(Wish(pokemonID: entry.id))
                     }
@@ -140,6 +145,7 @@ struct PokemonPageView: View {
         .sheet(isPresented: $showingHunt) {
             NewHuntView(prefill: HuntPrefill(pokemonID: entry.id, game: placesGame))
         }
+        .task { await store.refreshOutdated() }
         .navigationDestination(for: CollectionMode.self) { PokemonRecordsView(entry: entry, mode: $0) }
     }
 
@@ -219,7 +225,7 @@ struct PokemonPageView: View {
                             Spacer()
                             if let r = p.rate { Text(Self.rateText(r)).monospacedDigit() }
                         }
-                        Text(([p.method, p.levels] + p.conditions).joined(separator: " · "))
+                        Text(([p.method, p.levels] + p.conditions).filter { !$0.isEmpty }.joined(separator: " · "))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -404,6 +410,9 @@ struct LocationView: View {
                 ForEach(area.tables.indices, id: \.self) { i in
                     tableSection(file: file, loc: loc, area: area, table: area.tables[i], key: "\(areaIndex)-\(i)")
                 }
+                if let weather = loc.weather {
+                    Section("Weather") { Text(weather.joined(separator: " · ")) }
+                }
                 let locks = ShinyLocks.shared.lockedHere(in: route.game, ids: Set(area.tables.flatMap { $0.entries.map(\.p) }))
                 if !locks.isEmpty {
                     Section("Shiny Locked") {
@@ -440,7 +449,7 @@ struct LocationView: View {
                         SpriteView(id: r.pokemonID, shiny: false).frame(width: 40, height: 40)
                         VStack(alignment: .leading) {
                             Text(Pokedex.shared.name(r.pokemonID))
-                            Text(r.levels).font(.caption).foregroundStyle(.secondary)
+                            if !r.levels.isEmpty { Text(r.levels).font(.caption).foregroundStyle(.secondary) }
                         }
                         Spacer()
                         if let rate = r.rate { Text(PokemonPageView.rateText(rate)).monospacedDigit() }

@@ -50,6 +50,14 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 - **Milestones** while hunting: 50 % and 90 % chance, 1×, 2× and 3× the odds.
 - **Done Today**: the day's encounters, time, shinies and catches, per hunt, for any day.
 
+### Pace, phases, trash and more (0.6.2)
+- **Time left** until 50 % and 90 % chance at your own pace, and a **phase timeline** for each hunt.
+- **Hunting calendar**: a year of hunting at a glance.
+- **Trash with undo**: anything deleted can be restored for 30 days.
+- **Share card**: a picture of a catch to send around.
+- **Pokémon names** in eight more languages.
+- **Sandwich helper** for Scarlet/Violet with recipes, odds and a 30-minute timer.
+
 ### Shiny hunts
 - **Every hunting method with accurate odds**, from Gold/Silver to Legends: Z-A: random encounters,
   soft resets, Masuda, Poké Radar, chain fishing, Friend Safari, hordes, DexNav, SOS chains, Island Scan,

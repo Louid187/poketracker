@@ -1,6 +1,6 @@
 # File formats
 
-Up to date as of 0.6.0. The Swift code in `apple/PokeTracker/Models/` is the reference
+Up to date as of 0.6.2. The Swift code in `apple/PokeTracker/Models/` is the reference
 implementation; any other app must stay compatible with it. All JSON is UTF-8, dates are ISO 8601,
 games and methods are the raw names used in the Swift enums (`alphaSapphire`, `masuda`, …).
 
@@ -126,13 +126,13 @@ Start Area Hunt still works. Not bundled: apps download a game's file
 from `https://raw.githubusercontent.com/Louid187/poketracker/main/shared/data/encounters/<game>.json`
 when it is first needed (or all at once from Settings → Encounter Data) and keep it.
 
-- `game`, `source`.
+- `game`, `source`, `revision?` (missing = 1; goes up when the file changes: download it again).
 - `methods`: PokeAPI method id → `{name, random}`. `random` = a random pick from a table (grass,
   fishing, SOS…): these tables get rates. Others (gift, static, trade…) only list Pokémon and levels.
 - `conditions`: condition id → `{name, group, default}` (only the ones the file uses).
-- `locations[]`: `{name, areas[]}`; area `{name, tables[]}` (`name` "" = the whole location);
+- `locations[]`: `{name, areas[], weather?}` (`weather`: what the place can have, Scarlet/Violet only, not a condition); area `{name, tables[]}` (`name` "" = the whole location);
   table `{method, entries[]}`; entry `{p, min, max, s?, r?, c?}`: Pokémon id, levels, slot and its
-  rarity (random tables only), conditions that must all hold.
+  rarity (random tables only), conditions that must all hold. `min` and `max` 0 = level unknown: show none.
 
 Evaluating a table:
 1. **Choices**: a condition group is a choice when one of its used conditions has `default: false`.
@@ -167,6 +167,18 @@ generation, regional forms by evolution only in their region). Games without enc
 missing. **Version exclusive hints**: in a game profile, a missing species whose forms are all absent
 from the profile's game but present in a counterpart game (the generation's other versions) shows
 that counterpart.
+
+## Pokémon names (`shared/data/names.json`, 0.6.2)
+`languages[]`: `{code, name, species, forms}`. `species`: national dex number → name (complete). `forms`: Pokémon id →
+form name; missing = the English form. Shown as "Name (Form)". English stays in `pokedex.json`.
+
+## Sandwiches (`shared/data/sandwiches.json`, 0.6.2)
+`minutes`; `recipes`: type → list, easiest first, of `{fillings: [{name, servings, pieces}], seasonings: [name]}`. `pieces` is
+per serving.
+
+## Game logos (`shared/data/game-logos.json`, 0.6.2)
+`width`; `logos`: game → `{file, license}`. URL: `https://commons.wikimedia.org/wiki/Special:FilePath/<file>?width=<width>`.
+A game without an entry shows its `mascot`.
 
 ## Shiny locks (`shared/data/shiny-locks.json`, 0.5.0)
 Built by `tools/build_shiny_locks.py` from its hand-kept list (source: Serebii's shiny page; date in

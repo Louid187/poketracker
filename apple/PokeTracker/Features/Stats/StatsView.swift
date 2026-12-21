@@ -15,6 +15,7 @@ struct StatsView: View {
             List {
                 Section {
                     NavigationLink { DoneTodayView() } label: { Label("Done Today", systemImage: "checkmark.seal") }
+                    NavigationLink { HuntingCalendarView() } label: { Label("Hunting Calendar", systemImage: "calendar") }
                     NavigationLink { AchievementsView() } label: { Label("Achievements", systemImage: "medal") }
                 }
                 Section {
@@ -41,8 +42,8 @@ struct StatsView: View {
                 }
                 if let luckiest = s.luckiest, let unluckiest = s.unluckiest {
                     Section("Records") {
-                        recordRow("Luckiest", luckiest)
-                        recordRow("Longest", unluckiest)
+                        NavigationLink(value: luckiest) { recordRow("Luckiest", luckiest) }
+                        NavigationLink(value: unluckiest) { recordRow("Longest", unluckiest) }
                     }
                 }
                 if !s.byGame.isEmpty {
@@ -69,9 +70,10 @@ struct StatsView: View {
                 }
             }
             .navigationTitle("Stats")
+            .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
-                    Button { showingRecap = true } label: { Label("Year in Shinies", systemImage: "calendar") }
+                    Button { showingRecap = true } label: { Label("Year in Shinies", systemImage: "sparkles.rectangle.stack") }
                 }
             }
             .sheet(isPresented: $showingRecap) { YearRecapView() }

@@ -93,6 +93,7 @@ struct RecordDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var confirmingDelete = false
+    @State private var sharing = false
     @State private var linkedHunt: Hunt?
 
     var body: some View {
@@ -142,6 +143,9 @@ struct RecordDetailView: View {
                         LabeledContent("Hunt Total", value: Format.number(record.totalHuntEncounters))
                     }
                     if !record.oddsLabel.isEmpty { LabeledContent("Odds", value: record.oddsLabel) }
+                    if let id = record.huntID {
+                        NavigationLink("Phases") { PhaseTimelineView(huntID: id) }
+                    }
                     if let luck = Luck.value(record) { LabeledContent("Luck", value: Luck.label(luck)) }
                     if !record.isChance {
                     Toggle("No Duration", isOn: $record.durationUnknown)
@@ -193,6 +197,12 @@ struct RecordDetailView: View {
         }
         .keyboardDismissable()
         .navigationTitle(record.displayName)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button { sharing = true } label: { Label("Share Card", systemImage: "square.and.arrow.up") }
+            }
+        }
+        .sheet(isPresented: $sharing) { ShareCardView(record: record) }
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(linkedHunt == nil ? "Delete this Pokémon from your collection?"
                                               : "This shiny came from a hunt. Delete the hunt too?",
@@ -212,9 +222,7 @@ struct RecordDetailView: View {
     }
 
     private func delete(hunt: Hunt?) {
-        if let hunt { context.delete(hunt) }
-        context.delete(record)
-        try? context.save()
+        Trash.delete([record as any PersistentModel] + (hunt.map { [$0] } ?? []), in: context)
         dismiss()
     }
 }
@@ -602,7 +610,7 @@ struct MassEditView: View {
                 MassEdit.markCaught(pokemonIDs, isShiny: isShiny, game: game, existing: selected, in: context)
                 lastGameRaw = game.rawValue
             } else {
-                selected.forEach(context.delete)
+                Trash.delete(selected, in: context)
             }
         case .game:
             selected.forEach {

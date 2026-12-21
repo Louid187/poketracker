@@ -35,9 +35,13 @@ struct EncounterFile: Decodable {
     struct Location: Decodable {
         let name: String
         let areas: [Area]
+        /// The weather this place can have (Scarlet/Violet, 0.6.2).
+        let weather: [String]?
     }
 
     let game: String
+    /// Goes up when a file changes; missing = 1.
+    let revision: Int?
     let methods: [String: Method]
     let conditions: [String: Condition]
     let locations: [Location]
@@ -54,7 +58,8 @@ struct EncounterRow: Identifiable, Hashable {
     let maxLevel: Int
     var id: Int { pokemonID }
 
-    var levels: String { minLevel == maxLevel ? "Lv. \(minLevel)" : "Lv. \(minLevel)–\(maxLevel)" }
+    /// Empty when the level isn't known (Scarlet/Violet outbreaks).
+    var levels: String { maxLevel == 0 ? "" : minLevel == maxLevel ? "Lv. \(minLevel)" : "Lv. \(minLevel)–\(maxLevel)" }
 }
 
 /// A condition the player can choose for a table (time, season, swarm…).
@@ -169,7 +174,7 @@ extension EncounterFile {
         case .teraRaid: test = { m, _ in m == "tera-raid" }
         case .grandUnderground: test = { m, _ in m == "grand-underground" }
         case .hyperspace: test = { m, _ in m.hasPrefix("hyperspace") }
-        // Scarlet/Violet's data has no outbreaks: can't tell there.
+        // Files from before 0.6.2 have no Scarlet/Violet outbreaks: can't tell there.
         case .massOutbreak:
             guard methods["mass-outbreak"] != nil else { return nil }
             test = { m, _ in m == "mass-outbreak" }
@@ -209,7 +214,8 @@ struct EncounterPlace: Identifiable, Hashable {
     let conditions: [String]
     var id: String { "\(location)|\(area)|\(method)" }
     var title: String { area.isEmpty ? location : "\(location) · \(area)" }
-    var levels: String { minLevel == maxLevel ? "Lv. \(minLevel)" : "Lv. \(minLevel)–\(maxLevel)" }
+    /// Empty when the level isn't known (Scarlet/Violet outbreaks).
+    var levels: String { maxLevel == 0 ? "" : minLevel == maxLevel ? "Lv. \(minLevel)" : "Lv. \(minLevel)–\(maxLevel)" }
 }
 
 /// Downloads and caches the encounter files (Application Support/Encounters/<game>.json).
@@ -230,6 +236,22 @@ final class EncounterStore {
     private(set) var loading: Set<Game> = []
     private(set) var failed: Set<Game> = []
     private(set) var downloadingAll = false
+    /// Outdated files already tried again since the app started.
+    @ObservationIgnored private var refreshed: Set<Game> = []
+
+    /// The newest revision of files that changed since they first came out (REVISIONS in the build tool).
+    static let revisions: [Game: Int] = [.scarlet: 2, .violet: 2]
+
+    /// A downloaded file from before its last change.
+    func isOutdated(_ game: Game) -> Bool {
+        guard let needed = Self.revisions[game], let f = file(game) else { return false }
+        return (f.revision ?? 1) < needed
+    }
+
+    /// Downloads newer versions of the files already on the device.
+    func refreshOutdated() async {
+        for g in Self.revisions.keys where isDownloaded(g) && isOutdated(g) { await load(g) }
+    }
 
     private let folder: URL = {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -255,7 +277,9 @@ final class EncounterStore {
 
     /// Loads the game's file, downloading it first if needed.
     func load(_ game: Game) async {
-        guard Self.hasData(game), file(game) == nil, !loading.contains(game) else { return }
+        let old = file(game)
+        guard Self.hasData(game), old == nil || isOutdated(game), !loading.contains(game) else { return }
+        if old != nil, !refreshed.insert(game).inserted { return }
         loading.insert(game)
         failed.remove(game)
         defer { loading.remove(game) }
@@ -268,7 +292,7 @@ final class EncounterStore {
             try data.write(to: path(game), options: .atomic)
             files[game] = f
         } catch {
-            failed.insert(game)
+            if old == nil { failed.insert(game) }
         }
     }
 

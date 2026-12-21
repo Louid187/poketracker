@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.6.2] – 2026-12-21
+
+### Added
+- **Time left at your pace** on the hunt screen: encounters per hour and about how long until 50 % and
+  90 % chance. Shows once the hunt has five minutes on the timer.
+- **Phase timeline**: every shiny of a hunt in order, with its encounters and time, up to where you are
+  now. On the hunt screen as soon as the hunt has a shiny, and on each catch from a hunt.
+- **Hunting Calendar** (Stats): the year at a glance, days shaded by encounters and shinies marked. Tap a
+  day to open what you did. Encounters are logged since 0.6.1, shinies show by their date.
+- **Trash with undo**: deleted hunts, catches, plans, profiles, wishes and bingo cards can be undone right
+  away and stay in Settings → Trash for 30 days, also when another linked device deleted them.
+- **Share card**: a picture of a catch with its sprite, encounters, odds, time and game (share button on
+  the catch).
+- **Pokémon names in other languages**: German, French, Spanish, Italian, Japanese, Korean and Chinese
+  (Settings → Names and Pictures). Search finds both your language and English.
+- **Scarlet/Violet**: which Pokémon have mass outbreaks, by region and biome, and the weather each place
+  can have. The app updates the two games' data by itself.
+- **Sandwich helper** for Scarlet/Violet, on the hunt screen and on a Pokémon's page: recipes with
+  Sparkling, Encounter and Title Power Lv. 3 for any type, what they do to your odds, and a 30-minute timer.
+- **Game logos** for the 11 games with a freely licensed one; the others keep their box-art Pokémon.
+  Switch: Settings → Names and Pictures → Game Logos.
+- Tap a Pokémon under **Stats → Records** (Luckiest, Longest) or in the **Year in Shinies** highlights to
+  open that catch.
+
+### Changed
+- Sync is unchanged: 0.6.2 syncs with 0.6.0 and 0.6.1. The trash, the language and the sandwich timer stay on
+  each device.
+
 ## [0.6.1] – 2026-12-21
 
 ### Added

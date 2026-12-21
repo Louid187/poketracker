@@ -1,0 +1,126 @@
+import SwiftUI
+import UIKit
+
+/// The picture of a catch: sprite, encounters, odds, time and game.
+struct ShareCard: View {
+    let record: CaughtRecord
+    let sprite: UIImage?
+    let pixel: Bool
+
+    static let size = CGSize(width: 360, height: 450)
+
+    /// What the card lists; unknown values are left out.
+    static func stats(_ r: CaughtRecord) -> [(String, String)] {
+        guard r.isShiny, !r.isChance else { return [] }
+        var out: [(String, String)] = []
+        if r.encounters > 0 { out.append(("Encounters", Format.number(r.encounters))) }
+        if !r.oddsLabel.isEmpty { out.append(("Odds", r.oddsLabel)) }
+        if let t = r.knownDuration { out.append(("Time", Format.duration(t))) }
+        return out
+    }
+
+    var body: some View {
+        let types = Pokedex.shared.entry(record.pokemonID)?.types ?? []
+        let colors = types.map(PokemonType.color)
+        let stats = Self.stats(record)
+        VStack(spacing: 10) {
+            HStack {
+                Text(record.game.name)
+                Spacer()
+                if !record.dateUnknown { Text(Format.date(record.date)) }
+            }
+            .font(.subheadline.weight(.semibold))
+            .opacity(0.85)
+            Group {
+                if let sprite {
+                    Image(uiImage: sprite).resizable().interpolation(pixel ? .none : .high).scaledToFit()
+                } else {
+                    Color.clear
+                }
+            }
+            .frame(width: 210, height: 210)
+            .shadow(color: .black.opacity(0.35), radius: 12, y: 8)
+            VStack(spacing: 2) {
+                HStack(spacing: 8) {
+                    if record.isShiny { Image(systemName: "sparkles").foregroundStyle(.yellow) }
+                    Text(record.displayName).font(.title.bold()).lineLimit(1).minimumScaleFactor(0.6)
+                }
+                let detail = [record.nickname.isEmpty ? nil : record.pokemonName, record.methodName].compactMap { $0 }
+                if !detail.isEmpty { Text(detail.joined(separator: " · ")).font(.subheadline).opacity(0.85).lineLimit(1) }
+            }
+            Spacer(minLength: 0)
+            if !stats.isEmpty {
+                HStack {
+                    ForEach(stats, id: \.0) { title, value in
+                        VStack(spacing: 2) {
+                            Text(value).font(.title3.bold().monospacedDigit()).lineLimit(1).minimumScaleFactor(0.6)
+                            Text(title).font(.caption).opacity(0.8)
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                }
+                .padding(.vertical, 12)
+                .background(.black.opacity(0.25), in: RoundedRectangle(cornerRadius: 16))
+            }
+        }
+        .foregroundStyle(.white)
+        .padding(22)
+        .frame(width: Self.size.width, height: Self.size.height)
+        .background {
+            ZStack {
+                Color(red: 0.09, green: 0.08, blue: 0.16)
+                LinearGradient(colors: [(colors.first ?? .purple).opacity(0.85), (colors.last ?? .purple).opacity(0.3)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+            }
+        }
+    }
+
+    /// Renders the card as a PNG file named after the Pokémon.
+    @MainActor
+    static func render(_ record: CaughtRecord, sprite: UIImage?, pixel: Bool) -> URL? {
+        let renderer = ImageRenderer(content: ShareCard(record: record, sprite: sprite, pixel: pixel))
+        renderer.scale = 3
+        renderer.isOpaque = true
+        guard let data = renderer.uiImage?.pngData() else { return nil }
+        let name = record.pokemonName.components(separatedBy: CharacterSet(charactersIn: "/\\:?%*|\"<>")).joined(separator: "-")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(name).png")
+        do { try data.write(to: url, options: .atomic); return url } catch { return nil }
+    }
+}
+
+/// Preview of the card with a Share button.
+struct ShareCardView: View {
+    let record: CaughtRecord
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage(SpriteStyle.storageKey) private var styleRaw = SpriteStyle.home.rawValue
+    @State private var sprite: UIImage?
+    @State private var file: URL?
+
+    var body: some View {
+        let style = SpriteStyle(rawValue: styleRaw) ?? .home
+        NavigationStack {
+            VStack(spacing: 24) {
+                ShareCard(record: record, sprite: sprite, pixel: style == .pixel)
+                    .clipShape(RoundedRectangle(cornerRadius: 24))
+                if let file {
+                    ShareLink(item: file) {
+                        Label("Share", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .padding(.horizontal, 24)
+                } else {
+                    ProgressView()
+                }
+            }
+            .frame(maxHeight: .infinity)
+            .navigationTitle("Share Card")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .task {
+                sprite = await SpriteStore.shared.image(id: record.pokemonID, shiny: record.isShiny, style: style)
+                file = ShareCard.render(record, sprite: sprite, pixel: style == .pixel)
+            }
+        }
+    }
+}

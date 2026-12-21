@@ -6,7 +6,7 @@ options:
   createIntermediateGroups: true
 settings:
   base:
-    MARKETING_VERSION: 0.6.1
+    MARKETING_VERSION: 0.6.2
     CURRENT_PROJECT_VERSION: 1
     SWIFT_VERSION: "5.0"
     DEVELOPMENT_TEAM: ""
@@ -27,6 +27,12 @@ targets:
       - path: ../shared/data/availability.json
         buildPhase: resources
       - path: ../shared/data/balls.json
+        buildPhase: resources
+      - path: ../shared/data/names.json
+        buildPhase: resources
+      - path: ../shared/data/sandwiches.json
+        buildPhase: resources
+      - path: ../shared/data/game-logos.json
         buildPhase: resources
       - path: ../CHANGELOG.md
         buildPhase: resources

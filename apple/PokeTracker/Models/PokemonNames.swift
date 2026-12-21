@@ -1,0 +1,47 @@
+import Foundation
+import Observation
+
+/// Pokémon names in other languages (shared/data/names.json, from PokeAPI). Per device (0.6.2).
+@Observable
+final class PokemonNames {
+    static let shared = PokemonNames()
+    static let storageKey = "pokemonNameLanguage"
+    static let english = "en"
+
+    struct Language: Decodable {
+        let code: String
+        let name: String
+        let species: [String: String]
+        /// Pokémon id → form name; missing = use the English one.
+        let forms: [String: String]
+    }
+    private struct File: Decodable { let languages: [Language] }
+
+    @ObservationIgnored let languages: [Language]
+    @ObservationIgnored private let defaults: UserDefaults
+    private var current: Language?
+
+    var code: String {
+        get { current?.code ?? Self.english }
+        set {
+            current = languages.first { $0.code == newValue }
+            defaults.set(code, forKey: Self.storageKey)
+        }
+    }
+
+    init(data: Data? = nil, defaults: UserDefaults = .standard) {
+        let url = Bundle.main.url(forResource: "names", withExtension: "json")
+        let raw = data ?? url.flatMap { try? Data(contentsOf: $0) } ?? Data()
+        languages = (try? JSONDecoder().decode(File.self, from: raw))?.languages ?? []
+        self.defaults = defaults
+        let saved = defaults.string(forKey: Self.storageKey)
+        current = languages.first { $0.code == saved }
+    }
+
+    /// The Pokémon's name in the chosen language, or nil in English.
+    func name(_ e: PokemonEntry) -> String? {
+        guard let current, let species = current.species[String(e.dex)] else { return nil }
+        guard let form = e.form else { return species }
+        return "\(species) (\(current.forms[String(e.id)] ?? PokemonEntry.shortForm(form)))"
+    }
+}

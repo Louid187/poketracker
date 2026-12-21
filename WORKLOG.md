@@ -22,6 +22,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Port 0.5.0 and 0.6.0 to Flutter together using protocol 4.
 - [x] Publish Windows and Android builds on v0.6.0 and update the release notes.
 - [ ] Port iOS 0.6.1 together with the next major feature (`docs/port-0.5.0.md` section 3.8). No release on its own.
+- [ ] Port iOS 0.6.2 in the same go (section 3.9).
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -32,6 +33,13 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.4.0: device identity, signed membership, discovery, live sessions, Settings and conflict UI.
 - [ ] Physical device linking and LAN sync checks by the user.
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
+
+## 2026-12-21 · Mac · Claude (Opus 5.6)
+- **iOS 0.6.2 released** (iOS only): time left, phase timeline, hunting calendar, trash with undo, share card, Pokémon
+  names in other languages, Scarlet/Violet outbreaks and weather, sandwich helper, game logos.
+- **Shared data**: new `names.json`, `sandwiches.json`, `game-logos.json`; `scarlet.json` and `violet.json` are now
+  `revision` 2 with outbreaks (level 0 = unknown) and `weather`. Flutter 0.6.0 doesn't list those games, so nothing breaks.
+- Sync protocol, dataVersion and backup are unchanged. For the PC: section 3.9 of `docs/port-0.5.0.md`.
 
 ## 2026-12-21 · Mac · Claude (Opus 5.6)
 - **iOS 0.6.1 released** (iOS only): achievements, hunt milestones, Done Today, encounter data for

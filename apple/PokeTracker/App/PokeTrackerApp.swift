@@ -11,7 +11,7 @@ struct PokeTrackerApp: App {
             RootView()
             #endif
         }
-        .modelContainer(for: [Hunt.self, CaughtRecord.self, RoutePlan.self, GameProfile.self, Wish.self, BingoCard.self, HuntDay.self, SyncMeta.self])
+        .modelContainer(for: [Hunt.self, CaughtRecord.self, RoutePlan.self, GameProfile.self, Wish.self, BingoCard.self, HuntDay.self, TrashItem.self, SyncMeta.self])
     }
 }
 
@@ -33,11 +33,13 @@ struct RootView: View {
         .onChange(of: phase, initial: true) { _, value in
             if value == .active {
                 DataMigration.runIfNeeded(context)
+                Trash.purge(context)
                 sync.configure(context)
                 sync.setActive(true)
             } else if value == .background { sync.setActive(false) }
         }
         .modifier(PairPrompt(sync: sync, settings: false))
+        .modifier(UndoBar())
         .achievementPrompts()
         .updatePrompts()
         // A plan JSON opened from Files or the share sheet.

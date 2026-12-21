@@ -74,7 +74,7 @@ struct ProfileDexView: View {
             .padding(.horizontal)
         }
         .searchable(text: $search, prompt: "Name or number")
-        .confirmationDialog(picked.map { Pokedex.shared.base(of: $0)?.name ?? "#\($0)" } ?? "",
+        .confirmationDialog(picked.map { Pokedex.shared.base(of: $0)?.displayName ?? "#\($0)" } ?? "",
                             isPresented: Binding(get: { picked != nil }, set: { if !$0 { picked = nil } }),
                             titleVisibility: .visible, presenting: picked) { s in
             actions(species: s, progress: progress, records: bySpecies[s] ?? [])
@@ -111,7 +111,7 @@ struct ProfileDexView: View {
         let q = search.trimmingCharacters(in: .whitespaces)
         guard !q.isEmpty else { return true }
         if let n = Int(q.trimmingCharacters(in: CharacterSet(charactersIn: "#"))) { return species == n }
-        return Pokedex.shared.base(of: species)?.name.localizedCaseInsensitiveContains(q) ?? false
+        return Pokedex.shared.base(of: species)?.matches(q) ?? false
     }
 
     @ViewBuilder
@@ -286,14 +286,16 @@ struct NewProfileView: View {
 
 enum ProfileActions {
     /// Deletes a profile; its catches stay in the collection without the link.
-    static func delete(_ profile: GameProfile, in context: ModelContext) {
+    @MainActor static func delete(_ profile: GameProfile, in context: ModelContext) {
         let id = profile.id
         let records = (try? context.fetch(FetchDescriptor<CaughtRecord>(predicate: #Predicate { $0.profileID == id }))) ?? []
         let hunts = (try? context.fetch(FetchDescriptor<Hunt>(predicate: #Predicate { $0.profileID == id }))) ?? []
+        let kept = Trash.keep(profile, in: context, linkedIDs: records.map(\.id) + hunts.map(\.id))
         records.forEach { $0.profileID = nil }
         hunts.forEach { $0.profileID = nil }
         context.delete(profile)
         try? context.save()
+        TrashUndo.shared.offer(kept.map { [$0] } ?? [])
     }
 }
 

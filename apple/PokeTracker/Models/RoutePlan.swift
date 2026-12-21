@@ -286,7 +286,7 @@ struct PlanRequest: Codable {
         let pool = Pokedex.shared.entries.filter {
             generations.contains($0.generation) && (includeForms || $0.form == nil)
         }
-        let mon = { (e: PokemonEntry) in Mon(id: e.id, name: e.displayName) }
+        let mon = { (e: PokemonEntry) in Mon(id: e.id, name: e.englishName) }
         let gens = generations.sorted()
         let scope = gens.count > 1 && gens == Array(gens.first!...gens.last!)
             ? "Gen \(gens.first!)–\(gens.last!)" : "Gen " + gens.map(String.init).joined(separator: ", ")

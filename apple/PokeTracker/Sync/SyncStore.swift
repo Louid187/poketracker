@@ -263,12 +263,12 @@ final class SyncStore {
             switch item.kind {
             case .preference: throw SyncError.invalidItem
             case .filter: state.preferences.filter(id, nil)
-            case .hunt: if let h = state.hunts.removeValue(forKey: id) { context.delete(h) }
-            case .record: if let r = state.records.removeValue(forKey: id) { context.delete(r) }
-            case .plan: if let p = state.plans.removeValue(forKey: id) { context.delete(p) }
-            case .profile: if let p = state.profiles.removeValue(forKey: id) { context.delete(p) }
-            case .wish: if let w = state.wishes.removeValue(forKey: id) { context.delete(w) }
-            case .bingo: if let c = state.cards.removeValue(forKey: id) { context.delete(c) }
+            case .hunt: if let h = state.hunts.removeValue(forKey: id) { Trash.keep(h, in: context); context.delete(h) }
+            case .record: if let r = state.records.removeValue(forKey: id) { Trash.keep(r, in: context); context.delete(r) }
+            case .plan: if let p = state.plans.removeValue(forKey: id) { Trash.keep(p, in: context); context.delete(p) }
+            case .profile: if let p = state.profiles.removeValue(forKey: id) { Trash.keep(p, in: context); context.delete(p) }
+            case .wish: if let w = state.wishes.removeValue(forKey: id) { Trash.keep(w, in: context); context.delete(w) }
+            case .bingo: if let c = state.cards.removeValue(forKey: id) { Trash.keep(c, in: context); context.delete(c) }
             }
         }
         let meta = state.metadata[item.key] ?? SyncMeta(item)

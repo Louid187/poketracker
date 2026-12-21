@@ -25,9 +25,22 @@ struct PokemonEntry: Codable, Identifiable, Hashable {
         }
     }
 
-    var displayName: String {
+    /// The name in the language chosen in Settings.
+    var displayName: String { PokemonNames.shared.name(self) ?? englishName }
+
+    /// The English name, for plan requests and searching.
+    var englishName: String {
         guard let form else { return name }
-        return "\(name) (\(form.replacingOccurrences(of: " Form", with: "").replacingOccurrences(of: " Forme", with: "")))"
+        return "\(name) (\(Self.shortForm(form)))"
+    }
+
+    static func shortForm(_ form: String) -> String {
+        form.replacingOccurrences(of: " Form", with: "").replacingOccurrences(of: " Forme", with: "")
+    }
+
+    /// Whether the name matches a search, in the chosen language or English.
+    func matches(_ text: String) -> Bool {
+        displayName.localizedCaseInsensitiveContains(text) || englishName.localizedCaseInsensitiveContains(text)
     }
 
     var dexLabel: String { String(format: "#%04d", dex) }
@@ -89,7 +102,7 @@ final class Pokedex {
         if let n = Int(q.trimmingCharacters(in: CharacterSet(charactersIn: "#"))) {
             return entries.filter { $0.dex == n }
         }
-        return entries.filter { $0.displayName.localizedCaseInsensitiveContains(q) }
+        return entries.filter { $0.matches(q) }
     }
 
     static let generations = Array(1...9)

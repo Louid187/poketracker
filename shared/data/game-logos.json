@@ -1,0 +1,50 @@
+{
+ "source": "Wikimedia Commons (https://commons.wikimedia.org/wiki/File:<file>), each marked public domain there; the names and logos are trademarks of Nintendo / Creatures / GAME FREAK",
+ "width": 330,
+ "logos": {
+  "gold": {
+   "file": "Pokémon Gold logo.png",
+   "license": "Public domain"
+  },
+  "silver": {
+   "file": "Pokémon Silver logo.png",
+   "license": "Public domain"
+  },
+  "ruby": {
+   "file": "Pokémon Ruby Logo.png",
+   "license": "Public domain"
+  },
+  "sapphire": {
+   "file": "Pokémon Sapphire Logo.png",
+   "license": "Public domain"
+  },
+  "emerald": {
+   "file": "Pokemon Emerald.svg",
+   "license": "Public domain"
+  },
+  "fireRed": {
+   "file": "Pokemon FireRed.svg",
+   "license": "Public domain"
+  },
+  "leafGreen": {
+   "file": "Pokemon LeafGreen.svg",
+   "license": "Public domain"
+  },
+  "colosseum": {
+   "file": "Logopokemoncolosseum.png",
+   "license": "Public domain"
+  },
+  "platinum": {
+   "file": "Pokemon Platinum Version logo.png",
+   "license": "Public domain"
+  },
+  "shiningPearl": {
+   "file": "Pokémon Shining Pearl Logo English.png",
+   "license": "Public domain"
+  },
+  "legendsArceus": {
+   "file": "Pokémon Legends Arceus Logo.png",
+   "license": "Public domain"
+  }
+ }
+}

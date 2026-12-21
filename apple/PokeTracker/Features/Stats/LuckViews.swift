@@ -119,20 +119,23 @@ struct YearRecapView: View {
                 }
             }
             .navigationTitle("Year in Shinies")
+            .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
     }
 
     private func highlight(_ title: String, _ r: CaughtRecord, _ detail: String) -> some View {
-        HStack(spacing: 12) {
-            SpriteView(id: r.currentPokemonID).frame(width: 44, height: 44)
-            VStack(alignment: .leading) {
-                Text(title).font(.caption).foregroundStyle(.secondary)
-                Text(r.displayName)
+        NavigationLink(value: r) {
+            HStack(spacing: 12) {
+                SpriteView(id: r.currentPokemonID).frame(width: 44, height: 44)
+                VStack(alignment: .leading) {
+                    Text(title).font(.caption).foregroundStyle(.secondary)
+                    Text(r.displayName)
+                }
+                Spacer()
+                Text(detail).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.trailing)
             }
-            Spacer()
-            Text(detail).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.trailing)
         }
     }
 }

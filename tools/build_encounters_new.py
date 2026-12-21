@@ -11,6 +11,8 @@ Usage:
                    bd_underground,sp_underground,wild_paldea,fixed_paldea,gem_paldea,gem_kitakami,
                    gem_blueberry,za,hyperspace_za}.pkl, Legality/Encounters/Data Encounters{8a,8b,9,9a}.cs and
                    the English location names Resources/text/locations/*/text_*_{00000,30000}_en.txt
+<source-dir>/massoutbreaks.html  https://www.serebii.net/scarletviolet/massoutbreaks.shtml (which Pokémon have
+                   mass outbreaks in Paldea, Kitakami and the Terarium, and in which biomes; no levels)
 Only facts are read (which Pokémon, where, levels, times); no code of either project is used.
 
 Scarlet/Violet exclusives: https://www.serebii.net/scarletviolet/exclusives.shtml (read 2026-12-21),
@@ -19,6 +21,7 @@ Rates: BDSP grass, water, fishing and honey trees, and Tera Raids. The open-worl
 Format: shared/formats/README.md → Encounters. Re-run tools/build_availability.py afterwards.
 """
 import glob
+import html
 import json
 import os
 import re
@@ -97,11 +100,17 @@ def natural(text):
     return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", text)]
 
 
+# Raise a game's number when its file changes, here and in EncounterStore.revisions: the apps then
+# download it again.
+REVISIONS = {"scarlet": 2, "violet": 2}
+
+
 class Game:
     def __init__(self, game, source):
         self.game, self.source = game, source
         # location → area → method → {(pokemon, conditions, slot, rate): [min, max]}
         self.data = defaultdict(lambda: defaultdict(lambda: defaultdict(dict)))
+        self.weather = defaultdict(set)  # location → weather it can have there
 
     def add(self, loc, area, method, pokemon, lo, hi, conds=(), slot=None, rate=None):
         table = self.data[loc][area][method]
@@ -133,7 +142,10 @@ class Game:
                     tables.append({"method": method, "entries": entries})
                 areas.append({"name": area, "tables": tables})
             locations.append({"name": loc, "areas": areas})
+            if self.weather.get(loc):
+                locations[-1]["weather"] = [w for w in WEATHER.values() if w in self.weather[loc]]
         out = {"game": self.game, "source": self.source,
+               **({"revision": REVISIONS[self.game]} if self.game in REVISIONS else {}),
                "methods": {m: {"name": METHODS[m][0], "random": METHODS[m][1]} for m in sorted(used_m)},
                "conditions": {c: {"name": v[0], "group": v[1], "default": v[2]}
                               for c, v in CONDITIONS.items() if c in used_c},
@@ -377,12 +389,41 @@ EXCLUSIVE = {
 RAID_SPLIT = {422, 423, 849, 313, 314, 902, 678}
 
 
+WEATHER = {1: "Clear", 2: "Cloudy", 4: "Rain", 8: "Thunderstorm", 16: "Mist", 32: "Snow", 64: "Snowstorm",
+           128: "Sandstorm"}
+# Serebii's icon suffix → the games' form number, where the Pokédex has the form.
+SEREBII_FORMS = {"128-p": 1, "128-b": 2, "128-a": 3, "194-p": 1, "550-b": 1, "550-w": 2, "741-p": 1, "741-s": 3,
+                 "745-m": 1, "745-d": 2, "876-f": 1, "916-f": 1, "931-b": 1, "931-y": 2, "931-w": 3, "978-d": 1,
+                 "978-s": 2, "027-a": 1, "037-a": 1, "050-a": 1, "051-a": 1, "074-a": 1, "075-a": 1, "088-a": 1,
+                 "089-a": 1, "103-a": 1, "079-g": 1, "211-h": 1}
+SAME_FORM = {422, 423, 585, 586, 666, 669, 670, 671}  # colours and seasons the Pokédex doesn't list
+BIOMES = {"Rocky": "Rocky Area", "Rock": "Rocky Area", "CaveWater": "Cave Water", "ForestTown": "Forest Town", "Olive": "Olive Orchard"}
+
+
+def outbreaks(src):
+    """(region, biome, species, form) of every regular mass outbreak in Scarlet/Violet."""
+    with open(os.path.join(src.d, "massoutbreaks.html"), encoding="latin-1") as f:
+        parts = re.split(r">(Paldea|Kitakami|Terarium)</td>", f.read())
+    for region, text in zip(parts[1::2], parts[2::2]):
+        rows = re.findall(r'/pokedex-sv/icon/(?:new/)?([^"/]+)\.png.*?<a href="/pokedex-sv/[^/"]+/">[^<]*.*?</td>'
+                          r'.*?</td>\s*<td align="center" class="fooinfo">\s*(.*?)</td>', text, re.S)
+        assert len(rows) > 100, region
+        for icon, biomes in rows:
+            species = int(icon.split("-")[0])
+            if "-" in icon and icon not in SEREBII_FORMS and species not in SAME_FORM:
+                raise SystemExit(f"unknown outbreak form {icon}")
+            for b in biomes.split("<br />"):
+                b = html.unescape(b).strip()
+                if b:
+                    yield region, BIOMES.get(b, b), species, SEREBII_FORMS.get(icon, 0)
+
+
 def scarlet_violet(src):
     names, special = src.text("sv_00000"), src.text("sv_30000")
     place = lambda l: names[l] if l < 30000 else special[l - 30000]
     code = src.code("9")
     for game, short, other in (("scarlet", "SL", "violet"), ("violet", "VL", "scarlet")):
-        g = Game(game, "PKHeX (github.com/kwsch/PKHeX); exclusives: Serebii")
+        g = Game(game, "PKHeX (github.com/kwsch/PKHeX); exclusives, mass outbreaks: Serebii")
         missing = EXCLUSIVE[other]
         # Pokémon that only wander in from a neighbouring area get their own area, "Near the Border".
         wild = src.parts("wild_paldea")
@@ -390,7 +431,15 @@ def scarlet_violet(src):
         for a in wild:
             if not a[2]:
                 native[a[0]] |= {struct.unpack_from("<HB", a, i) for i in range(4, len(a), 8)}
+        for region, biome, species, form in outbreaks(src):
+            if (species, form) not in missing:
+                g.add(f"Mass Outbreaks ({region})", biome, "mass-outbreak", pid(species, form), 0, 0)
         for a in wild:
+            if not a[2]:
+                bits = 0
+                for i in range(4, len(a), 8):
+                    bits |= a[i + 7]
+                g.weather[names[a[0]]] |= {w for bit, w in WEATHER.items() if bits & bit}
             for i in range(4, len(a), 8):
                 species, form, _, lo, hi, time, _ = struct.unpack_from("<HBBBBBB", a, i)
                 if (species, form) in missing or (a[2] and (species, form) in native[a[0]]):

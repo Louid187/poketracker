@@ -124,8 +124,7 @@ struct WishlistView: View {
     }
 
     private func delete(_ list: [Wish], _ offsets: IndexSet) {
-        offsets.map { list[$0] }.forEach(context.delete)
-        try? context.save()
+        Trash.delete(offsets.map { list[$0] }, in: context)
     }
 
     // MARK: Bingo
@@ -153,8 +152,7 @@ struct WishlistView: View {
             if let card {
                 Divider()
                 Button("Delete Card", systemImage: "trash", role: .destructive) {
-                    context.delete(card)
-                    try? context.save()
+                    Trash.delete([card], in: context)
                     cardRaw = ""
                 }
             }
@@ -192,8 +190,7 @@ struct WishEditView: View {
                 }
                 Section {
                     Button("Delete", role: .destructive) {
-                        context.delete(wish)
-                        try? context.save()
+                        Trash.delete([wish], in: context)
                         dismiss()
                     }
                 }

@@ -1,6 +1,6 @@
 # Porting 0.5.0 and 0.6.0 to Windows and Android (on the PC)
 
-Up to date as of 0.6.1. For the coding agent on the Windows PC, and for you.
+Up to date as of 0.6.2. For the coding agent on the Windows PC, and for you.
 
 iOS 0.5.0 is released (`v0.5.0`, IPA attached). 0.5.0 is a major feature release, so Windows and
 Android get it too: port everything to the Flutter app in `flutter/`, then attach the Windows zip
@@ -146,6 +146,20 @@ instead (one release with everything; `v0.5.0` then stays iOS-only).
   `Features/Achievements/AchievementViews.swift`. Celebrated tiers are stored per device; stay quiet
   on the first run and after a backup import.
 - Expected results: `Release061Tests.swift`.
+
+### 3.9 iOS 0.6.2 (goes out with the next major feature, not on its own)
+No change to sync or the backup.
+- **Time left, phases, calendar**: `Models/HuntPace.swift`, `Features/Hunts/PaceAndPhases.swift`,
+  `Features/Stats/HuntingCalendarView.swift`.
+- **Trash**: `Models/Trash.swift`, `Features/Trash/TrashView.swift`, and the `Trash.keep` calls in `SyncStore.swift`.
+  Per device. A restore keeps the item's id.
+- **Share card**: `Features/Share/ShareCard.swift`.
+- **Names**: `names.json`, `Models/PokemonNames.swift`; search matches the chosen language and English, plan requests stay English.
+- **Scarlet/Violet**: `revision`, `weather`, `mass-outbreak`, level 0 = unknown (`shared/formats/README.md`).
+- **Sandwich helper**: `sandwiches.json`, `Models/Sandwich.swift`, `Features/Sandwich/SandwichView.swift`.
+- **Logos**: `game-logos.json`, `Models/GameLogos.swift`.
+- **Links** from Stats → Records and the Year in Shinies highlights to the catch.
+- Expected results: `Release062Tests.swift`.
 
 ## 4. Tests (offline only)
 Mirror the Swift tests in `apple/PokeTrackerTests/ProfileTests.swift` and the updated

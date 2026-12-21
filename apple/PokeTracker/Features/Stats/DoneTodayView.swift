@@ -8,7 +8,9 @@ struct DoneTodayView: View {
     @Query private var days: [HuntDay]
     @Query private var hunts: [Hunt]
     @Query private var records: [CaughtRecord]
-    @State private var day = Date()
+    @State private var day: Date
+
+    init(day: Date = Date()) { _day = State(initialValue: min(day, Date())) }
 
     private let columns = [GridItem(.adaptive(minimum: 64), spacing: 8)]
     private var isToday: Bool { Calendar.current.isDateInToday(day) }

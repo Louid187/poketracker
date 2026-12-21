@@ -59,8 +59,7 @@ struct PlanView: View {
         }
         .confirmationDialog("Delete this plan?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Delete Plan", role: .destructive) {
-                context.delete(plan)
-                try? context.save()
+                Trash.delete([plan], in: context)
                 dismiss()
             }
         }
@@ -227,8 +226,7 @@ struct PlanView: View {
     /// Removes the newest Normal record listed as this Pokémon.
     private func remove(_ id: Int) {
         let newest = normalRecords.filter { $0.currentPokemonID == id }.max { $0.date < $1.date }
-        if let newest { context.delete(newest) }
-        try? context.save()
+        if let newest { Trash.delete([newest], in: context) }
     }
 
     private func markdownFile(file: PlanFile, progress: PlanProgress) -> URL? {

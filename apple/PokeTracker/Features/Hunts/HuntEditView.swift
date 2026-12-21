@@ -84,8 +84,7 @@ struct HuntEditView: View {
             .confirmationDialog("Delete this hunt? Shinies you caught in it stay in your collection.",
                                 isPresented: $confirmingDelete, titleVisibility: .visible) {
                 Button("Delete Hunt", role: .destructive) {
-                    context.delete(hunt)
-                    try? context.save()
+                    Trash.delete([hunt], in: context)
                     dismiss()
                     onDelete()
                 }

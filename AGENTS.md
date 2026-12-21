@@ -185,36 +185,37 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
       Koraidon for Scarlet, Ho-Oh for HeartGold, Zygarde for Legends: Z-A), from the downloaded sprites.
       Store the Pokémon id per game as `mascot` in `shared/data/odds.json` games. **Ball images** come
       from the sprites repo (`sprite` in `shared/data/balls.json`).
-- **Later: game logos.** The user wants real game logos eventually; PokeAPI has none. Find a source
-  that's fine to use in a public repo before adding them; until then the box-art Pokémon stand in.
+- **Game logos** (0.6.2): 11 games have a public-domain logo on Wikimedia Commons (`shared/data/game-logos.json`,
+  downloaded at run time); the others keep their box-art Pokémon. Add more only from a source that's fine in a public repo.
 - **0.6.0: shipped on iOS (2026-12-21)**: shiny bingo, wishlist (bingo card beside the list), odds
   calculator, version exclusive hints, tags, hunt screen themes (only the hunt screen; the rest of
   the app later). Sync protocol 4. Windows/Android port it together with 0.5.0 (`docs/port-0.5.0.md`).
 - **0.6.1: shipped on iOS (2026-12-21)**: achievements (medals, confetti, haptics), hunt milestones,
   Done Today (day log, per device, not synced), encounter data for BDSP, Legends: Arceus, SV and Z-A.
   Sync protocol unchanged (4). Windows/Android port it with the next major feature
-  (`docs/port-0.5.0.md` section 3.8). Nothing is rated Next at the moment.
+  (`docs/port-0.5.0.md` section 3.8).
+- **0.6.2: shipped on iOS (2026-12-21)**: time left at your pace, phase timeline, hunting calendar, trash with undo,
+  share card, Pokémon names in eight languages, Scarlet/Violet outbreaks and weather, sandwich helper, game logos (11
+  games). Sync protocol unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.9.
 
 ### Ideas board (round 2, rated by the user 2026-12-20, after 0.5.0)
 Ratings, priorities and feedback live in the user's page
 https://claude.ai/artifact/Swkj6N9wf1gouPAvPxMjfS (read it with the artifacts tools, collection `ideas`;
 `before` holds the round-1 choice). Shipped in 0.5.0: Pokédex, shiny-lock warning, best method,
 ball and gender, luck, Year in Shinies, odds curve, game profiles.
-- **Now / Next:** all shipped, see 0.6.0 and 0.6.1 above.
-- **Later**, in no fixed order (user notes in quotes): Apple Watch app (discussed 2026-12-21, parked:
-  the user's own signing certificate has no Apple Watch support, a FlareStore certificate does;
-  switching the real app to another certificate may force a reinstall, so back up first and test
-  with a separate test app; counter-first design, iPhone relays sync); macOS app; sync server ("low priority");
-  Lock Screen counter ("maybe later"); Windows hotkey and mini overlay; Siri/Shortcuts/Action button
-  ("low prio"); several hunts on one screen; hunt presets; phase timeline; hunting calendar; Living Dex
-  box view; completion goals; normal vs shiny viewer; HOME transfer paths; marks and ribbons; Dex
-  filters; game logos; Pokémon GO collection; event and gift tracker; compare with a friend; automatic
-  backups; trash with undo; share card; collection to Obsidian; CSV/Excel export; other languages;
-  themes beyond the hunt screen.
+- **Next** (rated 2026-12-21): Living Dex box view, themes for the whole app. Everything rated Now shipped in 0.6.2.
+- **Later**, in no fixed order (user notes in quotes): Apple Watch app (discussed 2026-12-21, parked: the
+  user's own signing certificate has no Apple Watch support, a FlareStore certificate does; switching the
+  real app to another certificate may force a reinstall, so back up first and test with a separate test app;
+  counter-first design, iPhone relays sync); macOS app; sync server ("low priority"); Lock Screen counter
+  ("maybe later"); Windows hotkey and mini overlay; Siri/Shortcuts/Action button ("low prio"); several hunts
+  on one screen; hunt presets; completion goals; normal vs shiny viewer; HOME transfer paths; marks and
+  ribbons; Dex filters; Pokémon GO collection; event and gift tracker; compare with a friend; automatic
+  backups; collection to Obsidian; CSV/Excel export.
 - **No** (don't build or suggest again unless the user asks): accessibility pass, auto-counter,
   GitHub Actions CI, Discord webhook, keyboard keys ("maybe sometime"), photo of the shiny, Report a
   Problem, global search, spares and trades, collection web page, Home Screen widget, **CSV import**
-  (was Later in round 1).
+  (was Later in round 1), daily goal and streak, syncing Done Today.
 - **Design rule** (user's feedback on "Hunt the missing from a profile", 2026-12-20): **hunts are only
   for shinies.** Missing normal Pokémon are handled by route plans, which already exist; don't add
   ways to hunt normal Pokémon.
