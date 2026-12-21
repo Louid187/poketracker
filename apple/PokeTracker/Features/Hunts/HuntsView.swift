@@ -115,7 +115,7 @@ struct HuntsView: View {
             .navigationDestination(for: DayRoute.self) { _ in DoneTodayView() }
             .navigationDestination(for: WishlistRoute.self) { _ in WishlistView() }
             .navigationDestination(for: GameProfile.self) { p in
-                ProfileDexView(profile: p, mode: CollectionMode(rawValue: modeRaw) ?? .shiny) { path.append($0) }
+                ProfileDexView(profile: p, chosenMode: CollectionMode(rawValue: modeRaw) ?? .shiny) { path.append($0) }
                     .themed()
                     .navigationTitle(p.displayName)
                     .navigationBarTitleDisplayMode(.inline)

@@ -206,6 +206,7 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - **0.6.7: shipped on iOS (2026-12-21)**: Egg Helper; Test Mode (Settings) with its own data and sync channel, so the user can
   test features and sync on real devices without touching the real collection. **New features must respect Test Mode**: no
   direct `UserDefaults.standard` or real database access.
+- **0.6.8: shipped on iOS (2026-12-21)**: All / Shiny / Normal works in game profiles, in Grid and Boxes.
 
 ### Ideas board (round 2, rated by the user 2026-12-20, after 0.5.0)
 Ratings, priorities and feedback live in the user's page

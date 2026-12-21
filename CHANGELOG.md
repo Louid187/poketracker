@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.6.8] – 2026-12-21
+
+### Fixed
+- **All / Shiny / Normal** now works in game profiles, in Boxes and in Grid. The switch didn't change what was shown there.
+- A profile's grid no longer shows a Pokémon as shiny when that shiny has left the save.
+
+### Changed
+- Holding or tapping a Pokémon in a game profile offers both **Add Catch** and **Add Shiny** while All is chosen.
+- Sync is unchanged: 0.6.8 syncs with 0.6.0 to 0.6.7.
+
 ## [0.6.7] – 2026-12-21
 
 ### Added

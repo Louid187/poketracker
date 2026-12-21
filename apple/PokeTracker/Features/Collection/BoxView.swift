@@ -225,3 +225,24 @@ extension View {
         }
     }
 }
+
+/// All, Shiny or Normal above the collection's boxes and the game profiles (grid and boxes).
+struct BoxModePicker: View {
+    @AppStorage("boxesCombined") private var combined = true
+    @AppStorage("collectionMode") private var modeRaw = CollectionMode.shiny.rawValue
+
+    var body: some View {
+        Picker("Collection", selection: Binding(
+            get: { combined ? "all" : modeRaw },
+            set: {
+                combined = $0 == "all"
+                if $0 != "all" { modeRaw = $0 }
+            })) {
+                Text("All").tag("all")
+                ForEach(CollectionMode.allCases) { Text($0.name).tag($0.rawValue) }
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal)
+            .padding(.top, 8)
+    }
+}

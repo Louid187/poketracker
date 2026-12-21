@@ -1,6 +1,6 @@
 # Porting 0.5.0 and 0.6.0 to Windows and Android (on the PC)
 
-Up to date as of 0.6.7. For the coding agent on the Windows PC, and for you.
+Up to date as of 0.6.8. For the coding agent on the Windows PC, and for you.
 
 iOS 0.5.0 is released (`v0.5.0`, IPA attached). 0.5.0 is a major feature release, so Windows and
 Android get it too: port everything to the Flutter app in `flutter/`, then attach the Windows zip
@@ -161,7 +161,7 @@ No change to sync or the backup.
 - **Links** from Stats → Records and the Year in Shinies highlights to the catch.
 - Expected results: `Release062Tests.swift`.
 
-### 3.10 iOS 0.6.3 to 0.6.7 (go out with the next major feature, not on its own)
+### 3.10 iOS 0.6.3 to 0.6.8 (go out with the next major feature, not on its own)
 No change to sync or the backup.
 - **Boxes**: third Collection layout, `Features/Collection/BoxView.swift`, `CollectionFilter.pool` and `isFilled`.
 - **App theme**: `Features/Themes/AppTheme.swift`; Settings → Theme → App and Hunt Screen (`HuntTheme.screenColor`).
@@ -173,6 +173,8 @@ No change to sync or the backup.
   `pokedex.json`.
 - **Test Mode** (0.6.7): `App/TestMode.swift`; separate data, settings, sync identity, service `_poketest._tcp`, port 47653
   (`shared/formats/sync.md`). Needed before the user can test sync between iPhone and Windows/Android in Test Mode.
+- **All / Shiny / Normal in game profiles** (0.6.8), Grid and Boxes: `ProfileProgress(… only:)`, `BoxModePicker`. The choice is
+  shared with the collection's boxes. Shiny leaves out registered marks; test in `Release065Tests.swift`.
 - Expected results: `Release067Tests.swift`, `Release063Tests.swift`, `Release064Tests.swift`, `Release065Tests.swift`.
 
 ## 4. Tests (offline only)

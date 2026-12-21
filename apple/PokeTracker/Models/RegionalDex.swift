@@ -77,6 +77,15 @@ struct ProfileProgress {
         self.registered = seen.subtracting(owned)
     }
 
+    /// Only the shiny or the normal catches. Registered marks aren't shiny, so they only count for the others.
+    init(dex: RegionalDex, records: [CaughtRecord], manual: [Int], only mode: CollectionMode?) {
+        guard let mode else {
+            self.init(dex: dex, records: records, manual: manual)
+            return
+        }
+        self.init(dex: dex, records: records.filter { $0.isShiny == mode.isShiny }, manual: mode.isShiny ? [] : manual)
+    }
+
     func state(_ species: Int) -> State {
         owned.contains(species) ? .owned : registered.contains(species) ? .registered : .missing
     }

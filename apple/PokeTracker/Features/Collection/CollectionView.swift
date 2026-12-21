@@ -99,14 +99,13 @@ struct CollectionView: View {
     }
 
     private func profileScreen(_ profile: GameProfile) -> some View {
-        ProfileDexView(profile: profile, mode: mode) { path.append($0) }
+        ProfileDexView(profile: profile, chosenMode: mode) { path.append($0) }
             .themed()
             .navigationTitle(profile.displayName)
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
             .navigationDestination(for: PokemonEntry.self) { PokemonRecordsView(entry: $0, mode: nil) }
             .toolbar {
-                ToolbarItem(placement: .principal) { modePicker }
                 ToolbarItem(placement: .topBarLeading) {
                     ScopeMenu(scopeRaw: $scopeRaw, profiles: profiles, creating: $creatingProfile)
                 }
@@ -147,22 +146,6 @@ struct CollectionView: View {
         }
         .pickerStyle(.segmented)
         .fixedSize()
-    }
-
-    /// All (boxes only), Shiny or Normal.
-    private var boxModePicker: some View {
-        Picker("Collection", selection: Binding(
-            get: { boxesCombined ? "all" : modeRaw },
-            set: {
-                boxesCombined = $0 == "all"
-                if $0 != "all" { modeRaw = $0 }
-            })) {
-                Text("All").tag("all")
-                ForEach(CollectionMode.allCases) { Text($0.name).tag($0.rawValue) }
-            }
-            .pickerStyle(.segmented)
-            .padding(.horizontal)
-            .padding(.top, 8)
     }
 
     private func globalScreen(entries: [PokemonEntry], byPokemon: [Int: [CaughtRecord]]) -> some View {
@@ -288,7 +271,7 @@ struct CollectionView: View {
             highlighted: searching || f.status != .all || f.hasRecordFilters ? shown : nil,
             isFilled: { f.isFilled($0, byPokemon: byPokemon) },
             onQuickAdd: { quickAdd($0, shiny: $1) }, fill: $fill) {
-                boxModePicker.disabled(fill.active)
+                BoxModePicker().disabled(fill.active)
                 progress(byPokemon: byPokemon)
             }
             .modifier(BoxFillControls(fill: $fill, isShiny: mode.isShiny) { game, date in

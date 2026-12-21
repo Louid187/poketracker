@@ -83,4 +83,19 @@ final class Release065Tests: XCTestCase {
         let dex = try XCTUnwrap(RegionalDexes.shared.dex(for: .soulSilver))
         XCTAssertEqual(ProfileProgress(dex: dex, records: records, manual: profile.registered).owned, [152, 153])
     }
+
+    func testAProfilesBoxesCanShowOnlyShinyOrNormal() throws {
+        let dex = try XCTUnwrap(RegionalDexes.shared.dex(for: .soulSilver))
+        let records = [CaughtRecord(pokemonID: 152, isShiny: true, game: .soulSilver, method: nil),
+                       CaughtRecord(pokemonID: 155, isShiny: false, game: .soulSilver, method: nil)]
+        func progress(_ mode: CollectionMode?) -> ProfileProgress {
+            ProfileProgress(dex: dex, records: records, manual: [158], only: mode)
+        }
+        XCTAssertEqual(progress(nil).owned, [152, 155])
+        XCTAssertEqual(progress(.shiny).owned, [152])
+        XCTAssertEqual(progress(.normal).owned, [155])
+        XCTAssertEqual(progress(nil).state(158), .registered)
+        XCTAssertEqual(progress(.normal).state(158), .registered)
+        XCTAssertEqual(progress(.shiny).state(158), .missing)
+    }
 }

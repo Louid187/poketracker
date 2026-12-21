@@ -9,7 +9,8 @@ enum CollectionScope {
 /// A game profile's regional Dex: owned, registered (in the Dex, not owned) and missing Pokémon.
 struct ProfileDexView: View {
     let profile: GameProfile
-    let mode: CollectionMode
+    /// The collection's Shiny / Normal choice.
+    let chosenMode: CollectionMode
     /// Opens a Pokémon's catches (pushed by the screen that owns the navigation path).
     var show: (PokemonEntry) -> Void = { _ in }
 
@@ -18,6 +19,7 @@ struct ProfileDexView: View {
     @AppStorage("profileMissingOnly") private var missingOnly = false
     @AppStorage(ProfileLayout.key) private var layoutRaw = ""
     @AppStorage("collectionLayout") private var collectionLayoutRaw = CollectionLayout.grid.rawValue
+    @AppStorage("boxesCombined") private var boxesCombined = true
     @State private var search = ""
     @State private var picked: Int?
     @State private var fill = BoxFill()
@@ -25,15 +27,22 @@ struct ProfileDexView: View {
     private let columns = [GridItem(.adaptive(minimum: 76), spacing: 8)]
 
     var body: some View {
-        let records = allRecords.filter { $0.profileID == profile.id }
+        let own = allRecords.filter { $0.profileID == profile.id }
+        let records = only.map { mode in own.filter { $0.isShiny == mode.isShiny } } ?? own
         if let dex = RegionalDexes.shared.dex(for: profile.game) {
-            let progress = ProfileProgress(dex: dex, records: records, manual: profile.registered)
+            let progress = ProfileProgress(dex: dex, records: own, manual: profile.registered, only: only)
             content(dex: dex, progress: progress, records: records)
         } else {
             ContentUnavailableView("No Regional Dex", systemImage: "book.closed",
                                    description: Text(profile.game.name))
         }
     }
+
+    /// All shows shiny and normal together, and Fill Boxes adds normal catches there.
+    private var combined: Bool { boxesCombined }
+    private var mode: CollectionMode { combined ? .normal : chosenMode }
+    /// The one kind shown, nil for both.
+    private var only: CollectionMode? { combined ? nil : chosenMode }
 
     private var layout: CollectionLayout { ProfileLayout.resolve(layoutRaw, collection: collectionLayoutRaw) }
 
@@ -51,6 +60,7 @@ struct ProfileDexView: View {
                    progress.state($0) != .owned && !progress.mythical.contains($0) && visible($0, progress)
                }
            }) {
+            BoxModePicker().disabled(fill.active)
             header(progress)
         } slots: { index in
             ForEach(boxes[index].species, id: \.self) { s in
@@ -128,6 +138,7 @@ struct ProfileDexView: View {
             (section, section.species.filter { placed.insert($0).inserted }.filter { visible($0, progress) })
         }
         return ScrollView {
+            BoxModePicker()
             header(progress)
             LazyVGrid(columns: columns, spacing: 8, pinnedViews: .sectionHeaders) {
                 ForEach(shown, id: \.0.id) { section, species in
@@ -137,7 +148,7 @@ struct ProfileDexView: View {
                                 Button { picked = s } label: {
                                     ProfileDexCell(species: s, number: dex.number(of: s, in: section),
                                                    state: progress.state(s),
-                                                   shiny: bySpecies[s]?.contains(where: \.isShiny) ?? false,
+                                                   shiny: bySpecies[s]?.contains { $0.isShiny && $0.currentlyIn == nil } ?? false,
                                                    mythical: progress.mythical.contains(s),
                                                    exclusiveTo: progress.state(s) == .missing
                                                        ? Availability.shared.exclusiveTo(species: s, missingFrom: profile.game) : [])
@@ -194,8 +205,11 @@ struct ProfileDexView: View {
 
     @ViewBuilder
     private func actions(species: Int, progress: ProfileProgress, records: [CaughtRecord]) -> some View {
-        Button(mode.isShiny ? "Add Shiny" : "Add Catch") { add(species) }
-        if profile.registered.contains(species) {
+        Button(mode.isShiny ? "Add Shiny" : "Add Catch") { add(species, shiny: mode.isShiny) }
+        if combined { Button("Add Shiny") { add(species, shiny: true) } }
+        if only == .shiny {
+            // Registered marks don't show among the shinies.
+        } else if profile.registered.contains(species) {
             Button("Unmark Registered") { setRegistered(species, false) }
         } else if progress.state(species) == .missing {
             Button("Mark as Registered") { setRegistered(species, true) }
@@ -205,10 +219,10 @@ struct ProfileDexView: View {
         }
     }
 
-    private func add(_ species: Int) {
+    private func add(_ species: Int, shiny: Bool) {
         guard let entry = Pokedex.shared.base(of: species) else { return }
-        let record = CaughtRecord(pokemonID: entry.id, isShiny: mode.isShiny, game: profile.game, method: nil)
-        record.foundByChance = mode.isShiny
+        let record = CaughtRecord(pokemonID: entry.id, isShiny: shiny, game: profile.game, method: nil)
+        record.foundByChance = shiny
         record.profileID = profile.id
         context.insert(record)
         if profile.registered.contains(species) { profile.registered.removeAll { $0 == species } }
