@@ -50,6 +50,8 @@ Not synced: sprites, settings, app icon, saved filters, the sync group itself (e
 ## Discovery
 - Bonjour/mDNS service type **`_poketracker._tcp`**. Listen on TCP port **47652** if free, else any
   port (the port is in the service record). **Connect by IP** uses `host:47652`.
+- **Test mode** (since 0.6.7) is a separate channel: service type **`_poketest._tcp`**, TCP port **47653**, and a device id, key
+  and group of its own. The protocol is the same. Test and real devices must never use each other's channel.
 - TXT record, always: `v=1` (protocol), `d=<dataVersion>` (backup format version, now 2).
 - A device in a group also sets `g=<groupTag>`: hex of the first 8 bytes of
   SHA-256("poketracker group tag" + groupId). `groupId` is a random UUID only members know, so only

@@ -6,7 +6,7 @@ options:
   createIntermediateGroups: true
 settings:
   base:
-    MARKETING_VERSION: 0.6.6
+    MARKETING_VERSION: 0.6.7
     CURRENT_PROJECT_VERSION: 1
     SWIFT_VERSION: "5.0"
     DEVELOPMENT_TEAM: ""
@@ -30,6 +30,8 @@ targets:
         buildPhase: resources
       - path: ../shared/data/names.json
         buildPhase: resources
+      - path: ../shared/data/eggs.json
+        buildPhase: resources
       - path: ../shared/data/sandwiches.json
         buildPhase: resources
       - path: ../shared/data/game-logos.json
@@ -41,7 +43,7 @@ targets:
       properties:
         CFBundleDisplayName: PokeTracker
         NSLocalNetworkUsageDescription: Find and sync with your linked PokeTracker devices on this network.
-        NSBonjourServices: ["_poketracker._tcp"]
+        NSBonjourServices: ["_poketracker._tcp", "_poketest._tcp"]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}

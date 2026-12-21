@@ -120,6 +120,9 @@ def main(csv_dir, repo, out_dir):
     for e in entries:
         if root(e["dex"]) not in breedable_roots or e["dex"] in never_hatched:
             e["eggs"] = False
+        else:
+            # Egg cycles of the species that hatches (the start of the line), for the egg helper.
+            e["cycles"] = int(species[str(root(e["dex"]))]["hatch_counter"])
 
     entries.sort(key=lambda e: (e["dex"], e["id"]))
     if not entries:

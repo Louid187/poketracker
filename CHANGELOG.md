@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.6.7] – 2026-12-21
+
+### Added
+- **Egg Helper** on Breeding and Masuda hunts and on the Pokémon page: steps to hatch an egg in your game, with or without
+  Flame Body or Magma Armor, alone or five at a time. In a hunt also your eggs in **boxes of 30**, eggs per hour, the eggs and
+  steps left to 50 % and 90 %, and a button that adds a whole box.
+- **Test Mode** (Settings): a separate, empty app to try things in. It has its own hunts, collection, plans, profiles,
+  settings and sync; your real data isn't shown or changed. An orange strip shows that it's on. Devices in Test Mode only
+  find and sync with other devices in Test Mode. Delete Test Data empties it again.
+
+### Changed
+- Sync is unchanged: 0.6.7 syncs with 0.6.0 to 0.6.6.
+
 ## [0.6.6] – 2026-12-21
 
 ### Added

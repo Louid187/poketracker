@@ -1,6 +1,6 @@
 # PokeTracker docs
 
-Docs last updated for: **0.6.6**
+Docs last updated for: **0.6.7**
 
 - [User guide](user-guide.md): what each screen and setting does
 - [Technical notes](technical.md): architecture, odds sources and formulas, data build, testing, releases

@@ -106,7 +106,7 @@ struct SyncSettings: View {
                     sync.problem = "Enter a valid IP address."
                     return
                 }
-                sync.link(.hostPort(host: .init(host), port: SyncService.port))
+                sync.link(.hostPort(host: .init(host), port: sync.port))
             }
             Button("Cancel", role: .cancel) {}
         }

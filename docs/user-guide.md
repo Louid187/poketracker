@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.6.6
+Up to date as of 0.6.7
 
 ## Hunts
 
@@ -108,6 +108,26 @@ Horde Encounters step by 5: odds are per Pokémon and a horde shows five.
 Give catches your own labels (competitive, event, favourite…): **Tags** in a catch's details (pick
 existing ones or add a new one), or **Add Tag** / **Remove Tag** in mass edit. Filter → **Tags**
 shows Pokémon with any of the chosen tags, or **No Tags**.
+
+### Egg Helper
+On the hunt screen of a **Breeding** or **Masuda** hunt (the button shows your eggs in boxes of 30), and on the page of every
+Pokémon that can be bred.
+- **Hatches** shows what comes out of the egg: the first stage of the line.
+- **Flame Body or Magma Armor**: turn it on when a Pokémon with it is in your party; the steps halve. Not shown for games
+  before Emerald, FireRed and LeafGreen, where it does nothing.
+- **Steps** are for one egg, and with five eggs hatching together. They're approximate: the steps for the current egg cycle and
+  special days in some games change them a little. Finding the eggs isn't included.
+- In a hunt: eggs of this phase, boxes, **Eggs per Hour** (from your timer), **Add Box of 30 Eggs**, and the eggs, boxes and
+  steps left to 50 % and 90 %.
+
+### Test Mode
+**Settings → Test Mode** starts the app over with empty data of its own: hunts, collection, plans, profiles, wishlist, trash,
+settings and sync. Your real data isn't shown or changed, and comes back when you turn it off. An orange strip shows it's on.
+- **Sync** works in Test Mode with a link of its own. A device in Test Mode only finds other devices in Test Mode, so turn it
+  on on both. Its name ends in "(Test)". Your real link stays as it is, and pauses meanwhile.
+- To try things with a copy of your data, export a backup first and import it in Test Mode.
+- **Delete Test Data** empties Test Mode, its link included. Linked test devices keep their data.
+- Shared with the real app: downloaded sprites and encounter data, the app icon and the language of Pokémon names.
 
 ### Boxes (Shiny and Normal)
 The living Dex as boxes of 30, 6 across, in Dex order like in Pokémon HOME. Every Pokémon keeps its place;

@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.6.6
+Up to date as of 0.6.7
 
 ## Architecture
 - SwiftUI, iOS 18+, iPhone only, portrait. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -179,6 +179,13 @@ records, Random Shiny and sprite URLs.
 - App theme (0.6.3): `AppTheme` (per device, `appTheme`, not synced). `AppThemeModifier` at the root sets the tint and
   `\.themeColor`; every screen and sheet calls `.themed()` next to its title (new screens need it too), plain lists also
   `.themedPlainRow()`. `HuntTheme.standard` follows the app theme (`screenColor`).
+- Test mode (0.6.7): `App/TestMode.swift`. `AppData` picks the database (`TestMode/test.store`, the real one stays
+  `default.store`), the UserDefaults suite (through `defaultAppStorage`), and `SyncService(test:)` its identity and channel.
+  Switching rebuilds `RootView`. New code must take its defaults from `@AppStorage` or `AppData.defaults`, not `.standard`.
+- Egg helper (0.6.7): `Models/EggData.swift`, `Features/Eggs/`. `cycles` in `pokedex.json` (PokeAPI `hatch_counter` of the first
+  stage) times `stepsPerCycle` in `shared/data/eggs.json`. Steps per cycle 256 (Gen 2/3), 255 (Gen 4, BDSP), 257 (Gen 5 to 7), 128
+  (Sword/Shield, Scarlet/Violet) from Bulbapedia, matching Serebii's rounded steps per game. Flame Body/Magma Armor halve the
+  cycles from Emerald on (Bulbapedia, Veekun). Oval Charm left out: rates only confirmed for Black 2/White 2.
 - Shiny and normal together (0.6.6): `boxesCombined` in UserDefaults (default on, boxes layout only). `mode` is then `.normal`
   with all records passed in; `shinyBorder` draws the border. `PokemonRecordsView(mode: nil)` lists both kinds.
 - Filling boxes (0.6.5): `BoxFill.swift`. `marked` holds Pokémon ids in the collection, dex numbers in a profile. Box order

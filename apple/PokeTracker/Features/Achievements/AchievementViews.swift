@@ -206,6 +206,7 @@ struct ConfettiView: View {
 
 /// Checks for newly reached achievements when catches change, after hunting, and on launch.
 struct AchievementPrompts: ViewModifier {
+    let defaults: UserDefaults
     @Environment(\.modelContext) private var context
     @Query private var records: [CaughtRecord]
     @State private var reached: [Achievement] = []
@@ -239,7 +240,7 @@ struct AchievementPrompts: ViewModifier {
     }
 
     private func check() {
-        let new = Achievements.newlyReached(Self.current(context))
+        let new = Achievements.newlyReached(Self.current(context), defaults: defaults)
         if !new.isEmpty { withAnimation { reached += new } }
     }
 
@@ -253,5 +254,5 @@ struct AchievementPrompts: ViewModifier {
 }
 
 extension View {
-    func achievementPrompts() -> some View { modifier(AchievementPrompts()) }
+    func achievementPrompts(_ defaults: UserDefaults) -> some View { modifier(AchievementPrompts(defaults: defaults)) }
 }

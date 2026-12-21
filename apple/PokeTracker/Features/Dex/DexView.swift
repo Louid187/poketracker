@@ -118,6 +118,11 @@ struct PokemonPageView: View {
             }
             whereSection
             oddsSection
+            if !EggData.shared.games(for: entry).isEmpty {
+                Section("Breeding") {
+                    NavigationLink { EggHelperView(entry: entry) } label: { Label("Egg Helper", systemImage: "oval.portrait") }
+                }
+            }
             if [Game.scarlet, .violet].contains(where: { RegionalDexes.shared.dex(for: $0)?.species.contains(entry.dex) ?? false }) {
                 Section("Scarlet/Violet") {
                     NavigationLink { SandwichView(types: entry.types) } label: { Label("Sandwich", systemImage: "fork.knife") }

@@ -22,8 +22,7 @@ struct SyncIdentity {
     let key: Curve25519.Signing.PrivateKey
     var publicKey: Data { key.publicKey.rawRepresentation }
 
-    static func load(rotate: Bool = false) throws -> Self {
-        let defaults = UserDefaults.standard
+    static func load(_ defaults: UserDefaults, rotate: Bool = false) throws -> Self {
         let id = defaults.string(forKey: "sync.device").flatMap(UUID.init(uuidString:)) ?? UUID()
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,

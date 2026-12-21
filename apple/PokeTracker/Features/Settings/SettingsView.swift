@@ -91,6 +91,7 @@ struct SettingsView: View {
                     Button("Export Backup", systemImage: "square.and.arrow.up") { export() }
                     Button("Import Backup", systemImage: "square.and.arrow.down") { showingImport = true }
                 }
+                TestModeSection(sync: sync) { dismiss() }
                 Section("About") {
                     LabeledContent("Version", value: Self.version)
                     Toggle("Check for Updates", isOn: $checkForUpdates)
@@ -104,7 +105,7 @@ struct SettingsView: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
             .fileExporter(isPresented: $showingExport, document: exportDoc, contentType: .json,
-                          defaultFilename: "PokeTracker-\(Date().formatted(.iso8601.year().month().day()))") { result in
+                          defaultFilename: "PokeTracker-\(TestMode.shared.isOn ? "Test-" : "")\(Date().formatted(.iso8601.year().month().day()))") { result in
                 if case .failure(let error) = result { message = error.localizedDescription }
             }
             .fileImporter(isPresented: $showingImport, allowedContentTypes: [.json]) { result in
@@ -142,7 +143,7 @@ struct SettingsView: View {
             defer { if access { url.stopAccessingSecurityScopedResource() } }
             let added = try Backup.load(Data(contentsOf: url)).restore(into: context)
             // Achievements in the backup were already celebrated.
-            _ = Achievements.newlyReached(AchievementPrompts.current(context))
+            _ = Achievements.newlyReached(AchievementPrompts.current(context), defaults: sync.defaults)
             message = added == 0 ? "Nothing new to import." : "Imported \(added) items."
         } catch {
             message = "Import failed: \(error.localizedDescription)"

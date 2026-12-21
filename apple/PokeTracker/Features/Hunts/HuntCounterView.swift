@@ -131,6 +131,12 @@ struct HuntCounterView: View {
         if hunt.isActive && !hunt.isOnHold {
             PaceRow(hunt: hunt)
             if SandwichBook.helps(game: hunt.game, method: hunt.method) { SandwichPill(hunt: hunt) }
+            if EggData.helps(hunt) {
+                EggPill(hunt: hunt) {
+                    tapCount += 1
+                    checkMilestones()
+                }
+            }
         }
     }
 

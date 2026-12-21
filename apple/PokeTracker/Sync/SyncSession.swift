@@ -150,7 +150,7 @@ extension SyncService {
     }
 
     private func resetIdentity() throws {
-        identity = try SyncIdentity.load(rotate: true)
+        identity = try SyncIdentity.load(defaults, rotate: true)
         try persist(nil)
         restart()
     }

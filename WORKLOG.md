@@ -22,7 +22,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Port 0.5.0 and 0.6.0 to Flutter together using protocol 4.
 - [x] Publish Windows and Android builds on v0.6.0 and update the release notes.
 - [ ] Port iOS 0.6.1 together with the next major feature (`docs/port-0.5.0.md` section 3.8). No release on its own.
-- [ ] Port iOS 0.6.2 to 0.6.6 in the same go (sections 3.9 and 3.10).
+- [ ] Port iOS 0.6.2 to 0.6.7 in the same go (sections 3.9 and 3.10).
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -33,6 +33,12 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.4.0: device identity, signed membership, discovery, live sessions, Settings and conflict UI.
 - [ ] Physical device linking and LAN sync checks by the user.
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
+
+## 2026-12-21 · Mac · Claude (Opus 5.6)
+- **iOS 0.6.7 released** (iOS only): Egg Helper and Test Mode. Sync protocol unchanged (4).
+- Shared: new `eggs.json`; `pokedex.json` gained `cycles`, the tool also refreshed `flutter/assets/pokedex.json` (identical copy).
+- For the PC: Test Mode needs its own data and sync channel (`shared/formats/sync.md`), see section 3.10 of
+  `docs/port-0.5.0.md`. Until then the iPhone's Test Mode can't link with Windows or Android.
 
 ## 2026-12-21 · Mac · Claude (Opus 5.6)
 - **iOS 0.6.6 released** (iOS only): boxes show shiny and normal together (All), shinies with a golden border, also in

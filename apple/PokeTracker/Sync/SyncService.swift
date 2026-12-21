@@ -10,11 +10,16 @@ final class SyncService {
         let name: String
         let incoming: Bool
     }
-    static let service = "_poketracker._tcp"
-    static let port: NWEndpoint.Port = 47652
+    /// Test mode uses a channel of its own, so test and real devices never find or reach each other.
+    let service: String
+    let port: NWEndpoint.Port
+    let test: Bool
     let defaults: UserDefaults
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = .standard, test: Bool = false) {
         self.defaults = defaults
+        self.test = test
+        service = test ? "_poketest._tcp" : "_poketracker._tcp"
+        port = test ? 47653 : 47652
         finding = defaults.bool(forKey: "sync.find")
     }
 
@@ -42,7 +47,7 @@ final class SyncService {
     var nearby: [String: NWEndpoint] = [:]
     var active = false
     var store: SyncStore?
-    var name: String { UIDevice.current.name }
+    var name: String { UIDevice.current.name + (test ? " (Test)" : "") }
     var others: [SyncMember] {
         group?.members.filter { $0.id != identity?.id && $0.removed == nil } ?? []
     }
@@ -102,7 +107,7 @@ final class SyncService {
             return
         }
         do {
-            let me = try SyncIdentity.load()
+            let me = try SyncIdentity.load(defaults)
             identity = me
             store = SyncStore(context: context, device: me.id, defaults: defaults)
             if let group, group.active(me.id)?.identityKey != me.publicKey {
@@ -110,7 +115,7 @@ final class SyncService {
                 problem = "The device key changed. Link this iPhone again."
                 if !finding { return }
             }
-            try listen(Self.port)
+            try listen(port)
             browse()
             discover()
             ticker = Task { [weak self] in
@@ -143,7 +148,7 @@ final class SyncService {
             txt["platform"] = "ios"
         }
         registeredName = finding ? name : "PokeTracker-" + UUID().uuidString.prefix(4)
-        server.service = .init(name: registeredName, type: Self.service, txtRecord: NWTXTRecord(txt))
+        server.service = .init(name: registeredName, type: service, txtRecord: NWTXTRecord(txt))
         server.serviceRegistrationUpdateHandler = { [weak self, weak server] change in
             Task { @MainActor in
                 guard let self, let server, self.listener === server else { return }
@@ -174,7 +179,7 @@ final class SyncService {
     }
 
     private func browse() {
-        let search = NWBrowser(for: .bonjourWithTXTRecord(type: Self.service, domain: nil), using: .tcp)
+        let search = NWBrowser(for: .bonjourWithTXTRecord(type: service, domain: nil), using: .tcp)
         browser = search
         search.browseResultsChangedHandler = { [weak self, weak search] results, _ in
             Task { @MainActor in
@@ -214,7 +219,7 @@ final class SyncService {
         let addresses = defaults.dictionary(forKey: "sync.addresses") as? [String: String] ?? [:]
         for member in others where !online.contains(member.id) {
             if let host = addresses[member.id.uuidString] {
-                connect(.hostPort(host: .init(host), port: Self.port))
+                connect(.hostPort(host: .init(host), port: port))
             }
         }
         if visible != nearby { nearby = visible }

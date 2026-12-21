@@ -1,6 +1,6 @@
 # File formats
 
-Up to date as of 0.6.6. The Swift code in `apple/PokeTracker/Models/` is the reference
+Up to date as of 0.6.7. The Swift code in `apple/PokeTracker/Models/` is the reference
 implementation; any other app must stay compatible with it. All JSON is UTF-8, dates are ISO 8601,
 games and methods are the raw names used in the Swift enums (`alphaSapphire`, `masuda`, …).
 
@@ -191,4 +191,8 @@ Built by `tools/build_pokedex.py`. One entry per huntable Pokémon or form: `id`
 sprite file name), `dex`, `name`, `form`, `generation`, `types`, optional `from` (species it evolves
 from), `gender` ("m"/"f"/"n"; absent = both) and, since 0.5.0, `eggs: false` for families that can't
 be bred (no species outside the No Eggs group, plus Ditto and Manaphy): Best Odds leaves out breeding
-and Masuda for them.
+and Masuda for them. Since 0.6.7 every other entry has `cycles`: egg cycles of the species that hatches (first stage).
+
+## Eggs (`shared/data/eggs.json`)
+Since 0.6.7. `games.<id>`: `stepsPerCycle` and `hatchAbility` (Flame Body or Magma Armor in the party halves the cycles, rounded
+up). Only games with breeding are listed. Steps per egg = cycles × `stepsPerCycle`.
