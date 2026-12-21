@@ -16,6 +16,8 @@ struct ProfileDexView: View {
     @Environment(\.modelContext) private var context
     @Query private var allRecords: [CaughtRecord]
     @AppStorage("profileMissingOnly") private var missingOnly = false
+    @AppStorage(ProfileLayout.key) private var layoutRaw = ""
+    @AppStorage("collectionLayout") private var collectionLayoutRaw = CollectionLayout.grid.rawValue
     @State private var search = ""
     @State private var picked: Int?
 
@@ -32,8 +34,69 @@ struct ProfileDexView: View {
         }
     }
 
+    private var layout: CollectionLayout { ProfileLayout.resolve(layoutRaw, collection: collectionLayoutRaw) }
+
+    private func boxes(dex: RegionalDex, progress: ProfileProgress, bySpecies: [Int: [CaughtRecord]]) -> some View {
+        let searching = !search.trimmingCharacters(in: .whitespaces).isEmpty
+        let boxes = ProfileBox.boxes(dex).filter { !searching || $0.species.contains { visible($0, progress) } }
+        return BoxStack(boxes: boxes.map {
+            let count = $0.count(progress)
+            return BoxInfo(number: $0.number, range: $0.range, have: count.have, total: count.total)
+        }, shiny: mode.isShiny) {
+            header(progress)
+        } slots: { index in
+            ForEach(boxes[index].species, id: \.self) { s in
+                let state = progress.state(s)
+                Button { picked = s } label: {
+                    ProfileBoxSlot(species: s, state: state,
+                                   shiny: bySpecies[s]?.contains(where: \.isShiny) ?? false,
+                                   mythical: progress.mythical.contains(s),
+                                   exclusiveTo: state == .missing
+                                       ? Availability.shared.exclusiveTo(species: s, missingFrom: profile.game) : [])
+                }
+                .buttonStyle(.plain)
+                .opacity(visible(s, progress) ? 1 : 0.2)
+                .contextMenu { actions(species: s, progress: progress, records: bySpecies[s] ?? []) }
+            }
+        }
+    }
+
     private func content(dex: RegionalDex, progress: ProfileProgress, records: [CaughtRecord]) -> some View {
         let bySpecies = Dictionary(grouping: records) { Pokedex.shared.entry($0.currentPokemonID)?.dex ?? 0 }
+        return Group {
+            if layout == .boxes {
+                boxes(dex: dex, progress: progress, bySpecies: bySpecies)
+            } else {
+                grid(dex: dex, progress: progress, bySpecies: bySpecies)
+            }
+        }
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Menu {
+                    Picker("Layout", selection: Binding(get: { layout.rawValue }, set: { layoutRaw = $0 })) {
+                        ForEach(ProfileLayout.choices, id: \.self) {
+                            Label($0.name, systemImage: $0.icon).tag($0.rawValue)
+                        }
+                    }
+                } label: {
+                    Label("View", systemImage: layout.icon)
+                }
+            }
+        }
+        .searchable(text: $search, prompt: "Name or number")
+        .confirmationDialog(picked.map { Pokedex.shared.base(of: $0)?.displayName ?? "#\($0)" } ?? "",
+                            isPresented: Binding(get: { picked != nil }, set: { if !$0 { picked = nil } }),
+                            titleVisibility: .visible, presenting: picked) { s in
+            actions(species: s, progress: progress, records: bySpecies[s] ?? [])
+        } message: { s in
+            let games = Availability.shared.exclusiveTo(species: s, missingFrom: profile.game)
+            if !games.isEmpty {
+                Text("Not in \(profile.game.name). Available in \(ListFormatter.localizedString(byJoining: games.map(\.name))).")
+            }
+        }
+    }
+
+    private func grid(dex: RegionalDex, progress: ProfileProgress, bySpecies: [Int: [CaughtRecord]]) -> some View {
         var placed = Set<Int>()
         let shown = dex.sections.map { section in
             (section, section.species.filter { placed.insert($0).inserted }.filter { visible($0, progress) })
@@ -72,17 +135,6 @@ struct ProfileDexView: View {
                 }
             }
             .padding(.horizontal)
-        }
-        .searchable(text: $search, prompt: "Name or number")
-        .confirmationDialog(picked.map { Pokedex.shared.base(of: $0)?.displayName ?? "#\($0)" } ?? "",
-                            isPresented: Binding(get: { picked != nil }, set: { if !$0 { picked = nil } }),
-                            titleVisibility: .visible, presenting: picked) { s in
-            actions(species: s, progress: progress, records: bySpecies[s] ?? [])
-        } message: { s in
-            let games = Availability.shared.exclusiveTo(species: s, missingFrom: profile.game)
-            if !games.isEmpty {
-                Text("Not in \(profile.game.name). Available in \(ListFormatter.localizedString(byJoining: games.map(\.name))).")
-            }
         }
     }
 

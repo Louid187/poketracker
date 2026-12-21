@@ -22,16 +22,22 @@ struct DexBox: Identifiable, Equatable {
     }
 }
 
-/// The collection as boxes: each Pokémon keeps its place, missing ones leave theirs empty.
-struct BoxesView<Header: View>: View {
-    let boxes: [DexBox]
-    let mode: CollectionMode
-    let byPokemon: [Int: [CaughtRecord]]
-    /// Pokémon that match the search and filter; the others are faded. nil = all.
-    let highlighted: Set<Int>?
-    let isFilled: (PokemonEntry) -> Bool
-    let onQuickAdd: (PokemonEntry) -> Void
+/// What a box's title line and the Go to Box menu show.
+struct BoxInfo: Identifiable {
+    let number: Int
+    let range: String
+    let have: Int
+    let total: Int
+    var id: Int { number }
+}
+
+/// Boxes below each other, each a card with its places 6 across, plus Go to Box.
+struct BoxStack<Header: View, Slots: View>: View {
+    let boxes: [BoxInfo]
+    let shiny: Bool
     @ViewBuilder let header: Header
+    /// The places of the box at this index.
+    @ViewBuilder let slots: (Int) -> Slots
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 6)
 
@@ -45,7 +51,7 @@ struct BoxesView<Header: View>: View {
                             Button {
                                 withAnimation { proxy.scrollTo(box.number, anchor: .top) }
                             } label: {
-                                Text("Box \(box.number) · \(box.have) / \(box.entries.count)")
+                                Text("Box \(box.number) · \(box.have) / \(box.total)")
                                 Text(box.range)
                             }
                         }
@@ -56,8 +62,8 @@ struct BoxesView<Header: View>: View {
                     .buttonStyle(.bordered)
                 }
                 LazyVStack(spacing: 14) {
-                    ForEach(boxes) { box in
-                        boxCard(box).id(box.number)
+                    ForEach(Array(boxes.enumerated()), id: \.element.id) { index, box in
+                        card(box, index).id(box.number)
                     }
                 }
                 .padding(.horizontal, 12)
@@ -66,23 +72,42 @@ struct BoxesView<Header: View>: View {
         }
     }
 
-    private func boxCard(_ box: DexBox) -> some View {
+    private func card(_ box: BoxInfo, _ index: Int) -> some View {
         VStack(spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Box \(box.number)").font(.headline)
-                Text(box.range).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                Text(box.range).font(.caption.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
                 Spacer()
-                if box.have == box.entries.count {
-                    Image(systemName: "checkmark.seal.fill").foregroundStyle(mode.isShiny ? .yellow : .green)
+                if box.total > 0 && box.have == box.total {
+                    Image(systemName: "checkmark.seal.fill").foregroundStyle(shiny ? .yellow : .green)
                 }
-                Text("\(box.have) / \(box.entries.count)").font(.subheadline.monospacedDigit())
+                Text("\(box.have) / \(box.total)").font(.subheadline.monospacedDigit())
             }
-            LazyVGrid(columns: columns, spacing: 4) {
-                ForEach(box.entries) { slot($0) }
-            }
+            LazyVGrid(columns: columns, spacing: 4) { slots(index) }
         }
         .padding(10)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+    }
+}
+
+/// The collection as boxes: each Pokémon keeps its place, missing ones leave theirs empty.
+struct BoxesView<Header: View>: View {
+    let boxes: [DexBox]
+    let mode: CollectionMode
+    let byPokemon: [Int: [CaughtRecord]]
+    /// Pokémon that match the search and filter; the others are faded. nil = all.
+    let highlighted: Set<Int>?
+    let isFilled: (PokemonEntry) -> Bool
+    let onQuickAdd: (PokemonEntry) -> Void
+    @ViewBuilder let header: Header
+
+    var body: some View {
+        BoxStack(boxes: boxes.map { BoxInfo(number: $0.number, range: $0.range, have: $0.have, total: $0.entries.count) },
+                 shiny: mode.isShiny) {
+            header
+        } slots: { index in
+            ForEach(boxes[index].entries) { slot($0) }
+        }
     }
 
     private func slot(_ entry: PokemonEntry) -> some View {

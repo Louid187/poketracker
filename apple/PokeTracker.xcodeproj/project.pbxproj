@@ -14,12 +14,14 @@
 		0D9672BBA0EEF055C88B3C63 /* HuntingCalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30369DE41BDE6E1F582C3305 /* HuntingCalendarView.swift */; };
 		0FD219F7EA4B00BD847EE3A6 /* DoneTodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C9ECE9BA2AD1A86F98E0D2F /* DoneTodayView.swift */; };
 		118058A378A51D20D3457678 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC49BBB383210FF7B82F4263 /* AppTheme.swift */; };
+		12061AFD37789D3A971DB19A /* ProfileBoxes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BDEF28761B977801BA4DE68 /* ProfileBoxes.swift */; };
 		17726EFDA2D2EEBEA1FDE339 /* SyncStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4A7740DB66B4F0912E41ACF /* SyncStore.swift */; };
 		1AC3DB4D593D1BE94F32BD37 /* SyncSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56CBC90107F1003A63DD94CD /* SyncSessionTests.swift */; };
 		1DC5D174B8A36CAF7E92919D /* CollectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF5EC4BA6E94AD620CC91F49 /* CollectionTests.swift */; };
 		2495424A5B6E242375B7F836 /* regional-dexes.json in Resources */ = {isa = PBXBuildFile; fileRef = 4B79E73E0CA62EAEC0F3E4F1 /* regional-dexes.json */; };
 		287DC1CE9289E25BBFE15DB5 /* LuckViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3D62559247318BC78198841 /* LuckViews.swift */; };
 		2F7C63DF1CE3E338C62BB727 /* Release063Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 502FC0DD0E04D206E5928883 /* Release063Tests.swift */; };
+		2FB76951215403127792B99D /* Release064Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E4D7C8890DEB0E813C11ECC /* Release064Tests.swift */; };
 		315C4F0839C9308604C8C126 /* OddsTable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01B31FBF8B56968CDD2A6236 /* OddsTable.swift */; };
 		323F0837D610AF95627EC802 /* Wishlist.swift in Sources */ = {isa = PBXBuildFile; fileRef = D42E8C9338A9AC199F98BDB9 /* Wishlist.swift */; };
 		32723C2C35E6D43FFB4033A1 /* balls.json in Resources */ = {isa = PBXBuildFile; fileRef = 50002D090CF597D48C9600E6 /* balls.json */; };
@@ -141,6 +143,7 @@
 		3356D7643D6A7BA9DE164C5B /* SyncItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncItem.swift; sourceTree = "<group>"; };
 		374AE45CB5CBA86900AF0F44 /* Pokedex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pokedex.swift; sourceTree = "<group>"; };
 		38E51D2161D15CFD69B0BA4E /* ShareCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareCard.swift; sourceTree = "<group>"; };
+		3E4D7C8890DEB0E813C11ECC /* Release064Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Release064Tests.swift; sourceTree = "<group>"; };
 		3EDE7E7CA7102EEECD8D7E1A /* SyncService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncService.swift; sourceTree = "<group>"; };
 		3FC02F167CAEF9E68330D47A /* SyncSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncSettingsTests.swift; sourceTree = "<group>"; };
 		4033CA8F848EC2AE9AEAE0A2 /* SpriteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpriteView.swift; sourceTree = "<group>"; };
@@ -148,6 +151,7 @@
 		47ACF0E65FBDD7AE8AC93E8D /* SyncPairing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncPairing.swift; sourceTree = "<group>"; };
 		4A28ED0626B53CF9669FC95F /* SyncChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncChannel.swift; sourceTree = "<group>"; };
 		4B79E73E0CA62EAEC0F3E4F1 /* regional-dexes.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "regional-dexes.json"; sourceTree = "<group>"; };
+		4BDEF28761B977801BA4DE68 /* ProfileBoxes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileBoxes.swift; sourceTree = "<group>"; };
 		4CCC6199A2A638392A034850 /* AchievementViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AchievementViews.swift; sourceTree = "<group>"; };
 		4E4C8DFDF12EF43BA9E89BEB /* SyncFields.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncFields.swift; sourceTree = "<group>"; };
 		50002D090CF597D48C9600E6 /* balls.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = balls.json; sourceTree = "<group>"; };
@@ -398,6 +402,7 @@
 				B8D0ADEF95E2498DBB01326B /* Release061Tests.swift */,
 				8B2518B5F8D04B0D6889B0DB /* Release062Tests.swift */,
 				502FC0DD0E04D206E5928883 /* Release063Tests.swift */,
+				3E4D7C8890DEB0E813C11ECC /* Release064Tests.swift */,
 				AA087C1FAAF17283F6825CFD /* SharedOddsTests.swift */,
 				91BDDCFEF3E22D37031B4FC4 /* SyncChannelTests.swift */,
 				56CBC90107F1003A63DD94CD /* SyncSessionTests.swift */,
@@ -428,6 +433,7 @@
 		AD13A9B2DC042025DE29F3BB /* Profiles */ = {
 			isa = PBXGroup;
 			children = (
+				4BDEF28761B977801BA4DE68 /* ProfileBoxes.swift */,
 				A3161D890ED2654B88524AE6 /* ProfileViews.swift */,
 			);
 			path = Profiles;
@@ -736,6 +742,7 @@
 				DC2B9FC5FB88C0EA5520BB40 /* Pokedex.swift in Sources */,
 				707403D62ABC10670BBFB374 /* PokemonNames.swift in Sources */,
 				961D11EB07B0DB12B742A30A /* PokemonPickerView.swift in Sources */,
+				12061AFD37789D3A971DB19A /* ProfileBoxes.swift in Sources */,
 				DC497A345EB3E1DF01EB1E57 /* ProfileViews.swift in Sources */,
 				D9577A118015687D6AF5234B /* RecordViews.swift in Sources */,
 				E3EEF27734EF326CE4BAF043 /* RegionalDex.swift in Sources */,
@@ -777,6 +784,7 @@
 				EFBD876EAFF295189AB0548F /* Release061Tests.swift in Sources */,
 				F667EEF038BDD68A761CAB79 /* Release062Tests.swift in Sources */,
 				2F7C63DF1CE3E338C62BB727 /* Release063Tests.swift in Sources */,
+				2FB76951215403127792B99D /* Release064Tests.swift in Sources */,
 				B797D25D3C3E4A488E92AD9B /* SharedOddsTests.swift in Sources */,
 				9DEBDC377C3C1A3343F47B5B /* SyncChannelTests.swift in Sources */,
 				1AC3DB4D593D1BE94F32BD37 /* SyncSessionTests.swift in Sources */,
@@ -908,7 +916,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MARKETING_VERSION = 0.6.3;
+				MARKETING_VERSION = 0.6.4;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -985,7 +993,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MARKETING_VERSION = 0.6.3;
+				MARKETING_VERSION = 0.6.4;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

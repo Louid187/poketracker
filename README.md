@@ -87,7 +87,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
   found by, method, ball, gender, flags, date and encounter ranges. Save filters you use often.
 - **Ball and gender** per catch, with ball pictures.
 - **Game profiles**: one per save file, with that game's regional Dex, Owned and Registered
-  progress and a card on the Hunts screen. Catches in a profile count towards the whole collection.
+  progress, as a grid or boxes of 30, and a card on the Hunts screen. Catches in a profile count towards the whole collection.
 
 ### Route plans
 - Make a **plan request** for a game: it lists the Pokémon you're missing and the games the route

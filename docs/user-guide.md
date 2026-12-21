@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.6.3
+Up to date as of 0.6.4
 
 ## Hunts
 
@@ -118,7 +118,10 @@ missing ones are shown pale, so you see where a gap is.
 - Generation, type and **Include Forms** in the filter decide which Pokémon get a place. Turn forms off for boxes that
   match the National Dex (Box 1 = #0001 to #0030). All other filters and the search fade what doesn't match, and a
   search shows only the boxes with a match.
-- Game profiles keep their own regional Dex view.
+- **Game profiles have boxes too**, in that game's own Dex order (SoulSilver: Box 1 = Johto 001 to 030). The view button in
+  the profile switches between Grid and Boxes; until you choose, it follows the collection's layout. A box counts what you
+  **own** in that save, Mythicals aside. A blue book marks registered Pokémon. Each part of a Dex starts a new box. Tap a
+  Pokémon, or hold it, to add a catch, mark it registered or show its catches.
 
 ### List view (Shiny and Normal)
 - The **view button** (next to +) switches between **Grid**, **List** and **Boxes**.

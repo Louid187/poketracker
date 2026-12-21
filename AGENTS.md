@@ -199,6 +199,8 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   games). Sync protocol unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.9.
 - **0.6.3: shipped on iOS (2026-12-21)**: Living Dex boxes, themes for the whole app. Sync protocol unchanged (4).
   Port notes: `docs/port-0.5.0.md` section 3.10.
+- **0.6.4: shipped on iOS (2026-12-21)**: boxes in game profiles, in the game's own Dex order (the user's main use for boxes:
+  one save file). New collection views should work in profiles too.
 
 ### Ideas board (round 2, rated by the user 2026-12-20, after 0.5.0)
 Ratings, priorities and feedback live in the user's page

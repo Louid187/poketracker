@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.6.4] – 2026-12-21
+
+### Added
+- **Boxes in game profiles**: view a save file as boxes of 30 in that game's own Dex order (view button in the
+  profile, also when opened from Hunts). A box counts what you own in that save; registered Pokémon are marked with a
+  book. Each part of a Dex (e.g. Isle of Armor) starts a new box. Tap or hold a Pokémon to add a catch or mark it
+  registered.
+
+### Changed
+- Sync is unchanged: 0.6.4 syncs with 0.6.0 to 0.6.3.
+
 ## [0.6.3] – 2026-12-21
 
 ### Added
