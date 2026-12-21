@@ -3,16 +3,7 @@
 How the Mac and the Windows PC talk to each other. Newest entry first.
 Read it after every `git pull`; add an entry (and update the open lists) before every `git push`.
 
-Entry heading: `## YYYY-MM-DD · <machine> · <agent>`, e.g. `## 2026-12-21 · PC · Codex (GPT-6)
-- Flutter 0.6.0+4 includes the Dex, Places, game profiles, catch details, luck, odds curve,
-  year recap, wishlist, bingo, calculator, version hints, tags and hunt themes. Sync uses protocol 4.
-- Windows and Android What's New covers 0.4.1 through 0.6.0 for users upgrading from 0.4.0.
-  The previous published builds were 0.4.1. The backup remains version 2.
-- 137 offline tests passed including direct upgrade, sync, all encounter tables and two widget sizes.
-  All 2,890 odds vectors matched. No simulator, emulator, LAN linking or physical device tests.
-- Builds and tests only per request. Leave the existing v0.6.0 release unchanged until publication.
-
-## 2026-12-21 · Mac · Claude (Opus 5.5)`
+Entry heading: `## YYYY-MM-DD · <machine> · <agent>`, e.g. `## 2026-12-21 · Mac · Claude (Opus 5.5)`
 or `## 2026-12-21 · PC · Codex (GPT-5)`. **Every AI writes its own name** (and model if it knows it),
 so the user can tell who did what. Entries before 2026-12-20 evening were all Claude.
 
@@ -29,7 +20,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Android release signing key (on the PC only, outside the repo).
 - [x] Android release: `PokeTracker-Android-X.Y.Z.apk` on the `vX.Y.Z` release (0.3.2 done).
 - [x] Port 0.5.0 and 0.6.0 to Flutter together using protocol 4.
-- [ ] Publish the verified Windows zip and Android APK on v0.6.0 and update the release notes when requested.
+- [x] Publish Windows and Android builds on v0.6.0 and update the release notes.
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -41,14 +32,16 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [ ] Physical device linking and LAN sync checks by the user.
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
 
-
-
-
-
-
-
-
-
+## 2026-12-21 · PC · Codex (GPT-6)
+- Flutter 0.6.0+4 includes the Dex, Places, game profiles, catch details, luck, odds curve,
+  year recap, wishlist, bingo, calculator, version hints, tags and hunt themes. Sync uses protocol 4.
+- Windows and Android What's New covers 0.4.1 through 0.6.0 for users upgrading from 0.4.0.
+  The previous published builds were 0.4.1. The backup remains version 2.
+- 137 offline tests passed including direct upgrade, sync, all encounter tables and two widget sizes.
+  All 2,890 odds vectors matched. No simulator, emulator, LAN linking or physical device tests.
+- Published the Windows zip and signed Android APK on v0.6.0 and updated release notes.
+  Both GitHub checksums matched. Publish future verified release builds by default.
+  Physical device checks remain with the user.
 
 ## 2026-12-21 · Mac · Claude (Opus 5.5)
 - **iOS 0.6.0 released**: wishlist + shiny bingo, odds calculator, version exclusive hints in
