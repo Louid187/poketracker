@@ -201,14 +201,16 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   Port notes: `docs/port-0.5.0.md` section 3.10.
 - **0.6.4: shipped on iOS (2026-12-21)**: boxes in game profiles, in the game's own Dex order (the user's main use for boxes:
   one save file). New collection views should work in profiles too.
+- **0.6.5: shipped on iOS (2026-12-21)**: fill boxes by tapping, box order options (optional, off by default).
 
 ### Ideas board (round 2, rated by the user 2026-12-20, after 0.5.0)
 Ratings, priorities and feedback live in the user's page
 https://claude.ai/artifact/Swkj6N9wf1gouPAvPxMjfS (read it with the artifacts tools, collection `ideas`;
 `before` holds the round-1 choice). Shipped in 0.5.0: Pokédex, shiny-lock warning, best method,
 ball and gender, luck, Year in Shinies, odds curve, game profiles.
-- **Now / Next**: nothing left; everything rated so far shipped by 0.6.3.
-- **Later**, in no fixed order (user notes in quotes): Apple Watch app (discussed 2026-12-21, parked: the
+- **Next** (rated 2026-12-21): egg helper (steps per egg, eggs per hour). Everything rated Now shipped by 0.6.5.
+- **Later**, in no fixed order (user notes in quotes): National Dex in a save file; what's missing, by place;
+  evolve to fill gaps ("Clarify": explain it before building); Apple Watch app (discussed 2026-12-21, parked: the
   user's own signing certificate has no Apple Watch support, a FlareStore certificate does; switching the
   real app to another certificate may force a reinstall, so back up first and test with a separate test app;
   counter-first design, iPhone relays sync); macOS app; sync server ("low priority"); Lock Screen counter
@@ -219,7 +221,8 @@ ball and gender, luck, Year in Shinies, odds curve, game profiles.
 - **No** (don't build or suggest again unless the user asks): accessibility pass, auto-counter,
   GitHub Actions CI, Discord webhook, keyboard keys ("maybe sometime"), photo of the shiny, Report a
   Problem, global search, spares and trades, collection web page, Home Screen widget, **CSV import**
-  (was Later in round 1), daily goal and streak, syncing Done Today.
+  (was Later in round 1), daily goal and streak, syncing Done Today,
+  timer that pauses itself, what to hunt next, correcting a past day, shiny progress by type and generation.
 - **Design rule** (user's feedback on "Hunt the missing from a profile", 2026-12-20): **hunts are only
   for shinies.** Missing normal Pokémon are handled by route plans, which already exist; don't add
   ways to hunt normal Pokémon.

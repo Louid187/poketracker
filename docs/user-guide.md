@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.6.4
+Up to date as of 0.6.5
 
 ## Hunts
 
@@ -118,6 +118,12 @@ missing ones are shown pale, so you see where a gap is.
 - Generation, type and **Include Forms** in the filter decide which Pokémon get a place. Turn forms off for boxes that
   match the National Dex (Box 1 = #0001 to #0030). All other filters and the search fade what doesn't match, and a
   search shows only the boxes with a match.
+- **Fill Boxes**: tap every Pokémon you have, or **Mark Box** for all open places of a box (tap again to clear it), then
+  **Save**. Choose **No Date** or a date, and the game (in a profile it's the profile's game). Nothing is added before you save;
+  **Cancel** discards the marks. Pokémon you already have can't be marked. In a profile, Mark Box leaves out Mythicals; tap
+  those yourself. Shinies added this way count as Chance.
+- **Box order** (view button, collection only, both off at first): **New Box per Generation** starts each generation in a new box
+  (a form beside its species counts to the species' generation). **Forms in Own Boxes** puts all forms after the last species.
 - **Game profiles have boxes too**, in that game's own Dex order (SoulSilver: Box 1 = Johto 001 to 030). The view button in
   the profile switches between Grid and Boxes; until you choose, it follows the collection's layout. A box counts what you
   **own** in that save, Mythicals aside. A blue book marks registered Pokémon. Each part of a Dex starts a new box. Tap a

@@ -77,7 +77,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 
 ### Collection
 - **Shiny and Normal collections** of all 1,025 species plus their forms, as a grid, a list or
-  **boxes of 30** like in Pokémon HOME.
+  **boxes of 30** like in Pokémon HOME. **Fill boxes by tapping** to enter many at once.
 - **Quick add** from the list, and **multi-select mass edit** (caught, game, currently in,
   needs evolution, date).
 - For each catch: game, **where it is now** (any game or Pokémon HOME), hunt or chance find, method,

@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.6.5] – 2026-12-21
+
+### Added
+- **Fill Boxes**: tap every Pokémon you have, or **Mark Box** for a whole box, then save them all at once. Works in the
+  collection's boxes and in game profiles, for Shiny and Normal. You choose the date (or No Date) and, outside a profile,
+  the game.
+- **Box order options** (view button in the collection's boxes, both off by default): **New Box per Generation** and
+  **Forms in Own Boxes**, which puts forms after all species.
+
+### Changed
+- Sync is unchanged: 0.6.5 syncs with 0.6.0 to 0.6.4.
+
 ## [0.6.4] – 2026-12-21
 
 ### Added

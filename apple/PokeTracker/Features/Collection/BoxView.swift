@@ -4,21 +4,44 @@ import SwiftUI
 struct DexBox: Identifiable, Equatable {
     static let size = 30
     let number: Int
+    /// "Gen 3" or "Forms" when the boxes are split up, else empty.
+    var part = ""
     let entries: [PokemonEntry]
     let have: Int
 
     var id: Int { number }
     var range: String {
         guard let first = entries.first, let last = entries.last else { return "" }
-        return first.dex == last.dex ? first.dexLabel : "\(first.dexLabel) – \(last.dexLabel)"
+        let numbers = first.dex == last.dex ? first.dexLabel : "\(first.dexLabel) – \(last.dexLabel)"
+        return part.isEmpty ? numbers : "\(part) \(numbers)"
     }
 
     /// Boxes in Dex order. `pool` decides the places, so they never move when something is caught.
-    static func boxes(_ pool: [PokemonEntry], isFilled: (PokemonEntry) -> Bool) -> [DexBox] {
-        stride(from: 0, to: pool.count, by: size).map { start in
-            let part = Array(pool[start..<min(start + size, pool.count)])
-            return DexBox(number: start / size + 1, entries: part, have: part.filter(isFilled).count)
+    /// Optional: each generation starts a new box; forms get their own boxes after all species.
+    static func boxes(_ pool: [PokemonEntry], byGeneration: Bool = false, formsApart: Bool = false,
+                      isFilled: (PokemonEntry) -> Bool) -> [DexBox] {
+        let dex = Pokedex.shared
+        let isForm = { (e: PokemonEntry) in dex.base(of: e.dex)?.id != e.id }
+        let main = formsApart ? pool.filter { !isForm($0) } : pool
+        var runs: [(part: String, entries: [PokemonEntry])] = []
+        if byGeneration {
+            // A form beside its species counts to the species' generation, so Dex order stays whole.
+            let groups = Dictionary(grouping: main) { dex.base(of: $0.dex)?.generation ?? $0.generation }
+            runs = groups.keys.sorted().map { ("Gen \($0)", groups[$0] ?? []) }
+        } else {
+            runs = [("", main)]
         }
+        if formsApart { runs.append(("Forms", pool.filter(isForm))) }
+
+        var out: [DexBox] = []
+        for run in runs {
+            for start in stride(from: 0, to: run.entries.count, by: size) {
+                let places = Array(run.entries[start..<min(start + size, run.entries.count)])
+                out.append(DexBox(number: out.count + 1, part: run.part, entries: places,
+                                  have: places.filter(isFilled).count))
+            }
+        }
+        return out
     }
 }
 
@@ -35,6 +58,9 @@ struct BoxInfo: Identifiable {
 struct BoxStack<Header: View, Slots: View>: View {
     let boxes: [BoxInfo]
     let shiny: Bool
+    @Binding var fill: BoxFill
+    /// What Mark Box marks in the box at this index.
+    let markable: (Int) -> [Int]
     @ViewBuilder let header: Header
     /// The places of the box at this index.
     @ViewBuilder let slots: (Int) -> Slots
@@ -45,7 +71,25 @@ struct BoxStack<Header: View, Slots: View>: View {
         ScrollViewReader { proxy in
             ScrollView {
                 header
-                if boxes.count > 1 {
+                HStack {
+                    if boxes.count > 1 { jumpMenu(proxy) }
+                    if !fill.active && !boxes.isEmpty {
+                        Button("Fill Boxes", systemImage: "checkmark.circle") { fill = BoxFill(active: true) }
+                            .buttonStyle(.bordered)
+                    }
+                }
+                LazyVStack(spacing: 14) {
+                    ForEach(Array(boxes.enumerated()), id: \.element.id) { index, box in
+                        card(box, index).id(box.number)
+                    }
+                }
+                .padding(.horizontal, 12)
+                .padding(.bottom)
+            }
+        }
+    }
+
+    private func jumpMenu(_ proxy: ScrollViewProxy) -> some View {
                     Menu {
                         ForEach(boxes) { box in
                             Button {
@@ -60,16 +104,6 @@ struct BoxStack<Header: View, Slots: View>: View {
                     }
                     .menuOrder(.fixed)
                     .buttonStyle(.bordered)
-                }
-                LazyVStack(spacing: 14) {
-                    ForEach(Array(boxes.enumerated()), id: \.element.id) { index, box in
-                        card(box, index).id(box.number)
-                    }
-                }
-                .padding(.horizontal, 12)
-                .padding(.bottom)
-            }
-        }
     }
 
     private func card(_ box: BoxInfo, _ index: Int) -> some View {
@@ -84,6 +118,17 @@ struct BoxStack<Header: View, Slots: View>: View {
                 Text("\(box.have) / \(box.total)").font(.subheadline.monospacedDigit())
             }
             LazyVGrid(columns: columns, spacing: 4) { slots(index) }
+            if fill.active {
+                let open = markable(index)
+                if !open.isEmpty {
+                    let all = fill.marked.isSuperset(of: open)
+                    Button(all ? "Clear Box" : "Mark Box", systemImage: all ? "xmark.circle" : "checkmark.circle") {
+                        fill.toggleAll(open)
+                    }
+                    .font(.subheadline)
+                    .buttonStyle(.bordered)
+                }
+            }
         }
         .padding(10)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
@@ -99,40 +144,60 @@ struct BoxesView<Header: View>: View {
     let highlighted: Set<Int>?
     let isFilled: (PokemonEntry) -> Bool
     let onQuickAdd: (PokemonEntry) -> Void
+    @Binding var fill: BoxFill
     @ViewBuilder let header: Header
+
+    private func isCaught(_ e: PokemonEntry) -> Bool { !(byPokemon[e.id] ?? []).isEmpty }
 
     var body: some View {
         BoxStack(boxes: boxes.map { BoxInfo(number: $0.number, range: $0.range, have: $0.have, total: $0.entries.count) },
-                 shiny: mode.isShiny) {
+                 shiny: mode.isShiny, fill: $fill,
+                 markable: { index in
+                     boxes[index].entries.filter { !isCaught($0) && highlighted?.contains($0.id) ?? true }.map(\.id)
+                 }) {
             header
         } slots: { index in
             ForEach(boxes[index].entries) { slot($0) }
         }
     }
 
+    @ViewBuilder
     private func slot(_ entry: PokemonEntry) -> some View {
-        let filled = isFilled(entry)
-        return NavigationLink(value: entry) {
-            SpriteView(id: entry.id, shiny: mode.isShiny && filled, dimmed: !filled)
-                .opacity(filled ? 1 : 0.5)
-                .aspectRatio(1, contentMode: .fit)
-                .frame(maxWidth: .infinity)
-                .background(filled ? AnyShapeStyle((mode.isShiny ? Color.yellow : .green).opacity(0.15))
-                                   : AnyShapeStyle(.fill.quaternary),
-                            in: RoundedRectangle(cornerRadius: 8))
-                .overlay(alignment: .topTrailing) {
-                    if (byPokemon[entry.id] ?? []).contains(where: \.needsEvolution) {
-                        Image(systemName: "arrow.up.circle.fill").font(.caption2).foregroundStyle(.orange).padding(2)
+        if fill.active {
+            let caught = isCaught(entry)
+            Button { fill.toggle(entry.id) } label: { place(entry, marked: !caught && fill.marked.contains(entry.id)) }
+                .buttonStyle(.plain)
+                .disabled(caught)
+        } else {
+            NavigationLink(value: entry) { place(entry, marked: false) }
+                .buttonStyle(.plain)
+                .contextMenu {
+                    Section("\(entry.displayName) \(entry.dexLabel)") {
+                        Button(mode.isShiny ? "Add Shiny" : "Add Catch", systemImage: "plus") { onQuickAdd(entry) }
                     }
                 }
-                .opacity(highlighted?.contains(entry.id) ?? true ? 1 : 0.2)
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(entry.displayName), \(filled ? "caught" : "missing")")
-        .contextMenu {
-            Section("\(entry.displayName) \(entry.dexLabel)") {
-                Button(mode.isShiny ? "Add Shiny" : "Add Catch", systemImage: "plus") { onQuickAdd(entry) }
+    }
+
+    private func place(_ entry: PokemonEntry, marked: Bool) -> some View {
+        let filled = isFilled(entry) || marked
+        return SpriteView(id: entry.id, shiny: mode.isShiny && filled, dimmed: !filled)
+            .opacity(filled ? 1 : 0.5)
+            .aspectRatio(1, contentMode: .fit)
+            .frame(maxWidth: .infinity)
+            .background(filled ? AnyShapeStyle((mode.isShiny ? Color.yellow : .green).opacity(0.15))
+                               : AnyShapeStyle(.fill.quaternary),
+                        in: RoundedRectangle(cornerRadius: 8))
+            .overlay(alignment: .topTrailing) {
+                if (byPokemon[entry.id] ?? []).contains(where: \.needsEvolution) {
+                    Image(systemName: "arrow.up.circle.fill").font(.caption2).foregroundStyle(.orange).padding(2)
+                }
             }
-        }
+            .boxMark(marked)
+            .opacity(highlighted?.contains(entry.id) ?? true ? 1 : 0.2)
+            .contentShape(Rectangle())
+            .accessibilityElement()
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel("\(entry.displayName), \(marked ? "marked" : filled ? "caught" : "missing")")
     }
 }

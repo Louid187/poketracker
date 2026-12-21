@@ -41,6 +41,7 @@
 		5C7AA242B41415B369CC4A4F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 68DD255C8C54DD7CCF8B0E51 /* Assets.xcassets */; };
 		5CECE97DCE15CE611D5512BB /* Ball.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46421A0E9D91459D6F9DB5CC /* Ball.swift */; };
 		6012D651A4A3D2B6673BB898 /* SyncSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FC02F167CAEF9E68330D47A /* SyncSettingsTests.swift */; };
+		6615CAA6DA5D611778902557 /* Release065Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3AC1BC1FED0975BA1600D11 /* Release065Tests.swift */; };
 		6D77171A939E927445BE5A4D /* RoutePlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98323FF195E234C11A848D44 /* RoutePlan.swift */; };
 		6FDCC7FE26561FF066F9D721 /* AchievementViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CCC6199A2A638392A034850 /* AchievementViews.swift */; };
 		707403D62ABC10670BBFB374 /* PokemonNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7255939D18AEB6A3ABDD9EE0 /* PokemonNames.swift */; };
@@ -74,6 +75,7 @@
 		CEC3F70F8B932D803985CFAF /* Luck.swift in Sources */ = {isa = PBXBuildFile; fileRef = D13900CAF276F7C459A1C81D /* Luck.swift */; };
 		D0883CB58AEBF37986DB8800 /* HuntEditView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09F5F357FC6C6928145C8170 /* HuntEditView.swift */; };
 		D2C1BEC92468976849ABD4CC /* LiveSyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4FC98EFA6DBC38FE621D331 /* LiveSyncTests.swift */; };
+		D30A4863CACE6B78D7C033EA /* BoxFill.swift in Sources */ = {isa = PBXBuildFile; fileRef = 024EDF00AD5FC0E8B234B3A7 /* BoxFill.swift */; };
 		D46B153571590C13666FF95D /* SyncFields.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E4C8DFDF12EF43BA9E89BEB /* SyncFields.swift */; };
 		D476CBD49D4F6E89413134DA /* CollectionFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A95A911C4BFA1E02FACD2D9D /* CollectionFilter.swift */; };
 		D69C48ECA765F922004B2451 /* HuntCounterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF684008161422536406B41 /* HuntCounterView.swift */; };
@@ -124,6 +126,7 @@
 		0024DA3B378228DE5151790E /* Sandwich.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sandwich.swift; sourceTree = "<group>"; };
 		005789F790F36C0EA996F28A /* SyncSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncSettings.swift; sourceTree = "<group>"; };
 		01B31FBF8B56968CDD2A6236 /* OddsTable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OddsTable.swift; sourceTree = "<group>"; };
+		024EDF00AD5FC0E8B234B3A7 /* BoxFill.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoxFill.swift; sourceTree = "<group>"; };
 		09F5F357FC6C6928145C8170 /* HuntEditView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HuntEditView.swift; sourceTree = "<group>"; };
 		0A3482832C3455C89655BF64 /* HuntMethod.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HuntMethod.swift; sourceTree = "<group>"; };
 		0F8F0EBB5901242D76AC8DED /* FoundShinyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoundShinyView.swift; sourceTree = "<group>"; };
@@ -210,6 +213,7 @@
 		D13900CAF276F7C459A1C81D /* Luck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Luck.swift; sourceTree = "<group>"; };
 		D1569E6BB165AF14D5E17B08 /* PokeTrackerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PokeTrackerApp.swift; sourceTree = "<group>"; };
 		D275BEC5C7EA527D108C98EA /* OddsCalculatorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OddsCalculatorView.swift; sourceTree = "<group>"; };
+		D3AC1BC1FED0975BA1600D11 /* Release065Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Release065Tests.swift; sourceTree = "<group>"; };
 		D42E8C9338A9AC199F98BDB9 /* Wishlist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wishlist.swift; sourceTree = "<group>"; };
 		DCF0ABB7446AB5171BABBC31 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		DF5EC4BA6E94AD620CC91F49 /* CollectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionTests.swift; sourceTree = "<group>"; };
@@ -403,6 +407,7 @@
 				8B2518B5F8D04B0D6889B0DB /* Release062Tests.swift */,
 				502FC0DD0E04D206E5928883 /* Release063Tests.swift */,
 				3E4D7C8890DEB0E813C11ECC /* Release064Tests.swift */,
+				D3AC1BC1FED0975BA1600D11 /* Release065Tests.swift */,
 				AA087C1FAAF17283F6825CFD /* SharedOddsTests.swift */,
 				91BDDCFEF3E22D37031B4FC4 /* SyncChannelTests.swift */,
 				56CBC90107F1003A63DD94CD /* SyncSessionTests.swift */,
@@ -450,6 +455,7 @@
 		B1463E2C9EE431317866D572 /* Collection */ = {
 			isa = PBXGroup;
 			children = (
+				024EDF00AD5FC0E8B234B3A7 /* BoxFill.swift */,
 				B111EF2333CD63CA209D58E3 /* BoxView.swift */,
 				A95A911C4BFA1E02FACD2D9D /* CollectionFilter.swift */,
 				BDCD6FBE1A3DE0267D08B2A8 /* CollectionView.swift */,
@@ -707,6 +713,7 @@
 				118058A378A51D20D3457678 /* AppTheme.swift in Sources */,
 				8D13814B33F54FD8A212813E /* Backup.swift in Sources */,
 				5CECE97DCE15CE611D5512BB /* Ball.swift in Sources */,
+				D30A4863CACE6B78D7C033EA /* BoxFill.swift in Sources */,
 				EBC1BC5141536D0E0C7E44A5 /* BoxView.swift in Sources */,
 				AFAD189A3C809FE5BDE4B6FD /* CaughtRecord.swift in Sources */,
 				D476CBD49D4F6E89413134DA /* CollectionFilter.swift in Sources */,
@@ -785,6 +792,7 @@
 				F667EEF038BDD68A761CAB79 /* Release062Tests.swift in Sources */,
 				2F7C63DF1CE3E338C62BB727 /* Release063Tests.swift in Sources */,
 				2FB76951215403127792B99D /* Release064Tests.swift in Sources */,
+				6615CAA6DA5D611778902557 /* Release065Tests.swift in Sources */,
 				B797D25D3C3E4A488E92AD9B /* SharedOddsTests.swift in Sources */,
 				9DEBDC377C3C1A3343F47B5B /* SyncChannelTests.swift in Sources */,
 				1AC3DB4D593D1BE94F32BD37 /* SyncSessionTests.swift in Sources */,
@@ -916,7 +924,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MARKETING_VERSION = 0.6.4;
+				MARKETING_VERSION = 0.6.5;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -993,7 +1001,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MARKETING_VERSION = 0.6.4;
+				MARKETING_VERSION = 0.6.5;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

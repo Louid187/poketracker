@@ -51,6 +51,9 @@ struct CollectionView: View {
     @State private var newName = ""
     @State private var confirmingDelete = false
     @AppStorage("profileMissingOnly") private var missingOnly = false
+    @AppStorage("boxesByGeneration") private var boxesByGeneration = false
+    @AppStorage("boxesFormsApart") private var boxesFormsApart = false
+    @State private var fill = BoxFill()
 
     /// The chosen game profile, or nil for the global collection.
     private var profile: GameProfile? { profiles.first { $0.id.uuidString == scopeRaw } }
@@ -84,7 +87,10 @@ struct CollectionView: View {
                 globalScreen(entries: entries, byPokemon: byPokemon)
             }
         }
-        .onChange(of: scopeRaw) { _, _ in path = NavigationPath() }
+        .onChange(of: scopeRaw) { _, _ in
+            path = NavigationPath()
+            fill = BoxFill()
+        }
     }
 
     private func profileScreen(_ profile: GameProfile) -> some View {
@@ -153,7 +159,7 @@ struct CollectionView: View {
             .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
             .searchable(text: $search, prompt: "Name or number")
             .toolbar { toolbar }
-            .toolbar(editMode.isEditing ? .hidden : .visible, for: .tabBar)
+            .toolbar(editMode.isEditing || fill.active ? .hidden : .visible, for: .tabBar)
             .environment(\.editMode, $editMode)
             .sheet(isPresented: $showingAdd) { AddPokemonView(isShiny: mode.isShiny) }
             .sheet(isPresented: $showingFilter) { FilterSheet(filter: filter, mode: mode) }
@@ -199,9 +205,16 @@ struct CollectionView: View {
                     if layout == .list {
                         Button("Select", systemImage: "checkmark.circle") { editMode = .active }
                     }
+                    if layout == .boxes {
+                        Section("Boxes") {
+                            Toggle("New Box per Generation", systemImage: "square.split.1x2", isOn: $boxesByGeneration)
+                            Toggle("Forms in Own Boxes", systemImage: "square.on.square", isOn: $boxesFormsApart)
+                        }
+                    }
                 } label: {
                     Label("View", systemImage: layout.icon)
                 }
+                .disabled(fill.active)
             }
             ToolbarItem(placement: .primaryAction) {
                 Button { showingAdd = true } label: { Label("Add", systemImage: "plus") }
@@ -234,13 +247,21 @@ struct CollectionView: View {
         let f = filter.wrappedValue
         let searching = !search.trimmingCharacters(in: .whitespaces).isEmpty
         let shown = Set(entries.map(\.id))
-        let boxes = DexBox.boxes(f.pool) { f.isFilled($0, byPokemon: byPokemon) }
+        let boxes = DexBox.boxes(f.pool, byGeneration: boxesByGeneration, formsApart: boxesFormsApart) {
+            f.isFilled($0, byPokemon: byPokemon)
+        }
         return BoxesView(
             boxes: searching ? boxes.filter { $0.entries.contains { shown.contains($0.id) } } : boxes,
             mode: mode, byPokemon: byPokemon,
             highlighted: searching || f.status != .all || f.hasRecordFilters ? shown : nil,
             isFilled: { f.isFilled($0, byPokemon: byPokemon) },
-            onQuickAdd: quickAdd) { progress(byPokemon: byPokemon) }
+            onQuickAdd: quickAdd, fill: $fill) { progress(byPokemon: byPokemon) }
+            .modifier(BoxFillControls(fill: $fill, isShiny: mode.isShiny) { game, date in
+                // Dex order, so the newest-first lists stay readable.
+                let ids = Pokedex.shared.entries.map(\.id).filter(fill.marked.contains)
+                BoxFill.add(ids, isShiny: mode.isShiny, game: game, date: date,
+                            existing: Set(byPokemon.keys), in: context)
+            })
     }
 
     // MARK: List

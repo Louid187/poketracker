@@ -20,6 +20,7 @@ struct ProfileDexView: View {
     @AppStorage("collectionLayout") private var collectionLayoutRaw = CollectionLayout.grid.rawValue
     @State private var search = ""
     @State private var picked: Int?
+    @State private var fill = BoxFill()
 
     private let columns = [GridItem(.adaptive(minimum: 76), spacing: 8)]
 
@@ -38,27 +39,49 @@ struct ProfileDexView: View {
 
     private func boxes(dex: RegionalDex, progress: ProfileProgress, bySpecies: [Int: [CaughtRecord]]) -> some View {
         let searching = !search.trimmingCharacters(in: .whitespaces).isEmpty
+        // Places that already have a catch of this kind (shiny or normal) can't be marked.
+        let taken = Set(bySpecies.filter { $0.value.contains { $0.isShiny == mode.isShiny && $0.currentlyIn == nil } }.keys)
         let boxes = ProfileBox.boxes(dex).filter { !searching || $0.species.contains { visible($0, progress) } }
         return BoxStack(boxes: boxes.map {
             let count = $0.count(progress)
             return BoxInfo(number: $0.number, range: $0.range, have: count.have, total: count.total)
-        }, shiny: mode.isShiny) {
+        }, shiny: mode.isShiny, fill: $fill,
+           markable: { index in
+               boxes[index].species.filter {
+                   progress.state($0) != .owned && !progress.mythical.contains($0) && visible($0, progress)
+               }
+           }) {
             header(progress)
         } slots: { index in
             ForEach(boxes[index].species, id: \.self) { s in
                 let state = progress.state(s)
-                Button { picked = s } label: {
-                    ProfileBoxSlot(species: s, state: state,
-                                   shiny: bySpecies[s]?.contains(where: \.isShiny) ?? false,
+                let marked = fill.active && !taken.contains(s) && fill.marked.contains(s)
+                Button {
+                    if !fill.active { picked = s } else if !taken.contains(s) { fill.toggle(s) }
+                } label: {
+                    ProfileBoxSlot(species: s, state: marked ? .owned : state,
+                                   shiny: marked ? mode.isShiny : bySpecies[s]?.contains(where: \.isShiny) ?? false,
                                    mythical: progress.mythical.contains(s),
                                    exclusiveTo: state == .missing
                                        ? Availability.shared.exclusiveTo(species: s, missingFrom: profile.game) : [])
+                        .boxMark(marked)
                 }
                 .buttonStyle(.plain)
+                .accessibilityValue(marked ? "marked" : "")
                 .opacity(visible(s, progress) ? 1 : 0.2)
-                .contextMenu { actions(species: s, progress: progress, records: bySpecies[s] ?? []) }
+                .contextMenu {
+                    if !fill.active { actions(species: s, progress: progress, records: bySpecies[s] ?? []) }
+                }
             }
         }
+        .modifier(BoxFillControls(fill: $fill, isShiny: mode.isShiny, game: profile.game) { game, date in
+            let ids = dex.species.filter { fill.marked.contains($0) && !taken.contains($0) }
+                .compactMap { Pokedex.shared.base(of: $0)?.id }
+            BoxFill.add(ids, isShiny: mode.isShiny, game: game, date: date, profile: profile, existing: [], in: context)
+        })
+        .toolbar(fill.active ? .hidden : .automatic, for: .tabBar)
+        .navigationBarBackButtonHidden(fill.active)
+        .onChange(of: profile.id) { _, _ in fill = BoxFill() }
     }
 
     private func content(dex: RegionalDex, progress: ProfileProgress, records: [CaughtRecord]) -> some View {
@@ -81,6 +104,7 @@ struct ProfileDexView: View {
                 } label: {
                     Label("View", systemImage: layout.icon)
                 }
+                .disabled(fill.active)
             }
         }
         .searchable(text: $search, prompt: "Name or number")
