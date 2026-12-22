@@ -243,7 +243,9 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - **0.7.5: shipped on iOS (2026-12-22)**: stats, weaknesses and abilities on the Pokémon page, moves per game, items, TM checklist per
   save file, Type Check; old layout removed. Facts go on the Pokémon page, playthrough things in the save file, no new tabs.
   Optional Profile field `machines`; sync protocol unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.15.
-- **Next: 0.7.6** (user's rule: finish existing steps before adding new ones): Pokémon you get only once and those only from breeding or
+- **0.7.6: shipped on iOS (2026-12-22)**: fix for moves, items and TMs staying on "Downloading…". Check new downloads in the app with nothing
+  downloaded yet, after the data is on `main`.
+- **Next: 0.7.7** (user's rule: finish existing steps before adding new ones): Pokémon you get only once and those only from breeding or
   trades in What's Missing, better place data for ORAS. After that: level, nature, ability, IVs and moves per catch, and
   "Where can it go?" (moving between games). Then team, next battle, story checklist, game collection.
 

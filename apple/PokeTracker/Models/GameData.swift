@@ -161,9 +161,17 @@ final class GameDataStore {
     private(set) var downloadingAll = false
 
     private let folder: URL
-    init(folder: URL? = nil) {
+    private let fetch: (URL) async throws -> Data
+    init(folder: URL? = nil, fetch: @escaping (URL) async throws -> Data = GameDataStore.fromGitHub) {
+        self.fetch = fetch
         self.folder = folder ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("GameData", isDirectory: true)
+    }
+
+    nonisolated static func fromGitHub(_ url: URL) async throws -> Data {
+        let (data, response) = try await URLSession.shared.data(from: url)
+        guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
+        return data
     }
 
     nonisolated static func learnsetPath(_ group: Facts.Group) -> String { "learnsets/\(group.id).json" }
@@ -192,22 +200,28 @@ final class GameDataStore {
         return try? JSONDecoder().decode(T.self, from: data)
     }
 
-    func load(_ group: Facts.Group) async { if learnset(group) == nil { await download(Self.learnsetPath(group), as: Learnset.self) } }
-    func load(_ game: Game) async { if items(game) == nil { await download(Self.itemsPath(game), as: ItemPlaces.self) } }
+    // Keeping the downloaded content in the store is what makes waiting screens show it.
+    func load(_ group: Facts.Group) async {
+        if learnset(group) == nil, let l = await download(Self.learnsetPath(group), as: Learnset.self) { learnsets[group.id] = l }
+    }
+    func load(_ game: Game) async {
+        if items(game) == nil, let p = await download(Self.itemsPath(game), as: ItemPlaces.self) { places[game] = p }
+    }
 
-    private func download<T: Decodable>(_ path: String, as type: T.Type) async {
-        guard loading.insert(path).inserted else { return }
+    private func download<T: Decodable>(_ path: String, as type: T.Type) async -> T? {
+        guard loading.insert(path).inserted else { return nil }
         failed.remove(path)
         defer { loading.remove(path) }
         do {
-            let (data, response) = try await URLSession.shared.data(from: Self.baseURL.appendingPathComponent(path))
-            guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
-            _ = try JSONDecoder().decode(T.self, from: data)
+            let data = try await fetch(Self.baseURL.appendingPathComponent(path))
+            let content = try JSONDecoder().decode(T.self, from: data)
             let file = folder.appendingPathComponent(path)
             try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             try data.write(to: file, options: .atomic)
+            return content
         } catch {
             failed.insert(path)
+            return nil
         }
     }
 

@@ -106,6 +106,31 @@ final class Release075Tests: XCTestCase {
         XCTAssertEqual(try items(.scarlet).machineNames.first, "TM001")
     }
 
+    /// 0.7.5 stayed on "Downloading…": the store has to tell waiting screens that the content is there.
+    @MainActor func testWaitingScreensNoticeADownload() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let source = data
+        let base = GameDataStore.baseURL.absoluteString
+        let store = GameDataStore(folder: folder) { url in
+            try Data(contentsOf: source.appendingPathComponent(String(url.absoluteString.dropFirst(base.count))))
+        }
+        let group = try XCTUnwrap(facts.group(.soulSilver))
+        let items = expectation(description: "items"), moves = expectation(description: "moves")
+        withObservationTracking { XCTAssertNil(store.items(.soulSilver)) } onChange: { items.fulfill() }
+        withObservationTracking { XCTAssertNil(store.learnset(group)) } onChange: { moves.fulfill() }
+        await store.load(.soulSilver)
+        await store.load(group)
+        await fulfillment(of: [items, moves], timeout: 1)
+        XCTAssertNotNil(store.items(.soulSilver))
+        XCTAssertNotNil(store.learnset(group))
+        XCTAssertEqual(store.downloadedCount, 2)
+
+        let offline = GameDataStore(folder: folder.appendingPathComponent("none")) { _ in throw URLError(.notConnectedToInternet) }
+        await offline.load(.gold)
+        XCTAssertTrue(offline.failed.contains(GameDataStore.itemsPath(.gold)))
+    }
+
     func testMachinesInBackupAndSync() throws {
         let p = GameProfile(game: .heartGold, name: "")
         XCTAssertNil(Backup.ProfileDTO(p).machines)

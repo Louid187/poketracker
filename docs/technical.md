@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.7.5
+Up to date as of 0.7.6
 
 ## Architecture
 - SwiftUI, iOS 18+, iPhone only, portrait. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -211,7 +211,8 @@ records, Random Shiny and sprite URLs.
   (`tools/item_places.py`), gaps in `tools/tm_places.json`. The move of every TM is checked against PokeAPI while building.
 - **Known gaps**: Colosseum and XD have no places; TMs without one: TM59 and TM100 (Sun/Moon), four in Ultra Sun/Ultra Moon, TM24 in Let's Go, TM100 in Brilliant
   Diamond/Shining Pearl. The Mega Stones of the Mega Dimension DLC have no places.
-- `Models/Facts.swift` (values per generation or game group), `Models/GameData.swift` (`GameDataStore` downloads to Application Support/GameData),
+- `Models/Facts.swift` (values per generation or game group), `Models/GameData.swift` (`GameDataStore` downloads to Application Support/GameData and keeps the content, which updates
+  waiting screens),
   `Features/Dex/FactViews.swift` (all screens; `FactRoute` and `.factDestinations()` on each stack). Physical or special goes by type before Generation 4.
 
 ## Goals, What's Missing, Dex filters (0.7.4)

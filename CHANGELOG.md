@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.7.6] – 2026-12-22
+
+### Fixed
+- Moves, item places and TM lists stayed on "Downloading…" the first time you opened them, until you left the page and came back.
+
 ## [0.7.5] – 2026-12-22
 
 ### Added
