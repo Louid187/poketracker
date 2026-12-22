@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Documentation for PokeTracker, the shiny hunting and Pokémon collection app for iPhone, Windows and Android.">
+        <meta name="description" content="Documentation for PokeTracker, the shiny hunting and Pokémon collection app for iPhone, Mac, Windows and Android.">
       
       
       
@@ -1022,6 +1022,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../more/mac/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Mac app
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../more/backup/" class="md-nav__link">
         
   
@@ -1451,7 +1479,7 @@
 
 <h1 id="build-from-source">Build from source<a class="headerlink" href="#build-from-source" title="Permanent link">&para;</a></h1>
 <p>The code is on <a href="https://github.com/Louid187/poketracker">GitHub</a>.</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">iPhone</label><label for="__tabbed_1_2">Windows</label><label for="__tabbed_1_3">Android</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">iPhone and Mac</label><label for="__tabbed_1_2">Windows</label><label for="__tabbed_1_3">Android</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <p>You need a Mac with Xcode and <a href="https://github.com/yonaskolb/XcodeGen">XcodeGen</a>.</p>
@@ -1460,6 +1488,7 @@
 xcodegen<span class="w"> </span>generate
 open<span class="w"> </span>PokeTracker.xcodeproj
 </code></pre></div>
+<p>The scheme <code>PokeTracker</code> is the iPhone app, <code>PokeTrackerMac</code> the Mac app. A debug build of the Mac app keeps its data apart from the released app.</p>
 </div>
 <div class="tabbed-block">
 <p>You need the Flutter SDK and the Visual Studio C++ build tools.</p>
@@ -1491,7 +1520,7 @@ flutter<span class="w"> </span>build<span class="w"> </span>apk<span class="w"> 
 <tbody>
 <tr>
 <td><code>apple/</code></td>
-<td>The iPhone app, in Swift</td>
+<td>The iPhone and Mac apps, in Swift</td>
 </tr>
 <tr>
 <td><code>flutter/</code></td>
