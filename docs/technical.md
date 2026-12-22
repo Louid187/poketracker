@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.7.8
+Up to date as of 0.7.9
 
 ## Architecture
 - SwiftUI, iOS 18+, iPhone only, portrait. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -206,6 +206,13 @@ records, Random Shiny and sprite URLs.
 - `GameProfile.dex` is the Dex a save file shows: with the goal Only Generation N, `RegionalDex.only(generation:)`, which keeps the regional
   numbers. `Game.dexGeneration` is the region's generation (2 for SoulSilver). Achievements use the full Dex.
 - `OddsRow.merged` joins versions of one group in Best Odds.
+
+## Route plans: places and save files (0.7.9)
+- `Models/PlanPlaces.swift` matches stop titles to location names (whole words, route lists and ranges, Safari Zone areas) and takes the ways to find
+  each Pokémon from the encounter files. Evolve, breed and trade items are skipped.
+- `EncounterFile.places` starts from the usual conditions and changes as few as possible; `best` is the highest rate. Safari Zone blocks swap single
+  slots, the others keep their usual Pokémon.
+- `RoutePlan.profileIDsRaw`: linked save files. `RoutePlan.evolvingKey`: an earlier stage caught for a Pokémon.
 
 ## Fresh data, details per catch, transfers (0.7.8)
 - `Models/DataFiles.swift`: `DataFiles.url(name)` returns the downloaded copy of a bundled JSON file or the bundled one; every loader uses it.

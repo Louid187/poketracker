@@ -238,6 +238,7 @@ final class SyncStore {
                 p.file = dto.file
                 p.importedAt = dto.importedAt
                 p.checked = Set(dto.checked)
+                p.profileIDsRaw = dto.profileIDs ?? p.profileIDsRaw
                 if state.plans[id] == nil { context.insert(p) }
                 state.plans[id] = p
             case .profile:

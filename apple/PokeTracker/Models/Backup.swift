@@ -180,6 +180,8 @@ struct Backup: Codable {
         var file: PlanFile
         var importedAt: Date
         var checked: [String]
+        /// Added in 0.7.9; omitted until chosen.
+        var profileIDs: [UUID]?
     }
 
     init(hunts: [Hunt], shinies: [CaughtRecord], plans: [RoutePlan] = [], profiles: [GameProfile] = [],
@@ -190,7 +192,8 @@ struct Backup: Codable {
         self.profiles = profiles.isEmpty ? nil : profiles.map(ProfileDTO.init)
         self.wishes = wishes.isEmpty ? nil : wishes.map(WishDTO.init)
         self.bingoCards = bingoCards.isEmpty ? nil : bingoCards.map(BingoDTO.init)
-        self.plans = plans.map { PlanDTO(id: $0.id, file: $0.file, importedAt: $0.importedAt, checked: $0.checked.sorted()) }
+        self.plans = plans.map { PlanDTO(id: $0.id, file: $0.file, importedAt: $0.importedAt, checked: $0.checked.sorted(),
+                                          profileIDs: $0.profileIDsRaw) }
         self.hunts = hunts.map {
             HuntDTO(id: $0.id, pokemonID: $0.pokemonID, game: $0.gameRaw, method: $0.methodRaw,
                     settings: $0.settings, encounters: $0.encounters,
@@ -303,6 +306,7 @@ struct Backup: Codable {
             plan.id = p.id
             plan.importedAt = p.importedAt
             plan.checked = Set(p.checked)
+            plan.profileIDsRaw = p.profileIDs
             context.insert(plan)
             added += 1
         }

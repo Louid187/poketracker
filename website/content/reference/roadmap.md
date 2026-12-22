@@ -60,6 +60,14 @@ The same actions everywhere, What's Missing, stats, moves, items, a TM checklist
 Level, nature, moves and more per catch, where a Pokémon can go, the rest of What's Missing, and new data without updating the app. [What's in it](changelog.md#v0.7.8)
 </div>
 
+<div class="tl done" markdown>
+<span class="tl-state">Released</span>
+
+### 0.7.9 · Route plans that know your save files
+
+Plans add to your save files, show rates and conditions, and take an earlier stage as caught. [What's in it](changelog.md#v0.7.9)
+</div>
+
 <div class="tl next" markdown>
 <span class="tl-state">Next</span>
 

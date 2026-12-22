@@ -13,7 +13,10 @@ researches the route, and the app turns the answer into a checklist.
 ## Work through it
 
 - Ticking a Pokémon adds it to your normal collection, in the right game. Unticking offers to remove it again.
+- Under **Profile**, choose the save file your catches go into, one for each game of the plan.
 - Pokémon you catch another way are ticked for you.
+- Every Pokémon you still need shows how to find it: method, level, conditions such as "At night", and its rate. **Best** is a higher rate and what it needs.
+- Caught an earlier stage? Tap the orange arrows. It's added with **Needs Evolution**. Once it has evolved, tap the box and choose **Mark as Evolved**.
 - **Helpers**, such as a Ditto for the Day Care, and plain tasks are ticked by hand. They don't count for the collection.
 - An orange **⚠** marks something the AI couldn't verify. Sources are listed under each stop.
 

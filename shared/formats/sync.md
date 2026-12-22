@@ -270,4 +270,6 @@ Record payloads may carry `oddsSoFar` (see README.md), a normal field. Missing =
 `oddsSoFar` or a profile's `newOnly` that only one side has is kept and is never a conflict.
 
 ### Added in 0.7.1 (protocol 4 stays)
+Plan payloads may carry `profileIDs` (see README.md), a normal field. Missing = keep the local value; one that only one side has is kept and is never a conflict.
+
 Profile payloads may carry `newOnly` (see README.md), a normal field. Missing = keep the local value.

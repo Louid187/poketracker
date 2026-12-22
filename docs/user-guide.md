@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.7.8
+Up to date as of 0.7.9
 
 ## Hunts
 
@@ -423,6 +423,12 @@ Plans live in the **Plans** section of the Hunts screen.
 In a plan:
 - Every Pokémon has a box. Ticking it adds the Pokémon to your **Normal** collection in the plan's game
   (or the game the plan names for that Pokémon). Unticking offers to remove the newest record.
+- **Profile** at the top is the save file those catches go into, one per game of the plan. Choosing one offers to add the
+  plan's catches that aren't in a save file yet.
+- Pokémon you still need show their places at the stop: method, level, conditions and rate. **Best** is a higher rate and what
+  it needs. If the Pokémon isn't found at the stop, you see its best place in the game.
+- The orange arrows add an earlier stage you caught, marked **Needs Evolution**. The Pokémon is ticked once it has evolved: tap its
+  box and choose **Mark as Evolved**, or set Evolved To on the catch.
 - Pokémon you already have, or catch another way, are ticked automatically.
 - A Pokémon from an allowed game is recorded in that game. If its game isn't one the app knows
   (Pokémon GO, an event), ticking it asks which game to record.

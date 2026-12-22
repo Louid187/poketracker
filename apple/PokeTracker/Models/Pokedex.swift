@@ -95,6 +95,19 @@ final class Pokedex {
         }
     }
 
+    /// The earlier stages of a Pokémon, first stage first; in its own form where that exists.
+    func earlierStages(of id: Int) -> [PokemonEntry] {
+        guard let target = byID[id] else { return [] }
+        var out: [PokemonEntry] = []
+        var dex = parentOf[target.dex]
+        while let d = dex {
+            let stage = entries.filter { $0.dex == d }
+            if let e = stage.first(where: { $0.form == target.form }) ?? stage.first { out.insert(e, at: 0) }
+            dex = parentOf[d]
+        }
+        return out
+    }
+
     func name(_ id: Int) -> String { byID[id]?.displayName ?? "#\(id)" }
 
     /// Entries whose name, form or dex number matches the search text.

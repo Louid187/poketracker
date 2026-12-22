@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.7.9] – 2026-12-22
+
+### Added
+- **Save files in route plans**: every plan has a **Profile** choice for each of its games that has a save file. New plans pick a
+  game's only save file by themselves. When you choose one, the app offers to add the catches from the plan that aren't in a save file yet.
+- **Rates and conditions in route plans**: every Pokémon you still need shows where it is, how to find it, its level, its rate and
+  what it takes, such as "At night" or "During a swarm".
+- **Caught an earlier stage?** The orange arrows beside a Pokémon in a plan add the stage you caught, marked Needs Evolution. Once it
+  has evolved, the plan checks it off. Tap its box to mark it as evolved right there.
+
+### Changed
+- Places on the Pokémon page and in What's Missing show the rate for Pokémon that need a condition too, and a better rate if there is one.
+- Checking off a Pokémon in a plan shows the same "added · Undo" message as everywhere else.
+
+### Fixed
+- Pokémon checked off in a route plan weren't added to a save file.
+- Safari Zone in HeartGold and SoulSilver: Pokémon that need blocks showed far too high rates, often 100 % instead of 10 %.
+- The roaming Pokémon in Johto had a German place name.
+
 ## [0.7.8] – 2026-12-22
 
 There is no 0.7.7: everything planned for it is in here.

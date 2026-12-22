@@ -46,7 +46,13 @@ struct EncounterFile: Decodable {
     let conditions: [String: Condition]
     let locations: [Location]
 
-    func methodName(_ id: String) -> String { methods[id]?.name ?? id }
+    func methodName(_ id: String) -> String {
+        switch id {
+        case "walk": "Walking"
+        case "horde": "Horde Encounter"
+        default: methods[id]?.name ?? id
+        }
+    }
 }
 
 /// A row of an evaluated table.
@@ -98,12 +104,25 @@ extension EncounterFile {
 
     /// The table's Pokémon for the chosen conditions (group → identifier or nil), most common first.
     func rows(for table: Table, chosen: [String: String?]) -> [EncounterRow] {
-        let choiceGroups = Set(choices(for: table).map(\.group))
-        let applying = table.entries.filter { e in
-            (e.c ?? []).allSatisfy { c in
-                guard let group = conditions[c]?.group, choiceGroups.contains(group) else { return true }
-                return chosen[group] == .some(c)
-            }
+        rows(for: table, chosen: chosen, groups: Set(choices(for: table).map(\.group)))
+    }
+
+    private func applies(_ e: Entry, chosen: [String: String?], groups: Set<String>) -> Bool {
+        (e.c ?? []).allSatisfy { c in
+            guard let group = conditions[c]?.group, groups.contains(group) else { return true }
+            return chosen[group] == .some(c)
+        }
+    }
+
+    private func rows(for table: Table, chosen: [String: String?], groups: Set<String>) -> [EncounterRow] {
+        var applying = table.entries.filter { applies($0, chosen: chosen, groups: groups) }
+        // Safari Zone blocks only swap single slots; the others keep their usual Pokémon.
+        if let blocks = chosen[Self.safari] ?? nil, conditions[blocks]?.default == false,
+           let none = conditions.first(where: { $0.value.group == Self.safari && $0.value.default })?.key {
+            let swapped = Set(applying.map { $0.s ?? 0 })
+            var usual = chosen
+            usual.updateValue(none, forKey: Self.safari)
+            applying += table.entries.filter { !swapped.contains($0.s ?? 0) && applies($0, chosen: usual, groups: groups) }
         }
         var levels: [Int: (Int, Int)] = [:]
         for e in applying {
@@ -147,16 +166,80 @@ extension EncounterFile {
                 for table in area.tables {
                     let hits = table.entries.filter { $0.p == pokemonID }
                     guard !hits.isEmpty else { continue }
-                    let row = rows(for: table, chosen: defaultChoice(for: table)).first { $0.pokemonID == pokemonID }
-                    let conds = Set(hits.flatMap { $0.c ?? [] }).compactMap { conditions[$0]?.name }.sorted()
+                    let need = need(of: pokemonID, in: table, hits: hits)
                     out.append(EncounterPlace(location: loc.name, area: area.name, method: methodName(table.method),
-                                              rate: row?.rate, minLevel: hits.map(\.min).min() ?? 0,
+                                              rate: need.rate, minLevel: hits.map(\.min).min() ?? 0,
                                               maxLevel: hits.map(\.max).max() ?? 0,
-                                              conditions: row == nil ? conds : []))
+                                              conditions: need.conditions, best: need.best,
+                                              certain: methods[table.method]?.random != true))
                 }
             }
         }
         return out
+    }
+
+    private static let safari = "Safari Zone"
+
+    /// Groups where even the usual condition is worth saying ("During the day").
+    private static let telling: Set<String> = ["Time", "Weather", "Stars", "Honey Tree", "Coins", "Trade", "Item", "Trash Can", "Friend Safari"]
+
+    /// What has to hold to meet a Pokémon in a table, its rate then, and the conditions with the best rate if that's higher.
+    /// Starts from the usual conditions and changes as few as possible.
+    private func need(of pokemonID: Int, in table: Table, hits: [Entry]) -> (rate: Double?, conditions: [String], best: EncounterPlace.Best?) {
+        let choices = choices(for: table), groups = Set(choices.map(\.group))
+        let usual: [String: String?] = Dictionary(uniqueKeysWithValues: choices.map { ($0.group, $0.initial) })
+        func present(_ chosen: [String: String?]) -> Bool { hits.contains { applies($0, chosen: chosen, groups: groups) } }
+        func rate(_ chosen: [String: String?]) -> Double? {
+            rows(for: table, chosen: chosen, groups: groups).first { $0.pokemonID == pokemonID }?.rate
+        }
+        func changes(_ a: [String: String?], from b: [String: String?]) -> [String] {
+            choices.map(\.group).filter { a[$0] != b[$0] }
+        }
+        var tried: [[String: String?]] = present(usual) ? [usual] : []
+        for e in hits {
+            var c = usual
+            for id in e.c ?? [] { if let g = conditions[id]?.group, groups.contains(g) { c.updateValue(id, forKey: g) } }
+            if present(c), !tried.contains(c) { tried.append(c) }
+        }
+        let rated = tried.map { (chosen: $0, rate: rate($0), changes: changes($0, from: usual).count) }
+        guard let start = rated.min(by: { ($0.changes, -($0.rate ?? 0)) < ($1.changes, -($1.rate ?? 0)) }) else {
+            return (nil, Set(hits.flatMap { $0.c ?? [] }).compactMap { conditions[$0]?.name }.sorted(), nil)
+        }
+
+        var needed: [String] = []
+        for choice in choices {
+            let fine = choice.options.filter { o in
+                var c = start.chosen
+                c.updateValue(o, forKey: choice.group)
+                return present(c)
+            }
+            // The usual state of things (no swarm, radio off) goes without saying.
+            let usualIsFine = fine.contains { $0 == nil || conditions[$0!]?.default == true }
+            if fine.count == choice.options.count ? choice.group != "Weekday" || usualIsFine
+                : usualIsFine && !Self.telling.contains(choice.group) { continue }
+            needed.append(choice.group == Self.safari ? either([start.chosen[choice.group] ?? nil]) : either(fine))
+        }
+        // Conditions every way has, though the table offers no choice.
+        for group in Self.telling.subtracting(groups).sorted() {
+            let each = hits.map { ($0.c ?? []).filter { conditions[$0]?.group == group } }
+            if each.allSatisfy({ !$0.isEmpty }) { needed.append(either(Set(each.joined()).sorted())) }
+        }
+
+        var best: EncounterPlace.Best?
+        if let top = rated.max(by: { ($0.rate ?? 0) < ($1.rate ?? 0) }), let rate = top.rate, rate > (start.rate ?? 0) + 0.5 {
+            let what = changes(top.chosen, from: start.chosen).compactMap { g in (top.chosen[g] ?? nil).flatMap { conditions[$0]?.name } }
+            if !what.isEmpty { best = .init(rate: rate, conditions: what) }
+        }
+        return (start.rate, needed, best)
+    }
+
+    /// "In the morning or during the day"
+    private func either(_ options: [String?]) -> String {
+        let order = ["time-morning", "time-day", "time-evening", "time-night", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+        func place(_ id: String) -> Int { order.firstIndex { id.hasSuffix($0) } ?? order.count }
+        return options.compactMap { $0 }.sorted { (place($0), $0) < (place($1), $1) }.compactMap { conditions[$0]?.name }.enumerated().map { i, name in
+            i > 0 && ["In ", "At ", "During "].contains(where: name.hasPrefix) ? name.prefix(1).lowercased() + name.dropFirst() : name
+        }.joined(separator: " or ")
     }
 }
 
@@ -217,8 +300,16 @@ struct EncounterPlace: Identifiable, Hashable {
     let rate: Double?
     let minLevel: Int
     let maxLevel: Int
-    /// Conditions needed when it doesn't appear by default (e.g. "During a swarm").
+    /// What has to hold for the rate, e.g. "At night"; empty when it's always there.
     let conditions: [String]
+    /// A higher rate, and what it needs.
+    var best: Best?
+    /// Gifts, set encounters and the like, rather than a wild one whose rate isn't known.
+    var certain = false
+    struct Best: Hashable {
+        let rate: Double
+        let conditions: [String]
+    }
     var id: String { "\(location)|\(area)|\(method)" }
     var title: String { area.isEmpty ? location : "\(location) · \(area)" }
     /// Empty when the level isn't known (Scarlet/Violet outbreaks).

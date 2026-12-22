@@ -192,6 +192,8 @@ final class RoutePlan {
     var importedAt: Date = Date()
     /// Keys of ticked tasks and helper Pokémon (Dex Pokémon are ticked by the collection instead).
     var checkedData: Data = Data()
+    /// Save files the plan's catches go into, at most one per game (0.7.9); nil = never chosen.
+    var profileIDsRaw: [UUID]?
 
     init(file: PlanFile) {
         self.id = UUID()
@@ -209,6 +211,32 @@ final class RoutePlan {
         set { checkedData = (try? JSONEncoder().encode(newValue)) ?? Data() }
     }
 
+    /// The earlier stage caught for a Pokémon of the plan, while it still needs to evolve.
+    func evolving(to target: Int, in records: [CaughtRecord]) -> CaughtRecord? {
+        let checked = checked
+        guard checked.contains(where: { $0.hasPrefix("e\(target).") }) else { return nil }
+        let stages = Set(Pokedex.shared.earlierStages(of: target).map(\.id))
+        return records.first {
+            $0.needsEvolution && stages.contains($0.currentPokemonID) && checked.contains(Self.evolvingKey(target, record: $0.id))
+        }
+    }
+
+    /// The linked save file of a game.
+    func profile(for game: Game, in profiles: [GameProfile]) -> GameProfile? {
+        profiles.first { $0.game == game && profileIDsRaw?.contains($0.id) == true }
+    }
+
+    func link(_ profileID: UUID?, for game: Game, in profiles: [GameProfile]) {
+        let others = (profileIDsRaw ?? []).filter { id in !profiles.contains { $0.id == id && $0.game == game } }
+        profileIDsRaw = others + (profileID.map { [$0] } ?? [])
+    }
+
+    /// For a new plan: the only save file of each of its games.
+    func linkOnlyProfiles(in context: ModelContext) {
+        let profiles = (try? context.fetch(FetchDescriptor<GameProfile>())) ?? []
+        for g in file.gameChoices { if let id = GameProfile.only(for: g, in: profiles) { link(id, for: g, in: profiles) } }
+    }
+
     func toggle(_ key: String) {
         var c = checked
         if c.contains(key) { c.remove(key) } else { c.insert(key) }
@@ -216,6 +244,8 @@ final class RoutePlan {
     }
 
     static func taskKey(step: Int, stop: Int, task: Int) -> String { "\(step).\(stop).t\(task)" }
+    /// A caught earlier stage that is meant to become a Pokémon of the plan.
+    static func evolvingKey(_ target: Int, record: UUID) -> String { "e\(target).\(record.uuidString)" }
     static func helperKey(step: Int, stop: Int, item: Int) -> String { "\(step).\(stop).h\(item)" }
 }
 

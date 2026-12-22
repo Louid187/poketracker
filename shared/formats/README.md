@@ -1,6 +1,6 @@
 # File formats
 
-Up to date as of 0.7.8. The Swift code in `apple/PokeTracker/Models/` is the reference
+Up to date as of 0.7.9. The Swift code in `apple/PokeTracker/Models/` is the reference
 implementation; any other app must stay compatible with it. All JSON is UTF-8, dates are ISO 8601,
 games and methods are the raw names used in the Swift enums (`alphaSapphire`, `masuda`, …).
 
@@ -13,7 +13,7 @@ Written and read by Settings → Backup. Source: `Backup.swift`.
 | `exportedAt` | date | |
 | `hunts` | [Hunt] | id, pokemonID, game, method, settings, encounters, phaseStartEncounters, chain, increment, startedAt, lastEncounterAt?, elapsedSeconds, completedAt?, notes, lastShinyElapsed?, areaName?, slots?, onHoldSince?, profileID? |
 | `shinies` | [Record] | every caught Pokémon, shiny or not (`isShiny`); id, pokemonID, game, method?, encounters, totalHuntEncounters, oddsLabel, date, elapsedSeconds, huntID?, isPhase, nickname, notes, needsEvolution?, dateUnknown?, durationUnknown?, phaseOfPokemonID?, shinyCharm?, evolvedToPokemonID?, currentlyIn?, foundByChance?, speciesEncounters?, profileID?, ball?, gender?, tags?, oddsSoFar?, level?, nature?, ability?, heldItem?, moves?, ivs? |
-| `plans` | [Plan]? | id, file (a plan file, below), importedAt, checked (tick keys) |
+| `plans` | [Plan]? | id, file (a plan file, below), importedAt, checked (tick keys), profileIDs? ([UUID], 0.7.9) |
 | `profiles` | [Profile]? | game profiles (0.5.0): id, game, name, createdAt, registered ([Int], species ids), newOnly?, goal?, machines? ([String]) |
 | `wishes` | [Wish]? | wishlist (0.6.0): id, pokemonID, game?, priority, notes, createdAt |
 | `bingoCards` | [BingoCard]? | bingo cards (0.6.0): id, name, size, cells, game?, countFrom?, createdAt |
@@ -52,6 +52,10 @@ chooses. Missing in a payload = keep the local value.
 
 Added in 0.7.5 (optional): Profile `machines`: the TMs, TRs and HMs ticked in this save file, sorted, named as in the game's `machines` (`TM01`, `TM001`
 in Scarlet/Violet and Legends: Z-A). Omitted until the first tick; `[]` once all are unticked. Missing in a payload = keep the local value.
+
+Added in 0.7.9: a Plan's `profileIDs`, the save files its catches go into, at most one per game. Omitted until chosen, `[]` when unlinked; an id without a
+profile counts as none. `checked` can hold `e<pokemon>.<record id>`: that catch is an earlier stage meant to become this Pokémon of the plan. It counts only
+while the catch has `needsEvolution`. Keep keys you don't know.
 
 Added in 0.7.8 (optional, omitted when not known): battle details of a Record. `level` 1–100; `nature` an id from `natures.json`; `ability`,
 `heldItem` and `moves` (up to 4, in order) ids from `facts.json` and `items.json`; `ivs` six numbers in the order HP, Attack, Defense,

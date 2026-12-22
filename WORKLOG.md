@@ -24,7 +24,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Port iOS 0.6.1 together with the next major feature (`docs/port-0.5.0.md` section 3.8). No release on its own.
 - [x] Port iOS 0.6.2 to 0.7.0 in the same go (sections 3.9 and 3.10), without the Test Layout.
 - [x] Port iOS 0.7.1 in the same go (section 3.11).
-- [ ] Port iOS 0.7.2 to 0.7.8 with the next major feature (sections 3.12 to 3.16), including the layout of 0.7.0. No release on their own.
+- [ ] Port iOS 0.7.2 to 0.7.9 with the next major feature (sections 3.12 to 3.17), including the layout of 0.7.0. No release on their own.
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -35,6 +35,13 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.4.0: device identity, signed membership, discovery, live sessions, Settings and conflict UI.
 - [ ] Physical device linking and LAN sync checks by the user.
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
+
+## 2026-12-22 · Mac · Claude (Opus 5.6)
+- **iOS 0.7.9 released** (iOS only): route plans link to save files, show rates and conditions, and take an earlier stage as caught.
+- Optional Plan field `profileIDs` and new tick keys `e<pokemon>.<record id>` in `checked`; protocol 4 stays. **Please check that Flutter keeps both** when it
+  edits a synced plan. Port notes: `docs/port-0.5.0.md` section 3.17.
+- **Safari Zone rates were wrong** in HeartGold and SoulSilver (blocks swap single slots). If Flutter evaluates tables the same way, it has the bug too.
+- Data revision 4: the German area name of the roaming beasts in Johto is gone.
 
 ## 2026-12-22 · Mac · Claude (Opus 5.6)
 - **iOS 0.7.8 released** (iOS only; 0.7.7 was skipped): fresh game data, What's Missing → Other, Battle Details, Where Can It Go?.

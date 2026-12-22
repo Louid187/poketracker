@@ -186,7 +186,7 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
         registered entries, go into the backup and sync payload: write `shared/formats/` first; profiles
         sync like catches. Deleting a profile keeps its catches in the global collection (unlinked).
       - Hunts screen: a card for a profile (chosen on the card, per device) with its progress, opening it.
-      - **Route plans stay by generation** (national living Dex). No profile link.
+      - **Route plans stay by generation** (national living Dex). A plan links to one save file per game since 0.7.9.
     - **Game pictures** (decided 2026-12-20): every game is shown with its **box-art Pokémon** (e.g.
       Koraidon for Scarlet, Ho-Oh for HeartGold, Zygarde for Legends: Z-A), from the downloaded sprites.
       Store the Pokémon id per game as `mascot` in `shared/data/odds.json` games. **Ball images** come
@@ -249,6 +249,8 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   (`shared/data/versions.json`: **run `python3 -I tools/build_versions.py` after every data change, before pushing**), What's Missing → Other, better
   ORAS places, Battle Details per catch, Where Can It Go?. New games still need an app update. Six optional Record fields; sync protocol
   unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.16.
+- **0.7.9: shipped on iOS (2026-12-22)**: route plans link to save files, show rates and conditions, and take an earlier stage as caught
+  (Needs Evolution). Optional Plan field `profileIDs`; sync protocol unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.17.
 - **Plan of the next updates** (agreed with the user, 2026-12-22; public at `website/content/reference/roadmap.md`: update that page with
   every release and every change of plan, without dates for what's coming):
   - **0.8.0**: events and gift codes; Windows and Android catch up, with automatic backups on the linked PC.

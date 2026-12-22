@@ -44,7 +44,23 @@ PATCHES = {"gold": contest(), "silver": contest(), "crystal": contest(), "black"
            "omegaRuby": fossils("Rustboro City"), "alphaSapphire": fossils("Rustboro City")}
 
 
+def clean():
+    """PokeAPI has a German area name for the roaming beasts in Johto."""
+    for game in ["gold", "silver", "crystal", "heartGold", "soulSilver"]:
+        path = os.path.join(FOLDER, game + ".json")
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        for location in data["locations"]:
+            for area in location["areas"]:
+                if area["name"] == "Wandert durch Johto":
+                    area["name"] = ""
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+            f.write("\n")
+
+
 def main():
+    clean()
     for game, (place, method, info, entries, conditions) in PATCHES.items():
         path = os.path.join(FOLDER, game + ".json")
         with open(path, encoding="utf-8") as f:

@@ -350,6 +350,7 @@ struct PokemonPageView: View {
                         Text(([p.method, p.levels] + p.conditions).filter { !$0.isEmpty }.joined(separator: " · "))
                             .font(.caption)
                             .foregroundStyle(.secondary)
+                        BestRateLine(place: p)
                     }
                 }
                 let locks = ShinyLocks.shared.locks(entry.id, in: game)

@@ -155,6 +155,7 @@ struct HuntsView: View {
                 PlanPasteView { file in
                     let plan = RoutePlan(file: file)
                     context.insert(plan)
+                    plan.linkOnlyProfiles(in: context)
                     try? context.save()
                     path.append(plan)
                 }
@@ -166,6 +167,7 @@ struct HuntsView: View {
                 do {
                     let plan = RoutePlan(file: try PlanImport.load(url: try result.get()))
                     context.insert(plan)
+                    plan.linkOnlyProfiles(in: context)
                     try? context.save()
                     path.append(plan)
                 } catch {

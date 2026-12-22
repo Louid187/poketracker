@@ -107,7 +107,8 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 - **Paste or import the plan** it returns: steps, stops, a checkbox for every Pokémon and task,
   source links and a mark on anything unverified.
 - **Ticking a Pokémon adds it to your collection** in the right game; anything you catch elsewhere
-  is ticked automatically. Export a plan to Obsidian as Markdown with nested checkboxes.
+  is ticked automatically. Link a plan to your save files, see rates and conditions for everything you still
+  need, and mark an earlier stage as caught. Export a plan to Obsidian as Markdown with nested checkboxes.
 
 ### Stats and more
 - **Stats**: shinies by game and method, average encounters and hunt time, luckiest and longest

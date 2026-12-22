@@ -10,10 +10,17 @@ struct PlanView: View {
     @Environment(\.dismiss) private var dismiss
     @Query private var allRecords: [CaughtRecord]
     @State private var removing: Int?
-    @State private var choosingGame: Int?
-    @State private var otherGameFor: Int?
+    @State private var choosingGame: PlanCatch?
+    @State private var otherGameFor: PlanCatch?
+    /// A tapped Pokémon whose earlier stage is waiting to evolve.
+    @State private var evolving: (item: PlanItem, record: CaughtRecord)?
     @State private var otherGame: Game = .scarlet
     @State private var confirmDelete = false
+    @Query(sort: \GameProfile.createdAt) private var profiles: [GameProfile]
+    @State private var linked: GameProfile?
+    /// Where each item is found, by its place in the plan.
+    @State private var places: [PlanPlaces.Key: [EncounterPlace]] = [:]
+    private let store = EncounterStore.shared
 
     private var normalRecords: [CaughtRecord] { allRecords.filter { !$0.isShiny } }
     private var progress: PlanProgress {
@@ -25,6 +32,7 @@ struct PlanView: View {
         let progress = progress
         List {
             Section { header(file: file, progress: progress) }
+            profileSection(file)
             ForEach(file.steps.indices, id: \.self) { i in
                 let step = file.steps[i]
                 let (have, total) = progress.count(inStep: i)
@@ -52,6 +60,22 @@ struct PlanView: View {
             }
         }
         .themed()
+        .task(id: plan.fileData) {
+            // Shows what is there at once, then the rest as it downloads.
+            let games = PlanPlaces.games(file)
+            places = PlanPlaces.find(file, in: store.file)
+            for g in games where store.file(g) == nil {
+                await store.load(g)
+                places = PlanPlaces.find(file, in: store.file)
+            }
+        }
+        .alert(linkTitle, isPresented: Binding(get: { linked != nil }, set: { if !$0 { linked = nil } })) {
+            Button("Add") {
+                if let linked { loose(for: linked.game).forEach { $0.profileID = linked.id } }
+                try? context.save()
+            }
+            Button("Not Now", role: .cancel) {}
+        }
         .navigationTitle(file.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
@@ -66,12 +90,12 @@ struct PlanView: View {
                 }
             }
         }
-        .confirmationDialog(choosingGame.map { "Where did you catch \(Pokedex.shared.name($0))?" } ?? "",
+        .confirmationDialog(choosingGame.map { "Where did you catch \(Pokedex.shared.name($0.pokemon))?" } ?? "",
                             isPresented: Binding(get: { choosingGame != nil }, set: { if !$0 { choosingGame = nil } }),
                             titleVisibility: .visible) {
             ForEach(file.gameChoices) { g in
                 Button(g.name) {
-                    if let id = choosingGame { record(id, in: g) }
+                    if let c = choosingGame { record(c, in: g) }
                     choosingGame = nil
                 }
             }
@@ -84,7 +108,7 @@ struct PlanView: View {
             NavigationStack {
                 Form { GamePicker(game: $otherGame) }
                     .themed()
-                    .navigationTitle(otherGameFor.map { Pokedex.shared.name($0) } ?? "")
+                    .navigationTitle(otherGameFor.map { Pokedex.shared.name($0.pokemon) } ?? "")
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) { Button("Cancel") { otherGameFor = nil } }
@@ -98,6 +122,18 @@ struct PlanView: View {
             }
             .presentationDetents([.medium])
         }
+        .confirmationDialog(evolvingTitle, isPresented: Binding(get: { evolving != nil }, set: { if !$0 { evolving = nil } }),
+                            titleVisibility: .visible) {
+            Button("Mark as Evolved") {
+                if let evolving { evolve(evolving.record, to: evolving.item.pokemon) }
+                evolving = nil
+            }
+            Button("Add New Catch") {
+                let item = evolving?.item
+                evolving = nil
+                if let item { add(item) }
+            }
+        }
         .confirmationDialog(removalTitle, isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
                             titleVisibility: .visible) {
             Button("Remove from Collection", role: .destructive) {
@@ -107,9 +143,43 @@ struct PlanView: View {
         }
     }
 
+    private var evolvingTitle: String {
+        evolving.map { "\(Pokedex.shared.name($0.record.currentPokemonID)) is waiting to become \(Pokedex.shared.name($0.item.pokemon))" } ?? ""
+    }
+
     private var removalTitle: String {
         guard let id = removing else { return "" }
         return "Remove \(Pokedex.shared.name(id)) from your Normal collection?"
+    }
+
+    // MARK: Save files
+
+    /// One picker per game of the plan that has a save file.
+    @ViewBuilder private func profileSection(_ file: PlanFile) -> some View {
+        let games = file.gameChoices.filter { g in profiles.contains { $0.game == g } }
+        if !games.isEmpty {
+            Section(games.count == 1 ? "" : "Profiles") {
+                ForEach(games) { g in
+                    ProfilePicker(game: g, profileID: Binding(get: { plan.profile(for: g, in: profiles)?.id }, set: { id in
+                        plan.link(id, for: g, in: profiles)
+                        try? context.save()
+                        if let p = profiles.first(where: { $0.id == id }), !loose(for: g).isEmpty { linked = p }
+                    }), title: games.count == 1 ? Text("Profile") : g.nameText)
+                }
+            }
+        }
+    }
+
+    /// The plan's catches from a game that are in no save file yet.
+    private func loose(for game: Game) -> [CaughtRecord] {
+        let dex = progress.dexPokemon()
+        return normalRecords.filter { $0.profileID == nil && $0.game == game && dex.contains($0.currentPokemonID) }
+    }
+
+    private var linkTitle: String {
+        guard let linked else { return "" }
+        let n = loose(for: linked.game).count
+        return "Add \(n == 1 ? "1 catch" : "\(n) catches") from this plan to \(linked.displayName)?"
     }
 
     // MARK: Header
@@ -180,7 +250,34 @@ struct PlanView: View {
     }
 
     private func itemRow(_ item: PlanItem, step: Int, stop: Int, index: Int, done: Bool) -> some View {
-        CheckRow(done: done) {
+        let waiting = done || item.isHelper ? nil : plan.evolving(to: item.pokemon, in: normalRecords)
+        let stages = done || item.isHelper || waiting != nil ? [] : Pokedex.shared.earlierStages(of: item.pokemon)
+        return itemCheck(item, step: step, stop: stop, index: index, done: done, waiting: waiting, stages: stages)
+            .padding(.leading, 24)
+    }
+
+    /// Marks an earlier stage as caught for the item.
+    @ViewBuilder private func stageMenu(_ item: PlanItem, _ stages: [PokemonEntry]) -> some View {
+        if !stages.isEmpty {
+            Menu {
+                Section("Needs Evolution") {
+                    ForEach(stages) { e in
+                        Button("Caught \(e.displayName)") { add(item, as: e.id) }
+                    }
+                }
+            } label: {
+                Image(systemName: "arrow.triangle.branch").font(.title3).foregroundStyle(.orange)
+                    .padding(.horizontal, 6)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel("Caught an Earlier Stage")
+        }
+    }
+
+    private func itemCheck(_ item: PlanItem, step: Int, stop: Int, index: Int, done: Bool, waiting: CaughtRecord?,
+                           stages: [PokemonEntry]) -> some View {
+        CheckRow(done: done, accessory: stageMenu(item, stages)) {
             HStack(spacing: 10) {
                 SpriteView(id: item.pokemon, shiny: false, dimmed: !done)
                     .frame(width: 40, height: 40)
@@ -198,6 +295,13 @@ struct PlanView: View {
                     if !details.isEmpty {
                         Text(details.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
                     }
+                    if let waiting {
+                        Badge(text: "\(Pokedex.shared.name(waiting.currentPokemonID)) · Needs Evolution", color: .orange)
+                    } else if !done {
+                        ForEach(places[.init(step: step, stop: stop, item: index)] ?? []) { p in
+                            EncounterLine(place: p, showsLocation: true)
+                        }
+                    }
                 }
             }
         } toggle: {
@@ -205,31 +309,40 @@ struct PlanView: View {
                 plan.toggle(RoutePlan.helperKey(step: step, stop: stop, item: index))
             } else if done {
                 removing = item.pokemon
+            } else if let waiting {
+                evolving = (item, waiting)
             } else {
                 add(item)
             }
         }
-        .padding(.leading, 24)
     }
 
     // MARK: Actions
 
-    private func add(_ item: PlanItem) {
+    /// Adds a plan's Pokémon, or the earlier stage that was caught for it.
+    private func add(_ item: PlanItem, as stage: Int? = nil) {
+        let new = PlanCatch(pokemon: stage ?? item.pokemon, becoming: stage == nil ? nil : item.pokemon)
         switch item.target {
-        case .planGame: record(item.pokemon, in: plan.file.gameValue ?? .scarlet)
-        case .game(let g): record(item.pokemon, in: g)
-        case .unknown: choosingGame = item.pokemon
+        case .planGame: record(new, in: plan.file.gameValue ?? .scarlet)
+        case .game(let g): record(new, in: g)
+        case .unknown: choosingGame = new
         }
     }
 
-    private func record(_ id: Int, in game: Game) {
-        context.insert(CaughtRecord(pokemonID: id, isShiny: false, game: game, method: nil))
-        try? context.save()
+    private func record(_ new: PlanCatch, in game: Game) {
+        new.add(to: plan, game: game, profiles: profiles, in: context)
     }
 
-    /// Removes the newest Normal record listed as this Pokémon.
+    private func evolve(_ record: CaughtRecord, to target: Int) {
+        PlanCatch.evolve(record, to: target, plan: plan, in: context)
+    }
+
+    /// Removes the newest Normal record listed as this Pokémon, one from the plan's save files first.
     private func remove(_ id: Int) {
-        let newest = normalRecords.filter { $0.currentPokemonID == id }.max { $0.date < $1.date }
+        let here = Set(plan.profileIDsRaw ?? [])
+        let all = normalRecords.filter { $0.currentPokemonID == id }
+        let mine = all.filter { $0.profileID.map(here.contains) == true }
+        let newest = (mine.isEmpty ? all : mine).max { $0.date < $1.date }
         if let newest { Trash.delete([newest], in: context) }
     }
 
@@ -243,24 +356,71 @@ struct PlanView: View {
     }
 }
 
+/// A Pokémon caught for a plan: the plan's own, or an earlier stage still to evolve.
+@MainActor
+struct PlanCatch {
+    let pokemon: Int
+    var becoming: Int?
+
+    @discardableResult
+    func add(to plan: RoutePlan, game: Game, profiles: [GameProfile], in context: ModelContext) -> CaughtRecord {
+        let record = CaughtRecord(pokemonID: pokemon, isShiny: false, game: game, method: nil, needsEvolution: becoming != nil)
+        record.profileID = plan.profile(for: game, in: profiles)?.id
+        if let becoming { plan.checked.insert(RoutePlan.evolvingKey(becoming, record: record.id)) }
+        CatchActions.add([record], in: context)
+        return record
+    }
+
+    static func evolve(_ record: CaughtRecord, to target: Int, plan: RoutePlan, in context: ModelContext) {
+        let before = record.evolvedToPokemonID
+        let key = RoutePlan.evolvingKey(target, record: record.id)
+        let title = "\(Pokedex.shared.name(record.currentPokemonID)) evolved to \(Pokedex.shared.name(target))"
+        record.evolvedToPokemonID = target
+        record.needsEvolution = false
+        plan.checked.remove(key)
+        try? context.save()
+        TrashUndo.shared.offerAdded(title) {
+            record.evolvedToPokemonID = before
+            record.needsEvolution = true
+            plan.checked.insert(key)
+            try? context.save()
+        }
+    }
+}
+
 /// A row with a checkbox on the right.
-struct CheckRow<Content: View>: View {
+struct CheckRow<Content: View, Accessory: View>: View {
     let done: Bool
+    /// Sits beside the checkbox with its own tap.
+    var accessory: Accessory
     @ViewBuilder var content: Content
     var toggle: () -> Void
 
     var body: some View {
-        Button(action: toggle) {
-            HStack {
-                content.foregroundStyle(.primary)
-                Spacer()
+        HStack {
+            Button(action: toggle) {
+                HStack {
+                    content.foregroundStyle(.primary)
+                    Spacer()
+                }
+                .contentShape(Rectangle())
+            }
+            accessory
+            Button(action: toggle) {
                 Image(systemName: done ? "checkmark.square.fill" : "square")
                     .font(.title3)
                     .foregroundStyle(done ? Color.green : Color.secondary)
+                    .contentShape(Rectangle())
             }
-            .contentShape(Rectangle())
+            .accessibilityLabel(done ? "Checked" : "Not Checked")
         }
         .buttonStyle(.plain)
+    }
+}
+
+extension CheckRow where Accessory == EmptyView {
+    init(done: Bool, @ViewBuilder content: () -> Content, toggle: @escaping () -> Void) {
+        self.init(done: done, accessory: EmptyView(), content: content, toggle: toggle)
     }
 }
 

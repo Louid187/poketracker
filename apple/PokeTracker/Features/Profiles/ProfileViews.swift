@@ -469,14 +469,17 @@ enum ProfileActions {
 struct ProfilePicker: View {
     let game: Game
     @Binding var profileID: UUID?
+    var title = Text("Profile")
     @Query(sort: \GameProfile.createdAt) private var profiles: [GameProfile]
 
     var body: some View {
         let choices = profiles.filter { $0.game == game }
         if !choices.isEmpty || profileID != nil {
-            Picker("Profile", selection: $profileID) {
+            Picker(selection: $profileID) {
                 Text("None").tag(UUID?.none)
                 ForEach(choices) { Text($0.displayName).tag(Optional($0.id)) }
+            } label: {
+                title
             }
             // Colored while the save file is just called like its game, as in `nameText`.
             .tint(choices.first { $0.id == profileID && $0.displayName == $0.game.name }?.game.color)

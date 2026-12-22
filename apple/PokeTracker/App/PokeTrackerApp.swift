@@ -77,7 +77,9 @@ struct RootView: View {
         // A plan JSON opened from Files or the share sheet.
         .onOpenURL { url in
             do {
-                context.insert(RoutePlan(file: try PlanImport.load(url: url)))
+                let plan = RoutePlan(file: try PlanImport.load(url: url))
+                context.insert(plan)
+                plan.linkOnlyProfiles(in: context)
                 try? context.save()
                 tab = 0
             } catch {

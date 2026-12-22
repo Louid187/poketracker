@@ -244,13 +244,7 @@ struct MissingPlaceView: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(Pokedex.shared.name(dex.pokemonID(row.species)))
                                 ForEach(row.places) { p in
-                                    HStack(alignment: .firstTextBaseline) {
-                                        Text(([p.area, p.method, p.levels] + p.conditions).filter { !$0.isEmpty }.joined(separator: " · "))
-                                        Spacer()
-                                        if let r = p.rate { Text(PokemonPageView.rateText(r)).monospacedDigit() }
-                                    }
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
+                                    EncounterLine(place: p)
                                 }
                             }
                         }

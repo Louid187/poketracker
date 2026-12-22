@@ -1,6 +1,6 @@
 # Porting 0.5.0 and 0.6.0 to Windows and Android (on the PC)
 
-Up to date as of 0.7.8. For the coding agent on the Windows PC, and for you.
+Up to date as of 0.7.9. For the coding agent on the Windows PC, and for you.
 
 iOS 0.5.0 is released (`v0.5.0`, IPA attached). 0.5.0 is a major feature release, so Windows and
 Android get it too: port everything to the Flutter app in `flutter/`, then attach the Windows zip
@@ -223,6 +223,12 @@ No change to sync or the backup.
 - **Battle Details**: six optional Record fields in backup and sync (protocol stays 4). Missing in a payload = keep the local value.
 - **Where Can It Go?**: `Models/Transfers.swift`.
 - Tables of random methods can have entries without `r` (hordes, DexNav): show no rate. Expected values: `Release078Tests.swift`.
+
+### 3.17 iOS 0.7.9 (goes out with the next major feature, not on its own)
+- **Plans and save files**: optional Plan field `profileIDs` in backup and sync (protocol stays 4; missing = keep the local value), a picker per game,
+  the offer to add earlier catches, and the only save file preselected on import.
+- **Places in plans**: `Models/PlanPlaces.swift`; `EncounterFile.places` with conditions, rate and `best`; the Safari Zone block fix in `rows`.
+- **Earlier stages**: `PlanCatch` in `Features/Plans/PlanView.swift` and the `e<pokemon>.<record id>` tick keys. Expected values: `Release079Tests.swift`.
 
 ## 4. Tests (offline only)
 Mirror the Swift tests in `apple/PokeTrackerTests/ProfileTests.swift` and the updated
