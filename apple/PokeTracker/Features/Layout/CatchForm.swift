@@ -167,6 +167,7 @@ struct CatchFields: View {
     /// The catch being edited; nil when adding.
     var record: CaughtRecord?
     @State private var more = false
+    @Query(sort: \GameProfile.createdAt) private var profiles: [GameProfile]
     /// Filled when the form opened (or when More was closed), so a field never vanishes while typing.
     @State private var kept: Set<CatchDraft.Field>
 
@@ -181,7 +182,11 @@ struct CatchFields: View {
     var body: some View {
         Section {
             Toggle("Shiny", isOn: $draft.shiny)
-            GamePicker(game: Binding(get: { draft.game }, set: { draft.change(game: $0, linked: linked) }))
+            GamePicker(game: Binding(get: { draft.game }, set: {
+                draft.change(game: $0, linked: linked)
+                if record == nil { draft.profileID = GameProfile.only(for: $0, in: profiles) }
+            }))
+            row(.profile)
             if draft.shiny {
                 if linked {
                     if let name = record?.methodName { LabeledContent("Method", value: name) }
@@ -198,7 +203,7 @@ struct CatchFields: View {
             if !draft.noDate { DatePicker("Date", selection: $draft.date, displayedComponents: .date) }
         }
         Section {
-            ForEach(CatchDraft.Field.allCases.filter { draft.applies($0) && (more || kept.contains($0)) }, id: \.self) { row($0) }
+            ForEach(CatchDraft.Field.allCases.filter { $0 != .profile && draft.applies($0) && (more || kept.contains($0)) }, id: \.self) { row($0) }
             Button(more ? "Less" : "More", systemImage: more ? "chevron.up" : "chevron.down") {
                 kept = draft.filled
                 withAnimation { more.toggle() }
@@ -243,12 +248,35 @@ struct CatchFormView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var draft: CatchDraft
+    @State private var initial: CatchDraft
+    @State private var loaded = false
+    @State private var gameWarning: String?
+    @Query(sort: \GameProfile.createdAt) private var profiles: [GameProfile]
 
     init(request: CatchRequest) {
         self.request = request
         let last = AppData.defaults.string(forKey: "lastGame").flatMap(Game.init(rawValue:)) ?? .scarlet
-        _draft = State(initialValue: CatchDraft(pokemonID: request.pokemonID, shiny: request.shiny,
-                                                game: request.profile?.game ?? last, profileID: request.profile?.id))
+        let draft = CatchDraft(pokemonID: request.pokemonID, shiny: request.shiny,
+                               game: request.profile?.game ?? last, profileID: request.profile?.id)
+        _draft = State(initialValue: draft)
+        _initial = State(initialValue: draft)
+    }
+
+    /// Something was entered beyond the game and save file.
+    private var changed: Bool {
+        var other = draft
+        other.game = initial.game
+        other.profileID = initial.profileID
+        return other != initial
+    }
+
+    /// Outside a save file: a game that has the Pokémon, with its save file. Leaves a game chosen by hand alone.
+    private func suggestGame() {
+        guard request.profile == nil, draft.game == initial.game else { return }
+        let game = Availability.shared.catchGame(for: draft.pokemonID, last: initial.game, saveFiles: profiles.map(\.game))
+        draft.change(game: game, linked: false)
+        draft.profileID = GameProfile.only(for: game, in: profiles)
+        initial.game = game
     }
 
     var body: some View {
@@ -275,12 +303,33 @@ struct CatchFormView: View {
             .navigationTitle(draft.shiny ? "Add Shiny" : "Add Catch")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { CancelButton(changed: changed) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { save() }.disabled(draft.pokemonID == nil)
+                    Button("Done") { check() }.disabled(draft.pokemonID == nil)
                 }
             }
+            .interactiveDismissDisabled(changed)
+            .alert("Check This Catch", isPresented: Binding(get: { gameWarning != nil }, set: { if !$0 { gameWarning = nil } })) {
+                Button("Add Anyway") { save() }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text(gameWarning ?? "")
+            }
+            .onAppear {
+                guard !loaded else { return }
+                loaded = true
+                suggestGame()
+            }
+            .onChange(of: draft.pokemonID) { suggestGame() }
         }
+    }
+
+    /// Asks first when the game doesn't have the Pokémon.
+    private func check() {
+        gameWarning = draft.pokemonID.flatMap {
+            Availability.shared.huntWarning($0, in: draft.game, method: draft.method ?? .randomEncounter)
+        }
+        if gameWarning == nil { save() }
     }
 
     private func save() {
@@ -341,7 +390,7 @@ struct CatchPageView: View {
                     if record.totalHuntEncounters > record.encounters {
                         LabeledContent("Hunt Total", value: Format.number(record.totalHuntEncounters))
                     }
-                    if !record.oddsLabel.isEmpty { LabeledContent("Odds", value: record.oddsLabel) }
+                    if !record.oddsLabel.isEmpty { LabeledContent("Odds", value: record.oddsText) }
                     if let luck = Luck.value(record) { LabeledContent("Luck", value: Luck.label(luck)) }
                     if let id = record.huntID { NavigationLink("Phases") { PhaseTimelineView(huntID: id) } }
                 }

@@ -384,6 +384,35 @@ final class ShinyLocks {
 extension OddsCalculator {
     /// The best odds a game and method can reach: charm and every bonus on, longest chain.
     static func bestOdds(game: Game, method: HuntMethod) -> Odds {
+        let best = bestSetup(game: game, method: method)
+        return odds(game: game, method: method, settings: best.settings, chain: best.chain)
+    }
+
+    /// What those odds need, e.g. "Shiny Charm · Chain 40"; empty when nothing changes them.
+    static func bestOddsNeed(game: Game, method: HuntMethod) -> String {
+        let (settings, chain) = bestSetup(game: game, method: method)
+        let best = odds(game: game, method: method, settings: settings, chain: chain)
+        func matters(_ change: (inout HuntSettings) -> Void) -> Bool {
+            var s = settings
+            change(&s)
+            return odds(game: game, method: method, settings: s, chain: chain) != best
+        }
+        let none = HuntSettings()
+        var out: [String] = []
+        if chain > 0, odds(game: game, method: method, settings: settings, chain: 0) != best {
+            // The shortest chain that is enough.
+            let enough = (1...chain).first { odds(game: game, method: method, settings: settings, chain: $0) == best } ?? chain
+            out.append("\(method.chainLabel(in: game) ?? "Chain") \(enough)")
+        }
+        if game.hasShinyCharm, matters({ $0.shinyCharm = false }) { out.append("Shiny Charm") }
+        if matters({ $0.lure = false }) { out.append("Lure") }
+        if matters({ $0.sparklingPower = 0 }) { out.append("Sparkling Power 3") }
+        if matters({ $0.researchLevel = none.researchLevel }) { out.append("Perfect Research") }
+        if matters({ $0.diglettBonus = none.diglettBonus }) { out.append("Diglett Bonus") }
+        return out.joined(separator: " · ")
+    }
+
+    private static func bestSetup(game: Game, method: HuntMethod) -> (settings: HuntSettings, chain: Int) {
         var s = HuntSettings()
         s.shinyCharm = true
         s.lure = true
@@ -395,7 +424,7 @@ extension OddsCalculator {
             chain = max(rule.cap ?? 0, (rule.steps ?? []).compactMap(\.first).max() ?? 0)
             if rule.type == "radar" { chain = max(chain, OddsTable.shared.radarCurves.curve(rule.curve ?? "gen4").count - 1) }
         }
-        return odds(game: game, method: method, settings: s, chain: chain)
+        return (s, chain)
     }
 }
 

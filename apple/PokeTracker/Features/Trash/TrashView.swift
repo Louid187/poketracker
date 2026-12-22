@@ -76,7 +76,7 @@ struct UndoBar: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .overlay(alignment: .bottom) {
+            .overlay(alignment: undo.isOverHunt ? .top : .bottom) {
                 if undo.isShowing {
                     HStack {
                         Text(undo.title).lineLimit(1)
@@ -89,8 +89,8 @@ struct UndoBar: ViewModifier {
                     .background(.regularMaterial, in: Capsule())
                     .shadow(radius: 8, y: 2)
                     .padding(.horizontal, 20)
-                    .padding(.bottom, 64)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .padding(undo.isOverHunt ? .top : .bottom, undo.isOverHunt ? 88 : 64)
+                    .transition(.move(edge: undo.isOverHunt ? .top : .bottom).combined(with: .opacity))
                 }
             }
             .animation(.snappy, value: undo.count)

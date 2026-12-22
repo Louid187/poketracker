@@ -14,7 +14,7 @@ struct ShareCard: View {
         guard r.isShiny, !r.isChance else { return [] }
         var out: [(String, String)] = []
         if r.encounters > 0 { out.append(("Encounters", Format.number(r.encounters))) }
-        if !r.oddsLabel.isEmpty { out.append(("Odds", r.oddsLabel)) }
+        if !r.oddsLabel.isEmpty { out.append(("Odds", r.oddsText)) }
         if let t = r.knownDuration { out.append(("Time", Format.duration(t))) }
         return out
     }

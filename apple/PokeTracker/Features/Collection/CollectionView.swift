@@ -64,7 +64,7 @@ struct CollectionView: View {
     @AppStorage("boxesCombined") private var boxesCombined = true
     @State private var adding: AddKind?
     @State private var editingProfile = false
-    @AppStorage(TestLayout.key) private var testLayout = false
+    @AppStorage(TestLayout.key) private var testLayout = true
 
     /// The chosen game profile, or nil for the global collection.
     private var profile: GameProfile? { profiles.first { $0.id.uuidString == scopeRaw } }

@@ -45,6 +45,8 @@ final class CaughtRecord {
     var ballRaw: String?
     /// male, female or genderless (0.5.0).
     var genderRaw: String?
+    /// Its encounters by odds, when those changed during the hunt: JSON of `[OddsStretch]` (0.7.2).
+    var stretchesData: Data = Data()
     /// The user's own labels, normalized with `Tags.normalize` (0.6.0).
     var tags: [String] = []
 
@@ -67,6 +69,27 @@ final class CaughtRecord {
         self.needsEvolution = needsEvolution
         self.nickname = nickname
         self.notes = notes
+    }
+
+    var oddsSoFar: [OddsStretch]? {
+        get { stretchesData.isEmpty ? nil : try? JSONDecoder().decode([OddsStretch].self, from: stretchesData) }
+        set {
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = .sortedKeys
+            stretchesData = newValue.flatMap { $0.isEmpty ? nil : try? encoder.encode($0) } ?? Data()
+        }
+    }
+
+    /// `oddsSoFar` while it still adds up; after a corrected count only the odds label is left.
+    var countedOdds: [OddsStretch]? {
+        oddsSoFar.flatMap { $0.reduce(0) { $0 + $1.encounters } == encounters ? $0 : nil }
+    }
+
+    /// "1/4096", or "1/4096 – 1/683" when the odds changed during the hunt.
+    var oddsText: String {
+        guard let list = countedOdds, let low = list.min(by: { $0.odds < $1.odds }), let high = list.max(by: { $0.odds < $1.odds }),
+              low.label != high.label else { return oddsLabel }
+        return "\(low.label) – \(high.label)"
     }
 
     var game: Game {

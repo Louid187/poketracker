@@ -15,7 +15,7 @@ struct PlanView: View {
     @State private var otherGame: Game = .scarlet
     @State private var confirmDelete = false
     @State private var confirmDeleteBelow = false
-    @AppStorage(TestLayout.key) private var testLayout = false
+    @AppStorage(TestLayout.key) private var testLayout = true
 
     private var normalRecords: [CaughtRecord] { allRecords.filter { !$0.isShiny } }
     private var progress: PlanProgress {

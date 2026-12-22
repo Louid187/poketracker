@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.7.2] – 2026-12-22
+
+### Changed
+- **The new layout is now on by default.** Settings → New Layout (was Test Layout) switches back to the old one.
+- **Add Catch picks a fitting game**: the last one you used if it has the Pokémon, otherwise one of your save files that does.
+  It asks before adding a Pokémon the game doesn't have.
+- **Add Catch always shows Profile**, and fills it in when the game has one save file.
+- **Best Odds shows what the odds need**, such as Chain 40 or Shiny Charm. Tapping a row for several versions asks which game.
+- **Luck and Odds of a found shiny** count each encounter at the odds it had, when the odds changed during the hunt.
+- **What's New** lists every version since your last update.
+- Forms ask before you lose what you entered.
+
+### Fixed
+- Undo and − in a hunt no longer go back past the last shiny, which made the phase negative.
+- The game picker takes the color of the new game after you change it.
+- The Added · Undo message no longer covers the buttons in a hunt.
+- The Sync Conflict button in a hunt is no longer hidden under the top bar.
+- Found Shiny is readable in light mode.
+- In the old layout, a save file's pop-up opens at the Pokémon you tapped. Delete on a catch asks at the button.
+
 ## [0.7.1] – 2026-12-22
 
 ### Added

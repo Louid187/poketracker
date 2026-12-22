@@ -32,7 +32,7 @@ struct HuntCounterView: View {
     var body: some View {
         let odds = hunt.odds
         VStack(spacing: 16) {
-            if conflicts.contains(where: { $0.itemID == hunt.id }) {
+            if hasConflict {
                 Button("Sync Conflict", systemImage: "arrow.triangle.branch") { showingConflicts = true }
                     .buttonStyle(.bordered)
                     .tint(.orange)
@@ -61,7 +61,11 @@ struct HuntCounterView: View {
             if let milestone { MilestoneBanner(milestone: milestone).id(milestoneCount) }
         }
         .onAppear { announced = hunt.milestones }
-        .onChange(of: hunt.phaseStartEncounters) { announced = hunt.milestones }
+        .onChange(of: hunt.phaseStartEncounters) {
+            announced = hunt.milestones
+            taps = []
+        }
+        .onAppear { TrashUndo.shared.isOverHunt = true }
         .task(id: milestoneCount) {
             guard milestone != nil else { return }
             try? await Task.sleep(for: .seconds(3))
@@ -126,6 +130,7 @@ struct HuntCounterView: View {
         .sheet(isPresented: $showingEdit) { HuntEditView(hunt: hunt, onDelete: { dismiss() }) }
         .sensoryFeedback(.impact(weight: .light), trigger: tapCount)
         .onDisappear {
+            TrashUndo.shared.isOverHunt = false
             try? context.save()
             NotificationCenter.default.post(name: Achievements.checkNotification, object: nil)
         }
@@ -155,10 +160,13 @@ struct HuntCounterView: View {
         }
     }
 
+    private var hasConflict: Bool { conflicts.contains { $0.itemID == hunt.id } }
+
     private var header: some View {
         VStack(spacing: 4) {
             SpriteView(id: hunt.pokemonID)
-                .frame(width: 180, height: 180)
+                // Room for the Sync Conflict button.
+                .frame(width: hasConflict ? 100 : 180, height: hasConflict ? 100 : 180)
             Text("\(hunt.game.nameText) · \(hunt.method.name(in: hunt.game))")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
@@ -295,6 +303,7 @@ struct HuntCounterView: View {
                         .frame(width: 64, height: 96)
                 }
                 .buttonStyle(.bordered)
+                .disabled(hunt.phaseEncounters == 0)
 
                 Button {
                     SandwichTimer.expire(context)
@@ -316,12 +325,14 @@ struct HuntCounterView: View {
                 } label: {
                     Label(hunt.isTimerRunning ? "Pause" : "Start Timer",
                           systemImage: hunt.isTimerRunning ? "pause.fill" : "play.fill")
+                        .foregroundStyle(Color.primary)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
 
                 Button { showingFound = true } label: {
                     Label("Found Shiny", systemImage: "sparkles")
+                        .foregroundStyle(Color.primary)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
@@ -352,7 +363,7 @@ struct HuntCounterView: View {
         VStack(spacing: 8) {
             Label("Caught", systemImage: "sparkles")
                 .font(.title2.weight(.bold))
-                .foregroundStyle(.yellow)
+                .foregroundStyle(Color.primary)
             if let date = hunt.completedAt {
                 Text(Format.date(date)).foregroundStyle(.secondary)
             }

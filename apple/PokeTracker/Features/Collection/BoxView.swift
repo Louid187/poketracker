@@ -149,7 +149,7 @@ struct BoxesView<Header: View>: View {
     let onQuickAdd: (PokemonEntry, Bool) -> Void
     @Binding var fill: BoxFill
     @ViewBuilder let header: Header
-    @AppStorage(TestLayout.key) private var testLayout = false
+    @AppStorage(TestLayout.key) private var testLayout = true
 
     private func isCaught(_ e: PokemonEntry) -> Bool { !(byPokemon[e.id] ?? []).isEmpty }
 

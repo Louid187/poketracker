@@ -40,6 +40,9 @@ per encounter (0…1), `approximate` only when true, omitted when empty. Readers
 `phaseStartEncounters`: extra encounters get the current odds, missing ones come off the entry with the current odds, then off
 the last. Write it before the odds change (settings, method, chain); empty it when a phase ends. Missing = current odds for all.
 
+Added in 0.7.2 (optional): Shiny `oddsSoFar`, same shape as the hunt's: the found phase by odds, written only when the odds
+changed during it. Use it for luck only while its encounters add up to the shiny's `encounters`; otherwise use `oddsLabel`.
+
 Added in 0.7.1 (optional): Profile `newOnly`: true = the save file shows, and counts in its progress, only the species whose
 generation is the game's `dexGeneration`, in Dex order with their regional numbers. Omitted until the user chooses; then true or
 false. Missing in a payload = keep the local value. The Dex medal still needs the whole Dex.

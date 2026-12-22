@@ -19,7 +19,7 @@ struct WishlistView: View {
     @State private var prefill: HuntPrefill?
     @State private var showingNewCard = false
     @State private var opened: PokemonEntry?
-    @AppStorage(TestLayout.key) private var testLayout = false
+    @AppStorage(TestLayout.key) private var testLayout = true
 
     private var mode: Mode { Mode(rawValue: modeRaw) ?? .list }
     private var card: BingoCard? { cards.first { $0.id.uuidString == cardRaw } ?? cards.last }
@@ -231,7 +231,7 @@ struct BingoCardView: View {
     @Environment(\.modelContext) private var context
     @State private var changing: Int?
     @State private var picked: Int?
-    @AppStorage(TestLayout.key) private var testLayout = false
+    @AppStorage(TestLayout.key) private var testLayout = true
     @State private var showingSettings = false
 
     var body: some View {
@@ -349,7 +349,7 @@ struct BingoCardView: View {
 /// Name, game and start date of a card.
 struct BingoSettingsView: View {
     @Bindable var card: BingoCard
-    @AppStorage(TestLayout.key) private var testLayout = false
+    @AppStorage(TestLayout.key) private var testLayout = true
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
 

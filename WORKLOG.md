@@ -24,6 +24,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Port iOS 0.6.1 together with the next major feature (`docs/port-0.5.0.md` section 3.8). No release on its own.
 - [x] Port iOS 0.6.2 to 0.7.0 in the same go (sections 3.9 and 3.10), without the Test Layout.
 - [x] Port iOS 0.7.1 in the same go (section 3.11).
+- [ ] Port iOS 0.7.2 with the next major feature (section 3.12). No release on its own.
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -34,6 +35,12 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.4.0: device identity, signed membership, discovery, live sessions, Settings and conflict UI.
 - [ ] Physical device linking and LAN sync checks by the user.
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
+
+## 2026-12-22 · Mac · Claude (Opus 5.6)
+- **iOS 0.7.2 released** (iOS only): fixes from the 0.7.1 test report, new layout on by default.
+- Shared: catches gained the optional `oddsSoFar` in backup and sync. **Protocol stays 4**; a payload without it keeps the local value.
+  Please check that Flutter keeps unknown catch fields when it edits a synced catch, as it does for hunts.
+- For the PC: port notes in `docs/port-0.5.0.md` section 3.12.
 
 ## 2026-12-22 · PC · Codex (GPT-6)
 - Ported 0.6.1 through 0.7.1 to Flutter, including Test Mode. Test Layout stays iOS-only at the user's request.

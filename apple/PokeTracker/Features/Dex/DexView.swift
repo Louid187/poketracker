@@ -8,7 +8,7 @@ struct DexView: View {
     @State private var search = ""
     @State private var path = NavigationPath()
     @State private var showingCalculator = false
-    @AppStorage(TestLayout.key) private var testLayout = false
+    @AppStorage(TestLayout.key) private var testLayout = true
 
     private var mode: Mode { Mode(rawValue: modeRaw) ?? .pokemon }
 
@@ -75,7 +75,7 @@ struct PokemonPageView: View {
     var profileID: UUID?
     /// Which sprite comes first; nil = shiny when you have one.
     var startShiny: Bool?
-    @AppStorage(TestLayout.key) private var testLayout = false
+    @AppStorage(TestLayout.key) private var testLayout = true
     @Query private var profiles: [GameProfile]
     @State private var adding: CatchRequest?
     @State private var prefill: HuntPrefill?
@@ -84,6 +84,8 @@ struct PokemonPageView: View {
     @Query private var wishes: [Wish]
     @Environment(\.modelContext) private var context
     @State private var shiny = false
+    /// A Best Odds row shared by several games was tapped.
+    @State private var choosingGame: OddsRow?
     @State private var showingHunt = false
     @State private var showAllOdds = false
     @AppStorage("bestOddsHideDynamax") private var hideDynamax = false
@@ -396,6 +398,8 @@ struct PokemonPageView: View {
                         VStack(alignment: .leading) {
                             Text(r.method.name(in: r.game))
                             r.games.namesText().font(.caption).foregroundStyle(.secondary)
+                            let need = OddsCalculator.bestOddsNeed(game: r.game, method: r.method)
+                            if !need.isEmpty { Text(need).font(.caption).foregroundStyle(.secondary) }
                         }
                         Spacer()
                         if isLocked(r) {
@@ -405,10 +409,19 @@ struct PokemonPageView: View {
                     }
                     if testLayout {
                         Button {
-                            let game = profile.map(\.game).flatMap { r.games.contains($0) ? $0 : nil } ?? r.game
-                            prefill = HuntPrefill(pokemonID: entry.id, game: game, method: r.method)
+                            if let game = r.games.count == 1 ? r.game : profile.map(\.game).flatMap({ r.games.contains($0) ? $0 : nil }) {
+                                prefill = HuntPrefill(pokemonID: entry.id, game: game, method: r.method)
+                            } else {
+                                choosingGame = r
+                            }
                         } label: {
                             row.contentShape(Rectangle())
+                        }
+                        .confirmationDialog("Which game?", isPresented: Binding(get: { choosingGame == r }, set: { if !$0 { choosingGame = nil } }),
+                                            titleVisibility: .visible) {
+                            ForEach(r.games) { g in
+                                Button(g.name) { prefill = HuntPrefill(pokemonID: entry.id, game: g, method: r.method) }
+                            }
                         }
                         .foregroundStyle(.primary)
                     } else {

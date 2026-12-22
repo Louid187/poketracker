@@ -24,8 +24,13 @@ struct NewHuntView: View {
     @State private var profileID: UUID?
     @State private var lockWarning: String?
     @State private var carryOver = false
-    @AppStorage(TestLayout.key) private var testLayout = false
+    @AppStorage(TestLayout.key) private var testLayout = true
     @Query(sort: \GameProfile.createdAt) private var profiles: [GameProfile]
+
+    private var changed: Bool {
+        loaded && (pokemonID != prefill?.pokemonID || slots != (prefill?.slots ?? []) || areaName != (prefill?.areaName ?? "")
+            || startEncounters > 0 || startSeconds > 0)
+    }
 
     var body: some View {
         NavigationStack {
@@ -94,8 +99,9 @@ struct NewHuntView: View {
             .themed()
             .navigationTitle("New Hunt")
             .navigationBarTitleDisplayMode(.inline)
+            .interactiveDismissDisabled(changed)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { CancelButton(changed: changed) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(TestLayout.done("Start")) { start() }
                         .disabled(isArea ? slots.isEmpty : pokemonID == nil)
@@ -276,6 +282,7 @@ struct GamePicker: View {
             game.nameText
         }
         .tint(game.color)
+        .id(game) // The closed picker keeps its first color otherwise.
     }
 }
 
@@ -300,6 +307,7 @@ struct LocationPicker: View {
             raw.flatMap(Location.init(raw:))?.nameText ?? Text(sameLabel)
         }
         .tint(raw.flatMap(Game.init(rawValue:))?.color)
+        .id(raw)
     }
 }
 

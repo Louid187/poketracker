@@ -14,6 +14,10 @@ struct FoundShinyView: View {
     @State private var ballID: String?
     @State private var genderRaw: String?
 
+    private var changed: Bool {
+        !nickname.isEmpty || !notes.isEmpty || ballID != nil || genderRaw != nil || phasePokemonID != nil
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -58,8 +62,9 @@ struct FoundShinyView: View {
             .themed()
             .navigationTitle("Found a Shiny!")
             .navigationBarTitleDisplayMode(.inline)
+            .interactiveDismissDisabled(changed)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { CancelButton(changed: changed) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(TestLayout.done("Save")) { save() }.disabled(!isTarget && phasePokemonID == nil)
                 }
@@ -99,6 +104,10 @@ struct AreaFoundShinyView: View {
     @State private var ballID: String?
     @State private var genderRaw: String?
     @State private var picking: Int?
+
+    private var changed: Bool {
+        !nickname.isEmpty || !notes.isEmpty || ballID != nil || genderRaw != nil
+    }
 
     var body: some View {
         let slots = hunt.slots
@@ -149,8 +158,9 @@ struct AreaFoundShinyView: View {
             .themed()
             .navigationTitle("Found a Shiny!")
             .navigationBarTitleDisplayMode(.inline)
+            .interactiveDismissDisabled(changed)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { CancelButton(changed: changed) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(TestLayout.done("Save")) { save() }.disabled(pokemonID == nil)
                 }

@@ -113,6 +113,8 @@ final class TrashUndo {
     static let shared = TrashUndo()
     /// Medals are on screen: the message waits behind them, and its seconds only start after.
     var isCovered = false
+    /// The hunt screen has its buttons at the bottom: the message goes to the top there.
+    var isOverHunt = false
     private(set) var items: [TrashItem] = []
     private(set) var count = 0
 

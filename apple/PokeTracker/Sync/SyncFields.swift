@@ -75,6 +75,12 @@ extension SyncItem {
                 if key == "elapsedSeconds" { merged["timerStartedAtMS"] = b["timerStartedAtMS"] }
                 continue
             }
+            // Left out by an older app rather than changed there.
+            if (kind == .record && key == "oddsSoFar") || (kind == .profile && key == "newOnly"),
+               a[key] == nil || b[key] == nil {
+                merged[key] = a[key] ?? b[key]
+                continue
+            }
             guard kind == .hunt, version.covers(other.decreases[key] ?? [:]),
                   other.version.covers(decreases[key] ?? [:]) else { return nil }
             switch key {

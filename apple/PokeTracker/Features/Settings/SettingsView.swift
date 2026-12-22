@@ -27,7 +27,7 @@ struct SettingsView: View {
 
     @AppStorage(AppTheme.storageKey) private var appTheme = AppTheme.standard.rawValue
 
-    @AppStorage(TestLayout.key) private var testLayout = false
+    @AppStorage(TestLayout.key) private var testLayout = true
 
     /// A theme's row: a filled dot in its colour, or a half dot for the ones that follow something.
     private func themeLabel(_ name: String, _ color: Color?) -> some View {
@@ -95,7 +95,7 @@ struct SettingsView: View {
                     Button("Import Backup", systemImage: "square.and.arrow.down") { showingImport = true }
                 }
                 Section {
-                    Toggle("Test Layout", isOn: $testLayout)
+                    Toggle("New Layout", isOn: $testLayout)
                 }
                 TestModeSection(sync: sync) { dismiss() }
                 Section("About") {

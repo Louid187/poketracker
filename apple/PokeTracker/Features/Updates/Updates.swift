@@ -63,7 +63,7 @@ enum UpdateCheck {
 /// A version's section of CHANGELOG.md (bundled in the app).
 enum Changelog {
     struct Block: Identifiable, Equatable {
-        enum Kind: Equatable { case heading, bullet, text }
+        enum Kind: Equatable { case version, heading, bullet, text }
         let id: Int
         let kind: Kind
         let text: String
@@ -86,6 +86,23 @@ enum Changelog {
         }
         let text = body.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
         return text.isEmpty ? nil : text
+    }
+
+    /// What's new since `last`: every version after it up to `current`, newest first, each under its number when
+    /// there are several.
+    static func news(since last: String, current: String, in changelog: String) -> [Block] {
+        let versions = changelog.components(separatedBy: "\n").compactMap { line -> String? in
+            guard line.hasPrefix("## ["), let end = line.firstIndex(of: "]") else { return nil }
+            let v = String(line[line.index(line.startIndex, offsetBy: 4)..<end])
+            guard v == current || (!last.isEmpty && UpdateCheck.isNewer(v, than: last) && UpdateCheck.isNewer(current, than: v))
+            else { return nil }
+            return section(for: v, in: changelog) == nil ? nil : v
+        }
+        let parts = versions.flatMap { v -> [Block] in
+            let body = blocks(section(for: v, in: changelog) ?? "")
+            return versions.count == 1 ? body : [Block(id: 0, kind: .version, text: v)] + body
+        }
+        return parts.enumerated().map { Block(id: $0.offset, kind: $0.element.kind, text: $0.element.text) }
     }
 
     /// "### Added" → heading, "- …" (with indented continuation lines) → bullet, the rest → text.
@@ -143,9 +160,10 @@ struct UpdatePrompts: ViewModifier {
         // A fresh install has no data and nothing to report; an update from a version before 0.3.3
         // has data but no lastSeenVersion yet.
         let isUpdate = lastSeenVersion.isEmpty ? hasData() : UpdateCheck.isNewer(current, than: lastSeenVersion)
+        let news = isUpdate ? Changelog.news(since: lastSeenVersion, current: current, in: Changelog.bundled()) : []
         lastSeenVersion = current
-        if isUpdate, let section = Changelog.section(for: current, in: Changelog.bundled()) {
-            whatsNew = WhatsNew(id: current, blocks: Changelog.blocks(section))
+        if !news.isEmpty {
+            whatsNew = WhatsNew(id: current, blocks: news)
         } else {
             await checkForUpdate()
         }
@@ -176,6 +194,8 @@ struct WhatsNewView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(blocks) { block in
                         switch block.kind {
+                        case .version:
+                            Text(block.text).font(.title2.bold()).padding(.top, 16)
                         case .heading:
                             Text(block.text).font(.headline).padding(.top, 8)
                         case .bullet:

@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.7.1
+Up to date as of 0.7.2
 
 ## Hunts
 
@@ -122,8 +122,9 @@ Pokémon that can be bred.
 - In a hunt: eggs of this phase, boxes, **Eggs per Hour** (from your timer), **Add Box of 30 Eggs**, and the eggs, boxes and
   steps left to 50 % and 90 %.
 
-### Test Layout
-**Settings → Test Layout** switches to a tidier layout. It only changes this device, never your data; switch back any time.
+### New Layout
+On by default since 0.7.2. **Settings → New Layout** switches back to the old one. It only changes this device, never your data.
+Add Catch suggests a game that has the Pokémon and its save file, and asks before adding one the game doesn't have.
 
 - Tapping a Pokémon opens its page everywhere, with **Add Catch**, **Add Shiny**, **Start Hunt** and **Wishlist** and all its
   catches. Holding it gives the same actions as a menu. In a save file both also have **Registered**.
@@ -225,7 +226,7 @@ Collection and choose **New Profile**: pick the game and a name (several profile
 fine). If you already logged catches from that game, it offers to add them.
 
 - **Only Generation 2** (the number depends on the game) shows just the Pokémon new in that generation, in the game's order
-  and with its numbers; progress counts only those. Choose it in New Profile, or later in the ⋯ menu (Test Layout: Edit
+  and with its numbers; progress counts only those. Choose it in New Profile, or later in the ⋯ menu (new layout: Edit
   Profile). Your other catches stay saved. Games without older Pokémon in their Dex, or without new ones, don't have it.
 - The profile shows that game's regional Dex in its order and sections. Tap a Pokémon to add a
   catch or a shiny, mark it as registered, or see its catches.

@@ -25,6 +25,13 @@ struct Achievement: Identifiable {
 }
 
 enum Achievements {
+    /// How many shinies its encounters were good for on average, at the odds they were counted at.
+    private static func expectedShinies(_ r: CaughtRecord) -> Double? {
+        if let list = r.countedOdds { return list.reduce(0.0) { sum, s in sum + Double(s.encounters) * s.odds } }
+        guard let odds = Odds(label: r.oddsLabel) else { return nil }
+        return Double(r.encounters) * odds.probability
+    }
+
     static func all(records: [CaughtRecord], hunts: [Hunt], profiles: [GameProfile], wishes: [Wish],
                     cards: [BingoCard], pokedex: Pokedex = .shared, calendar: Calendar = .current) -> [Achievement] {
         let shinies = records.filter(\.isShiny)
@@ -33,7 +40,7 @@ enum Achievements {
         let species = Set(shinies.compactMap { pokedex.entry($0.currentPokemonID)?.dex })
         let normal = Set(records.filter { !$0.isShiny }.compactMap { pokedex.entry($0.currentPokemonID)?.dex })
         let luck = hunted.compactMap(Luck.value).max() ?? 0
-        let overOdds = hunted.compactMap { r in Odds(label: r.oddsLabel).map { Double(r.encounters) * $0.probability } }.max() ?? 0
+        let overOdds = hunted.compactMap(expectedShinies).max() ?? 0
         let perDay = Dictionary(grouping: shinies.filter { !$0.dateUnknown }) { calendar.startOfDay(for: $0.date) }
             .values.map(\.count).max() ?? 0
         let lines = cards.reduce(0) { $0 + $1.progress.completedLines($1.filled(shinies)) }

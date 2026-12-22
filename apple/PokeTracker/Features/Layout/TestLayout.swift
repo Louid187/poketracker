@@ -1,11 +1,11 @@
 import SwiftData
 import SwiftUI
 
-/// The 0.7.0 layout, switched on in Settings: one Pokémon page everywhere, long press for quick actions,
+/// The new layout (0.7.0, on by default since 0.7.2; New Layout in Settings): one Pokémon page everywhere, long press for quick actions,
 /// one catch form, "Added · Undo" and one All / Shiny / Normal switch.
 enum TestLayout {
     static let key = "testLayout"
-    static var isOn: Bool { AppData.defaults.bool(forKey: key) }
+    static var isOn: Bool { AppData.defaults.object(forKey: key) as? Bool ?? true }
 
     /// Every form ends with "Done"; today's layout keeps its own words.
     static func done(_ classic: String) -> String { isOn ? "Done" : classic }

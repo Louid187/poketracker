@@ -219,14 +219,18 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
     Pokémon, game and Shiny filled in. Fill Boxes is the one-tap way. Adding and editing show the same fields. No option
     of a current form may go missing (catch, Found a Shiny, New Hunt, Edit Hunt); Found Shiny keeps opening its form.
   - Every add shows the same "Added · Undo" message. Same button words for finishing a form, same place for Delete.
-  - **Test Layout switch** (2026-12-22): the new layout and forms are behind Settings → **Test Layout** (`TestLayout`, per device, off by
-    default); off = the layout of 0.6.9. The odds and the sandwich timer work the same in both. Once the user decides, one of the two goes.
+  - **Test Layout switch** (2026-12-22): the new layout and forms are behind Settings → **New Layout** (`TestLayout`, per device; on by
+    default since 0.7.2); off = the layout of 0.6.9. The odds and the sandwich timer work the same in both. Once the user decides, one of the two goes.
   - Odds stored per stretch of encounters, so "Chance by now" stays right when bonuses change; with it, the sandwich timer
     switches Sparkling Power on and off. Optional hunt field `oddsSoFar`; sync protocol unchanged (4).
   - Not wanted: adding up counts from two devices (hunting is on one device at a time), syncing the day log.
 - **0.7.1: shipped on iOS (2026-12-22)**: Where to Find folded by game, one Best Odds row for versions like
   X · Y, colored types and game names, Dex pages start in normal colors, **Only Generation N** per save file (just the
   Pokémon new in the game's generation, in its Dex order; `newOnly`). Sync protocol unchanged (4).
+
+- **0.7.2: shipped on iOS (2026-12-22)**: fixes from the 0.7.1 test report. The **new layout is on by default**; the old one stays
+  behind Settings → New Layout until the user has used the new one for a while, then ask whether to remove it. Catches gained the
+  optional `oddsSoFar`; sync protocol unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.12.
 
 ### Ideas board (round 2, rated by the user 2026-12-20, after 0.5.0)
 Ratings, priorities and feedback live in the user's page

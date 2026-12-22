@@ -226,6 +226,17 @@ final class Availability {
     /// Whether any form of the species can be got in the game.
     func hasSpecies(_ dex: Int, in game: Game) -> Bool { species[game.rawValue]?.contains(dex) ?? false }
 
+    /// The game to suggest for a catch: the last one used if it has the Pokémon (in this form), else a save file's
+    /// that does, else the newest that does.
+    func catchGame(for pokemonID: Int?, last: Game, saveFiles: [Game]) -> Game {
+        guard let pokemonID, hasData(last), !pokemon(in: last).contains(pokemonID) else { return last }
+        let newest = Array(Game.byGeneration.sorted { $0.generation > $1.generation }.flatMap(\.games))
+        if let g = (saveFiles + newest).first(where: { pokemon(in: $0).contains(pokemonID) }) { return g }
+        // Forms the data doesn't list on their own.
+        guard let dex = Pokedex.shared.entry(pokemonID)?.dex, !hasSpecies(dex, in: last) else { return last }
+        return (saveFiles + newest).first { hasSpecies(dex, in: $0) } ?? last
+    }
+
     /// For a hunt of a Pokémon that isn't in the game. Eggs are left out: a parent can be brought in from elsewhere.
     func huntWarning(_ pokemonID: Int, in game: Game, method: HuntMethod) -> String? {
         guard method != .breeding, method != .masuda, hasData(game),

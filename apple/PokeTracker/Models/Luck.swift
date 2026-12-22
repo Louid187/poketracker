@@ -21,6 +21,7 @@ enum Luck {
     /// A hunted shiny's luck, from its own encounters and odds. Chance finds and uncounted hunts have none.
     static func value(_ r: CaughtRecord) -> Double? {
         guard r.isShiny, !r.isChance, let odds = Odds(label: r.oddsLabel) else { return nil }
+        if r.encounters > 0, let list = r.countedOdds { return 1 - OddsHistory(stretches: list, odds: odds).chanceNow }
         return value(encounters: r.encounters, odds: odds)
     }
 

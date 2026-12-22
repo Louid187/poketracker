@@ -5,7 +5,7 @@ import SwiftUI
 struct PokemonRecordsView: View {
     let entry: PokemonEntry
     let mode: CollectionMode?
-    @AppStorage(TestLayout.key) private var testLayout = false
+    @AppStorage(TestLayout.key) private var testLayout = true
 
     var body: some View {
         if testLayout {
@@ -117,7 +117,7 @@ struct Badge: View {
 /// View and edit one catch.
 struct RecordDetailView: View {
     let record: CaughtRecord
-    @AppStorage(TestLayout.key) private var testLayout = false
+    @AppStorage(TestLayout.key) private var testLayout = true
 
     var body: some View {
         if testLayout { CatchPageView(record: record) } else { ClassicRecordView(record: record) }
@@ -177,7 +177,7 @@ private struct ClassicRecordView: View {
                     if record.totalHuntEncounters > record.encounters {
                         LabeledContent("Hunt Total", value: Format.number(record.totalHuntEncounters))
                     }
-                    if !record.oddsLabel.isEmpty { LabeledContent("Odds", value: record.oddsLabel) }
+                    if !record.oddsLabel.isEmpty { LabeledContent("Odds", value: record.oddsText) }
                     if let id = record.huntID {
                         NavigationLink("Phases") { PhaseTimelineView(huntID: id) }
                     }
@@ -228,6 +228,16 @@ private struct ClassicRecordView: View {
                     linkedHunt = findHunt()
                     confirmingDelete = true
                 }
+                .confirmationDialog(linkedHunt == nil ? "Delete this Pokémon from your collection?"
+                                                      : "This shiny came from a hunt. Delete the hunt too?",
+                                    isPresented: $confirmingDelete, titleVisibility: .visible) {
+                    if let hunt = linkedHunt {
+                        Button("Delete Pokémon Only", role: .destructive) { delete(hunt: nil) }
+                        Button("Delete Pokémon and Hunt", role: .destructive) { delete(hunt: hunt) }
+                    } else {
+                        Button("Delete", role: .destructive) { delete(hunt: nil) }
+                    }
+                }
             }
         }
         .keyboardDismissable()
@@ -240,16 +250,6 @@ private struct ClassicRecordView: View {
         }
         .sheet(isPresented: $sharing) { ShareCardView(record: record) }
         .navigationBarTitleDisplayMode(.inline)
-        .confirmationDialog(linkedHunt == nil ? "Delete this Pokémon from your collection?"
-                                              : "This shiny came from a hunt. Delete the hunt too?",
-                            isPresented: $confirmingDelete, titleVisibility: .visible) {
-            if let hunt = linkedHunt {
-                Button("Delete Pokémon Only", role: .destructive) { delete(hunt: nil) }
-                Button("Delete Pokémon and Hunt", role: .destructive) { delete(hunt: hunt) }
-            } else {
-                Button("Delete", role: .destructive) { delete(hunt: nil) }
-            }
-        }
     }
 
     private func findHunt() -> Hunt? {
@@ -324,6 +324,11 @@ struct AddPokemonView: View {
     @State private var ballID: String?
     @State private var genderRaw: String?
 
+    private var changed: Bool {
+        loaded && (selected != pokemonID || encounters > 0 || huntSeconds > 0 || !nickname.isEmpty || !notes.isEmpty
+            || ballID != nil || genderRaw != nil || evolvedTo != nil || currentlyIn != nil)
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -390,8 +395,9 @@ struct AddPokemonView: View {
             .themed()
             .navigationTitle(shiny ? "Add Shiny" : "Add Pokémon")
             .navigationBarTitleDisplayMode(.inline)
+            .interactiveDismissDisabled(changed)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { CancelButton(changed: changed) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") { save() }.disabled(selected == nil)
                 }

@@ -13,7 +13,7 @@ struct ProfileDexView: View {
     let chosenMode: CollectionMode
     /// The path of the screen's navigation stack, to open Pokémon.
     @Binding var path: NavigationPath
-    @AppStorage(TestLayout.key) private var testLayout = false
+    @AppStorage(TestLayout.key) private var testLayout = true
 
     @Environment(\.modelContext) private var context
     @Query private var allRecords: [CaughtRecord]
@@ -82,6 +82,7 @@ struct ProfileDexView: View {
                 .buttonStyle(.plain)
                 .accessibilityValue(marked ? "marked" : "")
                 .opacity(visible(s, progress) ? 1 : 0.2)
+                .modifier(tile(s, dex, progress, bySpecies))
                 .modifier(ProfileMenu(classic: !testLayout && !fill.active, quick: testLayout && !fill.active,
                                       pokemonID: dex.pokemonID(s), profile: profile, registered: mark(s, progress)) {
                     actions(species: s, progress: progress, records: bySpecies[s] ?? [])
@@ -123,11 +124,14 @@ struct ProfileDexView: View {
         }
         .searchable(text: $search, prompt: "Name or number")
         .modifier(QuickActionHost())
-        .confirmationDialog(picked.map { Pokedex.shared.name(dex.pokemonID($0)) } ?? "",
-                            isPresented: Binding(get: { picked != nil }, set: { if !$0 { picked = nil } }),
-                            titleVisibility: .visible, presenting: picked) { s in
+    }
+
+    /// Today's layout: the actions, from the tapped place.
+    private func tile(_ s: Int, _ dex: RegionalDex, _ progress: ProfileProgress, _ bySpecies: [Int: [CaughtRecord]]) -> some ViewModifier {
+        TileDialog(on: !testLayout, title: Pokedex.shared.name(dex.pokemonID(s)),
+                   isPresented: Binding(get: { picked == s }, set: { if !$0 { picked = nil } })) {
             actions(species: s, progress: progress, records: bySpecies[s] ?? [])
-        } message: { s in
+        } message: {
             let games = Availability.shared.exclusiveTo(species: s, missingFrom: profile.game)
             if !games.isEmpty {
                 Text("Not in \(profile.game.name). Available in \(ListFormatter.localizedString(byJoining: games.map(\.name))).")
@@ -157,6 +161,7 @@ struct ProfileDexView: View {
                                                        ? Availability.shared.exclusiveTo(species: s, missingFrom: profile.game) : [])
                                 }
                                 .buttonStyle(.plain)
+                                .modifier(tile(s, dex, progress, bySpecies))
                                 .quickMenu(testLayout, dex.pokemonID(s), profile: profile, registered: mark(s, progress))
                             }
                         } header: {
@@ -253,6 +258,31 @@ struct ProfileDexView: View {
     private func setRegistered(_ species: Int, _ on: Bool) {
         profile.setRegistered(species, on)
         try? context.save()
+    }
+}
+
+private struct TileDialog<Actions: View, Message: View>: ViewModifier {
+    let on: Bool
+    let title: String
+    @Binding var isPresented: Bool
+    @ViewBuilder let actions: () -> Actions
+    @ViewBuilder let message: () -> Message
+
+    init(on: Bool, title: String, isPresented: Binding<Bool>, @ViewBuilder actions: @escaping () -> Actions,
+         @ViewBuilder message: @escaping () -> Message) {
+        self.on = on
+        self.title = title
+        _isPresented = isPresented
+        self.actions = actions
+        self.message = message
+    }
+
+    func body(content: Content) -> some View {
+        if on {
+            content.confirmationDialog(title, isPresented: $isPresented, titleVisibility: .visible, actions: actions, message: message)
+        } else {
+            content
+        }
     }
 }
 
@@ -354,6 +384,7 @@ struct NewProfileView: View {
                     game.nameText
                 }
                 .tint(game.color)
+                .id(game) // The closed picker keeps its first color otherwise.
                 TextField(game.name, text: $name)
                 if game.hasNewOnlyDex { NewOnlyToggle(game: game, isOn: $newOnly) }
             }
@@ -509,6 +540,7 @@ struct ProfilePicker: View {
             }
             // Colored while the save file is just called like its game, as in `nameText`.
             .tint(choices.first { $0.id == profileID && $0.displayName == $0.game.name }?.game.color)
+            .id(profileID)
         }
     }
 }

@@ -59,5 +59,7 @@ extension Backup.ShinyDTO {
         r.ballRaw = ball
         r.genderRaw = gender
         r.tags = Tags.normalize(tags ?? [])
+        // An app before 0.7.2 leaves it out: keep what this device knows.
+        if let oddsSoFar { r.oddsSoFar = oddsSoFar }
     }
 }

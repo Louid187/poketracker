@@ -126,5 +126,6 @@ struct OptionalGamePicker: View {
             raw.flatMap(Game.init(rawValue:))?.nameText ?? Text("Any")
         }
         .tint(raw.flatMap(Game.init(rawValue:))?.color)
+        .id(raw)
     }
 }

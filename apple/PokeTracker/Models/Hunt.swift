@@ -205,7 +205,8 @@ final class Hunt {
     func tap(_ pokemonID: Int, by n: Int = 1) {
         var s = slots
         guard let i = s.firstIndex(where: { $0.pokemonID == pokemonID }) else { return }
-        let step = n < 0 ? -min(-n, s[i].count) : n
+        // Earlier phases are closed: only this one's encounters can be taken back.
+        let step = n < 0 ? -min(-n, s[i].count, phaseEncounters) : n
         guard step != 0 else { return }
         s[i].count += step
         slots = s
@@ -229,7 +230,7 @@ final class Hunt {
     var chainLabel: String? { method.chainLabel(in: game) }
 
     /// Encounters since the last phase (or since the start).
-    var phaseEncounters: Int { encounters - phaseStartEncounters }
+    var phaseEncounters: Int { max(encounters - phaseStartEncounters, 0) }
 
     func elapsed(at now: Date = Date()) -> Double {
         elapsedSeconds + (timerStartedAt.map { max(0, now.timeIntervalSince($0)) } ?? 0)
@@ -240,9 +241,13 @@ final class Hunt {
     // MARK: Counter
 
     func addEncounters(_ n: Int) {
+        // The total was corrected to less than the earlier phases: this phase starts there.
+        phaseStartEncounters = min(phaseStartEncounters, encounters)
         settleOdds()
         let before = encounters
-        encounters = max(0, encounters + n)
+        encounters = max(phaseStartEncounters, encounters + n)
+        let n = encounters - before
+        guard n != 0 else { return }
         HuntDay.log(self, encounters: encounters - before)
         // New encounters count at the odds they were met at; taken back ones at the odds they return to.
         if n > 0 { settleOdds() }
@@ -290,6 +295,8 @@ final class Hunt {
             oddsLabel: odds.label, date: Date(), elapsedSeconds: max(now - lastShinyElapsed, 0),
             huntID: id, isPhase: !isTarget && (!isArea || hasTargets), nickname: nickname, notes: notes)
         record.speciesEncounters = isArea ? speciesCount : 0
+        let counted = stretches
+        if counted.contains(where: { !$0.matches(odds) }) { record.oddsSoFar = counted }
         if record.isPhase {
             let targets = isArea ? openTargets : [AreaSlot(pokemonID: self.pokemonID, isTarget: true)]
             record.phaseOfPokemonID = targets.count == 1 ? targets[0].pokemonID : nil

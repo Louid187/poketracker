@@ -31,5 +31,11 @@ final class GameProfile {
         set { if newValue != newOnly { newOnlyRaw = newValue } }
     }
 
+    /// The save file to preselect for a game: the only one it has.
+    static func only(for game: Game, in profiles: [GameProfile]) -> UUID? {
+        let choices = profiles.filter { $0.game == game }
+        return choices.count == 1 ? choices[0].id : nil
+    }
+
     var displayName: String { name.isEmpty ? game.name : name }
 }

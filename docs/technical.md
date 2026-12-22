@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.7.1
+Up to date as of 0.7.2
 
 ## Architecture
 - SwiftUI, iOS 18+, iPhone only, portrait. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -202,14 +202,16 @@ records, Random Shiny and sprite URLs.
   numbers. `Game.dexGeneration` is the region's generation (2 for SoulSilver). Achievements use the full Dex.
 - `OddsRow.merged` joins versions of one group in Best Odds.
 
-## Odds so far and Test Layout (0.7.0)
+## Odds so far and the new layout (0.7.0)
+- **On a catch** (0.7.2): `CaughtRecord.oddsSoFar`, set by `recordShiny` when the phase had several odds. `countedOdds` ignores it once
+  the encounters are edited. `OddsCalculator.bestOddsNeed` works out what Best Odds assumes by switching each bonus off.
 - `Models/OddsStretches.swift`: a hunt saves how many encounters of the current phase were counted at which odds
   (`stretchesData`, `oddsSoFar` in backups and sync). Chance = 1 − ∏(1 − pᵢ)^nᵢ. The hunt settles the list **before** anything
   changes its odds; everything that shows a chance goes through `Hunt.history`.
 - A found shiny keeps only the odds at the moment of the find, so its luck uses those for all encounters.
 - `SandwichTimer` remembers the hunt and its old Sparkling Power in the defaults and restores it when the time is over, also
   after a restart of the app.
-- **Test Layout**: `Features/Layout/` (`TestLayout.isOn`, key `testLayout`, per device). `CatchDraft` and `CatchFields` are the one
+- **New layout** (on by default since 0.7.2): `Features/Layout/` (`TestLayout.isOn`, key `testLayout`, per device). `CatchDraft` and `CatchFields` are the one
   form for adding and editing. The old layout stays in the code until the user picks one.
 - `TrashUndo` also offers Undo for added items; it waits while medals are on screen.
 

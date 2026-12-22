@@ -38,6 +38,7 @@ struct EggHelperView: View {
                         game.nameText
                     }
                     .tint(game.color)
+                    .id(game)
                 }
                 if EggData.shared.hasAbility(game) {
                     Toggle("Flame Body or Magma Armor", isOn: $ability)

@@ -1,6 +1,6 @@
 # Porting 0.5.0 and 0.6.0 to Windows and Android (on the PC)
 
-Up to date as of 0.7.1. For the coding agent on the Windows PC, and for you.
+Up to date as of 0.7.2. For the coding agent on the Windows PC, and for you.
 
 iOS 0.5.0 is released (`v0.5.0`, IPA attached). 0.5.0 is a major feature release, so Windows and
 Android get it too: port everything to the Flutter app in `flutter/`, then attach the Windows zip
@@ -182,7 +182,7 @@ No change to sync or the backup.
   shared with the collection's boxes. Shiny leaves out registered marks; test in `Release065Tests.swift`.
 - **0.7.0, in both layouts**: `Models/OddsStretches.swift`. `oddsSoFar` per hunt (`shared/formats/README.md`, `sync.md`), used for
   Chance by now, milestones, pace and the odds curve; the sandwich timer switches Sparkling Power (`SandwichTimer`).
-- **0.7.0 Test Layout**: `Features/Layout/` and every `testLayout` check. **Don't port it yet**: the user is trying it out.
+- **0.7.0 layout**: `Features/Layout/` and every `testLayout` check. On by default on iOS since 0.7.2, see 3.12.
 - Expected results: `Release070Tests.swift` (odds, sync, sandwich), `Release067Tests.swift`, `Release063Tests.swift`, `Release064Tests.swift`, `Release065Tests.swift`.
 
 ### 3.11 iOS 0.7.1 (goes out with the next major feature, not on its own)
@@ -190,6 +190,14 @@ No change to sync or the backup.
 - Where to Find: one folded row per game with its number of places. Best Odds: versions with the same method, odds and lock in one row.
 - Only Generation N per save file: Profile field `newOnly?`, `dexGeneration?` in `odds.json` (rules in `shared/formats/README.md`).
 - Pokémon opened from the Dex start in normal colors; from the wishlist in shiny.
+
+### 3.12 iOS 0.7.2 (goes out with the next major feature, not on its own)
+- The new layout (`TestLayout`, key `testLayout`) is the default on iOS; the old one is still a switch. Ask the user before porting it.
+- Catches: optional `oddsSoFar` in backup and sync (rules in `shared/formats/`); luck, the odds text and the Over Odds medal use it.
+- − and Undo stop at the start of the phase; a logged shiny clears the area hunt's Undo.
+- Add Catch: `Availability.catchGame`, `GameProfile.only`, warning when the game doesn't have the Pokémon.
+- Best Odds: `bestOddsNeed` under each row, "Which game?" on shared rows. What's New covers every skipped version.
+- Forms ask before discarding (`CancelButton`).
 
 ## 4. Tests (offline only)
 Mirror the Swift tests in `apple/PokeTrackerTests/ProfileTests.swift` and the updated
