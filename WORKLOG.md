@@ -40,7 +40,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - **0.8.0 is now "Finish the Pokédex"** (user): the missing facts on the Pokémon page, Collection filters in save files, spares waiting to evolve, automatic
   backups on the linked PC. Events and gift codes move to later. Details in `AGENTS.md`.
 - For the PC: backups stay yours in 0.8.0; the rest is ported from iOS once it's there.
-- The evolution part of 0.8.0 is decided in detail (`AGENTS.md` → Waiting to evolve): several targets per catch, an Evolve button, optional Record field.
+- The evolution part of 0.8.0 is decided in detail (`AGENTS.md` → Waiting to evolve): one target per catch, an Evolve button, optional Record field.
 
 ## 2026-12-22 · PC · Codex (GPT-6)
 - Published Windows and Android 0.7.9 on the existing GitHub release. Verified both upload hashes, bundled data and signing continuity. What's New covers 0.7.2 through 0.7.9.
