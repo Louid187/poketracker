@@ -89,6 +89,17 @@ How every Pokémon evolves, catch rates, egg groups, held items and natures. Cat
 - Automatic backups on your PC
 </div>
 
+<div class="tl next" markdown>
+<span class="tl-state">Next</span>
+
+### 0.8.3 · Fixes
+
+- Pokémon that can never be shiny no longer count as missing shinies
+- The odds curve follows a growing chain
+- More exact item search
+- Undo in an area hunt still works after you leave it
+</div>
+
 <div class="tl future" markdown>
 <span class="tl-state">Future</span>
 

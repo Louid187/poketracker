@@ -283,6 +283,16 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
         anywhere, not only in the plan. Shiny catches light up the shiny evolution.
       - Data: optional Record field with the target (one Pokémon id); write `shared/formats/` first. It replaces `RoutePlan.evolvingKey`, whose
         existing keys must still be read.
+  - **0.8.3: fixes** (user, 2026-12-22, from the testers' feature list for 0.8.2; more joins once the user has rated the new ideas on the board):
+    - **Item search**: "herba" finds Feather Ball, because `matchesSearch` (0.8.1) drops the spaces between words. A match may not run from the middle
+      of one word into the next; "ho oh", "hooh" and "mr mime" must still work.
+    - **Never-shiny Pokémon** (`ShinyLocks.neverShiny`, 26) don't count as missing: out of the shiny total and shiny boxes. Add Shiny and the wishlist
+      ask like New Hunt does. A shiny that is already saved stays visible.
+    - **Odds curve for chains**: calculate along the growing chain, not with today's odds forever; also Within Next 500 / 1,000, 50 % / 90 % At and
+      time left. Check every chain method, not only the Poké Radar. "Chance by now" is right already.
+    - **Area hunt Undo** forgets the taps when you leave the hunt (`taps` is view state). It should still work after coming back.
+    - **"1,000"** is fixed text beside numbers in the device's format ("2.672"): Odds Curve and Odds Calculator.
+    - Still open: the testers' bug round for 0.8.2 (evolving, plans, filters in save files). Its findings belong here too.
   - **Events and gift codes: later, no version** (user, 2026-12-22, moved out of 0.8.0).
     - **Events are updated only when the user asks an agent to** (decided 2026-12-22: not needed that often). No schedule, no automation. Each event
       with its source, two where possible.
@@ -298,6 +308,7 @@ Ratings, priorities and feedback live in the user's page
 https://claude.ai/artifact/Swkj6N9wf1gouPAvPxMjfS (read it with the artifacts tools, collection `ideas`;
 `before` holds the round-1 choice). Shipped in 0.5.0: Pokédex, shiny-lock warning, best method,
 ball and gender, luck, Year in Shinies, odds curve, game profiles.
+- **Round 3** (2026-12-22): 21 ideas from the testers' feature list for 0.8.2 are on the board under "New since 0.8.2", waiting for the user's rating.
 - **Now / Next**: nothing left; everything rated so far shipped by 0.6.7, and four from Later in 0.7.4.
 - **Later**, in no fixed order (user notes in quotes): Apple Watch app (discussed 2026-12-21, parked: the
   user's own signing certificate has no Apple Watch support, a FlareStore certificate does; switching the

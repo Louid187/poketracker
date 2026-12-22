@@ -38,6 +38,12 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
 
 ## 2026-12-22 · Mac · Claude (Opus 5.6)
+- **0.8.3 planned as a fix update** (`AGENTS.md` → Plan of the next updates): item search, never-shiny Pokémon in shiny totals, odds curve for chains,
+  area hunt Undo, "1,000". Not built yet. The public roadmap has it too.
+- 21 new ideas from the testers are on the user's ideas board, waiting for a rating. Don't build them before that.
+- For the PC: nothing changes, 0.8.0 to 0.8.2 is still next. The first two fixes will apply to Flutter as well once 0.8.0 to 0.8.2 are ported.
+
+## 2026-12-22 · Mac · Claude (Opus 5.6)
 - **iOS 0.8.2 released** (iOS only): ticked rows of a route plan go grey, then move to a folded Completed section after 10 seconds. A second tap before that undoes it.
 - For the PC: port 0.8.0 to 0.8.2 in one go and attach the builds to **`v0.8.2`**, now the latest release. This replaces the note about `v0.8.1` below.
 - No format, data or protocol changes.
