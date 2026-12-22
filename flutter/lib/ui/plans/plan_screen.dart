@@ -1,4 +1,7 @@
-import '../features.dart' show gameText, PlanHints, addRecord, choice;
+import 'dart:async';
+
+import '../../models/catalog.dart';
+import '../features.dart' show Boxes, openPage, evolveCatch, gameText, PlanHints, addRecord, choice;
 
 // Port of apple/PokeTracker/Features/Plans/PlanView.swift: plan checklist, plan request, paste.
 import 'package:flutter/services.dart';
@@ -23,10 +26,41 @@ Set<int> normalCaught(List<CaughtRecord> records) => {
 
 /// One route plan: steps, stops, and a checkbox per Pokémon and task. Ticking a Dex Pokémon adds
 /// it to the Normal collection; ticks follow the collection, so Pokémon caught elsewhere are ticked too.
-class PlanScreen extends StatelessWidget {
+class PlanScreen extends StatefulWidget {
   const PlanScreen({super.key, required this.planID});
 
   final String planID;
+  @override
+  State<PlanScreen> createState() => _PlanState();
+}
+
+class PlanTicks {
+  Set<String>? settled;
+  final due = <String, DateTime>{};
+  void update(Set<String> done, DateTime now) {
+    settled ??= {...done};
+    settled!.retainAll(done);
+    due.removeWhere((k, v) => !done.contains(k));
+    for (final k in done.difference(settled!)) {
+      final time = due.putIfAbsent(k, () => now.add(const Duration(seconds: 10)));
+      if (!time.isAfter(now)) {
+        settled!.add(k);
+        due.remove(k);
+      }
+    }
+  }
+}
+
+class _PlanState extends State<PlanScreen> {
+  String get planID => widget.planID;
+  final ticks = PlanTicks();
+  Timer? timer;
+  final undo = <int, VoidCallback>{};
+  @override
+  void dispose() {
+    timer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +70,54 @@ class PlanScreen extends StatelessWidget {
     final file = plan.file;
     final progress = PlanProgress(file: file, checked: plan.checked, caught: normalCaught(store.records));
     final secondary = TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant);
+
+    final done = <String>{};
+    for (final (i, step) in file.steps.indexed) {
+      for (final (j, stop) in step.stops.indexed) {
+        for (final (k, item) in stop.items.indexed) {
+          if (progress.isItemDone(item, i, j, k)) done.add('$i.$j.i$k');
+        }
+        for (final k in stop.tasks.asMap().keys) {
+          final key = RoutePlan.taskKey(i, j, k);
+          if (plan.checked.contains(key)) done.add(key);
+        }
+      }
+    }
+    final now = DateTime.now();
+    ticks.update(done, now);
+    timer?.cancel();
+    if (ticks.due.isNotEmpty) {
+      final next = ticks.due.values.reduce((a, b) => a.isBefore(b) ? a : b);
+      timer = Timer(next.difference(now), () {
+        if (mounted) setState(() {});
+      });
+    }
+    List<Widget> section(bool completed) {
+      final rows = <Widget>[];
+      for (final (i, step) in file.steps.indexed) {
+        final hasRows = step.stops.any((s) => s.items.isNotEmpty || s.tasks.isNotEmpty);
+        final children = [
+          for (final (j, stop) in step.stops.indexed)
+            ..._stopRows(context, plan, stop, i, j, progress, secondary, completed),
+        ];
+        if (children.isEmpty && (completed || step.stops.isNotEmpty)) continue;
+        if (!completed &&
+            hasRows &&
+            step.stops.asMap().entries.every((entry) {
+              final stop = entry.value, j = entry.key;
+              return stop.items.asMap().keys.every((k) => ticks.settled!.contains('$i.$j.i$k')) &&
+                  stop.tasks.asMap().keys.every((k) => ticks.settled!.contains(RoutePlan.taskKey(i, j, k)));
+            })) {
+          continue;
+        }
+        rows.addAll([
+          _stepHeader(context, step, progress.count(i)),
+          if (step.note != null) Padding(padding: const EdgeInsets.all(12), child: Text(step.note!)),
+          ...children,
+        ]);
+      }
+      return rows;
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -89,16 +171,9 @@ class PlanScreen extends StatelessWidget {
                 for (final p in store.data.profiles)
                   if (p['game'] == game.raw) p['id']: p['name'],
               }, (v) => link(context, store, plan, game, v)),
-          for (var i = 0; i < file.steps.length; i++) ...[
-            _stepHeader(context, file.steps[i], progress.count(i)),
-            if (file.steps[i].note != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                child: Text(file.steps[i].note!),
-              ),
-            for (var j = 0; j < file.steps[i].stops.length; j++)
-              ..._stopRows(context, plan, file.steps[i].stops[j], i, j, progress, secondary),
-          ],
+          ...section(false),
+          if (ticks.settled!.isNotEmpty)
+            ExpansionTile(title: Text('Completed (${ticks.settled!.length})'), children: section(true)),
         ],
       ),
     );
@@ -194,8 +269,15 @@ class PlanScreen extends StatelessWidget {
     int j,
     PlanProgress progress,
     TextStyle secondary,
+    bool completed,
   ) {
     final done = progress.isStopDone(step, j);
+    bool show(String key) => ticks.settled!.contains(key) == completed;
+    if (!stop.items.asMap().keys.any((k) => show('$step.$j.i$k')) &&
+        !stop.tasks.asMap().keys.any((k) => show(RoutePlan.taskKey(step, j, k))) &&
+        (completed || stop.items.isNotEmpty || stop.tasks.isNotEmpty)) {
+      return [];
+    }
     return [
       ListTile(
         leading: Icon(done ? Icons.check_circle : Icons.circle_outlined, color: done ? Colors.green : secondary.color),
@@ -234,16 +316,18 @@ class PlanScreen extends StatelessWidget {
               ),
       ),
       for (var k = 0; k < stop.items.length; k++)
-        _itemRow(context, plan, stop.items[k], step, j, k, progress.isItemDone(stop.items[k], step, j, k), secondary),
+        if (show('$step.$j.i$k'))
+          _itemRow(context, plan, stop.items[k], step, j, k, progress.isItemDone(stop.items[k], step, j, k), secondary),
       for (var k = 0; k < stop.tasks.length; k++)
-        CheckRow(
-          done: plan.checked.contains(RoutePlan.taskKey(step, j, k)),
-          onToggle: () {
-            plan.toggle(RoutePlan.taskKey(step, j, k));
-            AppScope.of(context).save();
-          },
-          child: Text(stop.tasks[k]),
-        ),
+        if (show(RoutePlan.taskKey(step, j, k)))
+          CheckRow(
+            done: plan.checked.contains(RoutePlan.taskKey(step, j, k)),
+            onToggle: () {
+              plan.toggle(RoutePlan.taskKey(step, j, k));
+              AppScope.of(context).save();
+            },
+            child: Text(stop.tasks[k]),
+          ),
     ];
   }
 
@@ -277,10 +361,24 @@ class PlanScreen extends StatelessWidget {
       padding: const EdgeInsets.only(left: 24),
       child: CheckRow(
         done: done,
+        open: () {
+          final store = AppScope.of(context);
+          final pid = game == null ? null : linked(store, plan, game);
+          final profile = store.data.profiles
+              .where((p) => p['id'] == pid && Progress(p, store.records).total.contains(dex(item.pokemon)))
+              .firstOrNull;
+          openPage(
+            context,
+            Scaffold(
+              appBar: AppBar(title: Text(profile?['name'] ?? 'Collection')),
+              body: Boxes(profile: profile, focus: item.pokemon),
+            ),
+          );
+        },
         onToggle: () => _toggleItem(context, plan, item, step, stop, index, done),
         child: Row(
           children: [
-            SpriteView(id: item.pokemon, dimmed: !done, size: 40),
+            SpriteView(id: item.pokemon, dimmed: !done && pending == null, size: 40),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -334,21 +432,26 @@ class PlanScreen extends StatelessWidget {
     final store = AppScope.of(context);
     final pending = evolving(store, plan, item.pokemon);
     if (!done && !item.isHelper && pending != null) {
-      if (await confirm(context, 'Mark ${pending.pokemonName} as evolved to ${Pokedex.shared.name(item.pokemon)}?', [
-            'Evolved',
-          ]) !=
-          null) {
-        pending.needsEvolution = false;
-        pending.evolvedToPokemonID = item.pokemon;
-        plan.checked.remove('e${item.pokemon}.${pending.id}');
-        await store.save();
-      }
+      final action = await evolveCatch(
+        context,
+        item.pokemon,
+        store.records.where((r) => !r.isShiny && r.targetID == item.pokemon).toList(),
+      );
+      if (action != null) undo[item.pokemon] = action;
       return;
     }
     if (item.isHelper) {
       plan.toggle(RoutePlan.helperKey(step, stop, index));
       await store.save();
     } else if (done) {
+      if (ticks.due.containsKey('$step.$stop.i$index')) {
+        final revert = undo.remove(item.pokemon);
+        if (revert != null) {
+          revert();
+          return;
+        }
+        // A tick from another device has no local undo action. Confirm before removing it.
+      }
       final ok = await confirm(context, 'Remove ${Pokedex.shared.name(item.pokemon)} from your Normal collection?', [
         'Remove from Collection',
       ]);
@@ -415,7 +518,7 @@ class PlanScreen extends StatelessWidget {
   }
 
   CaughtRecord? evolving(AppStore s, RoutePlan p, int id) =>
-      s.records.where((r) => r.needsEvolution && p.checked.contains('e$id.${r.id}')).firstOrNull;
+      s.records.where((r) => !r.isShiny && r.targetID == id).firstOrNull;
   Future<void> earlierCatch(BuildContext c, RoutePlan p, PlanItem item, Game? g) async {
     final id = await showDialog<int>(
       context: c,
@@ -439,9 +542,12 @@ class PlanScreen extends StatelessWidget {
       isShiny: false,
       gameRaw: game.raw,
       needsEvolution: target != null,
-      extra: {'profileID': ?linked(store, plan, game)},
+      extra: {'evolvesTo': ?target, 'profileID': ?linked(store, plan, game)},
     );
     if (target != null) plan.checked.add('e$target.${r.id}');
+    undo[id] = () {
+      if (store.records.contains(r)) store.delete(r);
+    };
     addRecord(c, r);
   }
 
@@ -483,7 +589,8 @@ class PlanScreen extends StatelessWidget {
 
 /// A row with a checkbox on the right.
 class CheckRow extends StatelessWidget {
-  const CheckRow({super.key, required this.done, required this.onToggle, required this.child});
+  final VoidCallback? open;
+  const CheckRow({super.key, this.open, required this.done, required this.onToggle, required this.child});
 
   final bool done;
   final VoidCallback onToggle;
@@ -491,12 +598,15 @@ class CheckRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-    title: child,
-    trailing: Icon(
-      done ? Icons.check_box : Icons.check_box_outline_blank,
-      color: done ? Colors.green : Theme.of(context).colorScheme.onSurfaceVariant,
+    title: Opacity(opacity: done ? 0.55 : 1, child: child),
+    trailing: IconButton(
+      onPressed: onToggle,
+      icon: Icon(
+        done ? Icons.check_box : Icons.check_box_outline_blank,
+        color: done ? Colors.green : Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
     ),
-    onTap: onToggle,
+    onTap: open ?? onToggle,
   );
 }
 

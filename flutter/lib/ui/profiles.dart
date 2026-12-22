@@ -5,6 +5,7 @@ Future<void> createProfile(BuildContext context) async {
   final games = Game.values.where((g) => regions.containsKey(g.raw));
   Game game = games.contains(store.lastGame) ? store.lastGame : games.first;
   String name = '';
+  final trainer = <String, dynamic>{};
   String goal = 'regional';
   final ok = await showDialog<bool>(
     context: context,
@@ -24,6 +25,8 @@ Future<void> createProfile(BuildContext context) async {
                 goal = 'regional';
               }),
             ),
+            const SectionHeader('Trainer'),
+            ...trainerFields(trainer, () => set(() {})),
             choice('Goal', goal, goalNames(game), (v) => set(() => goal = v)),
             TextField(
               decoration: const InputDecoration(labelText: 'Name'),
@@ -42,6 +45,7 @@ Future<void> createProfile(BuildContext context) async {
   final p = <String, dynamic>{
     ...fresh(),
     'game': game.raw,
+    if (trainer.isNotEmpty) 'trainer': trainer,
     'name': name.isEmpty ? game.displayName : name,
     'goal': goal,
     'newOnly': goal == 'new',
@@ -144,6 +148,10 @@ class _ProfileState extends State<ProfilePage> {
         leading: widget.embedded ? profilesMenu(context) : null,
         title: Text(p['name']),
         actions: [
+          IconButton(
+            icon: Icon(saveFilter(s).isEmpty ? Icons.filter_alt_outlined : Icons.filter_alt),
+            onPressed: () => openPage(context, const FilterSheet(mode: CollectionMode.shiny, profile: true)),
+          ),
           PopupMenuButton<String>(
             itemBuilder: (_) => [
               CheckedPopupMenuItem(value: 'boxes', checked: boxes, child: const Text('Boxes')),
@@ -152,6 +160,7 @@ class _ProfileState extends State<ProfilePage> {
               const PopupMenuItem(value: 'places', child: Text("What's Missing")),
               const PopupMenuItem(value: 'tm', child: Text('TM Checklist')),
               CheckedPopupMenuItem(value: 'missing', checked: missing, child: const Text('Missing Only')),
+              const PopupMenuItem(value: 'trainer', child: Text('Trainer')),
               const PopupMenuItem(value: 'rename', child: Text('Rename')),
               const PopupMenuItem(value: 'delete', child: Text('Delete')),
             ],
@@ -182,6 +191,24 @@ class _ProfileState extends State<ProfilePage> {
               }
               if (v == 'missing') {
                 s.setLocal('profileMissingOnly', missing ? '' : '1');
+              }
+              if (v == 'trainer' && context.mounted) {
+                final d = Data.from(p['trainer'] ?? {});
+                final ok = await showDialog<bool>(
+                  context: context,
+                  builder: (ctx) => StatefulBuilder(
+                    builder: (c, set) => AlertDialog(
+                      title: const Text('Trainer'),
+                      scrollable: true,
+                      content: Column(children: trainerFields(d, () => set(() {}))),
+                      actions: [TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Done'))],
+                    ),
+                  ),
+                );
+                if (ok == true) {
+                  p['trainer'] = d;
+                  await s.save();
+                }
               }
               if (v == 'rename' && context.mounted) {
                 final name = await askText(context, 'Rename', p['name']);

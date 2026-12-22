@@ -1,5 +1,111 @@
 # Changelog
 
+## [0.8.6] – 2026-12-22
+
+### Mac
+- **Your plan beside the Collection**: the current plan shows on the right of the Collection and of its save file. Click a Pokémon in it to see its
+  box in the middle, with a yellow outline around its place. With several plans, the map button switches between them.
+
+### Fixed
+- On the Mac, Place, OT and ID No. no longer show their name twice.
+
+### Windows and Android
+- Both apps move from 0.7.9 to 0.8.6. What's New includes all the changes since 0.7.9.
+- Choose evolution targets, filter save files and jump from route plans to boxes. Completed steps fold away after ten seconds.
+- See evolution steps, wild held items and natures. Track marks, ribbons, trainer details and preferred balls.
+- Chain forecasts, area hunt undo, search, shiny totals and battle detail sync have been corrected.
+- Windows saves a dated backup each day it syncs. Find the folder in Settings under Backup.
+
+## [0.8.5] – 2026-12-22
+
+### Added
+- **Collector Details** on a catch, under Battle Details: marks, Tera type, size, alpha and place. Ribbons, OT, ID No. and language are under More.
+  Only what the game has is offered.
+- **Trainer in a save file**: enter OT, ID No. and language once. Its catches show them, and you only fill them in on a catch that differs.
+- **Filters** for marks, ribbons, Tera type, size and alpha, in the Collection and in save files.
+- **A ball on a wish**: only a shiny in that ball grants it, and Found Shiny fills the ball in for you.
+- **The ball on the share card**, next to the name.
+
+### Fixed
+- Battle Details now arrive on your other devices through live sync. Before, they stayed on the device you entered them on.
+- Taking out a held item, a move or another battle detail now takes it out on your other devices too.
+- The lists in the filters no longer show every choice in the accent color.
+
+## [0.8.4] – 2026-12-22
+
+### Added
+- **Tap a place** in Where to Find to open it, at the right area. Outbreaks are at the top of the list.
+- **What you own on place pages**: a check for caught, sparkles for shiny. Opened from a save file, they show what that save file has, and a book
+  for registered.
+- **Tap a game, a place or a method in Stats** to open the shiny Collection with that filter. Your own filter, view and save file stay as they
+  were: tap the name at the top to go back to them.
+- **Hold a hunt** in the list for +1, Start or Pause Timer and Put on Hold, without opening it. In an area hunt you choose the Pokémon you met.
+- **More filters**: egg group, save file, nature, ability, held item, moves, level, perfect IVs, hunt time and Has Notes, in the Collection and in
+  save files.
+- **Best Odds in New Hunt**, under Method: tap a row to fill in its game and method.
+
+### Changed
+- **Best Odds is right under the four buttons** of a Pokémon page, with the best three first and Show All for the rest.
+- **Swipe a hunt either way** to put it on hold or resume it. Before, only a swipe to the right worked.
+
+### Mac
+- **PokeTracker for the Mac**, with everything the iPhone app has. It syncs with your other devices and reads the same backups.
+- **Sidebar** with Hunts, Collection, Dex, Stats and your save files. What you open shows beside the list.
+- **Floating counter**: a small window with the count, +1 and the timer of a hunt, on top of your other apps.
+- **Menu bar counter**: the count in the menu bar. Click it for +1 and the timer.
+
+## [0.8.3] – 2026-12-22
+
+### Added
+- **See where it goes**: tap a Pokémon in a route plan to jump to its box, with a yellow outline around its place. It opens the save file the
+  plan adds to, otherwise the Collection. To tick a Pokémon, tap its checkbox.
+
+### Changed
+- **Add Shiny and the wishlist ask first** when a Pokémon can never be shiny, like New Hunt does. Add Shiny also asks when the method you chose is
+  shiny locked in that game.
+
+### Fixed
+- Pokémon that can never be shiny no longer count as missing: they are out of the shiny totals, boxes and lists, in the Collection and in save files,
+  and out of the Dex filter No Shiny. A shiny you saved anyway stays.
+- The odds curve, 50 % and 90 % At, the chance within the next encounters, the time left and the odds calculator now follow a growing chain or combo.
+  Before, they used the odds of the current chain forever.
+- Undo in an area hunt still works after leaving the hunt or the app, and takes back the step that was counted.
+- Search no longer finds text that runs from the middle of one word into the next: "herba" found Feather Ball.
+- 1,000 is written in your device's number format in the odds curve and the odds calculator.
+
+## [0.8.2] – 2026-12-22
+
+### Changed
+- **Route plans clear up as you go**: a ticked Pokémon or task turns grey and moves to **Completed** at the end of the plan after 10 seconds.
+  Until then, tap it again to take it back, without a question. Stops and steps with nothing left move too.
+
+## [0.8.1] – 2026-12-22
+
+### Fixed
+- Needs Evolution could be switched on for a Pokémon that can't evolve any further, such as a Natu that already became Xatu, also in mass edit.
+- Catches that evolved while still marked kept showing as Needs Evolution.
+- Search found nothing when a name wasn't typed exactly, like "mr mime", "farfetchd", "ho oh" or "alolan vulpix". Accents, punctuation and
+  word order no longer matter, in every search field.
+
+## [0.8.0] – 2026-12-22
+
+### Added
+- **Needs Evolution lights up the evolution**: mark a Sunkern and Sunflora shows in color with an orange border, in save files, the
+  Collection, What's Missing and route plans. Pokémon with several evolutions or stages let you choose which one, per catch.
+- **Evolve button** on the page of the lit-up Pokémon. With several catches waiting, you choose which one evolves and see what tells them
+  apart. Undo works as everywhere.
+- **To Evolve** counts them next to the progress. They don't count as owned until they've evolved.
+- **Filters in save files**: the Collection's filters, such as Needs Evolution, in Grid and Boxes. Saved filters work there too.
+- **How it evolves** on every Pokémon page, for each step and game.
+- **Details** on every Pokémon page: catch rate, gender ratio, egg groups, height, weight and EV yield.
+- **Held in the Wild**: the items a Pokémon can hold, with the chance in each game. An item's page lists the Pokémon that hold it.
+- **Dex filters** for egg group and ability.
+- **Natures**: what each one raises and lowers, in the Dex tools.
+- **Colosseum and XD** have places for their items, and every TM in every game now has one.
+
+### Changed
+- Catches marked Needs Evolution before this version light up by themselves if they have only one evolution. For the others, choose it on the catch.
+
 ## [0.7.9] – 2026-12-22
 
 ### Added

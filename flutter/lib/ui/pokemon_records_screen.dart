@@ -84,7 +84,7 @@ class RecordRow extends StatelessWidget {
                 text: r.phaseOfPokemonID == null ? 'Phase' : 'Phase of ${dex.name(r.phaseOfPokemonID!)}',
                 color: Colors.orange,
               ),
-            if (r.needsEvolution) const PillBadge(text: 'Needs Evolution', color: Colors.orange),
+            if (r.waiting) const PillBadge(text: 'Needs Evolution', color: Colors.orange),
             if (r.shinyCharm) const PillBadge(text: 'Charm', color: Colors.amber),
             if (r.evolvedToPokemonID != null)
               PillBadge(text: 'Evolved to ${dex.name(r.evolvedToPokemonID!)}', color: Colors.green),

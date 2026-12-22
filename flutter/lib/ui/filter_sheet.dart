@@ -48,7 +48,8 @@ void showFilterSheet(BuildContext context, CollectionMode mode) {
 
 /// The filter sheet: saved filters, then every section. Every change is stored right away.
 class FilterSheet extends StatefulWidget {
-  const FilterSheet({super.key, required this.mode});
+  const FilterSheet({super.key, required this.mode, this.profile = false});
+  final bool profile;
 
   final CollectionMode mode;
 
@@ -63,18 +64,26 @@ class _FilterSheetState extends State<FilterSheet> {
 
   void _update(void Function(CollectionFilter f) change) {
     setState(() => change(filter));
-    AppScope.of(context).setFilter(widget.mode, filter.copy());
+    if (widget.profile) {
+      AppScope.of(context).setLocal('saveFilter', encodeFilter(filter));
+    } else {
+      AppScope.of(context).setFilter(widget.mode, filter.copy());
+    }
   }
 
   void _replace(CollectionFilter f) {
     setState(() => _filter = f.copy());
-    AppScope.of(context).setFilter(widget.mode, f.copy());
+    if (widget.profile) {
+      AppScope.of(context).setLocal('saveFilter', encodeFilter(f));
+    } else {
+      AppScope.of(context).setFilter(widget.mode, f.copy());
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final store = AppScope.of(context);
-    _filter ??= store.filter(widget.mode);
+    _filter ??= widget.profile ? saveFilter(store) : store.filter(widget.mode);
     final shiny = widget.mode.isShiny;
     final saved = store.savedFilters;
     final current = filter.toJson().toString();
@@ -151,11 +160,12 @@ class _FilterSheetState extends State<FilterSheet> {
             ],
             onChanged: (s) => _update((f) => f.types = s),
           ),
-          SwitchListTile(
-            title: const Text('Include Forms'),
-            value: filter.includeForms,
-            onChanged: (v) => _update((f) => f.includeForms = v),
-          ),
+          if (!widget.profile)
+            SwitchListTile(
+              title: const Text('Include Forms'),
+              value: filter.includeForms,
+              onChanged: (v) => _update((f) => f.includeForms = v),
+            ),
           const _Header('Caught'),
           MultiSelectLink(
             title: 'Ball',
@@ -239,6 +249,17 @@ class _FilterSheetState extends State<FilterSheet> {
               ),
             ],
             onChanged: (s) => _update((f) => f.flags = {for (final x in s) FilterFlag.values.byName(x)}),
+          ),
+          ...advancedFilters(
+            context,
+            filter,
+            (k, v) => _update((f) {
+              if (v == null) {
+                f.advanced.remove(k);
+              } else {
+                f.advanced[k] = v;
+              }
+            }),
           ),
           const _Header('Date'),
           OptionalDateRow(title: 'From', date: filter.dateFrom, onChanged: (d) => _update((f) => f.dateFrom = d)),

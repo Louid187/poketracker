@@ -9,6 +9,13 @@
 ### Fixed
 - On the Mac, Place, OT and ID No. no longer show their name twice.
 
+### Windows and Android
+- Both apps move from 0.7.9 to 0.8.6. What's New includes all the changes since 0.7.9.
+- Choose evolution targets, filter save files and jump from route plans to boxes. Completed steps fold away after ten seconds.
+- See evolution steps, wild held items and natures. Track marks, ribbons, trainer details and preferred balls.
+- Chain forecasts, area hunt undo, search, shiny totals and battle detail sync have been corrected.
+- Windows saves a dated backup each day it syncs. Find the folder in Settings under Backup.
+
 ## [0.8.5] – 2026-12-22
 
 ### Added

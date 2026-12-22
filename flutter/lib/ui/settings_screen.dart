@@ -84,6 +84,11 @@ class SettingsScreen extends StatelessWidget {
                     Navigator.push(context, MaterialPageRoute<void>(builder: (_) => SyncScreen(sync: syncService!))),
               ),
             const SectionHeader('Backup'),
+            if (Platform.isWindows && !AppScope.of(context).testing)
+              ListTile(
+                title: const Text('Daily backup after sync'),
+                subtitle: SelectableText(AppScope.of(context).backupFolder),
+              ),
             ListTile(
               leading: const Icon(Icons.upload_file),
               title: const Text('Export Backup'),

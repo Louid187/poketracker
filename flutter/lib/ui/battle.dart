@@ -246,6 +246,15 @@ Widget itemPage(Data item, Game? initial) {
         'items/${g.raw}.json',
         (file) => ListTile(title: Text(placesText(file['items']?['${item['id']}']))),
       ),
+      ExpansionTile(
+        title: const Text('Held in the Wild'),
+        children: [
+          for (final entry in (facts['pokemon'] as Map).entries)
+            for (final row in entry.value['i'] ?? [])
+              if (row[0] == item['id'] && row[2].contains(facts['games'].indexOf(g.raw)))
+                pokemonLink(int.parse(entry.key), g, '${row[1]}%'),
+        ],
+      ),
     ],
   );
 }
@@ -264,7 +273,7 @@ Widget referenceList(bool moves) {
           entries
               .where(
                 (e) =>
-                    e['n'].toString().toLowerCase().contains(query) &&
+                    e['n'].toString().matchesSearch(query) &&
                     (kind == '' || e[key] == kind) &&
                     (type == '' || e['t'] == type),
               )

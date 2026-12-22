@@ -60,7 +60,14 @@ class _CollectionScreenState extends State<CollectionScreen> {
     for (final r in records) {
       (byPokemon[r.currentPokemonID] ??= []).add(r);
     }
-    final entries = filter.entries(Pokedex.shared.search(_search), byPokemon);
+    final entries = filter.entries(
+      Pokedex.shared
+          .search(_search)
+          .where((e) => combined || !mode.isShiny || !neverShiny(e.id) || byPokemon.containsKey(e.id))
+          .toList(),
+      byPokemon,
+    );
+    final waitingIDs = {for (final r in records) ?r.targetID};
     final boxes = store.collectionLayout == 'boxes';
     final isList = store.collectionLayout == 'list';
     final active = filter.activeCount;
@@ -153,7 +160,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
               key: ValueKey((_search, mode, active)),
               slivers: [
                 SliverToBoxAdapter(child: Center(child: modePicker(store))),
-                SliverToBoxAdapter(child: _progress(filter, byPokemon, mode)),
+                SliverToBoxAdapter(child: _progress(filter, byPokemon, mode, combined)),
                 if (isList)
                   SliverList.builder(
                     itemCount: entries.length,
@@ -161,6 +168,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
                       final e = entries[i];
                       final row = DexListRow(
                         entry: e,
+                        waiting: waitingIDs.contains(e.id),
                         shiny: combined ? byPokemon[e.id]?.any((r) => r.isShiny) == true : mode.isShiny,
                         records: byPokemon[e.id] ?? const [],
                         onTap: _selecting ? () => _toggle(e.id) : () => _open(e, mode),
@@ -196,9 +204,10 @@ class _CollectionScreenState extends State<CollectionScreen> {
                         final recs = byPokemon[e.id] ?? const <CaughtRecord>[];
                         return DexCell(
                           entry: e,
+                          waiting: waitingIDs.contains(e.id),
                           shiny: combined ? recs.any((r) => r.isShiny) : mode.isShiny,
                           isCaught: recs.isNotEmpty,
-                          needsEvolution: recs.any((r) => r.needsEvolution),
+                          needsEvolution: recs.any((r) => r.waiting),
                           onTap: () => _open(e, mode),
                         );
                       },
@@ -244,14 +253,25 @@ class _CollectionScreenState extends State<CollectionScreen> {
   );
   void _quickAdd(PokemonEntry e, CollectionMode mode) =>
       openPage(context, AddPokemonScreen(pokemonID: e.id, isShiny: mode.isShiny));
-  Widget _progress(CollectionFilter filter, Map<int, List<CaughtRecord>> byPokemon, CollectionMode mode) {
-    final (have, total) = filter.progress(Pokedex.shared.entries, byPokemon);
+  Widget _progress(
+    CollectionFilter filter,
+    Map<int, List<CaughtRecord>> byPokemon,
+    CollectionMode mode,
+    bool combined,
+  ) {
+    final waiting = byPokemon.values.expand((v) => v).where((r) => r.waiting).length;
+    final (have, total) = filter.progress(
+      Pokedex.shared.entries
+          .where((e) => combined || !mode.isShiny || !neverShiny(e.id) || byPokemon.containsKey(e.id))
+          .toList(),
+      byPokemon,
+    );
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
           Text(
-            '$have / $total',
+            '$have / $total${waiting > 0 ? ' · $waiting To Evolve' : ''}',
             style: Theme.of(context).textTheme.titleLarge
                 ?.copyWith(fontWeight: FontWeight.bold, fontFeatures: const [FontFeature.tabularFigures()]),
           ),
@@ -271,6 +291,7 @@ class DexCell extends StatelessWidget {
   const DexCell({
     super.key,
     required this.entry,
+    this.waiting = false,
     required this.shiny,
     required this.isCaught,
     this.needsEvolution = false,
@@ -278,6 +299,7 @@ class DexCell extends StatelessWidget {
   });
 
   final PokemonEntry entry;
+  final bool waiting;
   final bool shiny;
   final bool isCaught;
   final bool needsEvolution;
@@ -286,12 +308,16 @@ class DexCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+
     final bg = isCaught
         ? (shiny ? Colors.amber : Colors.green).withValues(alpha: 0.15)
         : scheme.surfaceContainerHighest.withValues(alpha: 0.5);
     return Material(
       color: bg,
-      borderRadius: BorderRadius.circular(12),
+      shape: RoundedRectangleBorder(
+        side: waiting ? const BorderSide(color: Colors.orange, width: 2) : BorderSide.none,
+        borderRadius: BorderRadius.circular(12),
+      ),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
@@ -306,7 +332,7 @@ class DexCell extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    SpriteView(id: entry.id, shiny: shiny && isCaught, dimmed: !isCaught, size: 64),
+                    SpriteView(id: entry.id, shiny: shiny && isCaught, dimmed: !isCaught && !waiting, size: 64),
                     const SizedBox(height: 2),
                     Text(
                       entry.dexLabel,
@@ -333,6 +359,7 @@ class DexListRow extends StatelessWidget {
   const DexListRow({
     super.key,
     required this.entry,
+    this.waiting = false,
     this.shiny = false,
     required this.records,
     this.onTap,
@@ -341,6 +368,7 @@ class DexListRow extends StatelessWidget {
   });
 
   final PokemonEntry entry;
+  final bool waiting;
   final bool shiny;
   final List<CaughtRecord> records;
   final VoidCallback? onTap;
@@ -350,10 +378,17 @@ class DexListRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final secondary = Theme.of(context).colorScheme.onSurfaceVariant;
+
     return ListTile(
+      tileColor: waiting ? Colors.orange.withValues(alpha: .15) : null,
       onTap: onTap,
       onLongPress: () => quickActions(context, entry.id),
-      leading: SpriteView(id: entry.id, shiny: shiny && records.isNotEmpty, dimmed: records.isEmpty, size: 44),
+      leading: SpriteView(
+        id: entry.id,
+        shiny: shiny && records.isNotEmpty,
+        dimmed: records.isEmpty && !waiting,
+        size: 44,
+      ),
       title: Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
@@ -376,7 +411,7 @@ class DexListRow extends StatelessWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (records.any((r) => r.needsEvolution)) const Icon(Icons.arrow_circle_up, color: Colors.orange),
+          if (records.any((r) => r.waiting)) const Icon(Icons.arrow_circle_up, color: Colors.orange),
           if (records.isEmpty)
             IconButton(
               tooltip: 'Add ${entry.displayName}',

@@ -370,9 +370,17 @@ String whatsNew(String text, [String previous = '0.7.1']) {
   for (final section in sections) {
     final version = section.split(']').first;
     if (!newer(version, previous)) break;
+    if (version == '0.8.6') {
+      result.add(
+        '0.8.6\nWindows and Android now include all updates since 0.7.9. Windows saves a dated backup each day it syncs. Find the folder in Settings under Backup.',
+      );
+      continue;
+    }
     var body = section
         .substring(section.indexOf('\n') + 1)
         .replaceFirst(RegExp(r'\s*Settings → New Layout .*?old one.'), '')
+        .split('### Mac')
+        .first
         .split('### Windows and Android')
         .first
         .replaceFirst(RegExp(r'### Test Layout[\s\S]*?### Added'), '### Added')

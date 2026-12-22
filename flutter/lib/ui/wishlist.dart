@@ -29,6 +29,12 @@ Future<void> wishEditor(BuildContext context, {int? target, Data? existing}) asy
                   '': 'Any',
                   ...gameNames(Game.values),
                 }, (v) => set(() => put(row, 'game', v))),
+                ballChoice(
+                  row,
+                  () => set(() {
+                    if (row['ball'] == null && existing?['ball'] != null) row['ball'] = '';
+                  }),
+                ),
                 choice('Priority', row['priority'], priorities, (v) => set(() => row['priority'] = v)),
                 TextFormField(
                   initialValue: row['notes'],
@@ -47,6 +53,11 @@ Future<void> wishEditor(BuildContext context, {int? target, Data? existing}) asy
     ),
   );
   if (save == true) {
+    if (locks['always']?.contains(row['pokemonID']) == true &&
+        context.mounted &&
+        await confirm(context, 'This Pokémon can never be shiny.', ['Add Anyway']) == null) {
+      return;
+    }
     if (existing == null) {
       s.data.wishes.add(row);
       if (context.mounted) {
@@ -134,6 +145,8 @@ class _WishState extends State<Wishlist> {
                     subtitle: Text(
                       [
                         if (fulfilled(w, s.records)) 'Caught',
+                        if ((w['ball'] ?? '') != '')
+                          balls.where((b) => b['id'] == w['ball']).firstOrNull?['name'] ?? w['ball'],
                         ?Game.fromRaw(w['game'])?.displayName,
                         if (w['notes'] != '') w['notes'],
                       ].join(' · '),

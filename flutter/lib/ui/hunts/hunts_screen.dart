@@ -1,4 +1,5 @@
 import '../features.dart';
+import '../../models/pokedex.dart';
 
 // Port of apple/PokeTracker/Features/Hunts/HuntsView.swift: Active · Plans · Completed · On Hold.
 import 'dart:convert';
@@ -202,26 +203,62 @@ class HuntsScreen extends StatelessWidget {
       store.save();
     }
 
-    return GestureDetector(
-      onSecondaryTapUp: (d) async {
-        final v = await showMenu<String>(
-          context: context,
-          position: RelativeRect.fromLTRB(d.globalPosition.dx, d.globalPosition.dy, d.globalPosition.dx, 0),
-          items: [
-            PopupMenuItem(
-              value: 'hold',
-              child: ListTile(
-                leading: Icon(hunt.isOnHold ? Icons.play_arrow : Icons.pause),
-                title: Text(hunt.isOnHold ? 'Resume' : 'Hold'),
-              ),
-            ),
+    Future<void> menu(Offset position) async {
+      final v = await showMenu<String>(
+        context: context,
+        position: RelativeRect.fromLTRB(position.dx, position.dy, position.dx, 0),
+        items: [
+          if (!hunt.isOnHold) ...[
+            const PopupMenuItem(value: 'count', child: Text('+1')),
+            PopupMenuItem(value: 'timer', child: Text(hunt.isTimerRunning ? 'Pause Timer' : 'Start Timer')),
           ],
-        );
-        if (v == 'hold') toggle();
-      },
+          PopupMenuItem(
+            value: 'hold',
+            child: ListTile(
+              leading: Icon(hunt.isOnHold ? Icons.play_arrow : Icons.pause),
+              title: Text(hunt.isOnHold ? 'Resume' : 'Hold'),
+            ),
+          ),
+        ],
+      );
+      if (!context.mounted) return;
+      if (v == 'hold') toggle();
+      if (v == 'timer') {
+        hunt.isTimerRunning ? hunt.pauseTimer() : hunt.startTimer();
+        await store.save();
+      }
+      if (v == 'count' && context.mounted && hunt.isActive && !hunt.isOnHold) {
+        store.expire();
+        if (hunt.isArea) {
+          final id = await showDialog<int>(
+            context: context,
+            builder: (ctx) => SimpleDialog(
+              title: const Text('Which Pokémon?'),
+              children: [
+                for (final slot in hunt.slots)
+                  ListTile(
+                    title: Text(Pokedex.shared.name(slot.pokemonID)),
+                    onTap: () => Navigator.pop(ctx, slot.pokemonID),
+                  ),
+              ],
+            ),
+          );
+          if (id == null || !context.mounted) return;
+          store.areaTap(hunt, id);
+        } else {
+          hunt.addEncounters(hunt.increment);
+        }
+        hunt.startTimer();
+        await store.save();
+      }
+    }
+
+    return GestureDetector(
+      onLongPressStart: (d) => menu(d.globalPosition),
+      onSecondaryTapUp: (d) => menu(d.globalPosition),
       child: Dismissible(
         key: ValueKey('hold-${hunt.id}-${hunt.isOnHold}'),
-        direction: DismissDirection.startToEnd,
+        direction: DismissDirection.horizontal,
         confirmDismiss: (_) async {
           toggle();
           return false;

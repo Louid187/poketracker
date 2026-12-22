@@ -105,7 +105,13 @@ Future<void> shareCard(BuildContext c, CaughtRecord r) {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(r.displayName, style: Theme.of(c).textTheme.headlineSmall),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Flexible(child: Text(r.displayName, style: Theme.of(c).textTheme.headlineSmall)),
+                  if (r.extra['ball'] != null) ballImage(r.extra['ball']),
+                ],
+              ),
               SpriteView(id: r.currentPokemonID, shiny: r.isShiny, size: 160),
               gameText(r.game),
               if (!r.dateUnknown) Text(Format.date(r.date)),

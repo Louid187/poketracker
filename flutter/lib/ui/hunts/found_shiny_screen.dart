@@ -35,6 +35,7 @@ class _FoundShinyScreenState extends State<FoundShinyScreen> {
   int? phasePokemonID;
   String nickname = '';
   String notes = '';
+  int? wishID;
   final extra = <String, dynamic>{};
 
   @override
@@ -42,6 +43,10 @@ class _FoundShinyScreenState extends State<FoundShinyScreen> {
     final hunt = AppScope.of(context).hunts.where((h) => h.id == widget.huntID).firstOrNull;
     if (hunt == null) return const Scaffold();
     final shownID = isTarget ? hunt.pokemonID : (phasePokemonID ?? hunt.pokemonID);
+    if (wishID != shownID) {
+      wishID = shownID;
+      fillWish(context, extra, shownID, hunt.game);
+    }
 
     return GuardForm(
       child: Scaffold(
@@ -83,6 +88,7 @@ class _FoundShinyScreenState extends State<FoundShinyScreen> {
             const Divider(),
             TextRow(hint: 'Nickname', value: nickname, onChanged: (v) => nickname = v),
             battleEditor(extra, hunt.game, shownID, () => setState(() {})),
+            collector(context, extra, hunt.game, () => setState(() {}), profile: hunt.extra["profileID"]),
             ...details(extra, shownID, () => setState(() {})),
             TextRow(hint: 'Notes', value: notes, multiline: true, onChanged: (v) => notes = v),
           ],
@@ -123,6 +129,7 @@ class _AreaFoundShinyScreenState extends State<AreaFoundShinyScreen> {
   bool complete = false;
   String nickname = '';
   String notes = '';
+  int? wishID;
   final extra = <String, dynamic>{};
 
   bool _isTarget(Hunt hunt, int id) => hunt.slots.where((s) => s.pokemonID == id).firstOrNull?.isTarget ?? false;
@@ -141,6 +148,10 @@ class _AreaFoundShinyScreenState extends State<AreaFoundShinyScreen> {
     final slots = hunt.slots;
     final ordered = [...slots.where((s) => s.isTarget), ...slots.where((s) => !s.isTarget)];
     final id = pokemonID;
+    if (wishID != id) {
+      wishID = id;
+      fillWish(context, extra, id, hunt.game);
+    }
 
     return GuardForm(
       child: Scaffold(
@@ -212,6 +223,7 @@ class _AreaFoundShinyScreenState extends State<AreaFoundShinyScreen> {
               const Divider(),
               TextRow(hint: 'Nickname', value: nickname, onChanged: (v) => nickname = v),
               battleEditor(extra, hunt.game, id, () => setState(() {})),
+              collector(context, extra, hunt.game, () => setState(() {}), profile: hunt.extra["profileID"]),
               ...details(extra, id, () => setState(() {})),
               TextRow(hint: 'Notes', value: notes, multiline: true, onChanged: (v) => notes = v),
             ],
@@ -223,6 +235,10 @@ class _AreaFoundShinyScreenState extends State<AreaFoundShinyScreen> {
 
   void _save(Hunt hunt) {
     final id = pokemonID;
+    if (wishID != id) {
+      wishID = id;
+      fillWish(context, extra, id, hunt.game);
+    }
     if (id == null) return;
     final before = Hunt.fromJson(hunt.toJson(store: true));
     if (!hunt.slots.any((s) => s.pokemonID == id)) hunt.addSlot(id);

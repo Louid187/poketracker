@@ -25,6 +25,33 @@ class StatsScreen extends StatelessWidget {
       for (final r in store.records)
         if (!r.isShiny) r.currentPokemonID,
     }.length;
+    void visit(String label, bool Function(CaughtRecord) matches) {
+      openPage(
+        context,
+        Builder(
+          builder: (c) {
+            final records = AppScope.of(c).records.where((r) => r.isShiny && matches(r));
+            return Scaffold(
+              appBar: AppBar(
+                title: InkWell(onTap: () => Navigator.pop(c), child: Text(label)),
+              ),
+              body: ListView(
+                children: [
+                  const SectionHeader('Shiny Collection'),
+                  for (final r in records)
+                    ListTile(
+                      title: RecordRow(record: r),
+                      onTap: () => openPage(c, RecordDetailScreen(recordID: r.id)),
+                      onLongPress: () => quickActions(c, r.currentPokemonID),
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
+      );
+    }
+
     final luckiest = s.luckiest;
     final unluckiest = s.unluckiest;
 
@@ -63,15 +90,30 @@ class StatsScreen extends StatelessWidget {
           if (s.byGame.isNotEmpty) ...[
             const SectionHeader('By Game'),
             for (final (g, n) in s.byGame)
-              ListTile(leading: gameImage(g), title: gameText(g), trailing: Text(Format.number(n))),
+              ListTile(
+                onTap: () => visit(g.displayName, (r) => r.game == g),
+                leading: gameImage(g),
+                title: gameText(g),
+                trailing: Text(Format.number(n)),
+              ),
           ],
           if (s.byLocation.isNotEmpty) ...[
             const SectionHeader('Where They Are Now'),
-            for (final (l, n) in s.byLocation) ValueRow(title: l, value: Format.number(n)),
+            for (final (l, n) in s.byLocation)
+              ListTile(
+                title: Text(l),
+                trailing: Text(Format.number(n)),
+                onTap: () => visit(l, (r) => r.location.displayName == l),
+              ),
           ],
           if (s.byMethod.isNotEmpty) ...[
             const SectionHeader('By Method'),
-            for (final (m, n) in s.byMethod) ValueRow(title: m, value: Format.number(n)),
+            for (final (m, n) in s.byMethod)
+              ListTile(
+                title: Text(m),
+                trailing: Text(Format.number(n)),
+                onTap: () => visit(m, (r) => r.methodName == m && !(r.isChance && excluded.contains(r.game))),
+              ),
           ],
         ],
       ),

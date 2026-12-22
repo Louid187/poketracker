@@ -28,10 +28,6 @@ class HuntCounterScreen extends StatefulWidget {
 class _HuntCounterScreenState extends State<HuntCounterScreen> {
   Timer? _ticker;
 
-  /// Area Hunt: Pokémon tapped, newest last, for Undo.
-  final List<int> _taps = [];
-  int? phase;
-
   @override
   void initState() {
     super.initState();
@@ -64,10 +60,6 @@ class _HuntCounterScreenState extends State<HuntCounterScreen> {
   Widget build(BuildContext context) {
     final hunt = _hunt(context);
     if (hunt == null) return const Scaffold();
-    if (!hunt.isActive || phase != hunt.phaseStartEncounters) {
-      _taps.clear();
-      phase = hunt.phaseStartEncounters;
-    }
     final odds = hunt.odds;
     final label = hunt.chainLabel;
 
@@ -254,10 +246,10 @@ class _HuntCounterScreenState extends State<HuntCounterScreen> {
               onTap: () {
                 if (!hunt.isActive) return;
                 _change(() {
-                  hunt.tap(slot.pokemonID, hunt.increment);
+                  AppScope.of(context).areaTap(hunt, slot.pokemonID);
                   hunt.startTimer();
                 });
-                _taps.add(slot.pokemonID);
+
                 HapticFeedback.lightImpact();
               },
               child: AreaSlotCell(slot: slot, share: shares[slot.pokemonID] ?? 0),
@@ -338,9 +330,9 @@ class _HuntCounterScreenState extends State<HuntCounterScreen> {
               style: big,
               icon: const Icon(Icons.undo),
               label: const Text('Undo'),
-              onPressed: _taps.isEmpty || hunt.phaseEncounters <= 0
+              onPressed: AppScope.of(context).areaTaps(hunt).isEmpty || hunt.phaseEncounters <= 0
                   ? null
-                  : () => _change(() => hunt.tap(_taps.removeLast(), -hunt.increment)),
+                  : () => _change(() => AppScope.of(context).areaTap(hunt, null)),
             ),
           )
         else

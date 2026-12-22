@@ -156,6 +156,11 @@ class _NewHuntScreenState extends State<NewHuntScreen> {
                 onChanged: (m) => setState(() => method = m),
               ),
             ),
+            if (!isArea && pokemonID != null)
+              bestHunt(context, pokemonID!, (g, m) {
+                _setGame(g);
+                setState(() => method = m);
+              }),
             HuntSettingsEditor(game: game, method: method, settings: settings, onChanged: () => setState(() {})),
             const Divider(),
             ValueRow(title: 'Odds', value: OddsCalculator.odds(game, method, settings, 0).label),

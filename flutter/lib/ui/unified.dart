@@ -194,7 +194,7 @@ Future<int?> searchFact(BuildContext c, String label, Map<int, String> names) {
     context: c,
     builder: (ctx) => StatefulBuilder(
       builder: (c, set) {
-        final ids = names.keys.where((id) => names[id]!.toLowerCase().contains(q)).toList()
+        final ids = names.keys.where((id) => names[id]!.matchesSearch(q)).toList()
           ..sort((a, b) => names[a]!.compareTo(names[b]!));
         return AlertDialog(
           title: Text(label),
@@ -223,7 +223,18 @@ Future<int?> searchFact(BuildContext c, String label, Map<int, String> names) {
   );
 }
 
-Widget battleEditor(Data extra, Game game, int? id, VoidCallback change) {
+Widget battleEditor(Data extra, Game game, int? id, VoidCallback changed) {
+  final before = battleKeys.where((k) => extra[k] != null).toSet();
+  void change() {
+    final cleared = {...?extra['cleared'] as List?, ...before}..removeWhere((k) => extra[k] != null);
+    if (cleared.isEmpty) {
+      extra.remove('cleared');
+    } else {
+      extra['cleared'] = cleared.toList()..sort();
+    }
+    changed();
+  }
+
   final gen = game.generation, cap = gen <= 2 ? 15 : 31;
   final iv = List<int>.from(extra['ivs'] ?? List.filled(6, -1)), moves = List<int>.from(extra['moves'] ?? []);
   Widget picker(String key, String title, Map<int, String> names) => Builder(

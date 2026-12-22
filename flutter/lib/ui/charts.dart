@@ -54,7 +54,7 @@ List<Widget> curve(BuildContext c, Odds odds, int now, [Hunt? h]) => [
   if (now > 0) ...[
     ValueRow(title: 'Chance by Now', value: Format.percent((h?.chance(now) ?? odds.chance(now)))),
     for (final n in [500, 1000])
-      ValueRow(title: 'Within Next ${Format.number(n)}', value: Format.percent(odds.chance(n))),
+      ValueRow(title: 'Within Next ${Format.number(n)}', value: Format.percent(h?.forecast(n).$1 ?? odds.chance(n))),
     ListTile(title: const Text('Luck'), subtitle: Text(luckLabel(1 - (h?.chance(now) ?? odds.chance(now))))),
   ],
   for (final n in [50, 90, 99])
@@ -74,7 +74,8 @@ class _CalculatorState extends State<Calculator> {
   int chain = 0;
   @override
   Widget build(BuildContext context) {
-    final odds = OddsCalculator.odds(game, method, settings, chain);
+    final preview = Hunt(pokemonID: 1, game: game, method: method, settings: settings)..chain = chain;
+    final odds = preview.odds;
     return Scaffold(
       appBar: AppBar(title: const Text('Odds Calculator')),
       body: ListView(
@@ -105,8 +106,8 @@ class _CalculatorState extends State<Calculator> {
               value: chain,
               onChanged: (v) => setState(() => chain = v ?? 0),
             ),
-          ValueRow(title: 'Expected Encounters', value: Format.number(odds.oneIn.round())),
-          ...curve(context, odds, 0),
+          ValueRow(title: 'Expected Encounters', value: Format.number(preview.forecast(0).$2.round())),
+          ...curve(context, odds, 0, preview),
         ],
       ),
     );

@@ -117,11 +117,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
           ExpansionTile(
             title: const Text('More'),
             initiallyExpanded:
-                r.isPhase ||
-                r.needsEvolution ||
-                r.evolvedToPokemonID != null ||
-                r.nickname.isNotEmpty ||
-                r.notes.isNotEmpty,
+                r.isPhase || r.waiting || r.evolvedToPokemonID != null || r.nickname.isNotEmpty || r.notes.isNotEmpty,
             children: [
               if (r.isShiny) ...[
                 SwitchRow(title: 'Phase', value: r.isPhase, onChanged: (v) => _edit(r, () => r.isPhase = v)),
@@ -132,17 +128,23 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
                     onChanged: (id) => _edit(r, () => r.phaseOfPokemonID = id),
                   ),
               ],
-              SwitchRow(
-                title: 'Needs Evolution',
-                value: r.needsEvolution,
-                onChanged: (v) => _edit(r, () => r.needsEvolution = v),
+              ...evolutionPicker(
+                r.currentPokemonID,
+                r.extra,
+                r.location.raw,
+                r.needsEvolution,
+                (v) => _edit(r, () => r.needsEvolution = v),
+                () => _edit(r, () {}),
               ),
               if (evolutions.isNotEmpty || r.evolvedToPokemonID != null)
                 OptionalPokemonPicker(
                   title: 'Evolved To',
                   pokemonID: r.evolvedToPokemonID,
                   choices: evolutions,
-                  onChanged: (id) => _edit(r, () => r.evolvedToPokemonID = id),
+                  onChanged: (id) => _edit(r, () {
+                    r.evolvedToPokemonID = id;
+                    if (!r.canEvolve || id == r.extra['evolvesTo'] && id != null) r.needsEvolution = false;
+                  }),
                 ),
               if (r.isShiny && r.game.hasShinyCharm)
                 SwitchRow(
@@ -158,6 +160,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
           profileChoice(context, r.game, r.extra, () => _edit(r, () {})),
           transferPanel(r),
           battleEditor(r.extra, r.game, r.pokemonID, () => _edit(r, () {})),
+          collector(context, r.extra, r.game, () => _edit(r, () {}), location: r.currentlyInRaw),
           ...details(r.extra, r.pokemonID, () => _edit(r, () {})),
           if (luck(r) != null) ListTile(title: Text(luckLabel(luck(r)!))),
 
@@ -240,6 +243,7 @@ class _AddPokemonScreenState extends State<AddPokemonScreen> {
       game = catchGame(s, id);
       defaultSave(s, extra, game);
     }
+    if (selected != id) extra.remove("evolvesTo");
     selected = id;
     final e = evolvedTo;
     if (e != null && !Pokedex.shared.evolutions(id).any((x) => x.id == e)) evolvedTo = null;
@@ -319,17 +323,26 @@ class _AddPokemonScreenState extends State<AddPokemonScreen> {
                       onChanged: (id) => setState(() => phaseOf = id),
                     ),
                 ],
-                SwitchRow(
-                  title: 'Needs Evolution',
-                  value: needsEvolution,
-                  onChanged: (v) => setState(() => needsEvolution = v),
+                ...evolutionPicker(
+                  evolvedTo ?? selected,
+                  extra,
+                  currentlyIn ?? game.raw,
+                  needsEvolution,
+                  (v) => setState(() => needsEvolution = v),
+                  () => setState(() {}),
                 ),
                 if (evolutions.isNotEmpty)
                   OptionalPokemonPicker(
                     title: 'Evolved To',
                     pokemonID: evolvedTo,
                     choices: evolutions,
-                    onChanged: (id) => setState(() => evolvedTo = id),
+                    onChanged: (id) => setState(() {
+                      evolvedTo = id;
+                      if (targets(id ?? selected, extra["gender"]).isEmpty || id != null && id == extra['evolvesTo']) {
+                        needsEvolution = false;
+                      }
+                      if (!needsEvolution) extra.remove('evolvesTo');
+                    }),
                   ),
                 if (shiny && game.hasShinyCharm)
                   SwitchRow(title: 'Shiny Charm', value: shinyCharm, onChanged: (v) => setState(() => shinyCharm = v)),
@@ -339,6 +352,7 @@ class _AddPokemonScreenState extends State<AddPokemonScreen> {
               ],
             ),
             battleEditor(extra, game, selected, () => setState(() {})),
+            collector(context, extra, game, () => setState(() {}), location: currentlyIn),
             const SizedBox(height: 24),
           ],
         ),
@@ -350,6 +364,11 @@ class _AddPokemonScreenState extends State<AddPokemonScreen> {
     final id = selected;
     if (id == null) return;
     final store = AppScope.of(context);
+    final message = shiny && (locks['always']?.contains(id) == true || method != null && lockApplies(method!))
+        ? warning(id, game)
+        : null;
+    if (message != null && await confirm(context, message, ['Add Anyway']) == null) return;
+    if (!mounted) return;
     if (!inGame(id, game) &&
         await confirm(context, "${Pokedex.shared.name(id)} isn't found in ${game.displayName}.", ['Add Anyway']) ==
             null) {
@@ -370,7 +389,7 @@ class _AddPokemonScreenState extends State<AddPokemonScreen> {
             totalHuntEncounters: count,
             date: date,
             elapsedSeconds: hunted && !noDuration ? huntSeconds : 0,
-            needsEvolution: needsEvolution,
+            needsEvolution: needsEvolution && targets(evolvedTo ?? id, extra["gender"]).isNotEmpty,
             nickname: nickname.trim(),
             notes: notes.trim(),
           )
@@ -598,7 +617,7 @@ class _MassEditScreenState extends State<MassEditScreen> {
         }
       case MassEditField.needsEvolution:
         for (final r in selected) {
-          r.needsEvolution = needsEvolution;
+          if (!needsEvolution || r.canEvolve) r.needsEvolution = needsEvolution;
         }
       case MassEditField.date:
         for (final r in selected) {

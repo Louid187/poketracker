@@ -21,6 +21,9 @@ Map<int, List<CaughtRecord>> group(List<CaughtRecord> rs) {
 }
 
 void main() {
+  setUpAll(() {
+    Pokedex.shared = dex;
+  });
   test('pokedex names, search and evolutions', () {
     expect(dex.entry(10100)!.displayName, 'Raichu (Alolan)');
     expect(dex.entry(25)!.dexLabel, '#0025');

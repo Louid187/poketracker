@@ -140,7 +140,17 @@ class _Missing extends State<MissingPage> {
     final s = AppScope.of(c),
         p = s.data.profiles.where((v) => v['id'] == widget.profile['id']).firstOrNull ?? widget.profile;
     final progress = Progress(p, s.records, only: boxMode(s));
-    final missing = progress.total.difference(progress.owned).difference(progress.registered);
+    final waiting = s.records
+        .where(
+          (r) =>
+              r.extra['profileID'] == p['id'] &&
+              r.targetID != null &&
+              progress.total.contains(dex(r.targetID!)) &&
+              (boxMode(s) == 'All' || r.isShiny == (boxMode(s) == 'Shiny')),
+        )
+        .toList();
+    final missing = progress.total.difference(progress.owned).difference(progress.registered)
+      ..removeAll(waiting.map((r) => dex(r.targetID!)));
     final owned = s.records
         .where(
           (r) =>
@@ -182,7 +192,14 @@ class _Missing extends State<MissingPage> {
             child: tab == 'Evolve'
                 ? ListView(
                     children: [
-                      if (ways.isEmpty) const ListTile(title: Text('Nothing to evolve')),
+                      for (final r in waiting)
+                        ListTile(
+                          leading: const Icon(Icons.arrow_circle_up, color: Colors.orange),
+                          title: Text(Pokedex.shared.name(r.targetID!)),
+                          subtitle: Text(r.displayName),
+                          onTap: () => openPage(c, PokemonPage(r.targetID!, profile: p)),
+                        ),
+                      if (waiting.isEmpty && ways.isEmpty) const ListTile(title: Text('Nothing to evolve')),
                       for (final (id, from, how, count) in ways)
                         pokemonLink(id, game, "${Pokedex.shared.name(from)} × $count · $how"),
                     ],

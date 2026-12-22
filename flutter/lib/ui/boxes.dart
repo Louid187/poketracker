@@ -13,7 +13,8 @@ Widget modePicker(AppStore s) => FittedBox(
 );
 
 class Boxes extends StatefulWidget {
-  const Boxes({super.key, this.profile, this.query = '', this.grid = false});
+  const Boxes({super.key, this.profile, this.query = '', this.grid = false, this.focus});
+  final int? focus;
   final Data? profile;
   final String query;
   final bool grid;
@@ -23,6 +24,7 @@ class Boxes extends StatefulWidget {
 
 class _Boxes extends State<Boxes> {
   int page = 0;
+  bool jumped = false;
   final selected = <int>{};
   bool filling = false, unknown = false, shiny = false;
   Game? game;
@@ -30,7 +32,12 @@ class _Boxes extends State<Boxes> {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context), p = widget.profile, d = Pokedex.shared;
-    final mode = boxMode(s), filter = s.filter(mode == 'Normal' ? CollectionMode.normal : CollectionMode.shiny);
+    final mode = widget.focus != null ? 'All' : boxMode(s),
+        filter = widget.focus != null
+            ? CollectionFilter()
+            : p != null
+            ? saveFilter(s)
+            : s.filter(mode == 'Normal' ? CollectionMode.normal : CollectionMode.shiny);
     final progress = p == null ? null : Progress(p, s.records, only: mode);
     final owned = <int, List<CaughtRecord>>{};
     for (final r in s.records) {
@@ -40,12 +47,21 @@ class _Boxes extends State<Boxes> {
       }
       (owned[p == null ? r.currentPokemonID : dex(r.currentPokemonID)] ??= []).add(r);
     }
+    final waiting = {
+      for (final r in s.records)
+        if ((p == null || p['id'] == r.extra['profileID']) &&
+            (mode == 'All' || r.isShiny == (mode == 'Shiny')) &&
+            r.targetID != null)
+          r.targetID!,
+    };
     final groups = <String, List<(int, int)>>{};
     final search = d.search(widget.query).map((e) => e.id).toSet();
     if (p == null) {
       final forms = s.local('ownForms') == '1', gens = s.local('splitGen') == '1';
       for (final form in [false, if (forms) true]) {
         for (final e in d.entries) {
+          if (mode == 'Shiny' && neverShiny(e.id) && !owned.containsKey(e.id)) continue;
+          if (filter.status != FilterStatus.all && filter.entries([e], owned).isEmpty) continue;
           if (!search.contains(e.id) || !filter.matchesEntry(e) || forms && form != (e.id != e.dex)) continue;
           final key = '${form ? "Forms" : "Dex"}${gens ? " · Gen ${e.generation}" : ""}';
           (groups[key] ??= []).add((e.id, e.dex));
@@ -56,11 +72,21 @@ class _Boxes extends State<Boxes> {
         final ids = List<int>.from(section['species']);
         for (final (i, n) in ids.indexed) {
           final int id = section['forms']?['$n'] ?? n;
+          if (mode == 'Shiny' && neverShiny(id) && !owned.containsKey(n)) continue;
+          if (!filter.isEmpty) {
+            final entry = d.entry(id);
+            if (entry == null ||
+                !filter.matchesProfile(entry, owned[n] ?? [], registered: progress!.registered.contains(n))) {
+              continue;
+            }
+          }
           if (!search.contains(id) && !search.contains(n) ||
               (!inProfile(p, n) || goalOf(p) == 'charm' && mythical.contains(n))) {
             continue;
           }
-          if (s.local('profileMissingOnly') == '1' && (owned.containsKey(n) || progress!.registered.contains(n))) {
+          if (widget.focus == null &&
+              s.local('profileMissingOnly') == '1' &&
+              (owned.containsKey(n) || progress!.registered.contains(n))) {
             continue;
           }
           (groups[section['name']] ??= []).add((id, i + 1));
@@ -71,6 +97,12 @@ class _Boxes extends State<Boxes> {
       for (final entry in groups.entries)
         for (int i = 0; i < entry.value.length; i += 30) (entry.key, entry.value.skip(i).take(30).toList()),
     ];
+    if (!jumped && widget.focus != null) {
+      jumped = true;
+      page = pages.indexWhere(
+        (v) => v.$2.any((e) => p == null ? e.$1 == widget.focus : dex(e.$1) == dex(widget.focus!)),
+      );
+    }
     page = page.clamp(0, math.max(0, pages.length - 1));
     int key(int id) => p == null ? id : dex(id);
     final cells = pages.isEmpty ? <(int, int)>[] : pages[page].$2;
@@ -113,7 +145,13 @@ class _Boxes extends State<Boxes> {
                   ? Theme.of(context).colorScheme.primaryContainer
                   : Theme.of(context).colorScheme.surfaceContainerLow,
               borderRadius: BorderRadius.circular(8),
-              border: gold && s.local('gold') != 'off' ? Border.all(color: Colors.amber, width: 2) : null,
+              border: widget.focus != null && key(widget.focus!) == key(id)
+                  ? Border.all(color: Colors.yellow, width: 3)
+                  : waiting.contains(id)
+                  ? Border.all(color: Colors.orange, width: 2)
+                  : gold && s.local('gold') != 'off'
+                  ? Border.all(color: Colors.amber, width: 2)
+                  : null,
             ),
             child: Stack(
               alignment: Alignment.center,
@@ -122,7 +160,12 @@ class _Boxes extends State<Boxes> {
                   child: Padding(
                     padding: const EdgeInsets.all(4),
                     child: FittedBox(
-                      child: SpriteView(id: id, shiny: gold || mode == 'Shiny', dimmed: !caught, size: 72),
+                      child: SpriteView(
+                        id: id,
+                        shiny: gold || mode == 'Shiny',
+                        dimmed: !caught && !waiting.contains(id),
+                        size: 72,
+                      ),
                     ),
                   ),
                 ),
@@ -156,7 +199,8 @@ class _Boxes extends State<Boxes> {
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 10),
       children: [
-        if (!filling) Center(child: modePicker(s)),
+        if (waiting.isNotEmpty) Text('${waiting.length} To Evolve'),
+        if (!filling && widget.focus == null) Center(child: modePicker(s)),
         if (p == null && !filling)
           ExpansionTile(
             title: const Text('Box Options'),
