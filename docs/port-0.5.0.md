@@ -1,6 +1,6 @@
 # Porting 0.5.0 and 0.6.0 to Windows and Android (on the PC)
 
-Up to date as of 0.7.0. For the coding agent on the Windows PC, and for you.
+Up to date as of 0.7.1. For the coding agent on the Windows PC, and for you.
 
 iOS 0.5.0 is released (`v0.5.0`, IPA attached). 0.5.0 is a major feature release, so Windows and
 Android get it too: port everything to the Flutter app in `flutter/`, then attach the Windows zip
@@ -185,7 +185,7 @@ No change to sync or the backup.
 - **0.7.0 Test Layout**: `Features/Layout/` and every `testLayout` check. **Don't port it yet**: the user is trying it out.
 - Expected results: `Release070Tests.swift` (odds, sync, sandwich), `Release067Tests.swift`, `Release063Tests.swift`, `Release064Tests.swift`, `Release065Tests.swift`.
 
-### 3.11 iOS after 0.7.0 (not released yet)
+### 3.11 iOS 0.7.1 (goes out with the next major feature, not on its own)
 - Game names in their game's color on every screen (`color` in `odds.json`, contrast-adjusted, see `GameNames.swift`); type badges.
 - Where to Find: one folded row per game with its number of places. Best Odds: versions with the same method, odds and lock in one row.
 - Only Generation N per save file: Profile field `newOnly?`, `dexGeneration?` in `odds.json` (rules in `shared/formats/README.md`).

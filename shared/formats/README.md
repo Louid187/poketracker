@@ -40,7 +40,7 @@ per encounter (0…1), `approximate` only when true, omitted when empty. Readers
 `phaseStartEncounters`: extra encounters get the current odds, missing ones come off the entry with the current odds, then off
 the last. Write it before the odds change (settings, method, chain); empty it when a phase ends. Missing = current odds for all.
 
-Added after 0.7.0 (optional): Profile `newOnly`: true = the save file shows, and counts in its progress, only the species whose
+Added in 0.7.1 (optional): Profile `newOnly`: true = the save file shows, and counts in its progress, only the species whose
 generation is the game's `dexGeneration`, in Dex order with their regional numbers. Omitted until the user chooses; then true or
 false. Missing in a payload = keep the local value. The Dex medal still needs the whole Dex.
 

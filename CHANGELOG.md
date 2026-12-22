@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.7.1] – 2026-12-22
 
 ### Added
 - **Only the new Pokémon in a save file**: switch on Only Generation 2 in SoulSilver, for example, and it shows just those, in the

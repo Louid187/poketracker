@@ -23,7 +23,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Publish Windows and Android builds on v0.6.0 and update the release notes.
 - [ ] Port iOS 0.6.1 together with the next major feature (`docs/port-0.5.0.md` section 3.8). No release on its own.
 - [ ] Port iOS 0.6.2 to 0.7.0 in the same go (sections 3.9 and 3.10), without the Test Layout.
-- [ ] Also port what came after iOS 0.7.0 (section 3.11).
+- [ ] Port iOS 0.7.1 in the same go (section 3.11).
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -36,7 +36,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
 
 ## 2026-12-22 · Mac · Claude (Opus 5.6)
-- **After iOS 0.7.0, not released**: folded Where to Find, shared Best Odds rows, colored game names and types, normal colors first
+- **iOS 0.7.1 released** (iOS only): folded Where to Find, shared Best Odds rows, colored game names and types, normal colors first
   in the Dex, Only Generation N per save file.
 - Shared: `odds.json` games gained `color` and `dexGeneration?`; Profile gained `newOnly?` in backup and sync. **Protocol stays 4**;
   a payload without `newOnly` keeps the local value. Odds unchanged.

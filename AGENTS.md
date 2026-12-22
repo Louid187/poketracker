@@ -223,7 +223,7 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   - Odds stored per stretch of encounters, so "Chance by now" stays right when bonuses change; with it, the sandwich timer
     switches Sparkling Power on and off. Optional hunt field `oddsSoFar`; sync protocol unchanged (4).
   - Not wanted: adding up counts from two devices (hunting is on one device at a time), syncing the day log.
-- **After 0.7.0, implemented on iOS, not released (2026-12-22)**: Where to Find folded by game, one Best Odds row for versions like
+- **0.7.1: shipped on iOS (2026-12-22)**: Where to Find folded by game, one Best Odds row for versions like
   X · Y, colored types and game names, Dex pages start in normal colors, **Only Generation N** per save file (just the
   Pokémon new in the game's generation, in its Dex order; `newOnly`). Sync protocol unchanged (4).
 

@@ -1,6 +1,6 @@
 # Starting the Windows app (on the PC)
 
-Up to date as of 0.7.0. For the coding agent on the Windows PC (Claude Code, Codex, Cursor, …), and for you.
+Up to date as of 0.7.1. For the coding agent on the Windows PC (Claude Code, Codex, Cursor, …), and for you.
 
 ## 1. Set up the PC (once)
 

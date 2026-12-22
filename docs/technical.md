@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.7.0
+Up to date as of 0.7.1
 
 ## Architecture
 - SwiftUI, iOS 18+, iPhone only, portrait. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -195,7 +195,7 @@ records, Random Shiny and sprite URLs.
 - Hunt screen theme: `HuntTheme` (per device, `huntTheme` in UserDefaults, not synced); type colours
   in `PokemonType.color`.
 
-## Game colors and new-only Dex (after 0.7.0)
+## Game colors and new-only Dex (0.7.1)
 - `color` per game in `odds.json`; `Features/Games/GameNames.swift` adjusts it to at least 4.5:1 contrast on cards, light and
   dark. Use `Game.nameText` for every game name. Menus, dialogs and navigation titles can't show colors on iOS.
 - `GameProfile.dex` is the Dex a save file shows: with `newOnly`, `RegionalDex.only(generation:)`, which keeps the regional
