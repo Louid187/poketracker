@@ -55,6 +55,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 - **Waiting to evolve** (0.8.0): mark a catch and its evolution lights up everywhere, with an **Evolve** button.
 - **Pokémon details** (0.8.0): how it evolves, catch rate, gender ratio, egg groups, size, EVs and the items it holds in the wild. **Natures** in the Dex tools.
 - **Collection filters in game profiles** (0.8.0).
+- **See where it goes** (0.8.3): tap a Pokémon in a route plan to see its place in your boxes.
 - **Version exclusive hints** in game profiles: what your version can't get and who has it.
 - **Tags** on catches, with a filter. **Themes** for the whole app and the hunt screen: the hunt's type colour or your pick.
 

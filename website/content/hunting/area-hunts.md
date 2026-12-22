@@ -15,7 +15,7 @@ An area hunt counts everything you meet in one place. Use it when you'd be happy
 
 ## Count
 
-Tap a Pokémon's tile each time you meet it. Targets come first and have a gold outline. **Undo** takes back your last tap. The **+**
+Tap a Pokémon's tile each time you meet it. Targets come first and have a gold outline. **Undo** takes back your last taps, also after you leave the hunt. The **+**
 tile adds a Pokémon you didn't expect.
 
 - **Target Odds**: the odds that an encounter is a shiny *and* one of your open targets.

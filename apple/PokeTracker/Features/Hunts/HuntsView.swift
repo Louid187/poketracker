@@ -112,7 +112,8 @@ struct HuntsView: View {
             .themed()
             .navigationTitle("Hunts")
             .navigationDestination(for: Hunt.self) { HuntCounterView(hunt: $0) }
-            .navigationDestination(for: RoutePlan.self) { PlanView(plan: $0) }
+            .navigationDestination(for: RoutePlan.self) { PlanView(plan: $0, path: $path) }
+            .navigationDestination(for: BoxPlaceRoute.self) { BoxPlaceView(route: $0, path: $path) }
             .navigationDestination(for: DayRoute.self) { _ in DoneTodayView() }
             .factDestinations()
             .navigationDestination(for: WishlistRoute.self) { _ in WishlistView() }

@@ -15,13 +15,13 @@ struct PaceRow: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: 10)) { ctx in
             if let pace = HuntPace.of(hunt, days: days, now: ctx.date) {
-                let odds = hunt.targetOdds ?? hunt.odds
+                let history = hunt.targetHistory ?? hunt.history
                 HStack {
                     cell("per Hour", Format.number(Int(pace.perHour.rounded())))
                     ForEach([0.5, 0.9], id: \.self) { chance in
                         Divider().frame(height: 28)
                         cell("to \(Int(chance * 100)) %",
-                             pace.secondsLeft(to: chance, encounters: (hunt.targetHistory ?? hunt.history).equivalent, odds: odds)
+                             pace.secondsLeft(to: chance, history: history)
                                 .map { "≈ " + Format.hours($0) } ?? "Reached")
                     }
                 }

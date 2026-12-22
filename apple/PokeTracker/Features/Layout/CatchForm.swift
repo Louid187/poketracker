@@ -388,9 +388,10 @@ struct CatchFormView: View {
         }
     }
 
-    /// Asks first when the game doesn't have the Pokémon.
+    /// Asks first when the Pokémon can't be shiny or the game doesn't have it.
     private func check() {
         gameWarning = draft.pokemonID.flatMap {
+            (draft.shiny ? ShinyLocks.shared.catchWarning($0, in: draft.game, method: draft.method) : nil) ??
             Availability.shared.huntWarning($0, in: draft.game, method: draft.method ?? .randomEncounter)
         }
         if gameWarning == nil { save() }

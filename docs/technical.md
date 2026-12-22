@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.8.2
+Up to date as of 0.8.3
 
 ## Architecture
 - SwiftUI, iOS 18+, iPhone only, portrait. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -269,6 +269,7 @@ records, Random Shiny and sprite URLs.
 ## Odds so far and the layout (0.7.0)
 - **On a catch** (0.7.2): `CaughtRecord.oddsSoFar`, set by `recordShiny` when the phase had several odds. `countedOdds` ignores it once
   the encounters are edited. `OddsCalculator.bestOddsNeed` works out what Best Odds assumes by switching each bonus off.
+- `OddsCalculator.ahead` (0.8.3): the odds of the encounters to come, as the chain grows by one each. `OddsHistory` uses it for every forecast.
 - `Models/OddsStretches.swift`: a hunt saves how many encounters of the current phase were counted at which odds
   (`stretchesData`, `oddsSoFar` in backups and sync). Chance = 1 − ∏(1 − pᵢ)^nᵢ. The hunt settles the list **before** anything
   changes its odds; everything that shows a chance goes through `Hunt.history`.

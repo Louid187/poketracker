@@ -111,6 +111,7 @@ struct PokemonPageView: View {
     @Query private var profiles: [GameProfile]
     @State private var adding: CatchRequest?
     @State private var prefill: HuntPrefill?
+    @State private var wishing: Int?
     @State private var opened = false
     @Query private var records: [CaughtRecord]
     @Query private var wishes: [Wish]
@@ -185,6 +186,7 @@ struct PokemonPageView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $adding) { CatchFormView(request: $0) }
         .sheet(item: $prefill) { NewHuntView(prefill: $0) }
+        .modifier(WishCheck(pokemonID: $wishing))
         .onAppear {
             guard !opened else { return }
             opened = true
@@ -207,7 +209,9 @@ struct PokemonPageView: View {
                 action("Add Catch", "plus") { adding = CatchRequest(pokemonID: entry.id, shiny: false, profile: profile) }
                 action("Add Shiny", "sparkles") { adding = CatchRequest(pokemonID: entry.id, shiny: true, profile: profile) }
                 action("Start Hunt", "scope") { prefill = HuntPrefill(pokemonID: entry.id, game: profile?.game ?? placesGame) }
-                action("Wishlist", wished ? "star.fill" : "star") { WishActions.toggle(entry.id, in: context) }
+                action("Wishlist", wished ? "star.fill" : "star") {
+                    WishActions.toggle(entry.id, in: context) { wishing = $0 }
+                }
                     .accessibilityAddTraits(wished ? .isSelected : [])
             }
             .listRowInsets(EdgeInsets())

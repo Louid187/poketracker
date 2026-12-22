@@ -80,6 +80,12 @@ extension RegionalDex {
         })
     }
 
+    /// The species that can be shiny in any form, and the ones in `keeping`.
+    func shinyOnly(keeping: Set<Int>, pokedex: Pokedex = .shared, locks: ShinyLocks = .shared) -> RegionalDex {
+        let can = Set(pokedex.entries.filter { !locks.neverShiny($0.id) }.map(\.dex)).union(keeping)
+        return filtered(can.contains)
+    }
+
     /// One section on its own.
     func part(_ id: String) -> RegionalDex? {
         sections.first { $0.id == id }.map { RegionalDex(name: $0.name, sections: [$0]) }

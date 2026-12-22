@@ -456,6 +456,11 @@ final class ShinyLocks {
         [.randomEncounter, .softReset, .runAway, .hyperspace].contains(method)
     }
 
+    /// The warning for adding a shiny; without a method only for Pokémon that can never be shiny.
+    func catchWarning(_ pokemonID: Int, in game: Game, method: HuntMethod?) -> String? {
+        warning(pokemonID, in: game, method: method ?? .masuda)
+    }
+
     /// The warning for starting a hunt, or nil if nothing is locked.
     func warning(_ pokemonID: Int, in game: Game, method: HuntMethod) -> String? {
         let name = Pokedex.shared.name(pokemonID)

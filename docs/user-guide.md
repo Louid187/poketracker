@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.8.2
+Up to date as of 0.8.3
 
 ## Hunts
 
@@ -30,7 +30,7 @@ The list shows **Active** and **Completed** hunts. Tap **+** to start one.
 - **Encounters / Time** per Pokémon: what you already have on another counter. The hunt starts
   from the totals (shown under the list). Single hunts have the same under **So Far**.
 - The counter shows a tile per Pokémon (targets first, gold outline). **Tap a tile** each time you
-  meet it: it counts for that Pokémon and the hunt. **Undo** takes back the last tap; the **+** tile
+  meet it: it counts for that Pokémon and the hunt. **Undo** takes back the last taps, also after leaving the hunt; the **+** tile
   adds a Pokémon you didn't expect. One timer runs for the whole hunt.
 - **Target Odds**: the odds that the shiny is one of the targets you haven't found yet (base odds
   ÷ the targets' share of encounters). **Target by now**: the chance of a target shiny so far.
@@ -52,7 +52,7 @@ The list shows **Active** and **Completed** hunts. Tap **+** to start one.
   wrong). Encounters from before 0.7.0 count at the odds the hunt had when you updated.
 - **Time**: hunt timer; **Start Timer / Pause**.
 - **per Hour, to 50 %, to 90 %**: your pace in this hunt and about how much more hunting time it takes until
-  the chance is reached (for an Area Hunt with targets: the target odds). It uses the encounters and time
+  the chance is reached (for an Area Hunt with targets: the target odds; for a chain: as it keeps growing). It uses the encounters and time
   counted since 0.6.1, or the hunt's totals, and needs five minutes on the timer.
 - **Phases** (path button, once the hunt has a shiny): every shiny of the hunt in order with its
   encounters, time and running total, then the phase you're in. Also on each catch from a hunt.
@@ -130,13 +130,14 @@ Pokémon that can be bred.
 
 ### Adding and tapping
 Add Catch suggests a game that has the Pokémon and its save file, and asks before adding one the game doesn't have.
+Add Shiny and the wishlist also ask when a Pokémon can never be shiny.
 
 - Tapping a Pokémon opens its page everywhere, with **Add Catch**, **Add Shiny**, **Start Hunt** and **Wishlist** and all its
   catches. Holding it gives the same actions as a menu. In a save file both also have **Registered**.
 - Add Catch and Add Shiny open the form with everything known filled in. **More** shows the other fields. To add many fast,
   use Fill Boxes.
 - After adding, **Undo** shows for a few seconds.
-- **All / Shiny / Normal** is under the search field in every view.
+- **All / Shiny / Normal** is under the search field in every view. Shiny leaves out the Pokémon that can never be shiny, unless you saved one.
 - New Hunt: switch **Carry Over** on to enter encounters and time from another counter. Done opens the hunt.
 - On the wishlist and in bingo, tapping opens the page; hold for Edit Wish, Change Pokémon and Make Free.
 - **No Hunt** means found without a hunt.
@@ -308,7 +309,7 @@ For Scarlet/Violet: the **Sandwich** button on a wild hunt, or on a Pokémon's p
 ## Odds calculator
 Dex tab, tools button at the top left. Pick a game, method, bonuses and (for chains) the chain length: it shows the odds,
 the expected encounters, when you reach 50 / 90 / 99 %, the chance within 500 and 1,000, the chance
-by your own encounter count, and the odds curve.
+by your own encounter count, and the odds curve. For a chain, they count on it growing with every encounter from the length you set.
 
 ## Stats
 Totals, phases, unique Pokémon, total encounters and time (all hunts plus shinies added by hand),
@@ -326,7 +327,7 @@ open that catch), and shinies per game and per method.
   that catch.
 - **Odds curve** (chart button on the counter screen): your chance of having found it by each
   encounter count, where you are now, the chance within the next 500 and 1,000, and when you
-  reach 50 % and 90 %.
+  reach 50 % and 90 %. For a chain, it counts on the chain growing with every encounter.
 
 ## Achievements
 **Stats → Achievements**: every achievement with its medal, your progress to the next tier and a dot per
@@ -436,6 +437,8 @@ In a plan:
 - The orange arrows add an earlier stage you caught, marked **Needs Evolution**. The Pokémon is ticked once it has evolved: tap its
   box and choose **Mark as Evolved**, or use **Evolve** on its page. Catches you marked outside the plan show up too.
 - Pokémon you already have, or catch another way, are ticked automatically.
+- Tap a Pokémon to see its box, with a yellow outline around the place it goes to: in the save file chosen under Profile, otherwise in the
+  Collection. Only the checkbox ticks it.
 - A ticked Pokémon or task turns grey and moves to **Completed** at the end of the plan after 10 seconds. Tap it again before that
   to take it back. Later, untick it in Completed. Stops and steps with nothing left move too.
 - A Pokémon from an allowed game is recorded in that game. If its game isn't one the app knows

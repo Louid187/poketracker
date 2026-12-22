@@ -87,7 +87,7 @@ struct CollectionView: View {
     var body: some View {
         let records = combined ? allRecords : allRecords.filter { $0.isShiny == mode.isShiny }
         let byPokemon = Dictionary(grouping: records, by: \.currentPokemonID)
-        let entries = filter.wrappedValue.entries(Pokedex.shared.search(search), byPokemon: byPokemon)
+        let entries = filter.wrappedValue.entries(Pokedex.shared.search(search), byPokemon: byPokemon, shiny: mode.isShiny)
         NavigationStack(path: $path) {
             if let profile {
                 profileScreen(profile)
@@ -258,7 +258,7 @@ struct CollectionView: View {
         let f = filter.wrappedValue
         let searching = !search.trimmingCharacters(in: .whitespaces).isEmpty
         let shown = Set(entries.map(\.id))
-        let boxes = DexBox.boxes(f.pool, byGeneration: boxesByGeneration, formsApart: boxesFormsApart) {
+        let boxes = DexBox.boxes(f.pool(shiny: mode.isShiny, byPokemon: byPokemon), byGeneration: boxesByGeneration, formsApart: boxesFormsApart) {
             f.isFilled($0, byPokemon: byPokemon)
         }
         return BoxesView(
@@ -316,7 +316,7 @@ struct CollectionView: View {
     // MARK: Shared
 
     private func progress(byPokemon: [Int: [CaughtRecord]]) -> some View {
-        let (have, total) = filter.wrappedValue.progress(byPokemon: byPokemon)
+        let (have, total) = filter.wrappedValue.progress(byPokemon: byPokemon, shiny: mode.isShiny)
         return VStack(spacing: 6) {
             Text("\(have) / \(total)")
                 .font(.title2.monospacedDigit().weight(.bold))

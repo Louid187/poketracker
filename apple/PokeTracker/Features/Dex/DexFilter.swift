@@ -61,7 +61,7 @@ struct DexFilter: Codable, Equatable {
             case .all: return true
             case .caught: return caught.contains(e.id)
             case .missing: return !caught.contains(e.id)
-            case .noShiny: return !shiny.contains(e.id)
+            case .noShiny: return !shiny.contains(e.id) && !ShinyLocks.shared.neverShiny(e.id)
             }
         }
     }

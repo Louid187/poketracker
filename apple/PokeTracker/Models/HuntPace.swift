@@ -22,8 +22,8 @@ struct HuntPace: Equatable {
     }
 
     /// Hunting time until the chance is reached, or nil when it already is.
-    func secondsLeft(to chance: Double, encounters: Int, odds: Odds) -> Double? {
-        let left = odds.encounters(forChance: chance) - max(encounters, 0)
+    func secondsLeft(to chance: Double, history: OddsHistory) -> Double? {
+        let left = history.encounters(forChance: chance) - history.total
         return left > 0 ? Double(left) / perHour * 3600 : nil
     }
 }

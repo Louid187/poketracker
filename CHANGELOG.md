@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.8.3] – 2026-12-22
+
+### Added
+- **See where it goes**: tap a Pokémon in a route plan to jump to its box, with a yellow outline around its place. It opens the save file the
+  plan adds to, otherwise the Collection. To tick a Pokémon, tap its checkbox.
+
+### Changed
+- **Add Shiny and the wishlist ask first** when a Pokémon can never be shiny, like New Hunt does. Add Shiny also asks when the method you chose is
+  shiny locked in that game.
+
+### Fixed
+- Pokémon that can never be shiny no longer count as missing: they are out of the shiny totals, boxes and lists, in the Collection and in save files,
+  and out of the Dex filter No Shiny. A shiny you saved anyway stays.
+- The odds curve, 50 % and 90 % At, the chance within the next encounters, the time left and the odds calculator now follow a growing chain or combo.
+  Before, they used the odds of the current chain forever.
+- Undo in an area hunt still works after leaving the hunt or the app, and takes back the step that was counted.
+- Search no longer finds text that runs from the middle of one word into the next: "herba" found Feather Ball.
+- 1,000 is written in your device's number format in the odds curve and the odds calculator.
+
 ## [0.8.2] – 2026-12-22
 
 ### Changed

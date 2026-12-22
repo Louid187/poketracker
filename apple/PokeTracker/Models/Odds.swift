@@ -90,6 +90,26 @@ enum OddsCalculator {
         OddsTable.entry(game, method)?.charm ?? false
     }
 
+    /// The odds of the next encounters while the chain grows with each of them. The last stretch goes on for good and
+    /// has no encounters. Empty when a longer chain changes nothing.
+    static func ahead(game: Game, method: HuntMethod, settings: HuntSettings, chain: Int) -> [OddsStretch] {
+        guard let rule = OddsTable.entry(game, method)?.rule else { return [] }
+        let changes: [Int] = switch rule.type {
+        case "radar": Array(0..<OddsTable.shared.radarCurves.curve(rule.curve ?? "gen4").count)
+        case "chainLinear": Array(0...(rule.cap ?? 0))
+        case "chainSteps": (rule.steps ?? []).compactMap(\.first).sorted()
+        default: []
+        }
+        let now = max(chain, 0)
+        let later = changes.filter { $0 > now }
+        guard !later.isEmpty else { return [] }
+        let points = [now] + later
+        return points.indices.map { i in
+            OddsStretch(odds(game: game, method: method, settings: settings, chain: points[i]),
+                        encounters: i + 1 < points.count ? points[i + 1] - points[i] : 0)
+        }
+    }
+
     static func odds(game: Game, method: HuntMethod, settings s: HuntSettings, chain: Int) -> Odds {
         let table = OddsTable.shared
         let g = OddsTable.game(game)

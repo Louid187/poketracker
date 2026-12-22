@@ -12,6 +12,27 @@ enum SearchText {
         cache.setObject(plain as NSString, forKey: text as NSString)
         return plain
     }
+
+    private final class Words { let list: [String]; init(_ list: [String]) { self.list = list } }
+    private static let wordCache = NSCache<NSString, Words>()
+
+    /// The plain words of a text: Ho-Oh is "ho", "oh"; an apostrophe doesn't split (Farfetch’d).
+    static func words(_ text: String) -> [String] {
+        if let known = wordCache.object(forKey: text as NSString) { return known.list }
+        let list = text.filter { !"'’ʼ‘".contains($0) }
+            .split { !($0.isLetter || $0.isNumber || $0 == "♀" || $0 == "♂") }
+            .map { plain(String($0)) }
+        wordCache.setObject(Words(list), forKey: text as NSString)
+        return list
+    }
+
+    /// `word` is inside one word, or starts with a word and runs on into the next ones:
+    /// "hooh" is in Ho-Oh, "herba" isn't in Feather Ball.
+    static func contains(_ word: String, in words: [String]) -> Bool {
+        words.indices.contains { i in
+            words[i].contains(word) || (word.hasPrefix(words[i]) && words[i...].joined().hasPrefix(word))
+        }
+    }
 }
 
 extension String {
@@ -21,7 +42,7 @@ extension String {
         let words = search.split(whereSeparator: \.isWhitespace).map { SearchText.plain(String($0)) }.filter { !$0.isEmpty }
         // Only punctuation was typed, and the text doesn't have it.
         guard !words.isEmpty else { return search.allSatisfy(\.isWhitespace) }
-        let text = SearchText.plain(self)
-        return words.allSatisfy(text.contains)
+        let own = SearchText.words(self)
+        return words.allSatisfy { SearchText.contains($0, in: own) }
     }
 }

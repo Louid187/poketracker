@@ -38,6 +38,7 @@ struct CatchRequest: Identifiable {
 final class QuickActions {
     var adding: CatchRequest?
     var hunting: HuntPrefill?
+    var wishing: Int?
     fileprivate(set) var wished: Set<Int> = []
 }
 
@@ -51,6 +52,7 @@ struct QuickActionHost: ViewModifier {
             .onChange(of: Set(wishes.map(\.pokemonID)), initial: true) { _, ids in actions.wished = ids }
             .sheet(item: $actions.adding) { CatchFormView(request: $0) }
             .sheet(item: $actions.hunting) { NewHuntView(prefill: $0) }
+            .modifier(WishCheck(pokemonID: $actions.wishing))
     }
 }
 
@@ -80,7 +82,7 @@ struct QuickMenu<Extra: View>: ViewModifier {
                     }
                     let wished = actions.wished.contains(pokemonID)
                     Button(wished ? "Remove from Wishlist" : "Wishlist", systemImage: wished ? "star.slash" : "star") {
-                        WishActions.toggle(pokemonID, in: context)
+                        WishActions.toggle(pokemonID, in: context) { actions.wishing = $0 }
                     }
                     if let registered, let profile, let species = Pokedex.shared.entry(pokemonID)?.dex {
                         Button(registered ? "Remove Registered" : "Registered", systemImage: registered ? "book.closed.fill" : "book.closed") {
@@ -104,14 +106,35 @@ extension View {
     }
 }
 
+/// Asks before a Pokémon that can never be shiny goes on the wishlist.
+struct WishCheck: ViewModifier {
+    @Binding var pokemonID: Int?
+    @Environment(\.modelContext) private var context
+
+    func body(content: Content) -> some View {
+        content.alert("Check This Wish", isPresented: Binding(get: { pokemonID != nil }, set: { if !$0 { pokemonID = nil } }),
+                      presenting: pokemonID) { id in
+            Button("Add Anyway") { WishActions.add(id, in: context) }
+            Button("Cancel", role: .cancel) {}
+        } message: { id in
+            Text("\(Pokedex.shared.name(id)) can never be shiny.")
+        }
+    }
+}
+
 @MainActor
 enum WishActions {
-    static func toggle(_ pokemonID: Int, in context: ModelContext) {
+    /// Removes the wish or makes one; `ask` gets a Pokémon that can never be shiny (`WishCheck`).
+    static func toggle(_ pokemonID: Int, in context: ModelContext, ask: (Int) -> Void) {
         let found = (try? context.fetch(FetchDescriptor<Wish>(predicate: #Predicate { $0.pokemonID == pokemonID }))) ?? []
         if !found.isEmpty {
             Trash.delete(found, in: context)
             return
         }
+        if ShinyLocks.shared.neverShiny(pokemonID) { ask(pokemonID) } else { add(pokemonID, in: context) }
+    }
+
+    static func add(_ pokemonID: Int, in context: ModelContext) {
         let wish = Wish(pokemonID: pokemonID)
         context.insert(wish)
         try? context.save()

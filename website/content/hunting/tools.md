@@ -7,6 +7,8 @@ Extra screens that help during a hunt.
 The chart button on the counter. It shows your chance at every encounter count, where you are now, and the chance within the next 500 and
 1,000 encounters. **Odds So Far** lists the encounters by the odds they were counted at.
 
+For a chain or combo, the curve counts on it growing with every encounter.
+
 ## Odds calculator
 
 The tools button at the top left of the **Dex** tab. Pick a game, a method and bonuses to see the odds and the curve without starting a hunt.

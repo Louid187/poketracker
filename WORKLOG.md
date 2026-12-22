@@ -25,7 +25,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Port iOS 0.6.2 to 0.7.0 in the same go (sections 3.9 and 3.10), without the Test Layout.
 - [x] Port iOS 0.7.1 in the same go (section 3.11).
 - [x] Ported 0.7.2 through 0.7.9 and the unified layout to Windows and Android.
-- [ ] Port 0.8.0 to 0.8.2 (`docs/port-0.5.0.md` sections 3.18 to 3.20) and add automatic backups on the PC. Attach both builds to `v0.8.2` and add their part to its notes.
+- [ ] Port 0.8.0 to 0.8.3 (`docs/port-0.5.0.md` sections 3.18 to 3.21) and add automatic backups on the PC. Attach both builds to `v0.8.3` and add their part to its notes.
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -36,6 +36,12 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.4.0: device identity, signed membership, discovery, live sessions, Settings and conflict UI.
 - [ ] Physical device linking and LAN sync checks by the user.
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
+
+## 2026-12-22 · Mac · Claude (Opus 5.6)
+- **iOS 0.8.3 released** (iOS only): a plan's Pokémon opens its box with a yellow outline, plus five fixes (never-shiny totals, chain forecasts, area hunt
+  Undo, search, number format).
+- For the PC: port 0.8.0 to 0.8.3 in one go and attach the builds to **`v0.8.3`**, now the latest release. This replaces the note about `v0.8.2` below.
+- No format, data or protocol changes. The user rated the 21 new ideas; the ratings are in `AGENTS.md`, without a version yet.
 
 ## 2026-12-22 · Mac · Claude (Opus 5.6)
 - **0.8.3 planned as a fix update** (`AGENTS.md` → Plan of the next updates): item search, never-shiny Pokémon in shiny totals, odds curve for chains,

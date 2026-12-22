@@ -6,6 +6,8 @@ import UniformTypeIdentifiers
 /// it to the Normal collection; ticks follow the collection, so Pokémon caught elsewhere are ticked too.
 struct PlanView: View {
     @Bindable var plan: RoutePlan
+    /// The path of the screen's navigation stack, to open the boxes.
+    @Binding var path: NavigationPath
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Query private var allRecords: [CaughtRecord]
@@ -312,7 +314,9 @@ struct PlanView: View {
 
     private func itemCheck(_ item: PlanItem, step: Int, stop: Int, index: Int, done: Bool, waiting: CaughtRecord?,
                            stages: [PokemonEntry]) -> some View {
-        CheckRow(done: done, accessory: stageMenu(item, stages)) {
+        CheckRow(done: done, accessory: stageMenu(item, stages), open: {
+            path.append(BoxPlaceRoute(item, plan: plan, profiles: profiles))
+        }) {
             HStack(spacing: 10) {
                 SpriteView(id: item.pokemon, shiny: false, dimmed: !done)
                     .frame(width: 40, height: 40)
@@ -428,12 +432,14 @@ struct CheckRow<Content: View, Accessory: View>: View {
     let done: Bool
     /// Sits beside the checkbox with its own tap.
     var accessory: Accessory
+    /// What a tap on the content does; nil = checks it too.
+    var open: (() -> Void)?
     @ViewBuilder var content: Content
     var toggle: () -> Void
 
     var body: some View {
         HStack {
-            Button(action: toggle) {
+            Button(action: open ?? toggle) {
                 HStack {
                     content.foregroundStyle(.primary)
                     Spacer()

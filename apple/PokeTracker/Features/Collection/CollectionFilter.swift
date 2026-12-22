@@ -186,9 +186,9 @@ struct CollectionFilter: Codable, Equatable {
     }
 
     /// The Pokémon to show. `byPokemon` holds every record of the current collection by listed form.
-    func entries(_ candidates: [PokemonEntry], byPokemon: [Int: [CaughtRecord]]) -> [PokemonEntry] {
+    func entries(_ candidates: [PokemonEntry], byPokemon: [Int: [CaughtRecord]], shiny: Bool = false) -> [PokemonEntry] {
         candidates.filter { e in
-            guard matches(e) else { return false }
+            guard matches(e), !shiny || Self.canBeShiny(e, byPokemon) else { return false }
             let all = byPokemon[e.id] ?? []
             if status == .missing { return all.isEmpty }
             let matched = hasRecordFilters ? all.filter(matches) : all
@@ -215,13 +215,23 @@ struct CollectionFilter: Codable, Equatable {
     }
 
     /// Caught / total among Pokémon that match the Pokémon sections, counting caught ones by the record sections.
-    func progress(byPokemon: [Int: [CaughtRecord]]) -> (have: Int, total: Int) {
-        let pool = pool
+    func progress(byPokemon: [Int: [CaughtRecord]], shiny: Bool = false) -> (have: Int, total: Int) {
+        let pool = pool(shiny: shiny, byPokemon: byPokemon)
         return (pool.filter { isFilled($0, byPokemon: byPokemon) }.count, pool.count)
     }
 
     /// The Pokémon that match the Pokémon sections (generation, type, forms), in Dex order.
     var pool: [PokemonEntry] { Pokedex.shared.entries.filter(matches) }
+
+    /// For the shiny collection, without the Pokémon that can never be shiny.
+    func pool(shiny: Bool, byPokemon: [Int: [CaughtRecord]]) -> [PokemonEntry] {
+        shiny ? pool.filter { Self.canBeShiny($0, byPokemon) } : pool
+    }
+
+    /// A shiny that was saved anyway stays.
+    private static func canBeShiny(_ e: PokemonEntry, _ byPokemon: [Int: [CaughtRecord]]) -> Bool {
+        !ShinyLocks.shared.neverShiny(e.id) || !(byPokemon[e.id] ?? []).isEmpty
+    }
 
     /// Whether a Pokémon counts as caught under the record sections.
     func isFilled(_ e: PokemonEntry, byPokemon: [Int: [CaughtRecord]]) -> Bool {

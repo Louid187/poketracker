@@ -50,6 +50,8 @@ struct OddsHistory {
     let odds: Odds
     /// Share of the encounters that count (the open targets of an Area Hunt).
     var share = 1.0
+    /// The odds from here on while a chain grows (`OddsCalculator.ahead`); empty = they stay as they are.
+    var ahead: [OddsStretch] = []
 
     /// Natural logarithm of the chance that nothing was found in `n` encounters.
     private func miss(_ probability: Double, _ n: Int) -> Double {
@@ -57,7 +59,32 @@ struct OddsHistory {
         return n <= 0 ? 0 : p >= 1 ? -.infinity : Double(n) * log1p(-p)
     }
 
-    /// Chance after `n` encounters: the stretches in order, then the current odds.
+    /// The same for the next `n` encounters, along the growing chain.
+    private func missAhead(_ n: Int) -> Double {
+        var left = max(n, 0), sum = 0.0
+        for s in ahead.dropLast() where left > 0 {
+            let used = min(left, s.encounters)
+            sum += miss(s.odds, used)
+            left -= used
+        }
+        return sum + miss(ahead.last?.odds ?? odds.probability, left)
+    }
+
+    /// Chance within the next `n` encounters.
+    func chance(next n: Int) -> Double { 1 - exp(missAhead(n)) }
+
+    /// Encounters from here to a shiny on average.
+    var expected: Double {
+        var open = 1.0, sum = 0.0
+        for s in ahead.dropLast() {
+            let after = exp(miss(s.odds, s.encounters))
+            sum += open * (1 - after) / (s.odds * share)
+            open *= after
+        }
+        return sum + open / ((ahead.last?.odds ?? odds.probability) * share)
+    }
+
+    /// Chance after `n` encounters: the stretches in order, then the odds from here on.
     func chance(after n: Int) -> Double {
         var left = max(n, 0), sum = 0.0
         for s in stretches where left > 0 {
@@ -65,7 +92,7 @@ struct OddsHistory {
             sum += miss(s.odds, used)
             left -= used
         }
-        return 1 - exp(sum + miss(odds.probability, left))
+        return 1 - exp(sum + missAhead(left))
     }
 
     var total: Int { stretches.reduce(0) { $0 + $1.encounters } }
@@ -122,11 +149,13 @@ extension Hunt {
     /// Forgets the earlier odds: the whole phase counts at the current ones.
     func useCurrentOddsForAll() { storedStretches = [] }
 
-    var history: OddsHistory { OddsHistory(stretches: stretches, odds: odds) }
+    var history: OddsHistory { OddsHistory(stretches: stretches, odds: odds, ahead: oddsAhead) }
+
+    private var oddsAhead: [OddsStretch] { OddsCalculator.ahead(game: game, method: method, settings: settings, chain: chain) }
 
     /// Towards the open targets of an Area Hunt; nil without targets.
     var targetHistory: OddsHistory? {
-        targetOdds == nil ? nil : OddsHistory(stretches: stretches, odds: odds, share: targetShare)
+        targetOdds == nil ? nil : OddsHistory(stretches: stretches, odds: odds, share: targetShare, ahead: oddsAhead)
     }
 }
 

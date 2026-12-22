@@ -24,10 +24,11 @@ final class Release062Tests: XCTestCase {
         XCTAssertNil(HuntPace(encounters: 0, seconds: 4000))
         let pace = try XCTUnwrap(HuntPace(encounters: 200, seconds: 3600))
         let odds = Odds(probability: 1.0 / 4096, isApproximate: false)
+        func after(_ n: Int) -> OddsHistory { OddsHistory(stretches: [OddsStretch(odds, encounters: n)], odds: odds) }
         // 50 % needs 2,839 encounters.
-        XCTAssertEqual(try XCTUnwrap(pace.secondsLeft(to: 0.5, encounters: 839, odds: odds)), 36000, accuracy: 0.1)
-        XCTAssertNil(pace.secondsLeft(to: 0.5, encounters: 2839, odds: odds))
-        XCTAssertNotNil(pace.secondsLeft(to: 0.9, encounters: 2839, odds: odds))
+        XCTAssertEqual(try XCTUnwrap(pace.secondsLeft(to: 0.5, history: after(839))), 36000, accuracy: 0.1)
+        XCTAssertNil(pace.secondsLeft(to: 0.5, history: after(2839)))
+        XCTAssertNotNil(pace.secondsLeft(to: 0.9, history: after(2839)))
     }
 
     func testPacePrefersTheDayLog() throws {

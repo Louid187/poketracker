@@ -15,6 +15,9 @@ struct WishlistView: View {
     @AppStorage("bingoCard") private var cardRaw = ""
     @State private var picking: Int?
     @State private var showingPicker = false
+    /// Picked, but can never be shiny: asked about once the picker is closed.
+    @State private var unsure: Int?
+    @State private var wishing: Int?
     @State private var editing: Wish?
     @State private var prefill: HuntPrefill?
     @State private var showingNewCard = false
@@ -46,18 +49,21 @@ struct WishlistView: View {
                 }
             }
         }
-        .sheet(isPresented: $showingPicker) {
+        .sheet(isPresented: $showingPicker, onDismiss: {
+            // An alert can't open while the sheet is closing.
+            wishing = unsure
+            unsure = nil
+        }) {
             NavigationStack { PokemonPickerView(selection: $picking) }
         }
         .onChange(of: picking) { _, id in
             guard let id else { return }
             picking = nil
             showingPicker = false
-            let wish = Wish(pokemonID: id)
-            context.insert(wish)
-            try? context.save()
+            if ShinyLocks.shared.neverShiny(id) { unsure = id } else { WishActions.add(id, in: context) }
         }
         .modifier(QuickActionHost())
+        .modifier(WishCheck(pokemonID: $wishing))
         .navigationDestination(item: $opened) { PokemonPageView(entry: $0, startShiny: true) }
         .sheet(item: $editing) { WishEditView(wish: $0) }
         .sheet(item: $prefill) { NewHuntView(prefill: $0) }

@@ -13,6 +13,7 @@ researches the route, and the app turns the answer into a checklist.
 ## Work through it
 
 - Ticking a Pokémon adds it to your normal collection, in the right game. Unticking offers to remove it again.
+- Tap a Pokémon to see where it goes: its box opens with a yellow outline around the place. The checkbox ticks it.
 - What you tick turns grey and moves to **Completed** at the end of the plan after 10 seconds. Tap it again before that to take it back.
 - Under **Profile**, choose the save file your catches go into, one for each game of the plan.
 - Pokémon you catch another way are ticked for you.

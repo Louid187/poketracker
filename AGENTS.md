@@ -258,12 +258,15 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - **0.8.1: shipped on iOS (2026-12-22)**: fixes for Needs Evolution on fully evolved catches and for search spelling. Port notes:
   `docs/port-0.5.0.md` section 3.19.
 - **0.8.2: shipped on iOS (2026-12-22)**: ticked rows of a route plan go grey for 10 seconds (tap again to undo), then move to a folded Completed section
-  at the end (user's idea). The PC ports 0.8.0 to 0.8.2 together and attaches its builds to `v0.8.2` (the update notice only looks at the latest
-  release). Port notes: `docs/port-0.5.0.md` section 3.20.
+  at the end (user's idea). Port notes: `docs/port-0.5.0.md` section 3.20.
+- **0.8.3: shipped on iOS (2026-12-22)**: tapping a plan's Pokémon shows its place in the boxes with a yellow outline (user's idea; only the checkbox
+  ticks), odds forecasts along a growing chain, never-shiny Pokémon out of shiny totals, area hunt Undo that survives leaving, stricter search. Sync
+  protocol unchanged (4). The PC ports 0.8.0 to 0.8.3 together and attaches its builds to `v0.8.3` (the update notice only looks at the latest release).
+  Port notes: `docs/port-0.5.0.md` section 3.21.
 - **Plan of the next updates** (agreed with the user, 2026-12-22; public at `website/content/reference/roadmap.md`: update that page with
   every release and every change of plan, without dates for what's coming):
   - **0.8.0: Finish the Pokédex** (user, 2026-12-22; replaces "Stay up to date"). Windows and Android are at 0.7.9, so they only port 0.8.0 itself.
-    iOS came out first; the PC adds its builds and the backup part to `v0.8.2`.
+    iOS came out first; the PC adds its builds and the backup part to `v0.8.3`.
     - **Pokédex**: how each Pokémon evolves on its page (`evolutions.json`, already used in What's Missing); catch rate, gender ratio, egg groups, height
       and weight, EV yield, items held in the wild; Dex filters for egg group and ability; a list of natures; places for Colosseum and XD
       items and the TMs without one, as far as a source has them. Not included: wild rates for Scarlet/Violet and the Legends games (no source), Dex entry
@@ -283,16 +286,8 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
         anywhere, not only in the plan. Shiny catches light up the shiny evolution.
       - Data: optional Record field with the target (one Pokémon id); write `shared/formats/` first. It replaces `RoutePlan.evolvingKey`, whose
         existing keys must still be read.
-  - **0.8.3: fixes** (user, 2026-12-22, from the testers' feature list for 0.8.2; more joins once the user has rated the new ideas on the board):
-    - **Item search**: "herba" finds Feather Ball, because `matchesSearch` (0.8.1) drops the spaces between words. A match may not run from the middle
-      of one word into the next; "ho oh", "hooh" and "mr mime" must still work.
-    - **Never-shiny Pokémon** (`ShinyLocks.neverShiny`, 26) don't count as missing: out of the shiny total and shiny boxes. Add Shiny and the wishlist
-      ask like New Hunt does. A shiny that is already saved stays visible.
-    - **Odds curve for chains**: calculate along the growing chain, not with today's odds forever; also Within Next 500 / 1,000, 50 % / 90 % At and
-      time left. Check every chain method, not only the Poké Radar. "Chance by now" is right already.
-    - **Area hunt Undo** forgets the taps when you leave the hunt (`taps` is view state). It should still work after coming back.
-    - **"1,000"** is fixed text beside numbers in the device's format ("2.672"): Odds Curve and Odds Calculator.
-    - Still open: the testers' bug round for 0.8.2 (evolving, plans, filters in save files). Its findings belong here too.
+  - **Next iOS version: not decided yet.** Candidates are the ideas rated Now (Ideas board, round 3) and the findings of the testers' bug round for 0.8.2
+    (evolving, plans, filters in save files), which is still open. Ask the user what goes in.
   - **Events and gift codes: later, no version** (user, 2026-12-22, moved out of 0.8.0).
     - **Events are updated only when the user asks an agent to** (decided 2026-12-22: not needed that often). No schedule, no automation. Each event
       with its source, two where possible.
@@ -308,8 +303,15 @@ Ratings, priorities and feedback live in the user's page
 https://claude.ai/artifact/Swkj6N9wf1gouPAvPxMjfS (read it with the artifacts tools, collection `ideas`;
 `before` holds the round-1 choice). Shipped in 0.5.0: Pokédex, shiny-lock warning, best method,
 ball and gender, luck, Year in Shinies, odds curve, game profiles.
-- **Round 3** (2026-12-22): 21 ideas from the testers' feature list for 0.8.2 are on the board under "New since 0.8.2", waiting for the user's rating.
-- **Now / Next**: nothing left; everything rated so far shipped by 0.6.7, and four from Later in 0.7.4.
+- **Round 3** (rated by the user 2026-12-22, from the testers' feature list for 0.8.2; user notes in quotes). No version yet:
+  - **Now**: Best Odds higher on the Pokémon page; tappable places; what you own on place pages ("I want to see if I caught the pokemon, and if i did if
+    it was shiny"); collector details on a catch ("fold advances stuff under "more""); where to get Herba Mystica; catch chance per ball; hold menu on a
+    hunt ("yes but also add swipe to put on hold"); more collection filters ("not only ball, check that all filters are available that one could want");
+    tappable stats; event switch on a catch ("yes, get an event list and i can searcj for the events to link"); ball on the share card; ball on a wish.
+  - **Next**: stat and IV check; wild rates for Scarlet/Violet.
+  - **Later**: egg move parents; Unown letters, Vivillon patterns, genders; What's Missing for shinies; a running timer in the hunt list.
+  - **No**: ball goals, which box a catch is in, duplicates and a trade list.
+- Rounds 1 and 2: everything rated Now or Next shipped by 0.6.7, and four from Later in 0.7.4.
 - **Later**, in no fixed order (user notes in quotes): Apple Watch app (discussed 2026-12-21, parked: the
   user's own signing certificate has no Apple Watch support, a FlareStore certificate does; switching the
   real app to another certificate may force a reinstall, so back up first and test with a separate test app;

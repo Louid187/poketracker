@@ -10,8 +10,7 @@ struct HuntCounterView: View {
     @State private var showingFound = false
     @State private var showingEdit = false
     @State private var tapCount = 0
-    /// Area Hunt: Pokémon tapped, newest last, for Undo.
-    @State private var taps: [Int] = []
+    @AppStorage(AreaTaps.key) private var tapsRaw = ""
     @State private var addingSlot: Int?
     @State private var showingAddSlot = false
     @State private var showingCurve = false
@@ -63,7 +62,6 @@ struct HuntCounterView: View {
         .onAppear { announced = hunt.milestones }
         .onChange(of: hunt.phaseStartEncounters) {
             announced = hunt.milestones
-            taps = []
         }
         .onAppear { TrashUndo.shared.isOverHunt = true }
         .task(id: milestoneCount) {
@@ -100,7 +98,7 @@ struct HuntCounterView: View {
             }
         }
         .sheet(isPresented: $showingFound) {
-            if hunt.isArea { AreaFoundShinyView(hunt: hunt, preselected: taps.last) } else { FoundShinyView(hunt: hunt) }
+            if hunt.isArea { AreaFoundShinyView(hunt: hunt, preselected: taps.last(hunt)?.pokemonID) } else { FoundShinyView(hunt: hunt) }
         }
         .sheet(isPresented: $showingAddSlot) {
             NavigationStack { PokemonPickerView(selection: $addingSlot) }
@@ -209,6 +207,15 @@ struct HuntCounterView: View {
         .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 14))
     }
 
+    /// Area Hunt: what was tapped, for Undo.
+    private var taps: AreaTaps { FilterStore.decode(tapsRaw, as: AreaTaps.self) ?? AreaTaps() }
+
+    @discardableResult private func changeTaps<T>(_ change: (inout AreaTaps) -> T) -> T {
+        var all = taps
+        defer { tapsRaw = FilterStore.encode(all) }
+        return change(&all)
+    }
+
     private var areaGrid: some View {
         let slots = hunt.slots
         let shares = Hunt.shares(of: slots)
@@ -220,7 +227,7 @@ struct HuntCounterView: View {
                         guard hunt.isActive else { return }
                         SandwichTimer.expire(context)
                         withAnimation(.snappy) { hunt.tap(slot.pokemonID, by: hunt.increment) }
-                        taps.append(slot.pokemonID)
+                        changeTaps { $0.add(slot.pokemonID, count: hunt.increment, in: hunt) }
                         hunt.startTimer()
                         tapCount += 1
                         checkMilestones()
@@ -285,14 +292,14 @@ struct HuntCounterView: View {
         VStack(spacing: 12) {
             if hunt.isArea {
                 Button {
-                    guard let last = taps.popLast() else { return }
-                    withAnimation { hunt.tap(last, by: -hunt.increment) }
+                    guard let last = changeTaps({ $0.takeBack(in: hunt) }) else { return }
+                    withAnimation { hunt.tap(last.pokemonID, by: -last.count) }
                 } label: {
                     Label("Undo", systemImage: "arrow.uturn.backward").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.large)
-                .disabled(taps.isEmpty)
+                .disabled(taps.last(hunt) == nil)
             } else {
             HStack(spacing: 12) {
                 Button {

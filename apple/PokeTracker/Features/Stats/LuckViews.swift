@@ -47,8 +47,8 @@ struct OddsCurveView: View {
                     LabeledContent("Odds", value: odds.label)
                     LabeledContent("Encounters", value: Format.number(encounters))
                     LabeledContent("Chance by Now", value: Format.percent(history.chanceNow))
-                    LabeledContent("Within Next 500", value: Format.percent(odds.chance(after: 500)))
-                    LabeledContent("Within Next 1,000", value: Format.percent(odds.chance(after: 1000)))
+                    LabeledContent("Within Next 500", value: Format.percent(history.chance(next: 500)))
+                    LabeledContent("Within Next \(Format.number(1000))", value: Format.percent(history.chance(next: 1000)))
                     LabeledContent("50 % At", value: Format.number(half))
                     LabeledContent("90 % At", value: Format.number(ninety))
                     if let luck { LabeledContent("Luck", value: Luck.label(luck)) }

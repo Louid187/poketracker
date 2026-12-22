@@ -78,26 +78,17 @@ How every Pokémon evolves, catch rates, egg groups, held items and natures. Cat
 0.8.1 fixed Needs Evolution on Pokémon that can't evolve further, and made search more forgiving. [What's in it](changelog.md#v0.8.1)
 
 0.8.2 moves what you've ticked in a route plan out of the way. [What's in it](changelog.md#v0.8.2)
+
+0.8.3 shows where a Pokémon of a route plan goes in your boxes, and fixes shiny totals, the odds of chains and more. [What's in it](changelog.md#v0.8.3)
 </div>
 
 <div class="tl next" markdown>
 <span class="tl-state">Next</span>
 
-### 0.8.2 on Windows and Android
+### 0.8.3 on Windows and Android
 
 - Everything from the iPhone version
 - Automatic backups on your PC
-</div>
-
-<div class="tl next" markdown>
-<span class="tl-state">Next</span>
-
-### 0.8.3 · Fixes
-
-- Pokémon that can never be shiny no longer count as missing shinies
-- The odds curve follows a growing chain
-- More exact item search
-- Undo in an area hunt still works after you leave it
 </div>
 
 <div class="tl future" markdown>

@@ -61,9 +61,14 @@ struct BoxStack<Header: View, Slots: View>: View {
     @Binding var fill: BoxFill
     /// What Mark Box marks in the box at this index.
     let markable: (Int) -> [Int]
+    /// Opens at this box, only to look at it.
+    var target: Int?
     @ViewBuilder let header: Header
     /// The places of the box at this index.
     @ViewBuilder let slots: (Int) -> Slots
+
+    /// Went to `target` already: coming back from a page keeps the place.
+    @State private var arrived = false
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 6)
 
@@ -73,7 +78,7 @@ struct BoxStack<Header: View, Slots: View>: View {
                 header
                 HStack {
                     if boxes.count > 1 { jumpMenu(proxy) }
-                    if !fill.active && !boxes.isEmpty {
+                    if !fill.active && !boxes.isEmpty && target == nil {
                         Button("Fill Boxes", systemImage: "checkmark.circle") { fill = BoxFill(active: true) }
                             .buttonStyle(.bordered)
                     }
@@ -85,6 +90,15 @@ struct BoxStack<Header: View, Slots: View>: View {
                 }
                 .padding(.horizontal, 12)
                 .padding(.bottom)
+            }
+            .task(id: target) {
+                guard let target, !arrived else { return }
+                // Twice: boxes further down only get their real height once they are on screen.
+                for wait in [50, 250] {
+                    try? await Task.sleep(for: .milliseconds(wait))
+                    proxy.scrollTo(target, anchor: .center)
+                }
+                arrived = !Task.isCancelled
             }
         }
     }
@@ -148,6 +162,8 @@ struct BoxesView<Header: View>: View {
     let highlighted: Set<Int>?
     let isFilled: (PokemonEntry) -> Bool
     @Binding var fill: BoxFill
+    /// The Pokémon whose place is outlined.
+    var target: Int?
     @ViewBuilder let header: Header
 
     private func isCaught(_ e: PokemonEntry) -> Bool { !(byPokemon[e.id] ?? []).isEmpty }
@@ -157,10 +173,10 @@ struct BoxesView<Header: View>: View {
                  shiny: mode.isShiny, fill: $fill,
                  markable: { index in
                      boxes[index].entries.filter { !isCaught($0) && highlighted?.contains($0.id) ?? true }.map(\.id)
-                 }) {
+                 }, target: boxes.first { $0.entries.contains { $0.id == target } }?.number) {
             header
         } slots: { index in
-            ForEach(boxes[index].entries) { slot($0) }
+            ForEach(boxes[index].entries) { slot($0).targetBorder($0.id == target) }
         }
     }
 

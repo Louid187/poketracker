@@ -13,6 +13,8 @@ struct ProfileDexView: View {
     let chosenMode: CollectionMode
     /// The path of the screen's navigation stack, to open Pokémon.
     @Binding var path: NavigationPath
+    /// Shows the boxes at this species' place, without filters.
+    var target: Int?
 
     @Environment(\.modelContext) private var context
     @Query private var allRecords: [CaughtRecord]
@@ -30,7 +32,9 @@ struct ProfileDexView: View {
     var body: some View {
         let own = allRecords.filter { $0.profileID == profile.id }
         let records = only.map { mode in own.filter { $0.isShiny == mode.isShiny } } ?? own
-        if let dex = profile.dex {
+        if let full = profile.dex {
+            // Never-shiny Pokémon aren't missing shinies.
+            let dex = only == .shiny ? full.shinyOnly(keeping: Set(records.compactMap { Pokedex.shared.entry($0.currentPokemonID)?.dex })) : full
             let progress = ProfileProgress(dex: dex, records: own, manual: profile.registered, only: only)
             content(dex: dex, progress: progress, records: records)
         } else {
@@ -40,12 +44,12 @@ struct ProfileDexView: View {
     }
 
     /// All shows shiny and normal together, and Fill Boxes adds normal catches there.
-    private var combined: Bool { boxesCombined }
+    private var combined: Bool { boxesCombined || target != nil }
     private var mode: CollectionMode { combined ? .normal : chosenMode }
     /// The one kind shown, nil for both.
     private var only: CollectionMode? { combined ? nil : chosenMode }
 
-    private var layout: CollectionLayout { ProfileLayout.resolve(layoutRaw, collection: collectionLayoutRaw) }
+    private var layout: CollectionLayout { target != nil ? .boxes : ProfileLayout.resolve(layoutRaw, collection: collectionLayoutRaw) }
 
     private func boxes(dex: RegionalDex, progress: ProfileProgress, bySpecies: [Int: [CaughtRecord]]) -> some View {
         let searching = !search.trimmingCharacters(in: .whitespaces).isEmpty
@@ -62,9 +66,11 @@ struct ProfileDexView: View {
                    progress.state($0) != .owned && !progress.mythical.contains($0) && !profile.isOutside($0)
                        && visible($0, progress, bySpecies, dex)
                }
-           }) {
-            BoxModePicker().disabled(fill.active)
-            header(progress, to)
+           }, target: target.flatMap { t in boxes.first { $0.species.contains(t) }?.number }) {
+            if target == nil {
+                BoxModePicker().disabled(fill.active)
+                header(progress, to)
+            }
         } slots: { index in
             ForEach(boxes[index].species, id: \.self) { s in
                 let state = progress.state(s)
@@ -87,6 +93,7 @@ struct ProfileDexView: View {
                 .accessibilityValue(marked ? "marked" : "")
                 .opacity(visible(s, progress, bySpecies, dex) ? 1 : 0.2)
                 .quickMenu(dex.pokemonID(s), on: !fill.active, profile: profile, registered: mark(s, progress))
+                .targetBorder(s == target)
             }
         }
         .modifier(BoxFillControls(fill: $fill, isShiny: mode.isShiny, game: profile.game) { game, date in
@@ -109,6 +116,7 @@ struct ProfileDexView: View {
             }
         }
         .toolbar {
+            if target == nil {
             ToolbarItem(placement: .topBarLeading) {
                 FilterButton(active: filter.wrappedValue.activeCount) { showingFilter = true }
                     .disabled(fill.active)
@@ -124,6 +132,7 @@ struct ProfileDexView: View {
                     Label("View", systemImage: layout.icon)
                 }
                 .disabled(fill.active)
+            }
             }
         }
         .sheet(isPresented: $showingFilter) { FilterSheet(filter: filter, mode: mode, inSaveFile: true) }
@@ -229,8 +238,8 @@ struct ProfileDexView: View {
     }
 
     private func visible(_ species: Int, _ progress: ProfileProgress, _ bySpecies: [Int: [CaughtRecord]], _ dex: RegionalDex) -> Bool {
-        if missingOnly && progress.state(species) != .missing { return false }
-        if !filterRaw.isEmpty && !filter.wrappedValue.matches(species: dex.pokemonID(species), state: progress.state(species),
+        if target == nil && missingOnly && progress.state(species) != .missing { return false }
+        if target == nil && !filterRaw.isEmpty && !filter.wrappedValue.matches(species: dex.pokemonID(species), state: progress.state(species),
                                                               records: bySpecies[species] ?? []) { return false }
         let q = search.trimmingCharacters(in: .whitespaces)
         guard !q.isEmpty else { return true }
