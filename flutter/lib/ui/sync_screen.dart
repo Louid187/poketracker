@@ -79,7 +79,28 @@ Future<void> notices(BuildContext context, AppStore store) async {
   }
 }
 
-String describe(Map? p) {
+String describe(Map? p, {bool compact = false}) {
+  if (p != null) {
+    p = {...p}..remove('oddsSoFar');
+    if (compact) {
+      p = {
+        for (final k in [
+          'game',
+          'method',
+          'encounters',
+          'elapsedSeconds',
+          'timerStartedAtMS',
+          'date',
+          'name',
+          'title',
+          'notes',
+          'priority',
+          'value',
+        ])
+          if (p[k] != null) k: p[k],
+      };
+    }
+  }
   if (p == null) return 'Deleted';
   final lines = <String>[];
   final ms = p['timerStartedAtMS'];
@@ -250,6 +271,9 @@ class SyncScreen extends StatelessWidget {
                                     Text(
                                       describe(
                                         (choice == 'Other' ? s.ledger.conflicts[k] : s.ledger.current[k])?['payload'],
+                                        compact:
+                                            s.ledger.conflicts[k]['payload'] == null ||
+                                            s.ledger.current[k]?['payload'] == null,
                                       ),
                                     ),
                                   ],
@@ -344,19 +368,18 @@ String whatsNew(String text) {
   final result = <String>[];
   for (final section in sections) {
     final version = section.split(']').first;
-    if (appVersion == '0.6.0' ? !const ['0.6.0', '0.5.0', '0.4.1'].contains(version) : version != appVersion) continue;
-    var body = section.substring(section.indexOf('\n') + 1).trim();
-    if (version == '0.5.0') body = body.split('### Changed').first;
-    if (version == '0.4.1') body = body.replaceAll(' Update all linked devices to 0.4.1 to sync.', '');
-    if (version == '0.6.0') {
-      body = body
-          .split('### Windows and Android')
-          .first
-          .replaceAll(
-            ' Windows and Android\n  sync again once they reach 0.6.0.',
-            ' Update all linked devices to 0.6.0.',
-          );
-    }
+    if (version == '0.6.0') break;
+    var body = section
+        .substring(section.indexOf('\n') + 1)
+        .split('### Windows and Android')
+        .first
+        .replaceFirst(RegExp(r'### Test Layout[\s\S]*?### Added'), '### Added')
+        .replaceFirst(RegExp(r'\s+\(Test Layout: Edit Profile\)'), '')
+        .replaceAll(RegExp(r'- Sync is unchanged:[^\n]*(?:\n  [^\n]*)?'), '')
+        .split(' Sync is unchanged:')
+        .first
+        .trim();
+    body = body.replaceFirst(RegExp(r'### Changed\s*$'), '');
     result.add('$version\n${body.replaceAll('### ', '').replaceAll('**', '').trim()}');
   }
   return result.join('\n\n');

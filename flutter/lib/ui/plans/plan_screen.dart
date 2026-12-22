@@ -1,3 +1,5 @@
+import '../features.dart' show gameText;
+
 // Port of apple/PokeTracker/Features/Plans/PlanView.swift: plan checklist, plan request, paste.
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -107,7 +109,7 @@ class PlanScreen extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(file.gameValue?.displayName ?? file.game, style: Theme.of(context).textTheme.titleMedium),
+              file.gameValue == null ? Text(file.game) : gameText(file.gameValue!),
               if (file.scope != null) Text(' · ${file.scope}', style: secondary),
               if (choices.length > 1)
                 Flexible(
@@ -339,7 +341,7 @@ class PlanScreen extends StatelessWidget {
         title: Text('Where did you catch ${Pokedex.shared.name(id)}?'),
         children: [
           for (final g in file.gameChoices)
-            SimpleDialogOption(onPressed: () => Navigator.of(context).pop(g), child: Text(g.displayName)),
+            SimpleDialogOption(onPressed: () => Navigator.of(context).pop(g), child: gameText(g)),
           SimpleDialogOption(onPressed: () => Navigator.of(context).pop('other'), child: const Text('Other Game…')),
           SimpleDialogOption(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
         ],
@@ -617,7 +619,7 @@ class _AllowedGamesScreenState extends State<AllowedGamesScreen> {
             for (final g in games)
               if (g != widget.main)
                 ListTile(
-                  title: Text(g.displayName),
+                  title: gameText(g),
                   trailing: allowed.contains(g)
                       ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary)
                       : null,

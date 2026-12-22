@@ -146,13 +146,13 @@ class _NewHuntScreenState extends State<NewHuntScreen> {
     final warnings = [
       for (final target
           in isArea ? slots.where((s) => s.isTarget || !slots.any((v) => v.isTarget)).map((s) => s.pokemonID) : [id])
-        ?warning(target, game),
+        ?huntWarning(target, game, method),
     ];
     if (warnings.isNotEmpty) {
       final ok = await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
-          title: const Text('Shiny Locked'),
+          title: const Text('Hunt Warning'),
           scrollable: true,
           content: Text(warnings.join('\n')),
           actions: [

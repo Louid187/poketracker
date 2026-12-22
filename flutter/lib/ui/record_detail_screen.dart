@@ -37,9 +37,16 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
     final evolutions = Pokedex.shared.evolutions(r.pokemonID);
 
     return Scaffold(
-      appBar: AppBar(title: Text(r.displayName), centerTitle: true),
+      appBar: AppBar(
+        title: Text(r.displayName),
+        centerTitle: true,
+        actions: [
+          IconButton(tooltip: "Share Card", icon: const Icon(Icons.share), onPressed: () => shareCard(context, r)),
+        ],
+      ),
       body: ListView(
         children: [
+          if (r.huntID != null) timeline(context, r.huntID!),
           Center(
             child: SpriteView(id: r.pokemonID, shiny: r.isShiny, size: 160),
           ),

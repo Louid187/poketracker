@@ -1,0 +1,396 @@
+part of 'features.dart';
+
+Widget gameText(Game g, {String? text}) => Builder(
+  builder: (c) {
+    final bg = Theme.of(c).colorScheme.surface;
+    var color = Color(0xff000000 | int.parse(g.table['color'].substring(1), radix: 16));
+    final l = bg.computeLuminance();
+    for (int i = 0; i < 20; i++) {
+      final x = color.computeLuminance();
+      if ((math.max(l, x) + .05) / (math.min(l, x) + .05) >= 4.5) break;
+      color = Color.lerp(color, l > .18 ? Colors.black : Colors.white, .16)!;
+    }
+    return Text(
+      text ?? g.displayName,
+      style: TextStyle(color: color, fontWeight: FontWeight.w600),
+    );
+  },
+);
+
+List<Widget> extraSettings(BuildContext c) {
+  final s = AppScope.of(c);
+  return [
+    const SectionHeader('Names and Pictures'),
+    choice('Pokémon Names', language, {'': 'English', for (final k in languages.keys) k: languages[k]['name']}, (v) {
+      language = v;
+      s.setLocal('language', v);
+    }),
+    SwitchListTile(
+      title: const Text('Game Logos'),
+      value: showLogos,
+      onChanged: (v) {
+        showLogos = v;
+        s.setLocal('logos', v ? 'on' : 'off');
+      },
+    ),
+    SwitchListTile(
+      title: const Text('Milestones'),
+      value: s.local('milestones') != 'off',
+      onChanged: (v) => s.setLocal('milestones', v ? 'on' : 'off'),
+    ),
+    ListTile(
+      title: const Text('Trash'),
+      subtitle: const Text('Deleted items stay here for 30 days.'),
+      onTap: () => openPage(
+        c,
+        Builder(
+          builder: (ctx) {
+            final store = AppScope.of(ctx);
+            return Scaffold(
+              appBar: AppBar(title: const Text('Trash')),
+              body: ListView(
+                children: [
+                  if (store.trash.isEmpty) const ListTile(title: Text('Trash is empty')),
+                  for (final v in store.trash)
+                    ListTile(
+                      title: Text(
+                        "${v['kind']} · ${v['item']['name'] ?? Pokedex.shared.name(v['item']['pokemonID'] ?? 0)}",
+                      ),
+                      subtitle: Text(Format.date(DateTime.parse(v['deleted']).toLocal())),
+                      trailing: TextButton(onPressed: () => store.undo(v), child: const Text('Restore')),
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    ),
+    SwitchListTile(
+      title: const Text('Test Mode'),
+      subtitle: const Text('Separate data, settings and linked devices'),
+      value: s.testing,
+      onChanged: (v) => switchMode?.call(v, false),
+    ),
+    if (s.testing)
+      ListTile(
+        title: const Text('Delete Test Data'),
+        onTap: () async {
+          if (await confirm(c, 'Delete all test data and test links?', ['Delete']) != null) {
+            await switchMode?.call(true, true);
+          }
+        },
+      ),
+  ];
+}
+
+Future<void> shareCard(BuildContext c, CaughtRecord r) {
+  final key = GlobalKey();
+  return showDialog<void>(
+    context: c,
+    builder: (ctx) => AlertDialog(
+      scrollable: true,
+      content: RepaintBoundary(
+        key: key,
+        child: Container(
+          width: 300,
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Theme.of(c).colorScheme.primaryContainer, Theme.of(c).colorScheme.surface],
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(r.displayName, style: Theme.of(c).textTheme.headlineSmall),
+              SpriteView(id: r.currentPokemonID, shiny: r.isShiny, size: 160),
+              gameText(r.game),
+              if (!r.dateUnknown) Text(Format.date(r.date)),
+              if (r.encounters > 0) Text('${Format.number(r.encounters)} encounters'),
+              if (r.oddsLabel.isNotEmpty) Text(r.oddsLabel),
+              if (r.knownDuration != null) Text(Format.duration(r.knownDuration!)),
+              const SizedBox(height: 14),
+              const Text('PokeTracker'),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close')),
+        FilledButton(
+          onPressed: () async {
+            final image = await (key.currentContext!.findRenderObject() as RenderRepaintBoundary).toImage(
+              pixelRatio: 3,
+            );
+            final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+            image.dispose();
+            if (bytes != null) {
+              await exportBytes(
+                'PokeTracker-${r.pokemonID}.png',
+                bytes.buffer.asUint8List(),
+                mimeType: 'image/png',
+                extension: 'png',
+              );
+            }
+          },
+          child: const Text('Share'),
+        ),
+      ],
+    ),
+  );
+}
+
+Widget timeline(BuildContext c, String id) {
+  final s = AppScope.of(c), h = s.hunts.where((h) => h.id == id).firstOrNull;
+  final list = s.records.where((r) => r.huntID == id && r.isShiny).toList()
+    ..sort(
+      (a, b) => a.totalHuntEncounters == b.totalHuntEncounters
+          ? a.date.compareTo(b.date)
+          : a.totalHuntEncounters.compareTo(b.totalHuntEncounters),
+    );
+  return list.isEmpty
+      ? const SizedBox.shrink()
+      : ExpansionTile(
+          title: const Text('Phase Timeline'),
+          children: [
+            for (final r in list)
+              ListTile(
+                leading: SpriteView(id: r.pokemonID, shiny: true, size: 40),
+                title: Text(r.displayName),
+                subtitle: Text('${r.encounters} · ${Format.duration(r.elapsedSeconds)}'),
+                onTap: () => openPage(c, RecordDetailScreen(recordID: r.id)),
+              ),
+            if (h != null && h.isActive)
+              ListTile(
+                title: const Text('Now'),
+                subtitle: Text('${h.phaseEncounters} · ${Format.duration(h.elapsed() - h.lastShinyElapsed)}'),
+              ),
+          ],
+        );
+}
+
+List<Widget> oddsDetails(BuildContext c, Hunt h) => [
+  const SectionHeader('Odds So Far'),
+  for (final v in h.stretches)
+    ValueRow(
+      title: Odds(probability: v['odds'].toDouble(), isApproximate: v['approximate'] == true).label,
+      value: '${v['encounters']}',
+    ),
+  TextButton(
+    onPressed: () {
+      h.extra.remove('oddsSoFar');
+      AppScope.of(c).save();
+      Navigator.pop(c);
+    },
+    child: const Text('Use Current Odds for All'),
+  ),
+];
+
+double? pace(AppStore s, Hunt h) {
+  final rows = s.liveDays.where((v) => v['huntID'] == h.id);
+  final seconds = rows.fold<double>(0, (n, v) => n + v['seconds']);
+  final count = rows.fold<int>(0, (n, v) => n + (v['encounters'] as int));
+  if (seconds >= 300 && count > 0) return 3600 * count / seconds;
+  return h.elapsed() >= 300 && h.encounters > 0 ? 3600 * h.encounters / h.elapsed() : null;
+}
+
+Widget huntTools(BuildContext c, Hunt h) {
+  final s = AppScope.of(c);
+  final conflict = s.sync['conflicts']?['hunt:${h.id}'] != null;
+  return IconButton(
+    tooltip: conflict ? 'Sync Conflict' : 'Hunt Tools',
+    icon: Badge(isLabelVisible: conflict, child: const Icon(Icons.more_vert)),
+    onPressed: () => openPage(
+      c,
+      StreamBuilder(
+        stream: Stream.periodic(const Duration(seconds: 1)),
+        builder: (ctx, _) {
+          final current = AppScope.of(ctx).hunts.where((v) => v.id == h.id).firstOrNull;
+          return Scaffold(
+            appBar: AppBar(title: const Text('Hunt Tools')),
+            body: ListView(
+              children: [
+                if (conflict && syncService != null)
+                  ListTile(
+                    title: const Text('Sync Conflict'),
+                    onTap: () => openPage(ctx, SyncScreen(sync: syncService!)),
+                  ),
+                if (current != null) ...[
+                  if (pace(s, current) case final double speed) ...[
+                    const SectionHeader('Time Left at Your Pace'),
+                    ValueRow(title: 'Encounters per Hour', value: speed.toStringAsFixed(1)),
+                    for (final n in [50, 90])
+                      ValueRow(
+                        title: '$n %',
+                        value: Format.duration(
+                          math.max(0, current.threshold(n / 100, targets: true) - current.phaseEncounters) *
+                              3600 /
+                              speed,
+                        ),
+                      ),
+                  ],
+                  timeline(ctx, h.id),
+                  ...helpers(ctx, current.pokemonID, current),
+                  const SectionHeader('Odds Curve'),
+                  ...curve(ctx, current.odds, current.phaseEncounters, current),
+                  ...oddsDetails(ctx, current),
+                ],
+              ],
+            ),
+          );
+        },
+      ),
+    ),
+  );
+}
+
+int? eggSteps(int id, Game g, bool ability) {
+  final cycles = species[id]?['cycles'], info = eggs[g.raw];
+  if (cycles == null || info == null) return null;
+  return (ability && info['hatchAbility'] ? (cycles + 1) ~/ 2 : cycles) * info['stepsPerCycle'];
+}
+
+List<Widget> helpers(BuildContext c, int id, [Hunt? h]) {
+  final s = AppScope.of(c), entry = Pokedex.shared.entry(id);
+  final games = Game.values
+      .where(
+        (g) =>
+            eggSteps(id, g, false) != null &&
+            g.generation >= (entry?.generation ?? 1) &&
+            (availability[g.raw] == null ||
+                [g, ...counterparts(g)].any(
+                  (v) => Pokedex.shared.entries.any(
+                    (e) => e.dex == entry?.dex && availability[v.raw]?.contains(e.id) == true,
+                  ),
+                )),
+      )
+      .toList();
+  final types = <String>{
+    for (final n in h?.isArea == true ? (h!.hasTargets ? h.openTargets : h.slots).map((v) => v.pokemonID) : [id])
+      ...Pokedex.shared.entry(n)?.types ?? <String>[],
+  };
+  return [
+    if ((h == null && games.isNotEmpty) ||
+        (h != null &&
+            !h.isArea &&
+            [HuntMethod.masuda, HuntMethod.breeding].contains(h.method) &&
+            eggSteps(id, h.game, false) != null))
+      ExpansionTile(
+        title: const Text('Egg Helper'),
+        children: [
+          Builder(
+            builder: (ctx) {
+              AppScope.of(ctx);
+              final g = h?.game ?? games.where((g) => g.raw == s.local('eggGame')).firstOrNull ?? games.first;
+              final ability = s.local('ability') != 'off', steps = eggSteps(id, g, ability)!;
+              var root = entry;
+              while (root?.from != null) {
+                root = Pokedex.shared.entry(root!.from!);
+              }
+              return Column(
+                children: [
+                  if (h == null) choice('Game', g.raw, gameNames(games), (v) => s.setLocal('eggGame', v)),
+                  if (eggs[g.raw]['hatchAbility'])
+                    SwitchListTile(
+                      title: const Text('Flame Body / Magma Armor'),
+                      value: ability,
+                      onChanged: (v) => s.setLocal('ability', v ? 'on' : 'off'),
+                    ),
+                  ValueRow(title: 'Hatches', value: root?.displayName ?? ''),
+                  ValueRow(title: 'Steps · 1 or 5 eggs', value: Format.number(steps)),
+                  if (h != null) ...[
+                    ValueRow(title: 'Eggs', value: '${h.encounters ~/ 30} boxes + ${h.encounters % 30}'),
+                    if (h.elapsed() > 0)
+                      ValueRow(title: 'Eggs per Hour', value: (3600 * h.encounters / h.elapsed()).toStringAsFixed(1)),
+                    for (final n in [50, 90])
+                      Builder(
+                        builder: (_) {
+                          final left = math.max(0, h.threshold(n / 100) - h.phaseEncounters);
+                          return ListTile(
+                            title: Text('$n % · $left eggs left'),
+                            subtitle: Text(
+                              '${Format.number(left * steps)} steps alone · ${Format.number(((left + 4) ~/ 5) * steps)} in fives',
+                            ),
+                          );
+                        },
+                      ),
+                    if (h.isActive)
+                      FilledButton(
+                        onPressed: () {
+                          h.addEncounters(30);
+                          h.startTimer();
+                          s.save();
+                        },
+                        child: const Text('Add Box · 30 eggs'),
+                      ),
+                  ],
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    if (recipes.isNotEmpty &&
+        (h == null ||
+            [Game.scarlet, Game.violet].contains(h.game) &&
+                OddsCalculator.options(h.game, h.method).contains(SettingOption.sparklingPower)))
+      ExpansionTile(
+        title: const Text('Sandwich Helper'),
+        children: [
+          StreamBuilder(
+            stream: Stream.periodic(const Duration(seconds: 1)),
+            builder: (ctx, _) {
+              final type = recipes.containsKey(s.local('recipe')) ? s.local('recipe') : types.firstOrNull ?? 'normal';
+              final settings = h == null ? HuntSettings() : HuntSettings.fromJson(h.settings.toJson());
+              String odds(int power) => OddsCalculator.odds(
+                h?.game ?? Game.scarlet,
+                h?.method ?? HuntMethod.randomEncounter,
+                settings..sparklingPower = power,
+                h?.chain ?? 0,
+              ).label;
+              return Column(
+                children: [
+                  choice('Type', type, {for (final k in recipes.keys) k: k}, (v) => s.setLocal('recipe', v)),
+                  ListTile(
+                    title: const Text('Sparkling, Encounter and Title Power Lv. 3'),
+                    subtitle: Text('${odds(0)} → ${odds(3)}'),
+                  ),
+                  if (s.remaining > 0)
+                    ListTile(
+                      title: Text('${s.local("timerType")} · ${Format.duration(s.remaining.toDouble())}'),
+                      trailing: TextButton(onPressed: s.stopSandwich, child: const Text('Stop')),
+                    ),
+                  FilledButton(
+                    onPressed: () {
+                      s.stopSandwich();
+                      s.setLocal('timerType', type);
+                      s.setLocal('sandwichEnd', '${DateTime.now().millisecondsSinceEpoch + 1800000}');
+                      if (h != null && h.isActive && types.contains(type)) {
+                        h.settle();
+                        s.setLocal('sandwichHunt', h.id);
+                        s.setLocal('beforePower', '${h.settings.sparklingPower}');
+                        h.settings.sparklingPower = 3;
+                        s.save();
+                      }
+                    },
+                    child: const Text('Start 30 Minutes'),
+                  ),
+                  for (final r in recipes[type] ?? [])
+                    ListTile(
+                      title: Text(
+                        [for (final f in r['fillings']) "${f['servings']} × ${f['name']} (${f['pieces']} pieces)"]
+                            .join(', '),
+                      ),
+                      subtitle: Text(r['seasonings'].join(', ')),
+                    ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+  ];
+}

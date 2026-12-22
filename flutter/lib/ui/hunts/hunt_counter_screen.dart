@@ -48,7 +48,14 @@ class _HuntCounterScreenState extends State<HuntCounterScreen> {
   Hunt? _hunt(BuildContext context) => AppScope.of(context).hunts.where((h) => h.id == widget.huntID).firstOrNull;
 
   void _change(void Function() f) {
+    final h = _hunt(context)!;
+    final old = h.milestones;
     f();
+    final fresh = h.milestones.difference(old);
+    if (fresh.isNotEmpty && AppScope.of(context).local('milestones') != 'off') {
+      HapticFeedback.mediumImpact();
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(fresh.join(' · '))));
+    }
     AppScope.of(context).save();
   }
 
@@ -72,6 +79,7 @@ class _HuntCounterScreenState extends State<HuntCounterScreen> {
           title: Text(hunt.title),
           centerTitle: true,
           actions: [
+            huntTools(context, hunt),
             IconButton(
               tooltip: 'Odds Curve',
               icon: const Icon(Icons.show_chart),
@@ -84,7 +92,8 @@ class _HuntCounterScreenState extends State<HuntCounterScreen> {
                     child: ListView(
                       children: [
                         const ListTile(title: Text('Odds Curve')),
-                        ...curve(c, odds, hunt.phaseEncounters),
+                        ...curve(c, odds, hunt.phaseEncounters, hunt),
+                        ...oddsDetails(c, hunt),
                       ],
                     ),
                   ),
@@ -132,13 +141,17 @@ class _HuntCounterScreenState extends State<HuntCounterScreen> {
                     Expanded(child: _areaGrid(hunt)),
                     if (label != null) ...[const SizedBox(height: 12), _chainRow(hunt, label)],
                   ] else ...[
-                    _header(hunt),
+                    Flexible(
+                      flex: 5,
+                      child: FittedBox(fit: BoxFit.scaleDown, child: _header(hunt)),
+                    ),
                     const SizedBox(height: 16),
                     _statsRow(hunt, odds),
-                    const Spacer(),
+                    const SizedBox(height: 8),
                     _counter(hunt),
-                    if (label != null) ...[const SizedBox(height: 12), _chainRow(hunt, label)],
                     const Spacer(),
+                    if (label != null) ...[const SizedBox(height: 12), _chainRow(hunt, label)],
+                    const SizedBox(height: 8),
                   ],
                   const SizedBox(height: 16),
                   if (!hunt.isActive)
@@ -160,10 +173,7 @@ class _HuntCounterScreenState extends State<HuntCounterScreen> {
     children: [
       SpriteView(id: hunt.pokemonID, size: 180),
       const SizedBox(height: 4),
-      Text(
-        '${hunt.game.displayName} · ${hunt.method.nameIn(hunt.game)}',
-        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-      ),
+      gameText(hunt.game, text: '${hunt.game.displayName} · ${hunt.method.nameIn(hunt.game)}'),
     ],
   );
 
@@ -194,7 +204,7 @@ class _HuntCounterScreenState extends State<HuntCounterScreen> {
   Widget _statsRow(Hunt hunt, Odds odds) => _box([
     _stat('Odds', odds.label),
     _divider(),
-    _stat('Chance by now', Format.percent(odds.chance(hunt.phaseEncounters))),
+    _stat('Chance by now', Format.percent(hunt.chance(hunt.phaseEncounters))),
     _divider(),
     _stat('Time', Format.duration(hunt.elapsed())),
   ]);
@@ -209,9 +219,9 @@ class _HuntCounterScreenState extends State<HuntCounterScreen> {
       if (target != null) ...[
         _stat('Target Odds', target.label),
         _divider(),
-        _stat('Target by now', Format.percent(target.chance(hunt.phaseEncounters))),
+        _stat('Target by now', Format.percent(hunt.chance(hunt.phaseEncounters, targets: true))),
       ] else
-        _stat('Chance by now', Format.percent(odds.chance(hunt.phaseEncounters))),
+        _stat('Chance by now', Format.percent(hunt.chance(hunt.phaseEncounters))),
       _divider(),
       _stat('Time', Format.duration(hunt.elapsed())),
     ]);
@@ -437,7 +447,14 @@ class _HuntCounterScreenState extends State<HuntCounterScreen> {
       if (hunt.completedAt != null)
         Text(Format.date(hunt.completedAt!), style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
       const SizedBox(height: 8),
-      OutlinedButton(onPressed: () => _change(() => hunt.completedAt = null), child: const Text('Resume Hunt')),
+      OutlinedButton(
+        onPressed: () async {
+          if (await confirm(context, 'Resume Hunt?', ['Resume Hunt']) != null && mounted) {
+            _change(() => hunt.completedAt = null);
+          }
+        },
+        child: const Text('Resume Hunt'),
+      ),
     ],
   );
 }

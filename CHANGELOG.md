@@ -14,6 +14,10 @@
 - Types are shown in their colors.
 - Pokémon opened from the Dex start in their normal colors.
 
+### Windows and Android
+- Both platforms move from 0.6.0 to 0.7.1. What's New includes every intervening update.
+- Test Mode is included. Test Layout remains iOS-only.
+
 ## [0.7.0] – 2026-12-22
 
 ### Test Layout

@@ -47,7 +47,9 @@ class _CollectionScreenState extends State<CollectionScreen> {
     if (store.data.profiles.any((p) => p['id'] == scope)) {
       return ProfilePage(scope, key: ValueKey(scope), embedded: true);
     }
-    final mode = store.collectionMode;
+    final mode = store.collectionLayout == 'boxes'
+        ? (boxMode(store) == 'Normal' ? CollectionMode.normal : CollectionMode.shiny)
+        : store.collectionMode;
     if (_lastMode != null && _lastMode != mode && _selecting) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _setSelecting(false));
     }
@@ -60,6 +62,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
       (byPokemon[r.currentPokemonID] ??= []).add(r);
     }
     final entries = filter.entries(Pokedex.shared.search(_search), byPokemon);
+    final boxes = store.collectionLayout == 'boxes';
     final isList = store.collectionLayout == 'list';
     final active = filter.activeCount;
 
@@ -81,15 +84,19 @@ class _CollectionScreenState extends State<CollectionScreen> {
           ],
         ),
         centerTitle: true,
-        title: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: SegmentedButton<CollectionMode>(
-            segments: [for (final m in CollectionMode.values) ButtonSegment(value: m, label: Text(m.displayName))],
-            selected: {mode},
-            showSelectedIcon: false,
-            onSelectionChanged: (s) => store.collectionMode = s.first,
-          ),
-        ),
+        title: boxes
+            ? const Text('Boxes')
+            : FittedBox(
+                fit: BoxFit.scaleDown,
+                child: SegmentedButton<CollectionMode>(
+                  segments: [
+                    for (final m in CollectionMode.values) ButtonSegment(value: m, label: Text(m.displayName)),
+                  ],
+                  selected: {mode},
+                  showSelectedIcon: false,
+                  onSelectionChanged: (s) => store.collectionMode = s.first,
+                ),
+              ),
         actions: _selecting
             ? [TextButton(onPressed: () => _setSelecting(false), child: const Text('Done'))]
             : [
@@ -104,7 +111,8 @@ class _CollectionScreenState extends State<CollectionScreen> {
                     }
                   },
                   itemBuilder: (_) => [
-                    CheckedPopupMenuItem(value: 'grid', checked: !isList, child: const Text('Grid')),
+                    CheckedPopupMenuItem(value: 'grid', checked: !isList && !boxes, child: const Text('Grid')),
+                    CheckedPopupMenuItem(value: 'boxes', checked: boxes, child: const Text('Boxes')),
                     CheckedPopupMenuItem(value: 'list', checked: isList, child: const Text('List')),
                     if (isList) ...[
                       const PopupMenuDivider(),
@@ -134,62 +142,65 @@ class _CollectionScreenState extends State<CollectionScreen> {
           ),
         ),
       ),
-      body: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(child: _progress(filter, byPokemon, mode)),
-          if (isList)
-            SliverList.builder(
-              itemCount: entries.length,
-              itemBuilder: (context, i) {
-                final e = entries[i];
-                final row = DexListRow(
-                  entry: e,
-                  shiny: mode.isShiny,
-                  records: byPokemon[e.id] ?? const [],
-                  onTap: _selecting ? () => _toggle(e.id) : () => _open(e, mode),
-                  onQuickAdd: () => _quickAdd(e, mode),
-                  selecting: _selecting,
-                );
-                if (!_selecting) return row;
-                return Row(
-                  children: [
-                    Checkbox(
-                      shape: const CircleBorder(),
-                      value: _selection.contains(e.id),
-                      onChanged: (_) => _toggle(e.id),
+      body: boxes
+          ? Boxes(query: _search)
+          : CustomScrollView(
+              key: ValueKey((_search, mode, active)),
+              slivers: [
+                SliverToBoxAdapter(child: _progress(filter, byPokemon, mode)),
+                if (isList)
+                  SliverList.builder(
+                    itemCount: entries.length,
+                    itemBuilder: (context, i) {
+                      final e = entries[i];
+                      final row = DexListRow(
+                        entry: e,
+                        shiny: mode.isShiny,
+                        records: byPokemon[e.id] ?? const [],
+                        onTap: _selecting ? () => _toggle(e.id) : () => _open(e, mode),
+                        onQuickAdd: () => _quickAdd(e, mode),
+                        selecting: _selecting,
+                      );
+                      if (!_selecting) return row;
+                      return Row(
+                        children: [
+                          Checkbox(
+                            shape: const CircleBorder(),
+                            value: _selection.contains(e.id),
+                            onChanged: (_) => _toggle(e.id),
+                          ),
+                          Expanded(child: row),
+                        ],
+                      );
+                    },
+                  )
+                else
+                  SliverPadding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    sliver: SliverGrid.builder(
+                      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                        maxCrossAxisExtent: 92,
+                        mainAxisSpacing: 8,
+                        crossAxisSpacing: 8,
+                        mainAxisExtent: 100,
+                      ),
+                      itemCount: entries.length,
+                      itemBuilder: (context, i) {
+                        final e = entries[i];
+                        final recs = byPokemon[e.id] ?? const <CaughtRecord>[];
+                        return DexCell(
+                          entry: e,
+                          shiny: mode.isShiny,
+                          isCaught: recs.isNotEmpty,
+                          needsEvolution: recs.any((r) => r.needsEvolution),
+                          onTap: () => _open(e, mode),
+                        );
+                      },
                     ),
-                    Expanded(child: row),
-                  ],
-                );
-              },
-            )
-          else
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              sliver: SliverGrid.builder(
-                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                  maxCrossAxisExtent: 92,
-                  mainAxisSpacing: 8,
-                  crossAxisSpacing: 8,
-                  mainAxisExtent: 100,
-                ),
-                itemCount: entries.length,
-                itemBuilder: (context, i) {
-                  final e = entries[i];
-                  final recs = byPokemon[e.id] ?? const <CaughtRecord>[];
-                  return DexCell(
-                    entry: e,
-                    shiny: mode.isShiny,
-                    isCaught: recs.isNotEmpty,
-                    needsEvolution: recs.any((r) => r.needsEvolution),
-                    onTap: () => _open(e, mode),
-                  );
-                },
-              ),
+                  ),
+                const SliverToBoxAdapter(child: SizedBox(height: 16)),
+              ],
             ),
-          const SliverToBoxAdapter(child: SizedBox(height: 16)),
-        ],
-      ),
       bottomNavigationBar: _selecting
           ? SafeArea(
               child: Padding(

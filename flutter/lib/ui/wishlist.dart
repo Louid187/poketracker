@@ -371,7 +371,7 @@ Future<void> changeCell(BuildContext context, AppStore store, Data card, int i) 
     case 'Start Hunt':
       await startHunt(context, NewHuntScreen(target: id, initialGame: game));
     case 'View Pokémon':
-      await openPage(context, PokemonPage(id, game: game));
+      await openPage(context, PokemonPage(id, game: game, initialShiny: true));
     case 'Add to Wishlist':
       store.data.wishes.add({
         ...fresh(),

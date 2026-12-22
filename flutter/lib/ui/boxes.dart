@@ -1,0 +1,333 @@
+part of 'features.dart';
+
+String boxMode(AppStore s) => s.local('boxMode').isEmpty ? 'All' : s.local('boxMode');
+Widget modePicker(AppStore s) => FittedBox(
+  child: SegmentedButton<String>(
+    segments: [
+      for (final m in ['All', 'Shiny', 'Normal']) ButtonSegment(value: m, label: Text(m)),
+    ],
+    selected: {boxMode(s)},
+    showSelectedIcon: false,
+    onSelectionChanged: (v) => s.setLocal('boxMode', v.first),
+  ),
+);
+
+class Boxes extends StatefulWidget {
+  const Boxes({super.key, this.profile, this.query = '', this.grid = false});
+  final Data? profile;
+  final String query;
+  final bool grid;
+  @override
+  State<Boxes> createState() => _Boxes();
+}
+
+class _Boxes extends State<Boxes> {
+  int page = 0;
+  final selected = <int>{};
+  bool filling = false, unknown = false, shiny = false;
+  Game? game;
+  DateTime date = DateTime.now();
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context), p = widget.profile, d = Pokedex.shared;
+    final mode = boxMode(s), filter = s.filter(mode == 'Normal' ? CollectionMode.normal : CollectionMode.shiny);
+    final progress = p == null ? null : Progress(p, s.records, only: mode);
+    final owned = <int, List<CaughtRecord>>{};
+    for (final r in s.records) {
+      if (mode != 'All' && r.isShiny != (mode == 'Shiny')) continue;
+      if (p != null ? (r.extra['profileID'] != p['id'] || r.currentlyInRaw != null) : !filter.matchesRecord(r)) {
+        continue;
+      }
+      (owned[p == null ? r.currentPokemonID : dex(r.currentPokemonID)] ??= []).add(r);
+    }
+    final groups = <String, List<(int, int)>>{};
+    final search = d.search(widget.query).map((e) => e.id).toSet();
+    if (p == null) {
+      final forms = s.local('ownForms') == '1', gens = s.local('splitGen') == '1';
+      for (final form in [false, if (forms) true]) {
+        for (final e in d.entries) {
+          if (!search.contains(e.id) || !filter.matchesEntry(e) || forms && form != (e.id != e.dex)) continue;
+          final key = '${form ? "Forms" : "Dex"}${gens ? " · Gen ${e.generation}" : ""}';
+          (groups[key] ??= []).add((e.id, e.dex));
+        }
+      }
+    } else {
+      for (final section in regions[p['game']]['sections']) {
+        final ids = List<int>.from(section['species']);
+        for (final (i, n) in ids.indexed) {
+          final int id = section['forms']?['$n'] ?? n;
+          if (!search.contains(id) && !search.contains(n) || !inProfile(p, n)) continue;
+          if (s.local('profileMissingOnly') == '1' && (owned.containsKey(n) || progress!.registered.contains(n))) {
+            continue;
+          }
+          (groups[section['name']] ??= []).add((id, i + 1));
+        }
+      }
+    }
+    final pages = [
+      for (final entry in groups.entries)
+        for (int i = 0; i < entry.value.length; i += 30) (entry.key, entry.value.skip(i).take(30).toList()),
+    ];
+    page = page.clamp(0, math.max(0, pages.length - 1));
+    int key(int id) => p == null ? id : dex(id);
+    final cells = pages.isEmpty ? <(int, int)>[] : pages[page].$2;
+    void mark(int id) => setState(() {
+      if (!selected.add(id)) selected.remove(id);
+    });
+    Future<void> actions(int id, bool quick) async {
+      if (filling) {
+        mark(id);
+        return;
+      }
+      final n = key(id);
+      final manual = p?['registered']?.contains(n) == true;
+      final list = s.records.where(
+        (r) =>
+            (p == null || r.extra['profileID'] == p['id']) &&
+            key(r.currentPokemonID) == n &&
+            (mode == 'All' || r.isShiny == (mode == 'Shiny')),
+      );
+      if (quick && p == null && mode != 'All') {
+        await openPage(context, AddPokemonScreen(pokemonID: id, isShiny: mode == 'Shiny'));
+        return;
+      }
+      await showModalBottomSheet<void>(
+        context: context,
+        builder: (c) => SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              ListTile(
+                title: Text(d.name(id)),
+                subtitle: p != null && !owned.containsKey(n) && exclusive(Game.fromRaw(p['game'])!, n) != null
+                    ? Text('Available in ${exclusive(Game.fromRaw(p['game'])!, n)}')
+                    : null,
+                onTap: () {
+                  Navigator.pop(c);
+                  openPage(
+                    context,
+                    PokemonPage(id, game: Game.fromRaw(p?['game'] ?? ''), initialShiny: mode == 'Shiny'),
+                  );
+                },
+              ),
+              for (final sh in [false, true])
+                if (mode == 'All' || sh == (mode == 'Shiny'))
+                  ListTile(
+                    title: Text(sh ? 'Add Shiny' : 'Add Catch'),
+                    onTap: () {
+                      Navigator.pop(c);
+                      openPage(context, AddPokemonScreen(pokemonID: id, isShiny: sh, profile: p));
+                    },
+                  ),
+              if (p != null && mode != 'Shiny' && !owned.containsKey(n))
+                ListTile(
+                  title: Text(manual ? 'Unmark as Registered' : 'Mark as Registered'),
+                  onTap: () {
+                    final ids = Set<int>.from(p['registered']);
+                    if (manual) {
+                      ids.remove(n);
+                    } else {
+                      ids.add(n);
+                    }
+                    p['registered'] = ids.toList()..sort();
+                    s.save();
+                    Navigator.pop(c);
+                  },
+                ),
+              for (final r in list)
+                ListTile(
+                  title: RecordRow(record: r),
+                  onTap: () {
+                    Navigator.pop(c);
+                    openPage(context, RecordDetailScreen(recordID: r.id));
+                  },
+                ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    Widget tile((int, int) item) {
+      final (id, no) = item;
+      final n = key(id);
+      final caught = owned.containsKey(n), gold = owned[n]?.any((r) => r.isShiny) == true;
+      return Tooltip(
+        message: d.name(id),
+        child: InkWell(
+          onTap: () => actions(id, false),
+          onLongPress: () => actions(id, true),
+          child: Container(
+            decoration: BoxDecoration(
+              color: selected.contains(id)
+                  ? Theme.of(context).colorScheme.primaryContainer
+                  : Theme.of(context).colorScheme.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(8),
+              border: gold && s.local('gold') != 'off' ? Border.all(color: Colors.amber, width: 2) : null,
+            ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Positioned.fill(
+                  child: Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: FittedBox(
+                      child: SpriteView(id: id, shiny: gold || mode == 'Shiny', dimmed: !caught, size: 72),
+                    ),
+                  ),
+                ),
+                Positioned(bottom: 1, left: 2, child: Text('#$no', style: const TextStyle(fontSize: 10))),
+                if (selected.contains(id))
+                  const Icon(Icons.check_circle)
+                else if (progress?.registered.contains(n) == true)
+                  const Positioned(top: 2, right: 2, child: Icon(Icons.book, size: 14)),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    Widget grid(List<(int, int)> entries) => GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 6,
+        mainAxisSpacing: 3,
+        crossAxisSpacing: 3,
+      ),
+      itemCount: entries.length,
+      itemBuilder: (_, i) => tile(entries[i]),
+    );
+    return ListView(
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      children: [
+        if (!filling) Center(child: modePicker(s)),
+        if (p == null && !filling)
+          ExpansionTile(
+            title: const Text('Box Options'),
+            children: [
+              for (final (k, t) in [
+                ('splitGen', 'New Box per Generation'),
+                ('ownForms', 'Forms in Own Boxes'),
+                ('gold', 'Golden Border'),
+              ])
+                SwitchListTile(
+                  title: Text(t),
+                  value: k == 'gold' ? s.local(k) != 'off' : s.local(k) == '1',
+                  onChanged: (v) => s.setLocal(k, v ? '1' : 'off'),
+                ),
+            ],
+          ),
+        if (pages.isEmpty)
+          const Center(child: Text('No matches'))
+        else if (widget.grid) ...[
+          for (final (i, chunk) in pages.indexed) ...[
+            if (i == 0 || pages[i - 1].$1 != chunk.$1) SectionHeader(chunk.$1),
+            grid(chunk.$2),
+          ],
+        ] else ...[
+          Row(
+            children: [
+              IconButton(
+                onPressed: page == 0 ? null : () => setState(() => page--),
+                icon: const Icon(Icons.chevron_left),
+              ),
+              Expanded(
+                child: DropdownButton<int>(
+                  isExpanded: true,
+                  value: page,
+                  hint: const Text('Go to Box'),
+                  items: [
+                    for (int i = 0; i < pages.length; i++)
+                      DropdownMenuItem(
+                        value: i,
+                        child: Text('Box ${i + 1} · ${pages[i].$1}', overflow: TextOverflow.ellipsis),
+                      ),
+                  ],
+                  onChanged: (v) => setState(() => page = v!),
+                ),
+              ),
+              Text('${cells.where((v) => owned.containsKey(key(v.$1))).length} / ${cells.length}'),
+              IconButton(
+                onPressed: page == pages.length - 1 ? null : () => setState(() => page++),
+                icon: const Icon(Icons.chevron_right),
+              ),
+            ],
+          ),
+          Center(
+            child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 600), child: grid(cells)),
+          ),
+          if (!filling)
+            TextButton(
+              onPressed: () => setState(() {
+                filling = true;
+                shiny = mode == 'Shiny';
+                game = p == null ? s.lastGame : Game.fromRaw(p['game']);
+              }),
+              child: const Text('Fill Boxes'),
+            )
+          else ...[
+            SwitchListTile(title: const Text('Shiny'), value: shiny, onChanged: (v) => setState(() => shiny = v)),
+            if (p == null) GamePicker(game: game!, onChanged: (v) => setState(() => game = v)),
+            SwitchListTile(title: const Text('No Date'), value: unknown, onChanged: (v) => setState(() => unknown = v)),
+            if (!unknown)
+              ListTile(
+                title: Text(Format.date(date)),
+                onTap: () async {
+                  final v = await showDatePicker(
+                    context: context,
+                    initialDate: date,
+                    firstDate: DateTime(1996),
+                    lastDate: DateTime.now(),
+                  );
+                  if (v != null && mounted) setState(() => date = v);
+                },
+              ),
+            Wrap(
+              alignment: WrapAlignment.center,
+              children: [
+                TextButton(
+                  onPressed: () => setState(() {
+                    selected.clear();
+                    filling = false;
+                  }),
+                  child: const Text('Cancel'),
+                ),
+                TextButton(
+                  onPressed: () => setState(() => selected.addAll(cells.map((e) => e.$1))),
+                  child: const Text('Mark Box'),
+                ),
+                FilledButton(
+                  onPressed: selected.isEmpty
+                      ? null
+                      : () {
+                          for (final id in selected) {
+                            s.records.add(
+                              CaughtRecord(
+                                pokemonID: id,
+                                isShiny: shiny,
+                                foundByChance: shiny,
+                                gameRaw: game!.raw,
+                                date: date,
+                                dateUnknown: unknown,
+                                extra: {if (p != null) 'profileID': p['id']},
+                              ),
+                            );
+                          }
+                          s.save();
+                          setState(() {
+                            selected.clear();
+                            filling = false;
+                          });
+                        },
+                  child: Text('Save ${selected.length}'),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ],
+    );
+  }
+}

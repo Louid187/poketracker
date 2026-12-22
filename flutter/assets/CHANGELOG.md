@@ -1,5 +1,193 @@
 # Changelog
 
+## [0.7.1] – 2026-12-22
+
+### Added
+- **Only the new Pokémon in a save file**: switch on Only Generation 2 in SoulSilver, for example, and it shows just those, in the
+  game's own order and with its numbers. Progress counts only them too. In New Profile, and later in the save file's ⋯ menu
+  (Test Layout: Edit Profile).
+- **Game names are shown in their game's color** all over the app.
+
+### Changed
+- **Where to Find** lists the games, folded. Tap one to see its places. In a save file, its game comes first.
+- **Best Odds** shows versions like X and Y in one row when method, odds and shiny lock are the same.
+- Types are shown in their colors.
+- Pokémon opened from the Dex start in their normal colors.
+
+### Windows and Android
+- Both platforms move from 0.6.0 to 0.7.1. What's New includes every intervening update.
+- Test Mode is included. Test Layout remains iOS-only.
+
+## [0.7.0] – 2026-12-22
+
+### Test Layout
+- A tidier layout to try out: **Settings → Test Layout**. Off, everything stays where it was. On, you get:
+- **One Pokémon page**, from the collection, save files, boxes, the Dex, the wishlist and bingo, with Add Catch, Add Shiny,
+  Start Hunt and Wishlist at the top and every catch listed.
+- **Tap opens the page, holding is quick**: the same four actions, plus Registered in a save file.
+- **Add Catch and Add Shiny always open the form**, with the Pokémon, the game and Shiny filled in. Adding and editing show the
+  same fields; the rarely used ones are under **More**, and filled ones always show. Fill Boxes stays the one-tap way.
+- **Added · Undo** after a catch, a found shiny, Fill Boxes or a wish.
+- One **All / Shiny / Normal** switch at the same place in the grid, the list, the boxes and save files.
+- Every form ends with **Done**, and Delete is at the bottom.
+- New Hunt asks for earlier encounters and time only with **Carry Over** on.
+- Finds without a hunt are called **No Hunt** instead of Chance.
+- Tapping a method under Best Odds starts that hunt.
+
+### Added
+- **Odds So Far** in the odds curve: which encounters were counted at which odds, and a button to count them all at the current ones.
+
+### Changed
+- **Chance by now stays right when your bonuses change**: every encounter keeps the odds it was counted at. Milestones, time left
+  and the odds curve follow. Encounters from before 0.7.0 count at the odds the hunt has when you update.
+- **The sandwich timer switches Sparkling Power**: started from a hunt of its type, it sets Lv. 3, and puts it back when the
+  30 minutes are over.
+- Sync is unchanged: 0.7.0 syncs with 0.6.0 to 0.6.9.
+
+## [0.6.9] – 2026-12-22
+
+### Fixed
+- **Settings → Sync → Conflicts** no longer freezes the app. When one side was deleted, only what matters is listed.
+- **Shiny-lock warnings** only appear for the encounters they mean: a Masuda hunt for Grookey or Fuecoco isn't locked.
+- **+** on the Shiny tab and on a shiny's page opens the form with Shiny on, also the first time.
+- **Number fields** start empty, so typing 50 no longer gives 500.
+- **Game profiles** use the region's own forms: Paldean Wooper and Tauros in Scarlet and Violet, and the Alolan, Galarian and
+  Hisuian forms in their games.
+- The collection grid no longer goes blank when you filter or search after scrolling down.
+- **Select** starts with nothing ticked, not with the Pokémon you opened last.
+- Stats keep counting the encounters and time of shinies whose hunt you deleted.
+- A backup made just after midnight is named after today, not yesterday.
+
+### Added
+- **Open sync conflicts are visible**: a badge on the gear and on Sync, and a **Sync Conflict** button on the hunt itself.
+- Starting a hunt for a Pokémon that isn't in that game asks first.
+- **Mark as Completed** in Edit Hunt, for a resumed hunt that already has its shiny.
+
+### Changed
+- **Resume Hunt** on a completed hunt asks first.
+- Clearer names: Year in Shinies shows **Encounters for Shinies** and **Time for Shinies**, the Hunting Calendar shows
+  **Logged** encounters.
+- The Test Mode strip says that your data is safe.
+- Sync is unchanged: 0.6.9 syncs with 0.6.0 to 0.6.8.
+
+## [0.6.8] – 2026-12-21
+
+### Fixed
+- **All / Shiny / Normal** now works in game profiles, in Boxes and in Grid. The switch didn't change what was shown there.
+- A profile's grid no longer shows a Pokémon as shiny when that shiny has left the save.
+
+### Changed
+- Holding or tapping a Pokémon in a game profile offers both **Add Catch** and **Add Shiny** while All is chosen.
+- Sync is unchanged: 0.6.8 syncs with 0.6.0 to 0.6.7.
+
+## [0.6.7] – 2026-12-21
+
+### Added
+- **Egg Helper** on Breeding and Masuda hunts and on the Pokémon page: steps to hatch an egg in your game, with or without
+  Flame Body or Magma Armor, alone or five at a time. In a hunt also your eggs in **boxes of 30**, eggs per hour, the eggs and
+  steps left to 50 % and 90 %, and a button that adds a whole box.
+- **Test Mode** (Settings): a separate, empty app to try things in. It has its own hunts, collection, plans, profiles,
+  settings and sync; your real data isn't shown or changed. An orange strip shows that it's on. Devices in Test Mode only
+  find and sync with other devices in Test Mode. Delete Test Data empties it again.
+
+### Changed
+- Sync is unchanged: 0.6.7 syncs with 0.6.0 to 0.6.6.
+
+## [0.6.6] – 2026-12-21
+
+### Added
+- **Boxes like the Dex in the games**: the collection's boxes have a new **All** view beside Shiny and Normal. It shows
+  every Pokémon you have; the ones you have as a shiny appear shiny with a **golden border**. Box view starts on All.
+- The golden border also shows in game profiles' boxes, for shinies that are in that save.
+
+### Changed
+- A Pokémon opened from All or from a game profile lists its shiny and normal catches together.
+- Sync is unchanged: 0.6.6 syncs with 0.6.0 to 0.6.5.
+
+## [0.6.5] – 2026-12-21
+
+### Added
+- **Fill Boxes**: tap every Pokémon you have, or **Mark Box** for a whole box, then save them all at once. Works in the
+  collection's boxes and in game profiles, for Shiny and Normal. You choose the date (or No Date) and, outside a profile,
+  the game.
+- **Box order options** (view button in the collection's boxes, both off by default): **New Box per Generation** and
+  **Forms in Own Boxes**, which puts forms after all species.
+
+### Changed
+- Sync is unchanged: 0.6.5 syncs with 0.6.0 to 0.6.4.
+
+## [0.6.4] – 2026-12-21
+
+### Added
+- **Boxes in game profiles**: view a save file as boxes of 30 in that game's own Dex order (view button in the
+  profile, also when opened from Hunts). A box counts what you own in that save; registered Pokémon are marked with a
+  book. Each part of a Dex (e.g. Isle of Armor) starts a new box. Tap or hold a Pokémon to add a catch or mark it
+  registered.
+
+### Changed
+- Sync is unchanged: 0.6.4 syncs with 0.6.0 to 0.6.3.
+
+## [0.6.3] – 2026-12-21
+
+### Added
+- **Living Dex boxes**: a third Collection layout beside Grid and List. Boxes of 30 in Dex order, like in
+  Pokémon HOME; every Pokémon keeps its place and missing ones leave theirs empty. Each box shows its progress,
+  **Go to Box** jumps to one, and holding a Pokémon adds it. Works for Shiny and Normal.
+- **Themes for the whole app** (Settings → Theme → App): eight colours, or the type of the hunt you're working on.
+
+### Changed
+- The hunt screen's theme moved to Settings → Theme → Hunt Screen. Its Default is now called **Same as App**.
+- Sync is unchanged: 0.6.3 syncs with 0.6.0 to 0.6.2. The theme and the layout stay on each device.
+
+## [0.6.2] – 2026-12-21
+
+### Added
+- **Time left at your pace** on the hunt screen: encounters per hour and about how long until 50 % and
+  90 % chance. Shows once the hunt has five minutes on the timer.
+- **Phase timeline**: every shiny of a hunt in order, with its encounters and time, up to where you are
+  now. On the hunt screen as soon as the hunt has a shiny, and on each catch from a hunt.
+- **Hunting Calendar** (Stats): the year at a glance, days shaded by encounters and shinies marked. Tap a
+  day to open what you did. Encounters are logged since 0.6.1, shinies show by their date.
+- **Trash with undo**: deleted hunts, catches, plans, profiles, wishes and bingo cards can be undone right
+  away and stay in Settings → Trash for 30 days, also when another linked device deleted them.
+- **Share card**: a picture of a catch with its sprite, encounters, odds, time and game (share button on
+  the catch).
+- **Pokémon names in other languages**: German, French, Spanish, Italian, Japanese, Korean and Chinese
+  (Settings → Names and Pictures). Search finds both your language and English.
+- **Scarlet/Violet**: which Pokémon have mass outbreaks, by region and biome, and the weather each place
+  can have. The app updates the two games' data by itself.
+- **Sandwich helper** for Scarlet/Violet, on the hunt screen and on a Pokémon's page: recipes with
+  Sparkling, Encounter and Title Power Lv. 3 for any type, what they do to your odds, and a 30-minute timer.
+- **Game logos** for the 11 games with a freely licensed one; the others keep their box-art Pokémon.
+  Switch: Settings → Names and Pictures → Game Logos.
+- Tap a Pokémon under **Stats → Records** (Luckiest, Longest) or in the **Year in Shinies** highlights to
+  open that catch.
+
+### Changed
+- Sync is unchanged: 0.6.2 syncs with 0.6.0 and 0.6.1. The trash, the language and the sandwich timer stay on
+  each device.
+
+## [0.6.1] – 2026-12-21
+
+### Added
+- **Achievements** (Stats → Achievements): 16 achievements in several tiers, each with a medal that goes
+  from bronze over silver and gold to gem colours. A new tier gets a full-screen moment with confetti
+  and haptics. What you already reached before this update just counts, without a celebration.
+- **Milestones** on the hunt screen: a notice and a haptic when you pass 50 % and 90 % chance and
+  1×, 2× and 3× the odds. Every phase starts over. Switch: Settings → Hunt Screen → Milestones.
+- **Done Today** (button beside the + on the Hunts screen, and in Stats): encounters, time,
+  shinies and catches of the day, and what you did in each hunt with your pace per hour. Step back to
+  earlier days; encounters and time count from this version on, catches from any day.
+- **Encounter data for the newer games**: Brilliant Diamond/Shining Pearl (with rates, Grand
+  Underground, honey trees), Legends: Arceus (areas, alphas, distortions, outbreaks),
+  Scarlet/Violet (wild, by time of day, and Tera Raids with rates) and Legends: Z-A (wild zones, Hyperspace).
+  The open-world games have no spawn rates in the wild. Download it in Settings → Encounter Data.
+- **Version exclusive hints** and random bingo cards now work for these games too.
+
+### Changed
+- Backups include the day log behind Done Today. Older versions ignore it. Sync is unchanged: 0.6.1
+  syncs with 0.6.0.
+
 ## [0.6.0] – 2026-12-21
 
 ### Added

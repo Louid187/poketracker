@@ -1,4 +1,15 @@
 import 'dart:math' as math;
+import 'dart:async';
+import 'dart:convert';
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
+import 'package:flutter/services.dart';
+
+import '../models/stats.dart';
+import '../models/route_plan.dart' show counterparts;
+import 'export_file.dart';
+import 'sync_screen.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -24,6 +35,11 @@ part 'profiles.dart';
 part 'wishlist.dart';
 part 'dex.dart';
 part 'charts.dart';
+part 'tools.dart';
+part 'activity.dart';
+part 'boxes.dart';
+
+Future<void> Function(bool, bool)? switchMode;
 
 typedef Data = Map<String, dynamic>;
 Future<T?> openPage<T>(BuildContext c, Widget w) => Navigator.push<T>(c, MaterialPageRoute<T>(builder: (_) => w));
@@ -32,7 +48,19 @@ Future<void> startHunt(BuildContext c, NewHuntScreen form) async {
   if (h != null && c.mounted) await openPage(c, HuntCounterScreen(huntID: h.id));
 }
 
-Widget gameImage(Game g) => SpriteView(id: g.table['mascot'], shiny: false, size: 44);
+Widget gameImage(Game g) {
+  final file = logos[g.raw]?['file'];
+  final fallback = SpriteView(id: g.table['mascot'], shiny: false, size: 44);
+  return !showLogos || file == null
+      ? fallback
+      : FutureBuilder(
+          future: SpriteStore.shared.logo(g.raw),
+          builder: (c, s) => s.data == null
+              ? fallback
+              : Image.memory(s.data!, width: 54, height: 44, errorBuilder: (_, _, _) => fallback),
+        );
+}
+
 Widget choice(
   String label,
   String? value,
@@ -51,7 +79,11 @@ Widget choice(
           child: Row(
             children: [
               if (icon != null) icon(e.key),
-              Expanded(child: Text(e.value, overflow: TextOverflow.ellipsis)),
+              Expanded(
+                child: Game.fromRaw(e.key) == null
+                    ? Text(e.value, overflow: TextOverflow.ellipsis)
+                    : gameText(Game.fromRaw(e.key)!),
+              ),
             ],
           ),
         ),
@@ -163,7 +195,11 @@ const themes = {
 };
 Color? huntColor(BuildContext c, Hunt h) {
   final key = AppScope.of(c).local('huntTheme');
-  if (key != 'type') {
+  return themeColor(key, h);
+}
+
+Color? themeColor(String key, Hunt? h) {
+  if (key != 'type' || h == null) {
     return const {
       'red': Colors.red,
       'orange': Colors.orange,
@@ -177,6 +213,10 @@ Color? huntColor(BuildContext c, Hunt h) {
   }
   final id = h.slots.where((s) => s.isTarget).firstOrNull?.pokemonID ?? h.slots.firstOrNull?.pokemonID ?? h.pokemonID;
   final type = Pokedex.shared.entry(id)?.types.firstOrNull;
+  return typeColor(type);
+}
+
+Color typeColor(String? type) {
   const colors = {
     'normal': 0xa8a77a,
     'fire': 0xee8130,

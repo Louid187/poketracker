@@ -85,25 +85,25 @@ void main() {
     expect(after.data.profiles, isEmpty);
     expect(after.data.cards, isEmpty);
   });
-  test('Combined notes since 0.4.0 with current upgrade instructions', () {
+  test('Combined notes since 0.6.0 with current upgrade instructions', () {
     final text = File('assets/CHANGELOG.md').readAsStringSync();
     expect(text, File('../CHANGELOG.md').readAsStringSync());
     final notes = whatsNew(text);
     for (final key in [
-      'Live timers',
-      'Shared preferences',
-      'Time',
-      'Dex tab',
-      'Game profiles',
-      'Shiny Bingo',
-      'Wishlist',
-      'Tags',
-      'Odds calculator',
-      '0.6.0',
+      'Achievements',
+      'Egg Helper',
+      'Test Mode',
+      'Odds So Far',
+      'Trash',
+      'Only Generation',
+      'Boxes',
+      for (var i = 1; i <= 9; i++) '0.6.$i',
+      '0.7.0',
+      '0.7.1',
     ]) {
       expect(notes, contains(key));
     }
-    expect(notes, isNot(contains('0.4.0')));
+    expect(notes, isNot(contains('Test Layout')));
     expect(notes, isNot(contains('later release')));
   });
   test('Backup, protocol 4, profile progress and deletion', () async {
@@ -224,7 +224,9 @@ void main() {
             final t = TableData(data, table);
             final rows = t.rows({});
             if (t.random && rows.isNotEmpty) {
-              expect(rows.fold<double>(0, (sum, r) => sum + r['rate']), closeTo(100, .001), reason: g.raw);
+              if((table['entries'] as List).every((e)=>e['s']==null&&e['r']==null)){
+ expect(rows.every((r)=>r['rate']==0),true,reason:g.raw);
+ }else{expect(rows.fold<double>(0, (sum, r) => sum + r['rate']), closeTo(100, .001), reason: g.raw);}
             }
           }
         }

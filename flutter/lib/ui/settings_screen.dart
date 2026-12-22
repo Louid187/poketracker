@@ -42,13 +42,18 @@ class SettingsScreen extends StatelessWidget {
             SpriteSettingsSection(downloader: downloader),
             const SectionHeader('Encounter Data'),
             const EncounterSettings(),
-            const SectionHeader('Hunt Screen'),
+            ...extraSettings(context),
+            const SectionHeader('Theme'),
             choice(
-              'Theme',
-              AppScope.of(context).local('huntTheme'),
+              'App',
+              AppScope.of(context).local('appTheme'),
               themes,
-              (v) => AppScope.of(context).setLocal('huntTheme', v),
+              (v) => AppScope.of(context).setLocal('appTheme', v),
             ),
+            choice('Hunt Screen', AppScope.of(context).local('huntTheme'), {
+              ...themes,
+              '': 'Same as App',
+            }, (v) => AppScope.of(context).setLocal('huntTheme', v)),
             const SectionHeader('Stats'),
             ListTile(
               leading: const Icon(Icons.auto_awesome),
@@ -57,7 +62,7 @@ class SettingsScreen extends StatelessWidget {
               onTap: () =>
                   Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ChanceGamesScreen())),
             ),
-            if (Platform.isAndroid) ...[
+            if (Platform.isAndroid && !AppScope.of(context).testing) ...[
               const Divider(),
               ListTile(
                 leading: const Icon(Icons.app_shortcut_outlined),
@@ -68,7 +73,10 @@ class SettingsScreen extends StatelessWidget {
             ],
             if (syncService != null)
               ListTile(
-                leading: const Icon(Icons.sync),
+                leading: Badge(
+                  isLabelVisible: (AppScope.of(context).sync['conflicts'] ?? {}).isNotEmpty,
+                  child: const Icon(Icons.sync),
+                ),
                 title: const Text('Sync'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () =>

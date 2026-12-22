@@ -7,6 +7,7 @@ import '../models/caught_record.dart';
 import '../models/game.dart';
 import '../models/pokedex.dart';
 import 'scope.dart';
+import 'features.dart' show gameText;
 import 'sprite_view.dart';
 
 /// Title on the left, control on the right; the control shrinks to fit narrow (phone) screens.
@@ -103,7 +104,8 @@ class GroupedDropdown<T> extends StatelessWidget {
         );
       }
       for (final (v, label) in options) {
-        items.add(DropdownMenuItem<Object?>(value: _Value(v), child: Text(label)));
+        final game = Game.values.where((g) => g.displayName == label).firstOrNull;
+        items.add(DropdownMenuItem<Object?>(value: _Value(v), child: game == null ? Text(label) : gameText(game)));
       }
     }
     return DropdownButton<Object?>(
@@ -271,7 +273,7 @@ class NumberRow extends StatefulWidget {
 }
 
 class _NumberRowState extends State<NumberRow> {
-  late final _c = TextEditingController(text: widget.value?.toString() ?? '');
+  late final _c = TextEditingController(text: widget.value == 0 ? '' : widget.value?.toString() ?? '');
 
   @override
   void didUpdateWidget(NumberRow old) {

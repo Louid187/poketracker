@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'data/sync.dart';
 import 'ui/sync_screen.dart';
 
@@ -29,10 +31,42 @@ Future<void> main() async {
   Pokedex.shared = Pokedex.fromJsonString(await rootBundle.loadString(pokedexAsset));
   await loadCatalog();
   final folder = await getApplicationSupportDirectory();
-  SpriteStore.shared = SpriteStore(folder);
-  final store = await AppStore.open(folder);
-  syncService = Sync(store)..start();
-  runApp(PokeTrackerApp(store: store, downloader: SpriteDownloader(SpriteStore.shared)));
+  await launch(folder, File('${folder.path}/testing').existsSync());
+}
+
+bool switching = false;
+Future<void> launch(Directory base, bool test, {bool clear = false}) async {
+  if (switching) return;
+  switching = true;
+  try {
+    final marker = File('${base.path}/testing');
+    final folder = test ? Directory('${base.path}/test-mode') : base;
+    await syncService?.shutdown();
+    if (clear && test) {
+      for (final name in ['data.json', 'settings.json', 'data.json.tmp', 'settings.json.tmp']) {
+        final f = File('${folder.path}/$name');
+        if (await f.exists()) await f.delete();
+      }
+      await syncService?.storage.delete(key: 'poketest.identity');
+    }
+    if (test) {
+      await marker.writeAsString('1');
+    } else if (await marker.exists()) {
+      await marker.delete();
+    }
+    SpriteStore.shared = SpriteStore(folder);
+    final store = await AppStore.open(folder);
+    store.testing = test;
+    language = store.local('language');
+    showLogos = store.local('logos') != 'off';
+    store.expire();
+    switchMode = (on, clear) => launch(base, on, clear: clear);
+    syncService = Sync(store)..start();
+    tabBarHidden.value = false;
+    runApp(PokeTrackerApp(key: UniqueKey(), store: store, downloader: SpriteDownloader(SpriteStore.shared)));
+  } finally {
+    switching = false;
+  }
 }
 
 class PokeTrackerApp extends StatelessWidget {
@@ -45,12 +79,42 @@ class PokeTrackerApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppScope(
       store: store,
-      child: MaterialApp(
-        title: 'PokeTracker',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(colorSchemeSeed: Colors.blue, useMaterial3: true),
-        darkTheme: ThemeData(colorSchemeSeed: Colors.blue, brightness: Brightness.dark, useMaterial3: true),
-        home: RootView(downloader: downloader),
+      child: ListenableBuilder(
+        listenable: store,
+        builder: (context, _) {
+          final color =
+              themeColor(store.local('appTheme'), store.hunts.where((h) => h.isActive && !h.isOnHold).firstOrNull) ??
+              Colors.blue;
+          return MaterialApp(
+            builder: (c, child) => store.testing
+                ? Column(
+                    children: [
+                      SafeArea(
+                        bottom: false,
+                        child: Material(
+                          color: Colors.orange,
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(5),
+                            child: const Text(
+                              'Test Mode · Your real data is safe',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: Colors.black),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Expanded(child: child!),
+                    ],
+                  )
+                : child!,
+            title: 'PokeTracker',
+            debugShowCheckedModeBanner: false,
+            theme: ThemeData(colorSchemeSeed: color, useMaterial3: true),
+            darkTheme: ThemeData(colorSchemeSeed: color, brightness: Brightness.dark, useMaterial3: true),
+            home: RootView(downloader: downloader),
+          );
+        },
       ),
     );
   }
@@ -73,7 +137,29 @@ class _RootViewState extends State<RootView> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && syncService != null) {
-        notices(context, AppScope.of(context));
+        final store = AppScope.of(context);
+        checkRewards(context, store);
+        store.addListener(() {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted || store.closed) return;
+            checkRewards(context, store);
+            final deleted = store.deleted;
+            store.deleted = null;
+            if (deleted != null) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Deleted ${deleted["kind"]}'),
+                  action: SnackBarAction(label: 'Undo', onPressed: () => store.undo(deleted)),
+                ),
+              );
+            }
+          });
+        });
+        final files = encounters(context);
+        for (final g in [Game.scarlet, Game.violet]) {
+          if (files.has(g)) files.download(g).catchError((_) {});
+        }
+        notices(context, store);
       }
     });
   }

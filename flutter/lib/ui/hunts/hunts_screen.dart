@@ -96,12 +96,20 @@ class HuntsScreen extends StatelessWidget {
         centerTitle: true,
         leading: IconButton(
           tooltip: 'Settings',
-          icon: const Icon(Icons.settings_outlined),
+          icon: Badge(
+            isLabelVisible: (store.sync['conflicts'] ?? {}).isNotEmpty,
+            child: const Icon(Icons.settings_outlined),
+          ),
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => SettingsScreen(downloader: downloader)),
           ),
         ),
         actions: [
+          IconButton(
+            tooltip: 'Done Today',
+            onPressed: () => openPage(context, const Activity()),
+            icon: const Icon(Icons.today),
+          ),
           PopupMenuButton<String>(
             tooltip: 'Add',
             icon: const Icon(Icons.add),
@@ -248,12 +256,11 @@ class HuntRow extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontWeight: FontWeight.w600),
       ),
-      subtitle: Text(
-        '${hunt.isArea ? 'Area · ${hunt.slots.length} Pokémon · ' : ''}'
-        '${hunt.game.displayName} · ${hunt.method.nameIn(hunt.game)}',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: secondary,
+      subtitle: gameText(
+        hunt.game,
+        text:
+            '${hunt.isArea ? 'Area · ${hunt.slots.length} Pokémon · ' : ''}'
+            '${hunt.game.displayName} · ${hunt.method.nameIn(hunt.game)}',
       ),
       trailing: Column(
         mainAxisAlignment: MainAxisAlignment.center,

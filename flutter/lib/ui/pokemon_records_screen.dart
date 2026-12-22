@@ -90,7 +90,7 @@ class RecordRow extends StatelessWidget {
               PillBadge(text: 'Evolved to ${dex.name(r.evolvedToPokemonID!)}', color: Colors.green),
           ],
         ),
-        Text([r.gameLabel, ?r.methodName].join(' · '), style: TextStyle(color: secondary)),
+        gameText(r.game, text: [r.gameLabel, ?r.methodName].join(' · ')),
         Text(
           r.isShiny && r.encounters > 0 ? '$dateLabel · ${Format.number(r.encounters)} encounters' : dateLabel,
           style: TextStyle(fontSize: 12, color: secondary, fontFeatures: const [FontFeature.tabularFigures()]),

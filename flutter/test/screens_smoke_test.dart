@@ -101,6 +101,15 @@ void main() {
         await t.pump();
       });
       testWidgets('Card editor', (t) async => show(t, const BingoEditor()));
+      testWidgets('Living boxes', (t) async => show(t, const Scaffold(body: Boxes())));
+      testWidgets('Done Today', (t) async => show(t, const Activity()));
+      testWidgets('Calendar', (t) async => show(t, const Activity(calendar: true)));
+      testWidgets('Hunt tools', (t) async {
+        await show(t, HuntCounterScreen(huntID: single.id));
+        await t.tap(find.byTooltip('Hunt Tools'));
+        await t.pumpAndSettle();
+        expect(find.text('Egg Helper'), findsOneWidget);
+      });
       testWidgets('Calculator', (t) async => show(t, const Calculator()));
       testWidgets('Recap', (t) async => show(t, const Recap()));
       testWidgets('Settings', (t) async => show(t, SettingsScreen(downloader: SpriteDownloader(SpriteStore.shared))));

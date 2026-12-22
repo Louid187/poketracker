@@ -1,4 +1,5 @@
 import 'features.dart';
+import 'record_detail_screen.dart';
 
 // Port of apple/PokeTracker/Features/Stats/StatsView.swift.
 import 'package:material_ui/material_ui.dart';
@@ -37,6 +38,7 @@ class StatsScreen extends StatelessWidget {
             title: const Text('Year in Shinies'),
             onTap: () => openPage(context, const Recap()),
           ),
+          ...activityLinks(context),
           averageLuck(store.records),
           ValueRow(title: 'Shinies', value: Format.number(s.totalShinies)),
           ValueRow(title: 'Phases', value: Format.number(s.phases)),
@@ -61,7 +63,7 @@ class StatsScreen extends StatelessWidget {
           if (s.byGame.isNotEmpty) ...[
             const SectionHeader('By Game'),
             for (final (g, n) in s.byGame)
-              ListTile(leading: gameImage(g), title: Text(g.displayName), trailing: Text(Format.number(n))),
+              ListTile(leading: gameImage(g), title: gameText(g), trailing: Text(Format.number(n))),
           ],
           if (s.byLocation.isNotEmpty) ...[
             const SectionHeader('Where They Are Now'),
@@ -77,6 +79,7 @@ class StatsScreen extends StatelessWidget {
   }
 
   Widget _recordRow(BuildContext context, String title, CaughtRecord r) => ListTile(
+    onTap: () => openPage(context, RecordDetailScreen(recordID: r.id)),
     leading: SpriteView(id: r.pokemonID, size: 44),
     title: Text(title, style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
     subtitle: Text(r.pokemonName, style: Theme.of(context).textTheme.bodyLarge),
@@ -112,7 +115,7 @@ class ChanceGamesScreen extends StatelessWidget {
             SectionHeader('Generation $gen'),
             for (final g in games)
               ListTile(
-                title: Text(g.displayName),
+                title: gameText(g),
                 trailing: excluded.contains(g.raw) ? null : Icon(Icons.check, color: tint),
                 onTap: () {
                   final set = {...excluded};

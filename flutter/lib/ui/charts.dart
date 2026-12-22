@@ -1,7 +1,8 @@
 part of 'features.dart';
 
 class OddsCurve extends CustomPainter {
-  OddsCurve(this.odds, this.now, this.color);
+  OddsCurve(this.odds, this.now, this.color, this.h);
+  final Hunt? h;
   final Odds odds;
   final int now;
   final Color color;
@@ -11,11 +12,14 @@ class OddsCurve extends CustomPainter {
       ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2;
-    final end = math.max(now * 1.15, odds.encountersForChance(.99).toDouble());
+    final end = math.max(now * 1.15, (h?.threshold(.99) ?? odds.encountersForChance(.99)).toDouble());
     final plot = Path()..moveTo(0, size.height);
     for (int i = 1; i <= 180; i++) {
       final ratio = i / 180;
-      plot.lineTo(size.width * ratio, size.height * math.pow(1 - odds.probability, end * ratio));
+      plot.lineTo(
+        size.width * ratio,
+        size.height * (1 - (h?.chance((end * ratio).round()) ?? odds.chance((end * ratio).round()))),
+      );
     }
     for (int i = 0; i < 5; i++) {
       final y = size.height * i / 4;
@@ -23,7 +27,7 @@ class OddsCurve extends CustomPainter {
     }
     canvas.drawPath(plot, pen);
     if (now > 0) {
-      final offset = Offset(size.width * now / end, size.height * (1 - odds.chance(now)));
+      final offset = Offset(size.width * now / end, size.height * (1 - (h?.chance(now) ?? odds.chance(now))));
       canvas.drawLine(offset, Offset(offset.dx, size.height), pen);
       canvas.drawCircle(offset, 5, Paint()..color = color);
       final label = TextPainter(
@@ -41,19 +45,20 @@ class OddsCurve extends CustomPainter {
   bool shouldRepaint(OddsCurve old) => old.odds != odds || old.now != now || old.color != color;
 }
 
-List<Widget> curve(BuildContext c, Odds odds, int now) => [
+List<Widget> curve(BuildContext c, Odds odds, int now, [Hunt? h]) => [
   ValueRow(title: 'Odds', value: odds.label),
   Padding(
     padding: const EdgeInsets.all(24),
-    child: SizedBox(height: 175, child: CustomPaint(painter: OddsCurve(odds, now, Theme.of(c).colorScheme.primary))),
+    child: SizedBox(height: 175, child: CustomPaint(painter: OddsCurve(odds, now, Theme.of(c).colorScheme.primary, h))),
   ),
   if (now > 0) ...[
-    ValueRow(title: 'Chance by Now', value: Format.percent(odds.chance(now))),
+    ValueRow(title: 'Chance by Now', value: Format.percent((h?.chance(now) ?? odds.chance(now)))),
     for (final n in [500, 1000])
       ValueRow(title: 'Within Next ${Format.number(n)}', value: Format.percent(odds.chance(n))),
-    ListTile(title: const Text('Luck'), subtitle: Text(luckLabel(1 - odds.chance(now)))),
+    ListTile(title: const Text('Luck'), subtitle: Text(luckLabel(1 - (h?.chance(now) ?? odds.chance(now))))),
   ],
-  for (final n in [50, 90, 99]) ValueRow(title: '$n % At', value: Format.number(odds.encountersForChance(n / 100))),
+  for (final n in [50, 90, 99])
+    ValueRow(title: '$n % At', value: Format.number(h?.threshold(n / 100) ?? odds.encountersForChance(n / 100))),
 ];
 
 class Calculator extends StatefulWidget {
@@ -171,9 +176,12 @@ class _RecapState extends State<Recap> {
             ValueRow(title: 'Shinies', value: '${list.length}'),
             ValueRow(title: 'Unique', value: '${list.map((r) => r.currentPokemonID).toSet().length}'),
             ValueRow(title: 'Phases', value: '${list.where((r) => r.isPhase).length}'),
-            ValueRow(title: 'Encounters', value: Format.number(counted.fold<int>(0, (n, r) => n + r.encounters))),
             ValueRow(
-              title: 'Time Hunted',
+              title: 'Encounters for Shinies',
+              value: Format.number(counted.fold<int>(0, (n, r) => n + r.encounters)),
+            ),
+            ValueRow(
+              title: 'Time for Shinies',
               value: Format.duration(list.fold<double>(0, (n, r) => n + (r.knownDuration ?? 0))),
             ),
             averageLuck(list),

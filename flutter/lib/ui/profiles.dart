@@ -5,6 +5,7 @@ Future<void> createProfile(BuildContext context) async {
   final games = Game.values.where((g) => regions.containsKey(g.raw));
   Game game = games.contains(store.lastGame) ? store.lastGame : games.first;
   String name = '';
+  bool? only;
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => StatefulBuilder(
@@ -14,6 +15,11 @@ Future<void> createProfile(BuildContext context) async {
         content: Column(
           children: [
             choice('Game', game.raw, gameNames(games), (v) => set(() => game = Game.fromRaw(v)!)),
+            SwitchListTile(
+              title: Text('Only Generation ${dexGen(game)}'),
+              value: only == true,
+              onChanged: (v) => set(() => only = v),
+            ),
             TextField(
               decoration: const InputDecoration(labelText: 'Name'),
               onChanged: (v) => name = v.trim(),
@@ -32,6 +38,7 @@ Future<void> createProfile(BuildContext context) async {
     ...fresh(),
     'game': game.raw,
     'name': name.isEmpty ? game.displayName : name,
+    'newOnly': ?only,
     'registered': <int>[],
   };
   final records = store.records.where((r) => r.game == game && r.extra['profileID'] == null).toList();
@@ -124,93 +131,8 @@ class _ProfileState extends State<ProfilePage> {
     final s = AppScope.of(context), p = s.data.profiles.where((v) => v['id'] == widget.id).firstOrNull;
     if (p == null) return Scaffold(appBar: AppBar(title: const Text('Global')));
     final missing = s.local('profileMissingOnly') == '1';
-    final progress = Progress(p, s.records), game = Game.fromRaw(p['game'])!;
-    bool done(int id) => progress.owned.contains(id) || progress.registered.contains(id);
-    final dexData = Pokedex.shared;
-    final rows = <WidgetBuilder>[];
-    for (final section in regions[game.raw]['sections']) {
-      final ids = List<int>.from(section['species']);
-      final visible = ids
-          .where((id) => (!missing || !done(id)) && ('${dexData.name(id)} $id').toLowerCase().contains(query))
-          .toList();
-      if (visible.isEmpty) continue;
-      final counted = ids.where(progress.total.contains);
-      rows.add((_) => SectionHeader("${section['name']} · ${counted.where(done).length} / ${counted.length}"));
-      for (final id in visible) {
-        rows.add((ctx) {
-          final owned = progress.owned.contains(id), manual = p['registered'].contains(id);
-          final hint = done(id) ? null : exclusive(game, id);
-          return ListTile(
-            leading: SpriteView(id: id, shiny: false, dimmed: !done(id), size: 44),
-            title: Text(dexData.name(id)),
-            subtitle: Text(
-              owned
-                  ? 'Owned'
-                  : done(id)
-                  ? 'Registered'
-                  : hint ?? 'Missing',
-            ),
-            trailing: owned ? const Icon(Icons.check_circle) : null,
-            onTap: () => showModalBottomSheet<void>(
-              context: ctx,
-              builder: (c) => SafeArea(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (final shiny in [false, true])
-                      ListTile(
-                        title: Text(shiny ? 'Add Shiny' : 'Add Catch'),
-                        onTap: () {
-                          Navigator.pop(c);
-                          openPage(ctx, AddPokemonScreen(pokemonID: id, isShiny: shiny, profile: p));
-                        },
-                      ),
-                    if (!owned)
-                      ListTile(
-                        title: Text(manual ? 'Unmark as Registered' : 'Mark as Registered'),
-                        onTap: () {
-                          final list = List<int>.from(p['registered']);
-                          if (manual) {
-                            list.remove(id);
-                          } else {
-                            list.add(id);
-                          }
-                          p['registered'] = list..sort();
-                          s.save();
-                          Navigator.pop(c);
-                        },
-                      ),
-                    ListTile(
-                      title: const Text('Show Catches'),
-                      onTap: () {
-                        Navigator.pop(c);
-                        openPage(
-                          ctx,
-                          Scaffold(
-                            appBar: AppBar(title: Text(dexData.name(id))),
-                            body: ListView(
-                              children: [
-                                for (final r in s.records)
-                                  if (r.extra['profileID'] == widget.id &&
-                                      (dex(r.currentPokemonID) == id || dex(r.pokemonID) == id))
-                                    ListTile(
-                                      title: RecordRow(record: r),
-                                      onTap: () => openPage(context, RecordDetailScreen(recordID: r.id)),
-                                    ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        });
-      }
-    }
+    final boxes = s.local('profileBoxes') == '1';
+    final progress = Progress(p, s.records, only: boxMode(s)), game = Game.fromRaw(p['game'])!;
     return Scaffold(
       appBar: AppBar(
         leading: widget.embedded ? profilesMenu(context) : null,
@@ -218,15 +140,27 @@ class _ProfileState extends State<ProfilePage> {
         actions: [
           PopupMenuButton<String>(
             itemBuilder: (_) => [
+              CheckedPopupMenuItem(value: 'boxes', checked: boxes, child: const Text('Boxes')),
+              CheckedPopupMenuItem(value: 'grid', checked: !boxes, child: const Text('Grid')),
+              CheckedPopupMenuItem(
+                value: 'gen',
+                checked: p['newOnly'] == true,
+                child: Text('Only Generation ${dexGen(game)}'),
+              ),
               CheckedPopupMenuItem(value: 'missing', checked: missing, child: const Text('Missing Only')),
               const PopupMenuItem(value: 'rename', child: Text('Rename')),
               const PopupMenuItem(value: 'delete', child: Text('Delete')),
             ],
             onSelected: (v) async {
+              if (v == 'boxes' || v == 'grid') s.setLocal('profileBoxes', v == 'boxes' ? '1' : '');
+              if (v == 'gen') {
+                p['newOnly'] = p['newOnly'] != true;
+                await s.save();
+              }
               if (v == 'missing') {
                 s.setLocal('profileMissingOnly', missing ? '' : '1');
               }
-              if (v == 'rename') {
+              if (v == 'rename' && context.mounted) {
                 final name = await askText(context, 'Rename', p['name']);
                 if (name != null) {
                   p['name'] = name;
@@ -247,7 +181,7 @@ class _ProfileState extends State<ProfilePage> {
         children: [
           ListTile(
             leading: gameImage(game),
-            title: Text('${game.displayName} · ${progress.label}'),
+            title: gameText(game, text: '${game.displayName} · ${progress.label}'),
             subtitle: Text(
               'Owned ${progress.owned.intersection(progress.total).length} · Registered ${progress.registered.intersection(progress.total).length}',
             ),
@@ -257,7 +191,7 @@ class _ProfileState extends State<ProfilePage> {
             onChanged: (v) => setState(() => query = v.toLowerCase()),
           ),
           Expanded(
-            child: ListView.builder(itemCount: rows.length, itemBuilder: (c, i) => rows[i](c)),
+            child: Boxes(key: ValueKey(widget.id), profile: p, query: query, grid: !boxes),
           ),
         ],
       ),

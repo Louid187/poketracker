@@ -4,6 +4,7 @@ import '../features.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/game.dart';
+import '../../models/odds.dart';
 import '../../models/hunt.dart';
 import '../form_widgets.dart';
 import '../pokemon_records_screen.dart';
@@ -34,6 +35,7 @@ class _HuntEditScreenState extends State<HuntEditScreen> {
     final hunt = store.hunts.where((h) => h.id == widget.huntID).firstOrNull;
     if (hunt == null) return const Scaffold();
     final label = hunt.chainLabel;
+    final settings = HuntSettings.fromJson(hunt.settings.toJson());
 
     return Scaffold(
       appBar: AppBar(
@@ -44,7 +46,7 @@ class _HuntEditScreenState extends State<HuntEditScreen> {
       ),
       body: ListView(
         children: [
-          ValueRow(title: 'Game', value: hunt.game.displayName),
+          LabeledRow(title: 'Game', child: gameText(hunt.game)),
           profileChoice(context, hunt.game, hunt.extra, () => _change(() {})),
           LabeledRow(
             title: 'Method',
@@ -53,7 +55,10 @@ class _HuntEditScreenState extends State<HuntEditScreen> {
               groups: [
                 ('', [for (final m in hunt.game.methods) (m, m.nameIn(hunt.game))]),
               ],
-              onChanged: (m) => _change(() => hunt.method = m),
+              onChanged: (m) => _change(() {
+                hunt.settle();
+                hunt.method = m;
+              }),
             ),
           ),
           if (hunt.isArea) ...[
@@ -85,7 +90,10 @@ class _HuntEditScreenState extends State<HuntEditScreen> {
             key: ValueKey('enc-$_version-${hunt.isArea ? hunt.encounters : ''}'),
             title: 'Encounters',
             value: hunt.encounters,
-            onChanged: (v) => _change(() => hunt.encounters = v ?? 0),
+            onChanged: (v) => _change(() {
+              hunt.encounters = v ?? 0;
+              hunt.settle();
+            }),
           ),
           DurationField(
             key: ValueKey('time-$_version'),
@@ -98,7 +106,10 @@ class _HuntEditScreenState extends State<HuntEditScreen> {
               key: ValueKey('chain-$_version'),
               title: label,
               value: hunt.chain,
-              onChanged: (v) => _change(() => hunt.chain = v ?? 0),
+              onChanged: (v) => _change(() {
+                hunt.settle();
+                hunt.chain = v ?? 0;
+              }),
             ),
           ListTile(
             title: Text('Step: ${hunt.increment}'),
@@ -119,12 +130,28 @@ class _HuntEditScreenState extends State<HuntEditScreen> {
           HuntSettingsEditor(
             game: hunt.game,
             method: hunt.method,
-            settings: hunt.settings,
-            onChanged: () => _change(() {}),
+            settings: settings,
+            onChanged: () => _change(() {
+              hunt.settle();
+              hunt.settings = settings;
+            }),
           ),
           const SectionHeader('Notes'),
           TextRow(hint: 'Notes', value: hunt.notes, multiline: true, onChanged: (v) => _change(() => hunt.notes = v)),
           const Divider(),
+          if (hunt.isActive && store.records.any((r) => r.huntID == hunt.id))
+            ListTile(
+              title: const Text('Mark as Completed'),
+              onTap: () async {
+                if (await confirm(context, 'Mark as Completed?', ['Complete']) != null && context.mounted) {
+                  _change(() {
+                    hunt.pauseTimer();
+                    hunt.completedAt = DateTime.now();
+                  });
+                  Navigator.pop(context, false);
+                }
+              },
+            ),
           ListTile(title: const Text('Reset Counter'), onTap: () => _reset(hunt)),
           ListTile(
             title: const Text('Delete Hunt', style: TextStyle(color: Colors.red)),
@@ -140,6 +167,7 @@ class _HuntEditScreenState extends State<HuntEditScreen> {
     final ok = await confirm(context, 'Reset encounters, chain and timer to zero?', ['Reset']);
     if (ok == null) return;
     _change(() {
+      hunt.extra.remove('oddsSoFar');
       hunt.encounters = 0;
       hunt.phaseStartEncounters = 0;
       hunt.chain = 0;
