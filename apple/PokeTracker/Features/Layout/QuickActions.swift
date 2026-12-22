@@ -25,6 +25,13 @@ final class AppRouter {
         var filter: CollectionFilter
     }
     var visit: Visit?
+
+    /// The box of a plan's Pokémon, shown in the Mac's Collection beside the plan. Your own view stays as it is behind it.
+    struct Place: Identifiable {
+        let id = UUID()
+        let route: BoxPlaceRoute
+    }
+    var place: Place?
 }
 
 /// A Pokémon's page opened from a save file.

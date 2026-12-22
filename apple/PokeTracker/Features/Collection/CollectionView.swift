@@ -60,6 +60,10 @@ struct CollectionView: View {
     @AppStorage("boxesCombined") private var boxesCombined = true
     @State private var adding: AddKind?
     @State private var editingProfile = false
+    #if os(macOS)
+    @Query(sort: \RoutePlan.importedAt, order: .reverse) private var plans: [RoutePlan]
+    @AppStorage(CurrentPlan.key) private var chosenPlan = ""
+    #endif
 
     /// The chosen game profile, or nil for the global collection.
     private var profile: GameProfile? { visit == nil ? profiles.first { $0.id.uuidString == scopeRaw } : nil }
@@ -101,14 +105,17 @@ struct CollectionView: View {
         let byPokemon = Dictionary(grouping: records, by: \.currentPokemonID)
         let entries = filter.wrappedValue.entries(Pokedex.shared.search(search), byPokemon: byPokemon, shiny: mode.isShiny)
         PaneStack(tab: .collection, path: $path,
-                  destinations: CollectionDestinations(mode: profile != nil || combined ? nil : mode)) {
-            if let profile {
+                  destinations: CollectionDestinations(mode: profile != nil || combined ? nil : mode), home: planBeside) {
+            if let place = AppRouter.shared.place {
+                placeScreen(place)
+            } else if let profile {
                 profileScreen(profile)
             } else {
                 globalScreen(entries: entries, byPokemon: byPokemon)
             }
         }
         .onChange(of: scopeRaw) { _, _ in
+            AppRouter.shared.place = nil
             path = NavigationPath()
             fill = BoxFill()
         }
@@ -117,9 +124,48 @@ struct CollectionView: View {
             selection = []
             editMode = .inactive
             guard id != nil else { return }
+            AppRouter.shared.place = nil
             path = NavigationPath()
             search = ""
         }
+    }
+
+    /// The current plan, beside the Collection on the Mac.
+    private var planBeside: AnyView? {
+        #if os(macOS)
+        let fitting = CurrentPlan.fitting(plans, profile: profile, profiles: profiles)
+        let caught = Set(allRecords.filter { !$0.isShiny }.map(\.currentPokemonID))
+        return CurrentPlan.pick(fitting, chosen: chosenPlan, caught: caught).map { plan in
+            AnyView(PlanView(plan: plan, path: $path)
+                .id(plan.id)
+                .environment(\.planBeside, PlanBeside(plans: fitting, chosen: $chosenPlan) { route in
+                    AppRouter.shared.place = AppRouter.Place(route: route)
+                }))
+        }
+        #else
+        return nil
+        #endif
+    }
+
+    /// The box of a plan's Pokémon, with a way back to your own view.
+    private func placeScreen(_ place: AppRouter.Place) -> some View {
+        let name = Pokedex.shared.name(place.route.pokemonID)
+        return BoxPlaceView(route: place.route, path: $path)
+            // Starts over for every Pokémon, so it always goes to its box.
+            .id(place.id)
+            .safeAreaInset(edge: .top) {
+                Button { AppRouter.shared.place = nil } label: {
+                    HStack(spacing: 8) {
+                        Text(name)
+                        Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                    }
+                    .font(.headline)
+                }
+                .buttonStyle(.bordered)
+                .buttonBorderShape(.capsule)
+                .accessibilityLabel("Close \(name)")
+                .padding(.vertical, 8)
+            }
     }
 
     private func profileScreen(_ profile: GameProfile) -> some View {

@@ -8,6 +8,16 @@ The Mac app has everything the iPhone app has, with the same names and buttons. 
 - **List**: the screen you chose.
 - **Side page**: the hunt, Pokémon or plan you click opens beside the list, so the list stays where it is.
 
+### Your plan beside the Collection
+
+While nothing else is open, the Collection shows your current [route plan](../dex/route-plans.md) on the right. In a save file, it's the plan for that
+save file. Tick what you catch and it fills in beside it.
+
+- Click a Pokémon in the plan to see where it goes: its box shows in the middle, with a yellow outline around its place. Click its name at the top to
+  go back to your own view.
+- Click a Pokémon in the Collection to open its page. **Back** returns to the plan.
+- With several plans, the map button above the plan switches between them.
+
 Where you hold something on the iPhone, right-click it on the Mac. Swipe a row with two fingers on the trackpad.
 
 ## Floating counter

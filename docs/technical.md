@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.8.5
+Up to date as of 0.8.6
 
 ## Architecture
 - SwiftUI, iOS 18+ (iPhone only, portrait) and macOS 15+. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -45,6 +45,8 @@ Up to date as of 0.8.5
 - `Shared/PaneStack.swift`: every tab's frame. iPhone: `NavigationStack`. Mac: `NavigationSplitView` with sidebar, list and side page. Screens use
   `PaneLink` instead of `NavigationLink(value:)`, `.pageTitle` instead of `.navigationTitle`, and keep their `navigationDestination`s in a
   `…Destinations` modifier, since on the Mac they belong to the side page.
+- `PaneStack.home`: what the side page shows while nothing is opened from the list. The Collection puts the current plan there (`CurrentPlan`,
+  `CollectionView.planBeside`); `PlanView` then sends a clicked Pokémon to `AppRouter.place`, and the list shows its box (`BoxPlaceView`).
 - `Shared/Platform.swift`: `.appSheet` instead of `.sheet` (the Mac needs a size), `.segmented()`, `.rowButton()`, and stand-ins for iOS-only modifiers.
 - Rows need IDs that are unique in the whole list: with repeated ones (indices per section), the Mac's `List` shows rows twice.
 - Data: `~/Library/Application Support/PokeTracker/`. Debug builds and tests are `app.louid.poketracker.debug` with `PokeTracker Debug/`, so they

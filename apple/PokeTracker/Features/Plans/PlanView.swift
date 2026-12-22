@@ -18,6 +18,7 @@ struct PlanView: View {
     @Binding var path: NavigationPath
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.planBeside) private var beside
     @Query private var allRecords: [CaughtRecord]
     @State private var removing: Int?
     @State private var choosingGame: PlanCatch?
@@ -82,7 +83,8 @@ struct PlanView: View {
                     .confirmationDialog("Delete this plan?", isPresented: $confirmDelete, titleVisibility: .visible) {
                         Button("Delete", role: .destructive) {
                             Trash.delete([plan], in: context)
-                            dismiss()
+                            // Beside the Collection there is nothing to go back to.
+                            if beside == nil { dismiss() }
                         }
                     }
             }
@@ -118,6 +120,19 @@ struct PlanView: View {
         .navigationBarTitleDisplayMode(.inline)
         .tabBarHidden()
         .toolbar {
+            if let beside, beside.plans.count > 1 {
+                ToolbarItem(placement: .primaryAction) {
+                    Menu {
+                        Picker("Plan", selection: Binding(get: { plan.id.uuidString }, set: { beside.chosen = $0 })) {
+                            ForEach(beside.plans) { Text($0.file.title).tag($0.id.uuidString) }
+                        }
+                        .pickerStyle(.inline)
+                        .labelsHidden()
+                    } label: {
+                        Label("Plan", systemImage: "map")
+                    }
+                }
+            }
             ToolbarItem(placement: .primaryAction) {
                 Menu {
                     if let url = markdownFile(file: file, progress: progress) {
@@ -327,7 +342,8 @@ struct PlanView: View {
     private func itemCheck(_ item: PlanItem, step: Int, stop: Int, index: Int, done: Bool, waiting: CaughtRecord?,
                            stages: [PokemonEntry]) -> some View {
         CheckRow(done: done, accessory: stageMenu(item, stages), open: {
-            path.append(BoxPlaceRoute(item, plan: plan, profiles: profiles))
+            let route = BoxPlaceRoute(item, plan: plan, profiles: profiles)
+            if let beside { beside.show(route) } else { path.append(route) }
         }) {
             HStack(spacing: 10) {
                 SpriteView(id: item.pokemon, shiny: false, dimmed: !done)

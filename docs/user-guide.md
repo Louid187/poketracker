@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.8.5
+Up to date as of 0.8.6
 
 ## Hunts
 
@@ -472,6 +472,8 @@ Everything works as on the iPhone. The differences:
 - **Menu bar counter**: the same under the menu bar's count.
 - Closing the window keeps the app, the counters and sync running.
 - The app icon you pick shows in the Dock while the app runs.
+- **Current plan beside the Collection**: with nothing else open, the right side shows the current route plan, in a save file the one for it. Click a
+  Pokémon in the plan to see its box in the middle; click its name at the top to go back. The map button switches between several plans.
 
 ## Hunts on hold
 

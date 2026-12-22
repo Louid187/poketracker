@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.8.6] – 2026-12-22
+
+### Mac
+- **Your plan beside the Collection**: the current plan shows on the right of the Collection and of its save file. Click a Pokémon in it to see its
+  box in the middle, with a yellow outline around its place. With several plans, the map button switches between them.
+
+### Fixed
+- On the Mac, Place, OT and ID No. no longer show their name twice.
+
 ## [0.8.5] – 2026-12-22
 
 ### Added

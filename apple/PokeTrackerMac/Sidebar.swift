@@ -37,6 +37,7 @@ struct Sidebar: View {
 
     private func open(scope: String) {
         AppRouter.shared.visit = nil
+        AppRouter.shared.place = nil
         if scopeRaw != scope { state.pages[.collection] = nil }
         scopeRaw = scope
         state.tab = .collection

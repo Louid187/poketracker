@@ -28,6 +28,7 @@ Windows and Android 0.7.9 include the unified Pokémon page and all feature upda
 
 ### On the Mac (0.8.4)
 - Everything from the iPhone app, with a **sidebar** and what you open beside the list.
+- Your **current route plan beside the collection** (0.8.6); click a Pokémon in it to see its box.
 - **Floating counter** on top of other apps, and a **menu bar counter**, both with +1 and the timer.
 
 ### Local sync

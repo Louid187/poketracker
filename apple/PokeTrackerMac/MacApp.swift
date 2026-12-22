@@ -54,6 +54,7 @@ enum MacSession {
         if let current, current.test == test, current.generation == generation { return current.sync }
         current?.sync.setActive(false)
         SidebarState.shared.pages = [:]
+        AppRouter.shared.place = nil
         let sync = SyncService(defaults: test ? AppData.testDefaults : .standard, test: test)
         current = (test, generation, sync)
         return sync

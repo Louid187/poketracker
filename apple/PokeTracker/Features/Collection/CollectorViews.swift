@@ -90,6 +90,7 @@ struct CollectorView: View {
         LabeledContent(title) {
             TextField(title, text: Binding(get: { value.wrappedValue ?? "" }, set: { value.wrappedValue = $0.isEmpty ? nil : $0 }), prompt: Text("–"))
                 .multilineTextAlignment(.trailing)
+                .labelsHidden()
         }
     }
 
@@ -107,6 +108,7 @@ enum TrainerRows {
                       prompt: Text(prompt ?? "–"))
                 .autocorrectionDisabled()
                 .multilineTextAlignment(.trailing)
+                .labelsHidden()
         }
     }
 
@@ -116,6 +118,7 @@ enum TrainerRows {
                       prompt: Text(prompt ?? "–"))
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
+                .labelsHidden()
                 .monospacedDigit()
         }
     }

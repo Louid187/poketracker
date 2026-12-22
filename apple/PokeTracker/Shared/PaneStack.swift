@@ -7,6 +7,8 @@ struct PaneStack<Root: View, Destinations: ViewModifier>: View {
     @Binding var path: NavigationPath
     /// The pages that can be opened (`navigationDestination`).
     let destinations: Destinations
+    /// What the Mac's side page shows while nothing is opened from the list.
+    var home: AnyView?
     @ViewBuilder let root: Root
 
     #if os(macOS)
@@ -32,17 +34,23 @@ struct PaneStack<Root: View, Destinations: ViewModifier>: View {
                 .navigationSplitViewColumnWidth(min: 380, ideal: 620, max: 1100)
         } detail: {
             NavigationStack(path: $path) {
-                ContentUnavailableView("Nothing Open", systemImage: tab.icon)
-                    .modifier(destinations)
-                    // Without anything here, the list's buttons move over to this side.
-                    .pageTitle(" ")
+                Group {
+                    if let home {
+                        home
+                    } else {
+                        ContentUnavailableView("Nothing Open", systemImage: tab.icon)
+                            // Without anything here, the list's buttons move over to this side.
+                            .pageTitle(" ")
+                    }
+                }
+                .modifier(destinations)
             }
             .id(opened)
             .formStyle(.grouped)
             .navigationSplitViewColumnWidth(min: 380, ideal: 460)
         }
         // On the split view: pages opened in a stack inside it don't get what is set on the stack.
-        .environment(\.sidePage, SidePage(isFirst: path.count <= 1))
+        .environment(\.sidePage, SidePage(isFirst: path.count <= (home == nil ? 1 : 0)))
         .onAppear {
             guard path.isEmpty, let saved = SidebarState.shared.pages[tab] else { return }
             (path, selected) = saved
