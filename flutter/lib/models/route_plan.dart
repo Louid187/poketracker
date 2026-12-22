@@ -244,7 +244,7 @@ Game? parseGame(String text) {
 // MARK: - Stored plan
 
 class RoutePlan {
-  RoutePlan({String? id, required this.file, DateTime? importedAt, Set<String>? checked})
+  RoutePlan({String? id, required this.file, DateTime? importedAt, Set<String>? checked, this.profileIDs})
     : id = id ?? newUUID(),
       importedAt = importedAt ?? DateTime.now(),
       checked = checked ?? {};
@@ -255,6 +255,14 @@ class RoutePlan {
 
   /// Keys of ticked tasks and helper Pokémon (Dex Pokémon are ticked by the collection instead).
   Set<String> checked;
+  List<String>? profileIDs;
+  Set<Game> get planGames => {
+    ...file.gameChoices,
+    for (final step in file.steps)
+      for (final stop in step.stops)
+        for (final item in stop.items)
+          if (item.target case GameTarget(:final game)) game,
+  };
 
   void toggle(String key) {
     if (!checked.remove(key)) checked.add(key);
@@ -267,6 +275,7 @@ class RoutePlan {
     id: (j['id'] as String).toUpperCase(),
     file: PlanFile.fromJson(j['file'] as Map<String, dynamic>),
     importedAt: parseDate(j['importedAt'] as String),
+    profileIDs: (j['profileIDs'] as List?)?.cast<String>(),
     checked: {for (final c in j['checked'] as List? ?? const []) c as String},
   );
 
@@ -274,6 +283,7 @@ class RoutePlan {
     'id': id,
     'file': file.toJson(),
     'importedAt': formatDate(importedAt),
+    'profileIDs': ?profileIDs,
     'checked': checked.toList()..sort(),
   };
 }

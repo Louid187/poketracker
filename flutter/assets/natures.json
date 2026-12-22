@@ -1,0 +1,30 @@
+{
+  "about": "Natures. up/down: index of the stat that is 10 % higher/lower (0 HP, 1 Attack, 2 Defense, 3 Sp. Atk, 4 Sp. Def, 5 Speed). Source: PokeAPI.",
+  "natures": [
+    {"id": "adamant", "name": "Adamant", "up": 1, "down": 3},
+    {"id": "bashful", "name": "Bashful"},
+    {"id": "bold", "name": "Bold", "up": 2, "down": 1},
+    {"id": "brave", "name": "Brave", "up": 1, "down": 5},
+    {"id": "calm", "name": "Calm", "up": 4, "down": 1},
+    {"id": "careful", "name": "Careful", "up": 4, "down": 3},
+    {"id": "docile", "name": "Docile"},
+    {"id": "gentle", "name": "Gentle", "up": 4, "down": 2},
+    {"id": "hardy", "name": "Hardy"},
+    {"id": "hasty", "name": "Hasty", "up": 5, "down": 2},
+    {"id": "impish", "name": "Impish", "up": 2, "down": 3},
+    {"id": "jolly", "name": "Jolly", "up": 5, "down": 3},
+    {"id": "lax", "name": "Lax", "up": 2, "down": 4},
+    {"id": "lonely", "name": "Lonely", "up": 1, "down": 2},
+    {"id": "mild", "name": "Mild", "up": 3, "down": 2},
+    {"id": "modest", "name": "Modest", "up": 3, "down": 1},
+    {"id": "naive", "name": "Naive", "up": 5, "down": 4},
+    {"id": "naughty", "name": "Naughty", "up": 1, "down": 4},
+    {"id": "quiet", "name": "Quiet", "up": 3, "down": 5},
+    {"id": "quirky", "name": "Quirky"},
+    {"id": "rash", "name": "Rash", "up": 3, "down": 4},
+    {"id": "relaxed", "name": "Relaxed", "up": 2, "down": 5},
+    {"id": "sassy", "name": "Sassy", "up": 4, "down": 5},
+    {"id": "serious", "name": "Serious"},
+    {"id": "timid", "name": "Timid", "up": 5, "down": 1}
+  ]
+}

@@ -223,7 +223,7 @@ class Hunt {
     final s = slots;
     final i = s.indexWhere((x) => x.pokemonID == pokemonID);
     if (i < 0) return;
-    final step = n < 0 ? -math.min(-n, s[i].count) : n;
+    final step = n < 0 ? -math.min(math.max(0, phaseEncounters), math.min(-n, s[i].count)) : n;
     if (step == 0) return;
     s[i].count += step;
     slots = s;
@@ -344,6 +344,7 @@ class Hunt {
   }
 
   void addEncounters(int n) {
+    if (n < 0) n = math.max(n, -math.max(phaseEncounters, 0));
     counted += math.max(0, encounters + n) - encounters;
 
     encounters = math.max(0, encounters + n);
@@ -407,6 +408,7 @@ class Hunt {
       nickname: nickname,
       notes: notes,
     );
+    if (stretches.length > 1) record.extra['oddsSoFar'] = stretches;
     record.speciesEncounters = isArea ? speciesCount : 0;
     if (record.isPhase) {
       final targets = isArea ? openTargets : [AreaSlot(pokemonID: this.pokemonID, isTarget: true)];

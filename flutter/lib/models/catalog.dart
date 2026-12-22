@@ -2,24 +2,30 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:flutter/services.dart';
-import 'package:http/http.dart' as http;
-
 import 'backup.dart';
+import 'game_data.dart';
 import 'game.dart';
 import 'pokedex.dart';
 import 'caught_record.dart';
 import 'odds.dart';
 import 'route_plan.dart';
 
+Map facts = {}, goals = {}, itemBook = {}, transfers = {};
+List evolutions = [], natures = [];
 Map regions = {}, availability = {}, locks = {}, species = {};
 Map eggs = {}, logos = {};
 Map recipes = {};
 bool showLogos = true;
 List balls = [];
 Set<int> mythical = {};
-Future<void> loadCatalog() async {
-  Future<dynamic> file(String name) async => jsonDecode(await rootBundle.loadString('assets/$name.json'));
+Future<void> loadCatalog([Directory? folder]) async {
+  Future<dynamic> file(String name) async => jsonDecode(await catalogText(folder, '$name.json'));
+  facts = await file('facts');
+  goals = await file('dex-goals');
+  itemBook = await file('items');
+  transfers = await file('transfers');
+  evolutions = (await file('evolutions'))['evolutions'];
+  natures = (await file('natures'))['natures'];
   languages = {for (final l in (await file('names'))['languages']) l['code']: l};
   eggs = (await file('eggs'))['games'];
   logos = (await file('game-logos'))['logos'];
@@ -71,13 +77,57 @@ String? huntWarning(int id, Game g, HuntMethod m) {
   return lockApplies(m) ? warning(id, g) : null;
 }
 
+Map<String, String> goalNames(Game g) {
+  final sections = regions[g.raw]['sections'] as List;
+  final charm = goals['charm']?[g.raw];
+  return {
+    'regional': 'Regional Dex',
+    if (charm != null) 'charm': 'Shiny Charm',
+    if (sections.length > 1)
+      for (final s in sections)
+        if (s['id'] != charm) 'part:${s["id"]}': s['name'],
+    'new': 'Only Generation ${dexGen(g)}',
+    if ((goals['national']?[g.raw] ?? 0) > {for (final s in sections) ...s['species'] as List}.length)
+      'national': 'National Dex',
+  };
+}
+
+String goalOf(Payload p) => p['newOnly'] == true
+    ? 'new'
+    : p['goal'] == 'new'
+    ? 'regional'
+    : p['goal'] ?? 'regional';
+List sectionsFor(Payload p) {
+  final g = p['game'], sections = regions[g]['sections'] as List;
+  var goal = goalOf(p);
+  if (goal == 'charm') goal = goals['charm'][g] ?? 'regional';
+  if (goal == 'national' && goals['national'][g] != null) {
+    return [
+      {
+        'name': 'National Dex',
+        'forms': {for (final s in sections) ...?s['forms'] as Map?},
+        'species': List.generate(goals['national'][g], (i) => i + 1),
+      },
+    ];
+  }
+  final selected = sections.where((s) => s['id'] == goal.replaceFirst('part:', '')).toList();
+  return selected.isEmpty ? sections : selected;
+}
+
+bool inGame(int id, Game g) =>
+    availability[g.raw] == null ||
+    Pokedex.shared.entries.any((e) => e.dex == dex(id) && availability[g.raw].contains(e.id));
+
 class Progress {
   final owned = <int>{}, registered = <int>{}, total = <int>{};
   int get done => total.intersection({...owned, ...registered}).length;
   String get label => '$done / ${total.length}';
   Progress(Payload p, List<CaughtRecord> records, {String only = 'All'}) {
-    for (final section in regions[p['game']]['sections']) {
-      total.addAll(List<int>.from(section['species']).where((id) => !mythical.contains(id) && inProfile(p, id)));
+    for (final section in sectionsFor(p)) {
+      total.addAll(
+        List<int>.from(section['species'])
+            .where((id) => (goalOf(p) != 'charm' || !mythical.contains(id)) && inProfile(p, id)),
+      );
     }
     if (only != 'Shiny') registered.addAll(List<int>.from(p['registered']));
     for (final r in records.where((r) => r.extra['profileID'] == p['id'])) {
@@ -128,7 +178,29 @@ int lines(List<bool> hits, int size) {
   ].where((x) => x).length;
 }
 
+List<Payload> historyOf(CaughtRecord r) {
+  final list = (r.extra['oddsSoFar'] as List? ?? [])
+      .whereType<Payload>()
+      .where((e) => e['odds'] is num && e['encounters'] is int)
+      .toList();
+  return list.fold<int>(0, (n, v) => n + (v['encounters'] as int)) == r.encounters ? list : [];
+}
+
+String oddsText(CaughtRecord r) => historyOf(r).isEmpty
+    ? r.oddsLabel
+    : historyOf(r)
+          .map(
+            (v) =>
+                "${v['encounters']} × ${Odds(probability: v['odds'].toDouble(), isApproximate: v['approximate'] == true).label}",
+          )
+          .join(' · ');
+double overOdds(CaughtRecord r) => historyOf(r).isEmpty
+    ? r.encounters / (double.tryParse(r.oddsLabel.split('/').last) ?? double.infinity)
+    : historyOf(r).fold<double>(0, (n, e) => n + e['odds'] * e['encounters']);
 double? luck(CaughtRecord r) {
+  if (r.isShiny && !r.isChance && historyOf(r).isNotEmpty) {
+    return historyOf(r).fold<double>(1, (n, e) => n * pow(1 - e['odds'], e['encounters']));
+  }
   if (!r.isShiny || r.isChance || r.encounters <= 0 || !RegExp(r'^≈?1/').hasMatch(r.oddsLabel)) return null;
   final n = double.tryParse(r.oddsLabel.split('/').last);
   return n == null || n <= 1 ? null : pow(1 - 1 / n, r.encounters).toDouble();
@@ -164,18 +236,19 @@ class Encounters {
     }
   }
 
-  Future<void> download(Game g) async {
-    if (read(g) != null && (!(g == Game.scarlet || g == Game.violet) || (read(g)?['revision'] ?? 0) >= 2)) return;
-    final res = await http
-        .get(
-          Uri.parse('https://raw.githubusercontent.com/Louid187/poketracker/main/shared/data/encounters/${g.raw}.json'),
-        )
-        .timeout(const Duration(seconds: 25));
-    if (res.statusCode != 200) throw const HttpException('Download failed');
-    final Payload data = jsonDecode(utf8.decode(res.bodyBytes));
-    if (data['game'] != g.raw || data['locations'] is! List) throw const FormatException();
-    await file(g).parent.create(recursive: true);
-    await file(g).writeAsBytes(res.bodyBytes, flush: true);
+  final pending = <Game, Future<void>>{};
+  Future<void> download(Game g) => pending.putIfAbsent(
+    g,
+    () => _fetch(g).whenComplete(() {
+      pending.remove(g);
+    }),
+  );
+  Future<void> _fetch(Game g) async {
+    if (read(g) != null) return;
+    final bytes = await fetchData('encounters/${g.raw}.json');
+    final Payload data = jsonDecode(utf8.decode(bytes));
+    if (data['game'] != g.raw) throw const FormatException();
+    await replaceFile(file(g), bytes);
     loaded[g] = data;
   }
 }
@@ -205,7 +278,32 @@ class TableData {
   List<Payload> rows(Map<String, String> selected) {
     final active = <Payload>[];
     final slots = <int, List<Payload>>{};
-    for (final Payload e in table['entries']) {
+    final entries = List<Payload>.from(table['entries']);
+    final block = selected['Safari Zone'] ?? initial['Safari Zone'];
+    if (block != null && data['conditions'][block]?['default'] == false) {
+      final base = initial['Safari Zone'];
+      final swapped = {
+        for (final e in entries)
+          if ((e['c'] ?? []).contains(block) &&
+              (e['c'] as List).every((c) {
+                final g = data['conditions'][c]['group'];
+                return !options.containsKey(g) || (selected[g] ?? initial[g]) == c;
+              }))
+            e['s'],
+      };
+      for (final e in entries.toList()) {
+        if ((e['c'] ?? []).contains(base) && !swapped.contains(e['s'])) {
+          entries.add({
+            ...e,
+            'c': [
+              for (final c in e['c'])
+                if (c != base) c,
+            ],
+          });
+        }
+      }
+    }
+    for (final e in entries) {
       if ((e['c'] as List? ?? []).every((c) {
         final g = data['conditions'][c]['group'];
         return !options.containsKey(g) || (selected[g] ?? initial[g]) == c;

@@ -101,7 +101,21 @@ Json? joinItems(Json local, Json other, Json Function(Json item) canonical) {
   if (a == null || b == null) return null;
   final merged = Json.of(a);
   for (final key in {...a.keys, ...b.keys}) {
-    if (key == 'newOnly' && b[key] == null) continue;
+    if (b[key] == null &&
+        [
+          'newOnly',
+          'goal',
+          'machines',
+          'profileIDs',
+          'level',
+          'nature',
+          'ability',
+          'heldItem',
+          'moves',
+          'ivs',
+        ].contains(key)) {
+      continue;
+    }
     if (key == 'timerStartedAtMS' || _fieldEqual(a, b, key)) continue;
     final Map left = fields[key] ?? (fields.isEmpty ? local['version'] : {});
     final Map right = otherFields[key] ?? (otherFields.isEmpty ? other['version'] : {});
@@ -273,6 +287,16 @@ class Ledger {
     final k = keyOf(item);
     final p = item['payload'] as Json?;
     if (p != null) {
+      final Map? oldPayload = current[k]?['payload'];
+      final keep = switch (item['kind']) {
+        'profile' => ['goal', 'machines', 'newOnly'],
+        'record' => ['level', 'nature', 'ability', 'heldItem', 'moves', 'ivs', 'oddsSoFar'],
+        'plan' => ['profileIDs'],
+        _ => const <String>[],
+      };
+      for (final field in keep) {
+        if (!p.containsKey(field) && oldPayload?[field] != null) p[field] = oldPayload![field];
+      }
       if (item['kind'] == 'profile' && p['newOnly'] == null) {
         final flag = store.data.profiles.where((v) => v['id'] == item['id']).firstOrNull?['newOnly'];
         if (flag != null) p['newOnly'] = flag;
