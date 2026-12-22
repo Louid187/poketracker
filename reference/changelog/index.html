@@ -1,0 +1,4508 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for PokeTracker, the shiny hunting and Pokémon collection app for iPhone, Windows and Android.">
+      
+      
+      
+        <link rel="canonical" href="https://louid187.github.io/poketracker/reference/changelog/">
+      
+      
+        <link rel="prev" href="../building/">
+      
+      
+        <link rel="next" href="../credits/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Changelog - PokeTracker</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="amber">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#changelog" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="PokeTracker" class="md-header__button md-logo" aria-label="PokeTracker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 1 10 10 10 10 0 0 1-10 10A10 10 0 0 1 2 12 10 10 0 0 1 12 2m0 2c-4.08 0-7.45 3.05-7.94 7h4.07c.44-1.73 2.01-3 3.87-3s3.43 1.27 3.87 3h4.07c-.49-3.95-3.86-7-7.94-7m0 16c4.08 0 7.45-3.05 7.94-7h-4.07c-.44 1.73-2.01 3-3.87 3s-3.43-1.27-3.87-3H4.06c.49 3.95 3.86 7 7.94 7m0-10a2 2 0 0 0-2 2 2 2 0 0 0 2 2 2 2 0 0 0 2-2 2 2 0 0 0-2-2"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            PokeTracker
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Changelog
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="amber"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="amber"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Louid187/poketracker" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Louid187/poketracker
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="PokeTracker" class="md-nav__button md-logo" aria-label="PokeTracker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 1 10 10 10 10 0 0 1-10 10A10 10 0 0 1 2 12 10 10 0 0 1 12 2m0 2c-4.08 0-7.45 3.05-7.94 7h4.07c.44-1.73 2.01-3 3.87-3s3.43 1.27 3.87 3h4.07c-.49-3.95-3.86-7-7.94-7m0 16c4.08 0 7.45-3.05 7.94-7h-4.07c-.44 1.73-2.01 3-3.87 3s-3.43-1.27-3.87-3H4.06c.49 3.95 3.86 7 7.94 7m0-10a2 2 0 0 0-2 2 2 2 0 0 0 2 2 2 2 0 0 0 2-2 2 2 0 0 0-2-2"/></svg>
+
+    </a>
+    PokeTracker
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Louid187/poketracker" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Louid187/poketracker
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../start/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../start/quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../start/updating/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Updating
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hunting
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Hunting
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hunting/start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start a hunt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hunting/counter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The counter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hunting/area-hunts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Area hunts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hunting/tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hunting tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Collection
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Collection
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../collection/catches/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add your catches
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../collection/views/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grid, list and boxes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../collection/filters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Filters and tags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../collection/save-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Save files
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dex and planning
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Dex and planning
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dex/dex/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Dex
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dex/wishlist-bingo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Wishlist and bingo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dex/route-plans/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Route plans
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Everything else
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Everything else
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../more/stats/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stats and achievements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../more/sync/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sync your devices
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../more/backup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backup and trash
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../more/settings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../more/troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../privacy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data and privacy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../building/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build from source
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#v0.7.3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.7.3
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.7.3">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.7.2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.7.2
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.7.2">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#changed_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.7.1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.7.1
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.7.1">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#windows-and-android" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Windows and Android
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.7.0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.7.0
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.7.0">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#test-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test Layout
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#added_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.6.9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.6.9
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.6.9">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fixed_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#added_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.6.8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.6.8
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.6.8">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fixed_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.6.7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.6.7
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.6.7">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.6.6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.6.6
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.6.6">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.6.5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.6.5
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.6.5">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.6.4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.6.4
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.6.4">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.6.3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.6.3
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.6.3">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.6.2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.6.2
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.6.2">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.6.1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.6.1
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.6.1">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.6.0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.6.0
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.6.0">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#windows-and-android_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Windows and Android
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.5.0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.5.0
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.5.0">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.4.1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.4.1
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.4.1">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#windows-and-android_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Windows and Android
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.4.0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.4.0
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.4.0">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.3.3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.3.3
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.3.3">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.3.2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.3.2
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.3.2">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#changed_15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Windows
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#android" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Android
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.3.1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.3.1
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.3.1">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.3.0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.3.0
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.3.0">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_16" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.2.2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.2.2
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.2.2">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fixed_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.2.1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.2.1
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.2.1">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#changed_16" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.2.0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.2.0
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.2.0">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_17" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_17" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.1.6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.1.6
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.1.6">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_18" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_18" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.1.5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.1.5
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.1.5">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fixed_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.1.4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.1.4
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.1.4">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_19" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.1.3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.1.3
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.1.3">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.1.2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.1.2
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.1.2">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_19" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.1.1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.1.1
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.1.1">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_22" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.1.0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.1.0
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.1.0">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#changed_20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#added_23" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.0.1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.0.1
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.0.1">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_24" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../credits/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Credits
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#v0.7.3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.7.3
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.7.3">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.7.2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.7.2
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.7.2">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#changed_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.7.1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.7.1
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.7.1">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#windows-and-android" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Windows and Android
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.7.0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.7.0
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.7.0">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#test-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test Layout
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#added_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.6.9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.6.9
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.6.9">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fixed_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#added_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.6.8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.6.8
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.6.8">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fixed_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.6.7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.6.7
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.6.7">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.6.6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.6.6
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.6.6">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.6.5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.6.5
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.6.5">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.6.4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.6.4
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.6.4">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.6.3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.6.3
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.6.3">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.6.2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.6.2
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.6.2">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.6.1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.6.1
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.6.1">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.6.0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.6.0
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.6.0">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#windows-and-android_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Windows and Android
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.5.0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.5.0
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.5.0">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.4.1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.4.1
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.4.1">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#windows-and-android_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Windows and Android
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.4.0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.4.0
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.4.0">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.3.3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.3.3
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.3.3">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.3.2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.3.2
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.3.2">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#changed_15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Windows
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#android" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Android
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.3.1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.3.1
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.3.1">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.3.0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.3.0
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.3.0">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_16" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.2.2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.2.2
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.2.2">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fixed_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.2.1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.2.1
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.2.1">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#changed_16" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.2.0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.2.0
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.2.0">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_17" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_17" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.1.6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.1.6
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.1.6">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_18" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_18" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.1.5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.1.5
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.1.5">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fixed_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.1.4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.1.4
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.1.4">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_19" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.1.3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.1.3
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.1.3">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.1.2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.1.2
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.1.2">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_19" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.1.1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.1.1
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.1.1">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_22" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.1.0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.1.0
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.1.0">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#changed_20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#added_23" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v0.0.1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.0.1
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.0.1">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_24" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/Louid187/poketracker/edit/main/website/content/reference/changelog.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20.71 7.04c.39-.39.39-1.04 0-1.41l-2.34-2.34c-.37-.39-1.02-.39-1.41 0l-1.84 1.83 3.75 3.75M3 17.25V21h3.75L17.81 9.93l-3.75-3.75z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="changelog">Changelog<a class="headerlink" href="#changelog" title="Permanent link">&para;</a></h1>
+<p>Every version, newest first. Downloads are on the <a href="https://github.com/Louid187/poketracker/releases">Releases page</a>.</p>
+<h2 id="v0.7.3">0.7.3<a class="headerlink" href="#v0.7.3" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-22</em></p>
+<h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Mythical Pokémon count in save files</strong>: Johto's new Pokémon now go to 100 with Celebi, instead of 99. The same in every
+  game, for the whole Dex, its parts and its boxes. Mark Box still leaves them out; tap those yourself.</li>
+</ul>
+<h2 id="v0.7.2">0.7.2<a class="headerlink" href="#v0.7.2" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-22</em></p>
+<h3 id="changed_1">Changed<a class="headerlink" href="#changed_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>The new layout is now on by default.</strong> Settings → New Layout (was Test Layout) switches back to the old one.</li>
+<li><strong>Add Catch picks a fitting game</strong>: the last one you used if it has the Pokémon, otherwise one of your save files that does.
+  It asks before adding a Pokémon the game doesn't have.</li>
+<li><strong>Add Catch always shows Profile</strong>, and fills it in when the game has one save file.</li>
+<li><strong>Best Odds shows what the odds need</strong>, such as Chain 40 or Shiny Charm. Tapping a row for several versions asks which game.</li>
+<li><strong>Luck and Odds of a found shiny</strong> count each encounter at the odds it had, when the odds changed during the hunt.</li>
+<li><strong>What's New</strong> lists every version since your last update.</li>
+<li>Forms ask before you lose what you entered.</li>
+</ul>
+<h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Undo and − in a hunt no longer go back past the last shiny, which made the phase negative.</li>
+<li>The game picker takes the color of the new game after you change it.</li>
+<li>The Added · Undo message no longer covers the buttons in a hunt.</li>
+<li>The Sync Conflict button in a hunt is no longer hidden under the top bar.</li>
+<li>Found Shiny is readable in light mode.</li>
+<li>In the old layout, a save file's pop-up opens at the Pokémon you tapped. Delete on a catch asks at the button.</li>
+</ul>
+<h2 id="v0.7.1">0.7.1<a class="headerlink" href="#v0.7.1" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-22</em></p>
+<h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Only the new Pokémon in a save file</strong>: switch on Only Generation 2 in SoulSilver, for example, and it shows just those, in the
+  game's own order and with its numbers. Progress counts only them too. In New Profile, and later in the save file's ⋯ menu
+  (Test Layout: Edit Profile).</li>
+<li><strong>Game names are shown in their game's color</strong> all over the app.</li>
+</ul>
+<h3 id="changed_2">Changed<a class="headerlink" href="#changed_2" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Where to Find</strong> lists the games, folded. Tap one to see its places. In a save file, its game comes first.</li>
+<li><strong>Best Odds</strong> shows versions like X and Y in one row when method, odds and shiny lock are the same.</li>
+<li>Types are shown in their colors.</li>
+<li>Pokémon opened from the Dex start in their normal colors.</li>
+</ul>
+<h3 id="windows-and-android">Windows and Android<a class="headerlink" href="#windows-and-android" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Both platforms move from 0.6.0 to 0.7.1. What's New includes every intervening update.</li>
+<li>Test Mode is included. Test Layout remains iOS-only.</li>
+</ul>
+<h2 id="v0.7.0">0.7.0<a class="headerlink" href="#v0.7.0" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-22</em></p>
+<h3 id="test-layout">Test Layout<a class="headerlink" href="#test-layout" title="Permanent link">&para;</a></h3>
+<ul>
+<li>A tidier layout to try out: <strong>Settings → Test Layout</strong>. Off, everything stays where it was. On, you get:</li>
+<li><strong>One Pokémon page</strong>, from the collection, save files, boxes, the Dex, the wishlist and bingo, with Add Catch, Add Shiny,
+  Start Hunt and Wishlist at the top and every catch listed.</li>
+<li><strong>Tap opens the page, holding is quick</strong>: the same four actions, plus Registered in a save file.</li>
+<li><strong>Add Catch and Add Shiny always open the form</strong>, with the Pokémon, the game and Shiny filled in. Adding and editing show the
+  same fields; the rarely used ones are under <strong>More</strong>, and filled ones always show. Fill Boxes stays the one-tap way.</li>
+<li><strong>Added · Undo</strong> after a catch, a found shiny, Fill Boxes or a wish.</li>
+<li>One <strong>All / Shiny / Normal</strong> switch at the same place in the grid, the list, the boxes and save files.</li>
+<li>Every form ends with <strong>Done</strong>, and Delete is at the bottom.</li>
+<li>New Hunt asks for earlier encounters and time only with <strong>Carry Over</strong> on.</li>
+<li>Finds without a hunt are called <strong>No Hunt</strong> instead of Chance.</li>
+<li>Tapping a method under Best Odds starts that hunt.</li>
+</ul>
+<h3 id="added_1">Added<a class="headerlink" href="#added_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Odds So Far</strong> in the odds curve: which encounters were counted at which odds, and a button to count them all at the current ones.</li>
+</ul>
+<h3 id="changed_3">Changed<a class="headerlink" href="#changed_3" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Chance by now stays right when your bonuses change</strong>: every encounter keeps the odds it was counted at. Milestones, time left
+  and the odds curve follow. Encounters from before 0.7.0 count at the odds the hunt has when you update.</li>
+<li><strong>The sandwich timer switches Sparkling Power</strong>: started from a hunt of its type, it sets Lv. 3, and puts it back when the
+  30 minutes are over.</li>
+<li>Sync is unchanged: 0.7.0 syncs with 0.6.0 to 0.6.9.</li>
+</ul>
+<h2 id="v0.6.9">0.6.9<a class="headerlink" href="#v0.6.9" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-22</em></p>
+<h3 id="fixed_1">Fixed<a class="headerlink" href="#fixed_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Settings → Sync → Conflicts</strong> no longer freezes the app. When one side was deleted, only what matters is listed.</li>
+<li><strong>Shiny-lock warnings</strong> only appear for the encounters they mean: a Masuda hunt for Grookey or Fuecoco isn't locked.</li>
+<li><strong>+</strong> on the Shiny tab and on a shiny's page opens the form with Shiny on, also the first time.</li>
+<li><strong>Number fields</strong> start empty, so typing 50 no longer gives 500.</li>
+<li><strong>Game profiles</strong> use the region's own forms: Paldean Wooper and Tauros in Scarlet and Violet, and the Alolan, Galarian and
+  Hisuian forms in their games.</li>
+<li>The collection grid no longer goes blank when you filter or search after scrolling down.</li>
+<li><strong>Select</strong> starts with nothing ticked, not with the Pokémon you opened last.</li>
+<li>Stats keep counting the encounters and time of shinies whose hunt you deleted.</li>
+<li>A backup made just after midnight is named after today, not yesterday.</li>
+</ul>
+<h3 id="added_2">Added<a class="headerlink" href="#added_2" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Open sync conflicts are visible</strong>: a badge on the gear and on Sync, and a <strong>Sync Conflict</strong> button on the hunt itself.</li>
+<li>Starting a hunt for a Pokémon that isn't in that game asks first.</li>
+<li><strong>Mark as Completed</strong> in Edit Hunt, for a resumed hunt that already has its shiny.</li>
+</ul>
+<h3 id="changed_4">Changed<a class="headerlink" href="#changed_4" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Resume Hunt</strong> on a completed hunt asks first.</li>
+<li>Clearer names: Year in Shinies shows <strong>Encounters for Shinies</strong> and <strong>Time for Shinies</strong>, the Hunting Calendar shows
+  <strong>Logged</strong> encounters.</li>
+<li>The Test Mode strip says that your data is safe.</li>
+<li>Sync is unchanged: 0.6.9 syncs with 0.6.0 to 0.6.8.</li>
+</ul>
+<h2 id="v0.6.8">0.6.8<a class="headerlink" href="#v0.6.8" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-21</em></p>
+<h3 id="fixed_2">Fixed<a class="headerlink" href="#fixed_2" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>All / Shiny / Normal</strong> now works in game profiles, in Boxes and in Grid. The switch didn't change what was shown there.</li>
+<li>A profile's grid no longer shows a Pokémon as shiny when that shiny has left the save.</li>
+</ul>
+<h3 id="changed_5">Changed<a class="headerlink" href="#changed_5" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Holding or tapping a Pokémon in a game profile offers both <strong>Add Catch</strong> and <strong>Add Shiny</strong> while All is chosen.</li>
+<li>Sync is unchanged: 0.6.8 syncs with 0.6.0 to 0.6.7.</li>
+</ul>
+<h2 id="v0.6.7">0.6.7<a class="headerlink" href="#v0.6.7" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-21</em></p>
+<h3 id="added_3">Added<a class="headerlink" href="#added_3" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Egg Helper</strong> on Breeding and Masuda hunts and on the Pokémon page: steps to hatch an egg in your game, with or without
+  Flame Body or Magma Armor, alone or five at a time. In a hunt also your eggs in <strong>boxes of 30</strong>, eggs per hour, the eggs and
+  steps left to 50 % and 90 %, and a button that adds a whole box.</li>
+<li><strong>Test Mode</strong> (Settings): a separate, empty app to try things in. It has its own hunts, collection, plans, profiles,
+  settings and sync; your real data isn't shown or changed. An orange strip shows that it's on. Devices in Test Mode only
+  find and sync with other devices in Test Mode. Delete Test Data empties it again.</li>
+</ul>
+<h3 id="changed_6">Changed<a class="headerlink" href="#changed_6" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Sync is unchanged: 0.6.7 syncs with 0.6.0 to 0.6.6.</li>
+</ul>
+<h2 id="v0.6.6">0.6.6<a class="headerlink" href="#v0.6.6" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-21</em></p>
+<h3 id="added_4">Added<a class="headerlink" href="#added_4" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Boxes like the Dex in the games</strong>: the collection's boxes have a new <strong>All</strong> view beside Shiny and Normal. It shows
+  every Pokémon you have; the ones you have as a shiny appear shiny with a <strong>golden border</strong>. Box view starts on All.</li>
+<li>The golden border also shows in game profiles' boxes, for shinies that are in that save.</li>
+</ul>
+<h3 id="changed_7">Changed<a class="headerlink" href="#changed_7" title="Permanent link">&para;</a></h3>
+<ul>
+<li>A Pokémon opened from All or from a game profile lists its shiny and normal catches together.</li>
+<li>Sync is unchanged: 0.6.6 syncs with 0.6.0 to 0.6.5.</li>
+</ul>
+<h2 id="v0.6.5">0.6.5<a class="headerlink" href="#v0.6.5" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-21</em></p>
+<h3 id="added_5">Added<a class="headerlink" href="#added_5" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Fill Boxes</strong>: tap every Pokémon you have, or <strong>Mark Box</strong> for a whole box, then save them all at once. Works in the
+  collection's boxes and in game profiles, for Shiny and Normal. You choose the date (or No Date) and, outside a profile,
+  the game.</li>
+<li><strong>Box order options</strong> (view button in the collection's boxes, both off by default): <strong>New Box per Generation</strong> and
+  <strong>Forms in Own Boxes</strong>, which puts forms after all species.</li>
+</ul>
+<h3 id="changed_8">Changed<a class="headerlink" href="#changed_8" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Sync is unchanged: 0.6.5 syncs with 0.6.0 to 0.6.4.</li>
+</ul>
+<h2 id="v0.6.4">0.6.4<a class="headerlink" href="#v0.6.4" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-21</em></p>
+<h3 id="added_6">Added<a class="headerlink" href="#added_6" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Boxes in game profiles</strong>: view a save file as boxes of 30 in that game's own Dex order (view button in the
+  profile, also when opened from Hunts). A box counts what you own in that save; registered Pokémon are marked with a
+  book. Each part of a Dex (e.g. Isle of Armor) starts a new box. Tap or hold a Pokémon to add a catch or mark it
+  registered.</li>
+</ul>
+<h3 id="changed_9">Changed<a class="headerlink" href="#changed_9" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Sync is unchanged: 0.6.4 syncs with 0.6.0 to 0.6.3.</li>
+</ul>
+<h2 id="v0.6.3">0.6.3<a class="headerlink" href="#v0.6.3" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-21</em></p>
+<h3 id="added_7">Added<a class="headerlink" href="#added_7" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Living Dex boxes</strong>: a third Collection layout beside Grid and List. Boxes of 30 in Dex order, like in
+  Pokémon HOME; every Pokémon keeps its place and missing ones leave theirs empty. Each box shows its progress,
+  <strong>Go to Box</strong> jumps to one, and holding a Pokémon adds it. Works for Shiny and Normal.</li>
+<li><strong>Themes for the whole app</strong> (Settings → Theme → App): eight colours, or the type of the hunt you're working on.</li>
+</ul>
+<h3 id="changed_10">Changed<a class="headerlink" href="#changed_10" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The hunt screen's theme moved to Settings → Theme → Hunt Screen. Its Default is now called <strong>Same as App</strong>.</li>
+<li>Sync is unchanged: 0.6.3 syncs with 0.6.0 to 0.6.2. The theme and the layout stay on each device.</li>
+</ul>
+<h2 id="v0.6.2">0.6.2<a class="headerlink" href="#v0.6.2" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-21</em></p>
+<h3 id="added_8">Added<a class="headerlink" href="#added_8" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Time left at your pace</strong> on the hunt screen: encounters per hour and about how long until 50 % and
+  90 % chance. Shows once the hunt has five minutes on the timer.</li>
+<li><strong>Phase timeline</strong>: every shiny of a hunt in order, with its encounters and time, up to where you are
+  now. On the hunt screen as soon as the hunt has a shiny, and on each catch from a hunt.</li>
+<li><strong>Hunting Calendar</strong> (Stats): the year at a glance, days shaded by encounters and shinies marked. Tap a
+  day to open what you did. Encounters are logged since 0.6.1, shinies show by their date.</li>
+<li><strong>Trash with undo</strong>: deleted hunts, catches, plans, profiles, wishes and bingo cards can be undone right
+  away and stay in Settings → Trash for 30 days, also when another linked device deleted them.</li>
+<li><strong>Share card</strong>: a picture of a catch with its sprite, encounters, odds, time and game (share button on
+  the catch).</li>
+<li><strong>Pokémon names in other languages</strong>: German, French, Spanish, Italian, Japanese, Korean and Chinese
+  (Settings → Names and Pictures). Search finds both your language and English.</li>
+<li><strong>Scarlet/Violet</strong>: which Pokémon have mass outbreaks, by region and biome, and the weather each place
+  can have. The app updates the two games' data by itself.</li>
+<li><strong>Sandwich helper</strong> for Scarlet/Violet, on the hunt screen and on a Pokémon's page: recipes with
+  Sparkling, Encounter and Title Power Lv. 3 for any type, what they do to your odds, and a 30-minute timer.</li>
+<li><strong>Game logos</strong> for the 11 games with a freely licensed one; the others keep their box-art Pokémon.
+  Switch: Settings → Names and Pictures → Game Logos.</li>
+<li>Tap a Pokémon under <strong>Stats → Records</strong> (Luckiest, Longest) or in the <strong>Year in Shinies</strong> highlights to
+  open that catch.</li>
+</ul>
+<h3 id="changed_11">Changed<a class="headerlink" href="#changed_11" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Sync is unchanged: 0.6.2 syncs with 0.6.0 and 0.6.1. The trash, the language and the sandwich timer stay on
+  each device.</li>
+</ul>
+<h2 id="v0.6.1">0.6.1<a class="headerlink" href="#v0.6.1" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-21</em></p>
+<h3 id="added_9">Added<a class="headerlink" href="#added_9" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Achievements</strong> (Stats → Achievements): 16 achievements in several tiers, each with a medal that goes
+  from bronze over silver and gold to gem colours. A new tier gets a full-screen moment with confetti
+  and haptics. What you already reached before this update just counts, without a celebration.</li>
+<li><strong>Milestones</strong> on the hunt screen: a notice and a haptic when you pass 50 % and 90 % chance and
+  1×, 2× and 3× the odds. Every phase starts over. Switch: Settings → Hunt Screen → Milestones.</li>
+<li><strong>Done Today</strong> (button beside the + on the Hunts screen, and in Stats): encounters, time,
+  shinies and catches of the day, and what you did in each hunt with your pace per hour. Step back to
+  earlier days; encounters and time count from this version on, catches from any day.</li>
+<li><strong>Encounter data for the newer games</strong>: Brilliant Diamond/Shining Pearl (with rates, Grand
+  Underground, honey trees), Legends: Arceus (areas, alphas, distortions, outbreaks),
+  Scarlet/Violet (wild, by time of day, and Tera Raids with rates) and Legends: Z-A (wild zones, Hyperspace).
+  The open-world games have no spawn rates in the wild. Download it in Settings → Encounter Data.</li>
+<li><strong>Version exclusive hints</strong> and random bingo cards now work for these games too.</li>
+</ul>
+<h3 id="changed_12">Changed<a class="headerlink" href="#changed_12" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Backups include the day log behind Done Today. Older versions ignore it. Sync is unchanged: 0.6.1
+  syncs with 0.6.0.</li>
+</ul>
+<h2 id="v0.6.0">0.6.0<a class="headerlink" href="#v0.6.0" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-21</em></p>
+<h3 id="added_10">Added<a class="headerlink" href="#added_10" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Wishlist</strong>: the shinies you want next, by priority (High, Medium, Low), optionally for one game.
+  A wish shows as caught once you catch that shiny; one tap starts a hunt for it. Add from the Hunts
+  menu or with the star on any Pokémon page; a Wishlist card appears on the Hunts screen.</li>
+<li><strong>Shiny Bingo</strong> beside the wishlist: 3×3, 4×4 or 5×5 cards, filled at random (from your wishlist,
+  all Pokémon, a generation or a game) or by you. Cells fill as you catch the shinies, with lines,
+  a free centre and a full-card win. Choose a game and whether earlier shinies count.</li>
+<li><strong>Odds calculator</strong> (Dex tab, top left): any game, method, bonuses and chain, with the odds,
+  expected encounters, 50 / 90 / 99 % points and the odds curve, without starting a hunt.</li>
+<li><strong>Version exclusive hints</strong>: in a game profile, a missing Pokémon your game can't get shows the
+  version that has it (Gold to Sword/Shield; no data yet for BDSP, Legends and Scarlet/Violet).</li>
+<li><strong>Tags</strong>: your own labels on catches (catch details, or Add Tag / Remove Tag in mass edit), with
+  a Tags filter.</li>
+<li><strong>Hunt screen themes</strong> (Settings → Hunt Screen): your target's type colour or a colour you pick.</li>
+</ul>
+<h3 id="fixed_3">Fixed<a class="headerlink" href="#fixed_3" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The Shiny / Normal switch in Collection no longer runs into the buttons beside it.</li>
+<li>Linked devices on 0.5.0 didn't find each other on the network on their own (they expected the old
+  sync version).</li>
+</ul>
+<h3 id="changed_13">Changed<a class="headerlink" href="#changed_13" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Sync protocol 4: devices on 0.5.0 or older are asked to update before syncing. Windows and Android
+  sync again once they reach 0.6.0.</li>
+</ul>
+<h3 id="windows-and-android_1">Windows and Android<a class="headerlink" href="#windows-and-android_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Includes the Pokédex, game profiles, catch details, luck and yearly stats from 0.5.0 together with all 0.6.0 features. Update every linked device to 0.6.0 for sync.</li>
+</ul>
+<h2 id="v0.5.0">0.5.0<a class="headerlink" href="#v0.5.0" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-20</em></p>
+<h3 id="added_11">Added<a class="headerlink" href="#added_11" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Dex tab</strong>: every Pokémon with its own page: normal and shiny sprite, types, your catches,
+  evolutions, forms, where to find it in each game (with rates and levels) and a Start Hunt button.</li>
+<li><strong>Places</strong>: pick a game and a location to see its encounter tables, with time, season or swarm
+  choices where they matter, and start an Area Hunt with the rates filled in. Encounter data covers
+  Gold/Silver to Sword/Shield and downloads per game (Settings → Encounter Data).</li>
+<li><strong>Best Odds</strong> on each Pokémon page: every game and method it can be hunted with, best first.
+  Hide Dynamax Adventures with a switch.</li>
+<li><strong>Shiny-lock warning</strong> when you start a hunt for a Pokémon that can't be shiny in that game.</li>
+<li><strong>Game profiles</strong>: one per save file, with that game's regional Dex in order, Owned and Registered
+  counts, an import of your catches from that game, and a card on the Hunts screen. Pick a profile
+  in a hunt and its shiny lands there.</li>
+<li><strong>Ball and gender</strong> for each catch, with ball pictures, and filters for both.</li>
+<li><strong>Luck</strong>: how lucky each hunted shiny was and your overall luck in Stats.</li>
+<li><strong>Odds curve</strong> on the counter screen: your chance by each encounter count, where you are now,
+  and the chance within the next 500 and 1,000.</li>
+<li><strong>Year in Shinies</strong> in Stats: a recap of each year.</li>
+<li>Games show their box-art Pokémon.</li>
+</ul>
+<h3 id="changed_14">Changed<a class="headerlink" href="#changed_14" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Sync needs every linked device on 0.5.0. Windows and Android follow in a later release.</li>
+</ul>
+<h2 id="v0.4.1">0.4.1<a class="headerlink" href="#v0.4.1" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-20</em></p>
+<h3 id="added_12">Added<a class="headerlink" href="#added_12" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Live timers</strong> start, pause and resume across linked devices. Update all linked devices to 0.4.1 to sync.</li>
+<li><strong>Shared preferences</strong> include saved filters, Shiny Charm per game, the last game used and Stats chance games. Each device keeps its own screen and active filters.</li>
+</ul>
+<h3 id="fixed_4">Fixed<a class="headerlink" href="#fixed_4" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Independent edits merge automatically. Counter resets and decreases are preserved, with conflicting offline edits sent to Conflicts.</li>
+</ul>
+<h3 id="windows-and-android_2">Windows and Android<a class="headerlink" href="#windows-and-android_2" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Everything above, the same as on iPhone, plus the <strong>Time</strong> field in Edit Hunt.</li>
+</ul>
+<h2 id="v0.4.0">0.4.0<a class="headerlink" href="#v0.4.0" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-20</em></p>
+<h3 id="added_13">Added<a class="headerlink" href="#added_13" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Local sync</strong> for hunts, catches and route plans while PokeTracker is open on linked devices on the same network.</li>
+<li><strong>Settings → Sync</strong> lets you find devices, connect by IP address, compare a six-digit code and remove devices.</li>
+<li><strong>Conflicts</strong> lets you choose which edits to keep. When only hunt counters or times differ, the higher values win automatically.</li>
+</ul>
+<h2 id="v0.3.3">0.3.3<a class="headerlink" href="#v0.3.3" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-20</em></p>
+<h3 id="added_14">Added<a class="headerlink" href="#added_14" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Update notice</strong>: when a newer PokeTracker is out on GitHub, a pop-up says so when you open the
+  app, with a button to the release page.</li>
+<li><strong>What's New</strong>: the first time you open a new version, it shows what changed.</li>
+<li><strong>Check for Updates</strong> switch in Settings → About. Off means the app never contacts GitHub.</li>
+</ul>
+<h2 id="v0.3.2">0.3.2<a class="headerlink" href="#v0.3.2" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-20</em></p>
+<h3 id="changed_15">Changed<a class="headerlink" href="#changed_15" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The <strong>Shiny Charm</strong> switch now shows in New Hunt and in a hunt's Edit screen for every game that
+  has the charm, also for methods where it doesn't change the odds (raids, for example). A shiny you
+  find then records that you had the charm.</li>
+<li>Plan requests tell the agent how to handle choices where one save gets only one option (starters,
+  fossils, version legendaries): each option goes in the game where it's obtained, and an option no
+  allowed game provides goes under Not available.</li>
+</ul>
+<h3 id="windows">Windows<a class="headerlink" href="#windows" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>First Windows release</strong>, with everything the iPhone app has in 0.3.2: Hunts (single and Area
+  Hunts, counter, timer, chains, odds, Found Shiny, On Hold), Collection (Shiny and Normal, grid and
+  list, filters and saved filters, add, edit, mass edit), route plans (request, paste, import,
+  checklist, Obsidian export), Stats, and Settings (sprites, Chance Games, backup).</li>
+<li>Same odds as iOS, checked by the same test cases.</li>
+<li>Backups move both ways between iPhone and Windows.</li>
+<li>Ships as a portable zip: unzip and run <code>poketracker.exe</code>.</li>
+<li>Not on Windows: the App Icon picker (a Windows program can't change its own icon). Files are saved
+  and opened with Save/Open dialogs instead of the share sheet, and plans are opened with + → Import
+  Plan File instead of from Files.</li>
+<li>The app icon is PokeTracker's shiny Gyarados. Forms fit narrow windows.</li>
+</ul>
+<h3 id="android">Android<a class="headerlink" href="#android" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>First Android release</strong>, the same app as Windows: everything the iPhone app has in 0.3.2, laid
+  out for phones.</li>
+<li>Backups, plan requests and Obsidian exports open the share sheet, as on iOS.</li>
+<li><strong>App Icon</strong> picker in Settings with the same 17 icons as iOS. The new icon appears once you leave
+  the app.</li>
+<li>Ships as an APK (<code>PokeTracker-Android-0.3.2.apk</code>): open it on the phone and allow installing from
+  that source. Backups move between iPhone, Windows and Android.</li>
+</ul>
+<h2 id="v0.3.1">0.3.1<a class="headerlink" href="#v0.3.1" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-20</em></p>
+<h3 id="added_15">Added<a class="headerlink" href="#added_15" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Also Allowed</strong> games in Plan Request: the other games a route may use. It starts with the game's
+  counterparts (Omega Ruby for Alpha Sapphire, LeafGreen for FireRed, HeartGold for SoulSilver).
+  The agent plans only with those games, sets the game on each Pokémon caught in an allowed game,
+  and lists what none of them can provide under "Not available" instead of planning it.</li>
+<li>A plan shows its allowed games next to its own; each Pokémon row shows the game it's caught in.</li>
+<li>Ticking a Pokémon whose game the app doesn't know ("other", Pokémon GO, an event) asks which game
+  to record it in, instead of using the plan's game.</li>
+</ul>
+<h2 id="v0.3.0">0.3.0<a class="headerlink" href="#v0.3.0" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-20</em></p>
+<h3 id="added_16">Added<a class="headerlink" href="#added_16" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Route plans</strong> for a living Dex, in a new Plans section on the Hunts screen:</li>
+<li><strong>+ → Plan Request</strong> makes a file with your game, the generations you pick, and which Pokémon you're
+    missing and own, plus instructions. Give it to Claude; it researches the route and answers with a plan.</li>
+<li><strong>+ → Paste Plan</strong> (copied from a chat) or <strong>Import Plan File</strong>; opening a plan <code>.json</code> from Files works too.</li>
+<li>A plan is a checklist of steps and stops, with a box for every Pokémon and task, source links and a
+    warning mark on anything unverified. Progress per plan and per step, and the next stop.</li>
+<li>Ticking a Pokémon adds it to your <strong>Normal</strong> collection in the plan's game; unticking offers to remove
+    it. Pokémon you catch any other way are ticked automatically. Helpers (a Day Care Ditto) never count.</li>
+<li><strong>Export for Obsidian</strong> writes the plan as Markdown with nested checkboxes.</li>
+<li>Plans are part of backups.</li>
+<li><strong>Hunts on hold:</strong> swipe right on a hunt (or use the pause button on its counter) to put it on hold.
+  Its timer stops and it moves to a greyed-out <strong>On Hold</strong> section at the bottom of Hunts.</li>
+</ul>
+<h2 id="v0.2.2">0.2.2<a class="headerlink" href="#v0.2.2" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-20</em></p>
+<h3 id="fixed_5">Fixed<a class="headerlink" href="#fixed_5" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Filter sheet: changes didn't always stick (a switch like Include Forms jumped back), so the
+  caught / total counter kept counting forms. Every change now applies right away.</li>
+<li>Mass edit: picking a game under <strong>Caught</strong> now applies it to every selected Pokémon. Before, it only
+  applied to Pokémon that weren't caught yet, so already-caught ones kept their old game.</li>
+</ul>
+<h2 id="v0.2.1">0.2.1<a class="headerlink" href="#v0.2.1" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-20</em></p>
+<h3 id="changed_16">Changed<a class="headerlink" href="#changed_16" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Settings</strong> is no longer a tab: open it with the gear at the top left of Hunts.</li>
+<li>Area Hunts don't need a target: without one, the counter shows the normal odds and chance, and
+  shinies found aren't phases. The first Pokémon you add is no longer starred automatically.</li>
+<li>An Area Hunt's Edit screen shows each Pokémon's encounters; changing one moves the hunt total too.</li>
+</ul>
+<h3 id="fixed_6">Fixed<a class="headerlink" href="#fixed_6" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Target Odds no longer show nonsense after the last target is unstarred.</li>
+</ul>
+<h2 id="v0.2.0">0.2.0<a class="headerlink" href="#v0.2.0" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-20</em></p>
+<h3 id="added_17">Added<a class="headerlink" href="#added_17" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Area Hunt</strong>: a hunt with several Pokémon. Star one or more as targets, enter each one's
+  encounter rate (optional), and tap a Pokémon's sprite each time you meet it. One timer for the
+  hunt. Shows the normal odds, the odds that a shiny is one of your targets, and the chance of a
+  target shiny by now. Found Shiny asks which one it was, then Keep Hunting / Phase or Complete Hunt;
+  found targets get a check mark. Add Pokémon on the go with the + tile; Undo removes the last tap.</li>
+<li>Carry over hunts from other counter apps: when creating a hunt, enter encounters and time so far
+  (per Pokémon in an Area Hunt; the hunt starts from the totals).</li>
+<li><strong>Found By: Hunt / Chance</strong> for shinies added by hand, replacing Random Shiny. A chance find can
+  still have a method (e.g. Overworld or Mass Outbreak) so its odds are right; chance finds have no
+  encounter count or hunt time.</li>
+<li><strong>Filter sheet</strong> for almost anything: status (incl. Evolved), generations, <strong>types</strong>, forms,
+  Caught In, Currently In, Found By, method, flags (Phase, Shiny Charm, nickname, No Date,
+  No Duration), date range and encounters. Each collection keeps its own filter, and filters can be
+  <strong>saved</strong> by name.</li>
+</ul>
+<h3 id="changed_17">Changed<a class="headerlink" href="#changed_17" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Random encounters in Legends: Arceus, Scarlet/Violet and Legends: Z-A are called <strong>Overworld</strong>.</li>
+<li>Existing Random Shiny records are now Chance finds (no method).</li>
+<li>Settings → Random Shiny Games is now <strong>Chance Games</strong>.</li>
+</ul>
+<h3 id="fixed_7">Fixed<a class="headerlink" href="#fixed_7" title="Permanent link">&para;</a></h3>
+<ul>
+<li>A shiny's hunt time is now the time since the previous shiny in the same hunt. Before, a phase
+  saved the hunt's whole time, so Average Hunt Time came out too high. Existing records are
+  corrected on first launch (and when importing an older backup).</li>
+</ul>
+<h2 id="v0.1.6">0.1.6<a class="headerlink" href="#v0.1.6" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-20</em></p>
+<h3 id="added_18">Added<a class="headerlink" href="#added_18" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Currently In</strong>: where a Pokémon is now, apart from the game it was caught in: any game or
+  <strong>Pokémon HOME</strong> (default: same as caught). In the add and edit forms and in mass edit; rows show
+  e.g. "Sword → Pokémon HOME".</li>
+<li>Collection filter: <strong>Currently In</strong> (Anywhere, HOME or a game).</li>
+<li>Stats: <strong>Where They Are Now</strong>, once any Pokémon has been moved.</li>
+</ul>
+<h3 id="changed_18">Changed<a class="headerlink" href="#changed_18" title="Permanent link">&para;</a></h3>
+<ul>
+<li>A hunted shiny with 0 encounters (e.g. Random Encounter without a count) is left out of the
+  average encounters and Luckiest/Longest, but still counts under its method. Random Shiny stays
+  for shinies found without a hunt.</li>
+</ul>
+<h2 id="v0.1.5">0.1.5<a class="headerlink" href="#v0.1.5" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-20</em></p>
+<h3 id="fixed_8">Fixed<a class="headerlink" href="#fixed_8" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Evolved To</strong> only offers what that Pokémon can evolve into (e.g. Charmander → Charmeleon,
+  Charizard), and is hidden for Pokémon that don't evolve.</li>
+</ul>
+<h2 id="v0.1.4">0.1.4<a class="headerlink" href="#v0.1.4" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-20</em></p>
+<h3 id="added_19">Added<a class="headerlink" href="#added_19" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Evolved To</strong> on any Pokémon in the collection (when adding or editing). It keeps showing as the
+  form you caught, with an "Evolved to …" badge, but counts and is listed under the evolved form.</li>
+</ul>
+<h2 id="v0.1.3">0.1.3<a class="headerlink" href="#v0.1.3" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-20</em></p>
+<h3 id="added_20">Added<a class="headerlink" href="#added_20" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Settings → <strong>Random Shiny Games</strong>: choose which games count toward the Random Shiny number in
+  Stats → By Method. All games count by default.</li>
+<li>Shiny collection: the <strong>List</strong> view, quick add (⊕ adds a Random Shiny in your last game) and
+  <strong>Select</strong> to mass edit, like the Normal collection. Removing shinies asks first.</li>
+<li>Shiny collection: the <strong>Needs Evolution</strong> filter.</li>
+<li><strong>Shiny Charm</strong> toggle at the bottom of the Add Shiny form and on a shiny's detail screen (in games
+  that have the charm). Shinies show a Charm badge, hand-added hunted shinies get their odds, and
+  shinies found in a hunt take the charm from the hunt.</li>
+</ul>
+<h2 id="v0.1.2">0.1.2<a class="headerlink" href="#v0.1.2" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-20</em></p>
+<h3 id="added_21">Added<a class="headerlink" href="#added_21" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Phase</strong> toggle for any shiny, including ones you add by hand, with an optional <strong>Phase Of</strong> to say
+  which Pokémon you were hunting. Phases logged during a hunt remember the hunt's target.</li>
+<li><strong>No Duration</strong> toggle next to Hunt Time; those shinies are left out of the time stats.</li>
+<li>Stats: <strong>Average Hunt Time</strong>, over shinies with a known hunt time.</li>
+</ul>
+<h3 id="changed_19">Changed<a class="headerlink" href="#changed_19" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Random Shiny</strong> hides the Encounters field and saves no encounters, so random shinies don't count
+  toward encounter totals or averages.</li>
+</ul>
+<h3 id="fixed_9">Fixed<a class="headerlink" href="#fixed_9" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The keyboard can now be closed: a <strong>Done</strong> button above it, or swipe down on the form.</li>
+</ul>
+<h2 id="v0.1.1">0.1.1<a class="headerlink" href="#v0.1.1" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-20</em></p>
+<h3 id="added_22">Added<a class="headerlink" href="#added_22" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>No Date</strong> toggle when adding or editing a Pokémon, and in mass edit, for catches whose date you don't know.</li>
+<li><strong>Hunt Time</strong> (hours and minutes) for shinies you add by hand, editable later; it counts toward Time Hunted in Stats.</li>
+</ul>
+<h2 id="v0.1.0">0.1.0<a class="headerlink" href="#v0.1.0" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-20</em></p>
+<h3 id="changed_20">Changed<a class="headerlink" href="#changed_20" title="Permanent link">&para;</a></h3>
+<ul>
+<li>ShinyTracker is now <strong>PokeTracker</strong>, a new app (<code>app.louid.poketracker</code>). Export a backup from
+  ShinyTracker and import it in PokeTracker to keep your data.</li>
+<li>Sprites are no longer built into the app (it shrinks from 47 MB): they download as you browse,
+  or all at once from Settings for offline use.</li>
+</ul>
+<h3 id="added_23">Added<a class="headerlink" href="#added_23" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Collection: switch between your <strong>Shiny</strong> and <strong>Normal</strong> collections.</li>
+<li>Normal collection: a <strong>List</strong> view with a quick-add button on every row, and <strong>Select</strong> to change
+  one thing on many Pokémon at once (caught / not caught, game, needs evolution, date).</li>
+<li>Add Pokémon: choose the game, mark it <strong>Needs Evolution</strong>, and for shinies pick <strong>Random Shiny</strong>
+  when it wasn't hunted.</li>
+<li>Sprite style in Settings: <strong>Pokémon HOME</strong> or <strong>Pixel</strong>, with Download All / Delete.</li>
+<li>App icon picker in Settings with 17 shiny Pokémon.</li>
+<li>Deleting a shiny that came from a hunt asks whether to delete the hunt too.</li>
+<li>Stats: normal collection count; Random Shiny counted per method.</li>
+</ul>
+<h2 id="v0.0.1">0.0.1<a class="headerlink" href="#v0.0.1" title="Permanent link">&para;</a></h2>
+<p><em>2026-12-20</em></p>
+<h3 id="added_24">Added<a class="headerlink" href="#added_24" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Hunts: track any number of hunts with a big +1 button, a custom step, −1, a timer and a chain
+  counter for chain-based methods (Poké Radar, Chain Fishing, SOS, DexNav, Catch Combo, Number
+  Battled, Mass Outbreak cleared count).</li>
+<li>Live odds for 37 games from Gold/Silver to Legends: Z-A and 24 hunting methods, with every bonus:
+  Shiny Charm, Masuda, Lure, Sparkling Power, Research Level, Diglett bonus and a shiny parent in Gen 2.</li>
+<li>"Chance by now": how likely you were to have found the shiny by your current count.</li>
+<li>Found Shiny: log the target (ends the hunt) or a phase (another shiny; the hunt goes on).</li>
+<li>Collection: a shiny dex of all 1,025 species plus 119 huntable forms in Pokémon HOME style,
+  with filters for generation, caught/missing and forms; shinies caught outside the app can be added by hand.</li>
+<li>Stats: totals, average encounters, luckiest and longest hunts, shinies per game and method.</li>
+<li>Backup: export and import everything as a JSON file.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../building/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Build from source">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Build from source
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../credits/" class="md-footer__link md-footer__link--next" aria-label="Next: Credits">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Credits
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Unofficial fan project, not affiliated with Nintendo, Game Freak or The Pokémon Company.
+    </div>
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/Louid187/poketracker" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "navigation.tracking", "toc.follow", "search.suggest", "search.highlight", "content.action.edit", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>
