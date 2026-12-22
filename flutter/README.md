@@ -4,6 +4,15 @@ Flutter app, one codebase for Windows and Android. Feature spec: `../docs/user-g
 rules and build order: `../docs/windows-start.md`. File formats it must read and write exactly:
 `../shared/formats/README.md`.
 
+## 0.7.1
+
+Windows and Android include updates since 0.6.0 except the iOS Test Layout.
+Open the hunt's three-dot menu for pace, phases, egg and sandwich helpers and odds history.
+The Collection view menu and profile menu offer Boxes. Settings includes Trash and Test Mode.
+Test Mode uses a separate store and sync identity. Test devices use `_poketest._tcp` and port
+47653 for manual connections. The normal channel still uses 47652. Sync stays at protocol 4.
+The daily activity log travels in backups only.
+
 ## Build and test (on the PC)
 
 ```powershell

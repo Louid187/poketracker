@@ -63,6 +63,7 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 
 ## User preferences
 - Publish verified Windows and Android release builds to the matching GitHub Release as part of the build task by default. Update the notes and verify uploads. Skip publication only when explicitly requested. Skipping simulators does not skip publication.
+- Windows and Android 0.7.1 include all changes since 0.6.0 in What's New. Include isolated Test Mode and leave Test Layout on iOS. Use offline tests and builds only for this port.
 - Windows and Android 0.6.0 must show all changes since 0.4.0 in the bundled What's New. No simulator or emulator checks for this port.
 - **Device linking tests** (2026-12-20): the user tests linking on their own devices. Do not link
   devices in the simulator. Keep automated sync checks offline.
@@ -121,7 +122,7 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
     so the higher count wins automatically. Protocol: `shared/formats/sync.md`.
   - Protocol, pairing and merge rules get written in `shared/formats/` first; iOS and Flutter build
     against it; tested Mac ↔ PC on the home network.
-- **Windows and Android apps: ported through iOS 0.6.0** (Flutter, `flutter/`; zip and APK published on `v0.6.0`). Next on the PC: porting each new iOS version. Hand-over notes: `docs/windows-start.md`.
+- **Windows and Android apps: ported through iOS 0.7.1 except Test Layout** (Flutter, `flutter/`; zip and APK on `v0.7.1`). Next on the PC: porting each new iOS version. Hand-over notes: `docs/windows-start.md`.
 - **Route plans: shipped in 0.3.0.** Design kept for reference:
   - The app exports a **plan request**: game + the missing Pokémon (ids, names) only. **No encounter
     data in it**: locations, methods, times, items are the agent's own research (with sources).

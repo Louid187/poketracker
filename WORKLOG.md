@@ -21,9 +21,9 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Android release: `PokeTracker-Android-X.Y.Z.apk` on the `vX.Y.Z` release (0.3.2 done).
 - [x] Port 0.5.0 and 0.6.0 to Flutter together using protocol 4.
 - [x] Publish Windows and Android builds on v0.6.0 and update the release notes.
-- [ ] Port iOS 0.6.1 together with the next major feature (`docs/port-0.5.0.md` section 3.8). No release on its own.
-- [ ] Port iOS 0.6.2 to 0.7.0 in the same go (sections 3.9 and 3.10), without the Test Layout.
-- [ ] Port iOS 0.7.1 in the same go (section 3.11).
+- [x] Port iOS 0.6.1 together with the next major feature (`docs/port-0.5.0.md` section 3.8). No release on its own.
+- [x] Port iOS 0.6.2 to 0.7.0 in the same go (sections 3.9 and 3.10), without the Test Layout.
+- [x] Port iOS 0.7.1 in the same go (section 3.11).
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -34,6 +34,14 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.4.0: device identity, signed membership, discovery, live sessions, Settings and conflict UI.
 - [ ] Physical device linking and LAN sync checks by the user.
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
+
+## 2026-12-22 · PC · Codex (GPT-6)
+- Ported 0.6.1 through 0.7.1 to Flutter, including Test Mode. Test Layout stays iOS-only at the user's request.
+  The three-dot menu in a hunt opens pace, phases and helpers. Protocol 4 continues with odds history and newOnly.
+- Published Windows portable zip and signed Android APK on v0.7.1 alongside the IPA and updated the notes.
+  Both apps show cumulative What's New since 0.6.0. GitHub hashes match local archives, Android signer matches 0.6.0.
+- 152 Flutter tests passed, Dart analysis clean and 2,890 shared odds vectors passed. No simulator, emulator or live pairing.
+  The user will check device linking and LAN sync. No Apple-side change required.
 
 ## 2026-12-22 · Mac · Claude (Opus 5.6)
 - **iOS 0.7.1 released** (iOS only): folded Where to Find, shared Best Odds rows, colored game names and types, normal colors first
