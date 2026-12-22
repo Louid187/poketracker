@@ -99,7 +99,9 @@ Android only release with major features (see `AGENTS.md`).
 5. Git: one commit `Release x.y.z: <summary>`, tag `vx.y.z`, push with the tag.
 6. GitHub Release `vx.y.z` with the IPA and the Mac zip attached and that version's CHANGELOG section as notes
    (plus a short install line). Releases only ever happen on GitHub.
-7. Don't send the build in chat: give a short summary (path, what changed, what was checked, what
+7. Install the new Mac version on the user's Mac: `zsh tools/install_mac.sh` replaces the one in `/Applications` (user's request, 2026-12-22). It
+   never starts the app, and stops if PokeTracker is open: then ask the user to quit it, don't quit it yourself.
+8. Don't send the build in chat: give a short summary (path, what changed, what was checked, what
    wasn't, anything the user must do).
 
 Windows/Android releases follow `docs/windows-start.md`.

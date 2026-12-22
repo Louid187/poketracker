@@ -66,7 +66,8 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - Windows and Android 0.7.1 include all changes since 0.6.0 in What's New. Include isolated Test Mode and leave Test Layout on iOS. Use offline tests and builds only for this port.
 - Windows and Android 0.6.0 must show all changes since 0.4.0 in the bundled What's New. No simulator or emulator checks for this port.
 - **Mac app** (user, 2026-12-22): sidebar, list and side page; floating counter and menu bar counter. Its build (`PokeTracker-macOS-X.Y.Z.zip`)
-  goes on every release and into the docs. No past versions in Spotlight. On the Mac, run only the debug build in Test Mode. See `docs/workflow.md`.
+  goes on every release and into the docs. No past versions in Spotlight. Every release also
+  installs the newest version in `/Applications` (`tools/install_mac.sh`). On the Mac, run only the debug build in Test Mode. See `docs/workflow.md`.
 - **Device linking tests** (2026-12-20): the user tests linking on their own devices. Do not link
   devices in the simulator. Keep automated sync checks offline.
 - Sprites come from https://github.com/PokeAPI/sprites and are **not bundled**: the app downloads
