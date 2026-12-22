@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.7.8] – 2026-12-22
+
+There is no 0.7.7: everything planned for it is in here.
+
+### Added
+- **Game data without an app update**: the app checks once a day for corrected or new Pokémon data and downloads only what changed.
+  Settings → Game Data shows how old the data is and has **Check Now**. It follows the Check for Updates switch.
+- **What's Missing → Other**: Pokémon you can get only once in a save file, the ones that come from eggs, evolving or trades, and
+  the ones the game doesn't have.
+- **Battle Details** on every catch, all optional: level, nature, ability, held item, up to four moves and IVs. Also when you find a
+  shiny in a hunt. Synced and in backups.
+- **Where Can It Go?** on every catch: the games it can move to, how, and whether it can come back. Ways that end with Pokémon Bank
+  on 26 February 2027 show that date.
+- **Omega Ruby and Alpha Sapphire**: far more places, with hordes, DexNav Pokémon and the Mirage spots. 260 Pokémon each instead of 146.
+
+### Changed
+- After an app update, the first check downloads changed encounters, moves and item places again by itself.
+
+### Fixed
+- Scyther and Pinsir were missing in Gold, Silver and Crystal: the Bug-Catching Contest is there now.
+- Tornadus in Black and Thundurus in White were missing.
+- Revived fossils were missing in X, Y, Omega Ruby and Alpha Sapphire.
+- Evolutions of regional forms, such as Alolan Sandslash and Alolan Persian, counted as not available in the games that have them.
+- Sun, Moon, Ultra Sun and Ultra Moon counted regular forms, such as the regular Rattata, that are only there in their Alolan form.
+
 ## [0.7.6] – 2026-12-22
 
 ### Fixed

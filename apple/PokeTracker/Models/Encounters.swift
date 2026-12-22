@@ -243,27 +243,35 @@ final class EncounterStore {
     private(set) var loading: Set<Game> = []
     private(set) var failed: Set<Game> = []
     private(set) var downloadingAll = false
-    /// Outdated files already tried again since the app started.
-    @ObservationIgnored private var refreshed: Set<Game> = []
 
-    /// The newest revision of files that changed since they first came out (REVISIONS in the build tool).
-    static let revisions: [Game: Int] = [.scarlet: 2, .violet: 2]
+    private let folder: URL
+    private let fetch: (URL) async throws -> Data
 
-    /// A downloaded file from before its last change.
-    func isOutdated(_ game: Game) -> Bool {
-        guard let needed = Self.revisions[game], let f = file(game) else { return false }
-        return (f.revision ?? 1) < needed
+    init(folder: URL? = nil, fetch: @escaping (URL) async throws -> Data = DataUpdater.fresh) {
+        self.folder = folder ?? URL.applicationSupportDirectory.appending(path: "Encounters", directoryHint: .isDirectory)
+        self.fetch = fetch
     }
 
-    /// Downloads newer versions of the files already on the device.
-    func refreshOutdated() async {
-        for g in Self.revisions.keys where isDownloaded(g) && isOutdated(g) { await load(g) }
+    /// Downloads the files on the device that have a newer version (path in shared/data → hash). Says whether any changed.
+    func refresh(_ latest: [String: String]) async throws -> Bool {
+        var changed = false
+        for g in Self.games {
+            guard let hash = latest["encounters/\(g.rawValue).json"], let old = try? Data(contentsOf: path(g)),
+                  DataFiles.hash(old) != hash else { continue }
+            try await download(g, hash: hash)
+            changed = true
+        }
+        return changed
     }
 
-    private let folder: URL = {
-        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return base.appendingPathComponent("Encounters", isDirectory: true)
-    }()
+    private func download(_ game: Game, hash: String? = nil) async throws {
+        let data = try await fetch(Self.baseURL.appending(path: "\(game.rawValue).json"))
+        if let hash, DataFiles.hash(data) != hash { throw URLError(.cannotParseResponse) }
+        let f = try JSONDecoder().decode(EncounterFile.self, from: data)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try data.write(to: path(game), options: .atomic)
+        files[game] = f
+    }
 
     static func hasData(_ game: Game) -> Bool { games.contains(game) }
 
@@ -284,23 +292,10 @@ final class EncounterStore {
 
     /// Loads the game's file, downloading it first if needed.
     func load(_ game: Game) async {
-        let old = file(game)
-        guard Self.hasData(game), old == nil || isOutdated(game), !loading.contains(game) else { return }
-        if old != nil, !refreshed.insert(game).inserted { return }
-        loading.insert(game)
+        guard Self.hasData(game), file(game) == nil, loading.insert(game).inserted else { return }
         failed.remove(game)
         defer { loading.remove(game) }
-        do {
-            let url = Self.baseURL.appendingPathComponent("\(game.rawValue).json")
-            let (data, response) = try await URLSession.shared.data(from: url)
-            guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
-            let f = try JSONDecoder().decode(EncounterFile.self, from: data)
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            try data.write(to: path(game), options: .atomic)
-            files[game] = f
-        } catch {
-            if old == nil { failed.insert(game) }
-        }
+        do { try await download(game) } catch { failed.insert(game) }
     }
 
     func downloadAll() async {
@@ -353,7 +348,7 @@ final class ShinyLocks {
     }
 
     private convenience init() {
-        let url = Bundle.main.url(forResource: "shiny-locks", withExtension: "json")
+        let url = DataFiles.url("shiny-locks")
         self.init(data: url.flatMap { try? Data(contentsOf: $0) } ?? Data())
     }
 

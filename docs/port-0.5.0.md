@@ -1,6 +1,6 @@
 # Porting 0.5.0 and 0.6.0 to Windows and Android (on the PC)
 
-Up to date as of 0.7.6. For the coding agent on the Windows PC, and for you.
+Up to date as of 0.7.8. For the coding agent on the Windows PC, and for you.
 
 iOS 0.5.0 is released (`v0.5.0`, IPA attached). 0.5.0 is a major feature release, so Windows and
 Android get it too: port everything to the Flutter app in `flutter/`, then attach the Windows zip
@@ -215,6 +215,14 @@ No change to sync or the backup.
 - **Battle, Moves, Items, Type Check, TMs**: `Models/Facts.swift`, `Models/GameData.swift`, `Features/Dex/FactViews.swift`. Bundle `facts.json` and
   `items.json`; download `learnsets/` and `items/` like the encounters. Formats: `shared/formats/README.md` → Facts, Learnsets, Items.
 - **Profile field `machines?`** (TM checklist) in backup and sync. Expected values: `Release075Tests.swift`.
+
+### 3.16 iOS 0.7.8 (goes out with the next major feature, not on its own; there is no 0.7.7)
+- **Fresh data**: `Models/DataFiles.swift`, format in `shared/formats/README.md` → Versions. Bundle `versions.json`, `natures.json`, `transfers.json`.
+  "Data From" and Check Now in Settings → Game Data.
+- **What's Missing → Other**: `Models/MissingOther.swift`.
+- **Battle Details**: six optional Record fields in backup and sync (protocol stays 4). Missing in a payload = keep the local value.
+- **Where Can It Go?**: `Models/Transfers.swift`.
+- Tables of random methods can have entries without `r` (hordes, DexNav): show no rate. Expected values: `Release078Tests.swift`.
 
 ## 4. Tests (offline only)
 Mirror the Swift tests in `apple/PokeTrackerTests/ProfileTests.swift` and the updated

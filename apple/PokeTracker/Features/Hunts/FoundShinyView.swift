@@ -13,9 +13,10 @@ struct FoundShinyView: View {
     @State private var notes = ""
     @State private var ballID: String?
     @State private var genderRaw: String?
+    @State private var details = CatchDetails()
 
     private var changed: Bool {
-        !nickname.isEmpty || !notes.isEmpty || ballID != nil || genderRaw != nil || phasePokemonID != nil
+        !nickname.isEmpty || !notes.isEmpty || ballID != nil || genderRaw != nil || !details.isEmpty || phasePokemonID != nil
     }
 
     var body: some View {
@@ -54,6 +55,7 @@ struct FoundShinyView: View {
                 Section {
                     BallPicker(ballID: $ballID)
                     GenderPicker(pokemonID: shownID, genderRaw: $genderRaw)
+                    CatchDetailsLink(details: $details, pokemonID: shownID, game: hunt.game)
                     TextField("Nickname", text: $nickname)
                     TextField("Notes", text: $notes, axis: .vertical)
                 }
@@ -82,6 +84,7 @@ struct FoundShinyView: View {
                                       notes: notes.trimmingCharacters(in: .whitespacesAndNewlines))
         record.ballRaw = ballID
         record.genderRaw = genderRaw
+        record.details = details
         context.insert(record)
         try? context.save()
         CatchActions.offerUndo([record], in: context, also: undo)
@@ -103,10 +106,11 @@ struct AreaFoundShinyView: View {
     @State private var notes = ""
     @State private var ballID: String?
     @State private var genderRaw: String?
+    @State private var details = CatchDetails()
     @State private var picking: Int?
 
     private var changed: Bool {
-        !nickname.isEmpty || !notes.isEmpty || ballID != nil || genderRaw != nil
+        !nickname.isEmpty || !notes.isEmpty || ballID != nil || genderRaw != nil || !details.isEmpty
     }
 
     var body: some View {
@@ -149,6 +153,7 @@ struct AreaFoundShinyView: View {
                     Section {
                         BallPicker(ballID: $ballID)
                         GenderPicker(pokemonID: pokemonID, genderRaw: $genderRaw)
+                        CatchDetailsLink(details: $details, pokemonID: pokemonID, game: hunt.game)
                         TextField("Nickname", text: $nickname)
                         TextField("Notes", text: $notes, axis: .vertical)
                     }
@@ -190,6 +195,7 @@ struct AreaFoundShinyView: View {
                                       notes: notes.trimmingCharacters(in: .whitespacesAndNewlines))
         record.ballRaw = ballID
         record.genderRaw = genderRaw
+        record.details = details
         context.insert(record)
         try? context.save()
         CatchActions.offerUndo([record], in: context, also: undo)

@@ -209,7 +209,7 @@ final class Availability {
     private struct File: Decodable { let games: [String: [Int]] }
     private let games: [String: Set<Int>]
 
-    init(data: Data? = Bundle.main.url(forResource: "availability", withExtension: "json")
+    init(data: Data? = DataFiles.url("availability")
             .flatMap { try? Data(contentsOf: $0) }) {
         let file = data.flatMap { try? JSONDecoder().decode(File.self, from: $0) }
         games = (file?.games ?? [:]).mapValues(Set.init)

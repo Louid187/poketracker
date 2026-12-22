@@ -52,31 +52,19 @@ Bingo, wishlist, achievements, boxes, themes, and helpers for eggs and sandwiche
 The same actions everywhere, What's Missing, stats, moves, items, a TM checklist and Type Check. [What's in it](changelog.md#v0.7.0)
 </div>
 
+<div class="tl done" markdown>
+<span class="tl-state">Released</span>
+
+### 0.7.8 · Full details, and data that stays fresh
+
+Level, nature, moves and more per catch, where a Pokémon can go, the rest of What's Missing, and new data without updating the app. [What's in it](changelog.md#v0.7.8)
+</div>
+
 <div class="tl next" markdown>
 <span class="tl-state">Next</span>
 
-### 0.7.7 · What's Missing, finished
-
-- Pokémon you can only get once in a save file
-- Pokémon you only get by breeding or trading
-- Better places for Omega Ruby and Alpha Sapphire
-</div>
-
-<div class="tl planned" markdown>
-<span class="tl-state">Planned</span>
-
-### 0.7.8 · Full details per catch
-
-- Level, nature, ability, IVs, moves and held item, all optional
-- **Where can it go?** Which games a Pokémon can move to, and whether it can come back
-</div>
-
-<div class="tl planned" markdown>
-<span class="tl-state">Planned</span>
-
 ### 0.8.0 · Stay up to date
 
-- New data and fixes without updating the app
 - Events and gift codes with their end dates
 - Automatic backups on your PC
 - Windows and Android catch up with the iPhone
@@ -102,7 +90,7 @@ Planned, but not for the next versions, and in no fixed order.
 
 ### 1.0 · Everything in one place
 
-The final release, once everything is in: the only app you need next to your Pokémon games.
+Feature complete for now: everything on this page is in, and PokeTracker is the only app you need next to your Pokémon games. Updates continue after it.
 </div>
 
 </div>

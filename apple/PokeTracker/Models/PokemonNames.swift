@@ -30,7 +30,7 @@ final class PokemonNames {
     }
 
     init(data: Data? = nil, defaults: UserDefaults = .standard) {
-        let url = Bundle.main.url(forResource: "names", withExtension: "json")
+        let url = DataFiles.url("names")
         let raw = data ?? url.flatMap { try? Data(contentsOf: $0) } ?? Data()
         languages = (try? JSONDecoder().decode(File.self, from: raw))?.languages ?? []
         self.defaults = defaults

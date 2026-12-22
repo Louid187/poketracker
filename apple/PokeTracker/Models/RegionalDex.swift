@@ -54,7 +54,7 @@ final class RegionalDexes {
     }
 
     private convenience init() {
-        let url = Bundle.main.url(forResource: "regional-dexes", withExtension: "json")
+        let url = DataFiles.url("regional-dexes")
         self.init(data: url.flatMap { try? Data(contentsOf: $0) } ?? Data())
     }
 

@@ -8,6 +8,7 @@ Open them with the gear at the top left of the Hunts tab.
 - **Download All**: every sprite of that style, for offline use. Keep the app open while it runs.
 - **Game Data**: how much of the encounters, moves and item places for the [Dex](../dex/dex.md) is downloaded. **Download All** gets everything, for
   offline use.
+- **Data From**: the day of the data you're using. The app looks for corrections once a day. **Check Now** does it right away.
 
 ## Names and Pictures
 
@@ -42,6 +43,6 @@ unchanged.
 
 ## About
 
-The version, and **Check for Updates**. With the check off, the app never contacts GitHub for updates.
+The version, and **Check for Updates**. With the check off, the app never looks for updates or new data.
 
 See also: [Sync](sync.md), [Backup and trash](backup.md).

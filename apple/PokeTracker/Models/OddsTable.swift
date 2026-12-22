@@ -72,7 +72,7 @@ struct OddsTable: Decodable {
     let games: [GameEntry]
 
     static let shared: OddsTable = {
-        guard let url = Bundle.main.url(forResource: "odds", withExtension: "json"),
+        guard let url = DataFiles.url("odds"),
               let data = try? Data(contentsOf: url) else { fatalError("odds.json missing from the app bundle") }
         do { return try JSONDecoder().decode(OddsTable.self, from: data) }
         catch { fatalError("odds.json can't be read: \(error)") }

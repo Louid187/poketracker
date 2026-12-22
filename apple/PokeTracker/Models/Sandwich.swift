@@ -28,7 +28,7 @@ struct SandwichBook: Decodable {
     let recipes: [String: [Recipe]]
 
     static let shared: SandwichBook = {
-        let url = Bundle.main.url(forResource: "sandwiches", withExtension: "json")
+        let url = DataFiles.url("sandwiches")
         let data = url.flatMap { try? Data(contentsOf: $0) } ?? Data()
         return (try? JSONDecoder().decode(SandwichBook.self, from: data)) ?? SandwichBook(minutes: 30, recipes: [:])
     }()

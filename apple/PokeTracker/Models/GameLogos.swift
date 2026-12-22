@@ -16,7 +16,7 @@ final class GameLogos {
     private let memory = NSCache<NSString, UIImage>()
 
     init(data: Data? = nil) {
-        let url = Bundle.main.url(forResource: "game-logos", withExtension: "json")
+        let url = DataFiles.url("game-logos")
         file = (data ?? url.flatMap { try? Data(contentsOf: $0) }).flatMap { try? JSONDecoder().decode(File.self, from: $0) }
     }
 

@@ -15,7 +15,7 @@ final class EggData {
     }
     private let table: [String: File.Entry]
 
-    init(data: Data? = Bundle.main.url(forResource: "eggs", withExtension: "json").flatMap { try? Data(contentsOf: $0) }) {
+    init(data: Data? = DataFiles.url("eggs").flatMap { try? Data(contentsOf: $0) }) {
         table = data.flatMap { try? JSONDecoder().decode(File.self, from: $0) }?.games ?? [:]
     }
 

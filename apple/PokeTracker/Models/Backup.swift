@@ -71,6 +71,13 @@ struct Backup: Codable {
         var tags: [String]?
         /// Added in 0.7.2: the encounters by odds; only when the odds changed during the hunt.
         var oddsSoFar: [OddsStretch]?
+        /// Added in 0.7.8; omitted when not known.
+        var level: Int?
+        var nature: String?
+        var ability: Int?
+        var heldItem: Int?
+        var moves: [Int]?
+        var ivs: [Int]?
     }
 
     /// 1 up to 0.1.6 (a hunt's shinies stored the whole hunt time), 2 from 0.2.0.
@@ -207,7 +214,9 @@ struct Backup: Codable {
                      speciesEncounters: $0.speciesEncounters, profileID: $0.profileID,
                      ball: $0.ballRaw, gender: $0.genderRaw,
                      tags: $0.tags.isEmpty ? nil : Tags.normalize($0.tags),
-                     oddsSoFar: $0.oddsSoFar)
+                     oddsSoFar: $0.oddsSoFar, level: $0.level, nature: $0.natureRaw, ability: $0.abilityID,
+                     heldItem: $0.heldItemID, moves: $0.moveIDs.isEmpty ? nil : $0.moveIDs,
+                     ivs: $0.ivs.isEmpty ? nil : $0.ivs)
         }
     }
 
@@ -282,6 +291,8 @@ struct Backup: Codable {
             r.genderRaw = s.gender
             r.tags = Tags.normalize(s.tags ?? [])
             r.oddsSoFar = s.oddsSoFar
+            r.details = CatchDetails(level: s.level, nature: s.nature, ability: s.ability, heldItem: s.heldItem,
+                                     moves: s.moves ?? [], ivs: s.ivs ?? [])
             context.insert(r)
             newRecords.append(r)
             added += 1

@@ -1,6 +1,6 @@
 # File formats
 
-Up to date as of 0.7.0. The Swift code in `apple/PokeTracker/Models/` is the reference
+Up to date as of 0.7.8. The Swift code in `apple/PokeTracker/Models/` is the reference
 implementation; any other app must stay compatible with it. All JSON is UTF-8, dates are ISO 8601,
 games and methods are the raw names used in the Swift enums (`alphaSapphire`, `masuda`, …).
 
@@ -12,7 +12,7 @@ Written and read by Settings → Backup. Source: `Backup.swift`.
 | `version` | int | currently 2 |
 | `exportedAt` | date | |
 | `hunts` | [Hunt] | id, pokemonID, game, method, settings, encounters, phaseStartEncounters, chain, increment, startedAt, lastEncounterAt?, elapsedSeconds, completedAt?, notes, lastShinyElapsed?, areaName?, slots?, onHoldSince?, profileID? |
-| `shinies` | [Record] | every caught Pokémon, shiny or not (`isShiny`); id, pokemonID, game, method?, encounters, totalHuntEncounters, oddsLabel, date, elapsedSeconds, huntID?, isPhase, nickname, notes, needsEvolution?, dateUnknown?, durationUnknown?, phaseOfPokemonID?, shinyCharm?, evolvedToPokemonID?, currentlyIn?, foundByChance?, speciesEncounters?, profileID?, ball?, gender?, tags? |
+| `shinies` | [Record] | every caught Pokémon, shiny or not (`isShiny`); id, pokemonID, game, method?, encounters, totalHuntEncounters, oddsLabel, date, elapsedSeconds, huntID?, isPhase, nickname, notes, needsEvolution?, dateUnknown?, durationUnknown?, phaseOfPokemonID?, shinyCharm?, evolvedToPokemonID?, currentlyIn?, foundByChance?, speciesEncounters?, profileID?, ball?, gender?, tags?, oddsSoFar?, level?, nature?, ability?, heldItem?, moves?, ivs? |
 | `plans` | [Plan]? | id, file (a plan file, below), importedAt, checked (tick keys) |
 | `profiles` | [Profile]? | game profiles (0.5.0): id, game, name, createdAt, registered ([Int], species ids), newOnly?, goal?, machines? ([String]) |
 | `wishes` | [Wish]? | wishlist (0.6.0): id, pokemonID, game?, priority, notes, createdAt |
@@ -52,6 +52,11 @@ chooses. Missing in a payload = keep the local value.
 
 Added in 0.7.5 (optional): Profile `machines`: the TMs, TRs and HMs ticked in this save file, sorted, named as in the game's `machines` (`TM01`, `TM001`
 in Scarlet/Violet and Legends: Z-A). Omitted until the first tick; `[]` once all are unticked. Missing in a payload = keep the local value.
+
+Added in 0.7.8 (optional, omitted when not known): battle details of a Record. `level` 1–100; `nature` an id from `natures.json`; `ability`,
+`heldItem` and `moves` (up to 4, in order) ids from `facts.json` and `items.json`; `ivs` six numbers in the order HP, Attack, Defense,
+Sp. Atk, Sp. Def, Speed (0–31, 0–15 in Generation 1 and 2), −1 = not known, omitted when none is known. Missing in a synced payload
+from an older app = keep the local value.
 
 Optional fields were added in later versions: readers must treat a missing field as its default.
 Restore only adds items whose `id` isn't there yet; it never overwrites.
@@ -183,6 +188,9 @@ from `https://raw.githubusercontent.com/Louid187/poketracker/main/shared/data/en
 when it is first needed (or all at once from Settings → Encounter Data) and keep it.
 
 - `game`, `source`, `revision?` (missing = 1; goes up when the file changes: download it again).
+Since 0.7.8 Omega Ruby and Alpha Sapphire come from `tools/build_oras.py` (methods `dexnav` and `soaring` are our own), and
+`tools/patch_encounters.py` adds what PokeAPI leaves out (method `bug-contest`). Horde and DexNav tables there have no `s`/`r`.
+
 - `methods`: PokeAPI method id → `{name, random}`. `random` = a random pick from a table (grass,
   fishing, SOS…): these tables get rates. Others (gift, static, trade…) only list Pokémon and levels.
 - `conditions`: condition id → `{name, group, default}` (only the ones the file uses).
@@ -198,6 +206,25 @@ Evaluating a table:
 3. Rates (random tables): group the applying entries by slot; each slot adds its rarity to the total
    and splits it evenly between its entries. Rate = Pokémon's share / total × 100.
 4. Levels: min and max over the applying entries.
+
+## Versions (`shared/data/versions.json`, version 1, 0.7.8)
+What the files on `main` are, so apps fetch only what changed. Built by `python3 -I tools/build_versions.py` (`--check` only checks): **run it after every
+change in `shared/data/` and before pushing**. `format`, `revision` (goes up with every change), `date` (`YYYY-MM-DD`), `files`: path below
+`shared/data/` → SHA-256 of the file. Apps bundle the list of their own build and check
+`https://raw.githubusercontent.com/Louid187/poketracker/main/shared/data/versions.json` at most once a day, only with Check for Updates on.
+- A bundled file whose hash differs is downloaded, must match its hash and be readable, and is used from the next start. If one fails, nothing changes.
+- A per-game file (encounters, learnsets, items) that's already downloaded and differs is downloaded again and used right away.
+- An app whose bundled `revision` is higher than the downloaded one uses its bundled files.
+- Never change a file's format in a way older apps can't read: they would download it too.
+
+## Natures (`shared/data/natures.json`, 0.7.8)
+`natures[]`: `{id, name, up?, down?}`, `up`/`down` = index of the stat that is 10 % higher or lower (0 HP … 5 Speed), missing for neutral ones.
+
+## Transfers (`shared/data/transfers.json`, 0.7.8)
+Hand-kept. Which games a Pokémon can move between. `places[]`: `{id, name?, games}`: games that trade with each other, or an app (`name`).
+`moves[]`: `{from, to, via, until?, note?, start?, without?}`: one direction only; `until` = last day; `start` = only for Pokémon caught in the
+`from` games; `without` = species that can't take it. The app takes the shortest way, offers only games that have the Pokémon, and says "there
+and back" when a way back exists. Pokémon HOME is three places, because Pokémon from Let's Go and Legends: Z-A follow other rules there.
 
 ## Wishlist and bingo (0.6.0)
 - **Wish**: `id`, `pokemonID` (Pokédex id, forms allowed), `game` (optional game id: only shinies

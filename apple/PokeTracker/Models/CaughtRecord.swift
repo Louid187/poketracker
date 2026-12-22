@@ -49,6 +49,13 @@ final class CaughtRecord {
     var stretchesData: Data = Data()
     /// The user's own labels, normalized with `Tags.normalize` (0.6.0).
     var tags: [String] = []
+    /// Battle details (0.7.8), see `CatchDetails`.
+    var level: Int?
+    var natureRaw: String?
+    var abilityID: Int?
+    var heldItemID: Int?
+    var moveIDs: [Int] = []
+    var ivs: [Int] = []
 
     init(pokemonID: Int, isShiny: Bool = true, game: Game, method: HuntMethod?, encounters: Int = 0,
          totalHuntEncounters: Int = 0, oddsLabel: String = "", date: Date = Date(), elapsedSeconds: Double = 0,

@@ -22,4 +22,9 @@ After an update, **What's New** shows the changes of every version since your la
 
     Deleting it deletes your data too. If you have to, [export a backup](../more/backup.md) before.
 
+## Game data
+
+Corrections to encounters, moves, items and other Pokémon data don't need a new version. The app looks for them once a day and downloads only
+what changed. **Settings → Game Data** shows how old your data is.
+
 If you [sync](../more/sync.md) several devices, update all of them.

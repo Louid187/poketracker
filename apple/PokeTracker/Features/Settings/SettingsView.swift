@@ -261,12 +261,27 @@ struct EncounterDataSection: View {
     private let data = GameDataStore.shared
     @State private var confirmingDelete = false
     @State private var refresh = 0
+    @State private var outcome: DataUpdater.Outcome?
+    private let updater = DataUpdater.shared
+
+    /// "22 Dec 2026"
+    static func date(_ files: DataFiles = .shared) -> String {
+        (try? Date(files.active.date, strategy: .iso8601.year().month().day())).map {
+            $0.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, timeZone: .gmt))
+        } ?? files.active.date
+    }
 
     var body: some View {
         let count = store.downloadedCount + data.downloadedCount
         let total = EncounterStore.games.count + GameDataStore.allPaths.count
         let downloading = store.downloadingAll || data.downloadingAll
         Section("Game Data") {
+            LabeledContent("Data From", value: Self.date())
+            if updater.checking {
+                HStack { ProgressView(); Text("Checking…") }
+            } else {
+                Button("Check Now", systemImage: "arrow.clockwise") { Task { outcome = await updater.check() } }
+            }
             LabeledContent("Encounters", value: "\(store.downloadedCount) / \(EncounterStore.games.count)")
             LabeledContent("Moves and Items", value: "\(data.downloadedCount) / \(GameDataStore.allPaths.count)")
             if downloading {
@@ -281,6 +296,9 @@ struct EncounterDataSection: View {
             }
         }
         .id(refresh)
+        .alert(outcome?.message ?? "", isPresented: Binding(get: { outcome != nil }, set: { if !$0 { outcome = nil } })) {
+            Button("OK") { outcome = nil }
+        }
         .confirmationDialog("Delete all downloaded game data?", isPresented: $confirmingDelete,
                             titleVisibility: .visible) {
             Button("Delete", role: .destructive) { store.deleteAll(); data.deleteAll(); refresh += 1 }

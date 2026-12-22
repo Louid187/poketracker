@@ -1,6 +1,6 @@
 # Workflow
 
-Up to date as of 0.7.6. How work on PokeTracker is done, for any coding agent or person.
+Up to date as of 0.7.8. How work on PokeTracker is done, for any coding agent or person.
 Project facts, decisions and preferences are in `AGENTS.md`; the platform split is in
 `docs/dev-setup.md`. If something here and `AGENTS.md` disagree, `AGENTS.md` wins.
 
@@ -59,6 +59,8 @@ Android only release with major features (see `AGENTS.md`).
   (counts, progress, "Updated 5 min ago") and empty states are fine.
 - Shared data and formats (`shared/`) are the contract between platforms: change them on purpose,
   update the format doc, and note it in `WORKLOG.md`. Odds change only in `shared/data/odds.json`.
+- After any change in `shared/data/`: `python3 -I tools/build_versions.py`, before pushing. Installed apps (0.7.8 and later) download
+  what changed from `main` within a day, so push only data that is checked and that older apps can read.
 
 ## Changelog and docs
 - `CHANGELOG.md`, newest first: `## [x.y.z] – YYYY-MM-DD` with `Added` / `Changed` / `Fixed`. Write

@@ -45,7 +45,10 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 - **Battle facts** on every Pokémon page: stats, weaknesses, abilities and moves, with the values of the game you're in.
 - **Moves and items**: what a move or item does in each game, who learns it and where to get it.
 - **TM checklist** in game profiles, and a **Type Check** for any opponent and generation.
-- **What's Missing** in game profiles: the places with Pokémon you still need, and the ones you can get by evolving.
+- **What's Missing** in game profiles: the places with Pokémon you still need, what you can get by evolving, and what you only get once, from eggs or by trading.
+- **Battle Details** per catch: level, nature, ability, held item, moves and IVs, all optional.
+- **Where Can It Go?**: the games a Pokémon can move to, how, and whether it can come back.
+- **Fresh game data** without an app update.
 - **Filters in the Dex tab**: caught or not, generation, type, games and forms.
 - **Version exclusive hints** in game profiles: what your version can't get and who has it.
 - **Tags** on catches, with a filter. **Themes** for the whole app and the hunt screen: the hunt's type colour or your pick.

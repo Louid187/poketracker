@@ -163,7 +163,7 @@ final class Release070Tests: XCTestCase {
         XCTAssertNotNil(d.method)
         d.encounters = 12; d.seconds = 60; d.isPhase = true; d.phaseOf = 6; d.needsEvolution = true; d.evolvedTo = 26
         d.charm = true; d.ball = "poke-ball"; d.gender = "female"; d.tags = ["A"]; d.nickname = "N"; d.notes = "M"
-        d.currentlyIn = Location.homeRaw
+        d.currentlyIn = Location.homeRaw; d.details.level = 50
         let r = d.record()!
         XCTAssertEqual(CatchDraft(r), d)
         XCTAssertEqual(r.totalHuntEncounters, 12)

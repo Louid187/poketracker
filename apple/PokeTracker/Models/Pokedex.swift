@@ -69,7 +69,7 @@ final class Pokedex {
     }
 
     private convenience init() {
-        let url = Bundle.main.url(forResource: "pokedex", withExtension: "json")
+        let url = DataFiles.url("pokedex")
         let data = url.flatMap { try? Data(contentsOf: $0) } ?? Data("[]".utf8)
         self.init(entries: (try? JSONDecoder().decode([PokemonEntry].self, from: data)) ?? [])
     }

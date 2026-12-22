@@ -136,7 +136,7 @@ final class Items {
     let all: [Item]
     private let byID: [Int: Item]
 
-    init(data: Data? = Bundle.main.url(forResource: "items", withExtension: "json").flatMap { try? Data(contentsOf: $0) }) {
+    init(data: Data? = DataFiles.url("items").flatMap { try? Data(contentsOf: $0) }) {
         let f = data.flatMap { try? JSONDecoder().decode(File.self, from: $0) }
         let games = (f?.games ?? []).map(Game.init(rawValue:))
         all = (f?.items ?? []).map { r in
@@ -162,16 +162,10 @@ final class GameDataStore {
 
     private let folder: URL
     private let fetch: (URL) async throws -> Data
-    init(folder: URL? = nil, fetch: @escaping (URL) async throws -> Data = GameDataStore.fromGitHub) {
+    init(folder: URL? = nil, fetch: @escaping (URL) async throws -> Data = DataUpdater.fresh) {
         self.fetch = fetch
         self.folder = folder ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("GameData", isDirectory: true)
-    }
-
-    nonisolated static func fromGitHub(_ url: URL) async throws -> Data {
-        let (data, response) = try await URLSession.shared.data(from: url)
-        guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
-        return data
     }
 
     nonisolated static func learnsetPath(_ group: Facts.Group) -> String { "learnsets/\(group.id).json" }
@@ -223,6 +217,34 @@ final class GameDataStore {
             failed.insert(path)
             return nil
         }
+    }
+
+    /// Downloads the files on the device that have a newer version. Says whether any changed.
+    func refresh(_ latest: [String: String]) async throws -> Bool {
+        var changed = false
+        func newer(_ path: String) async throws -> Data? {
+            guard let hash = latest[path], let old = try? Data(contentsOf: folder.appendingPathComponent(path)),
+                  DataFiles.hash(old) != hash else { return nil }
+            let data = try await fetch(Self.baseURL.appendingPathComponent(path))
+            guard DataFiles.hash(data) == hash else { throw URLError(.cannotParseResponse) }
+            return data
+        }
+        for g in Facts.shared.groups {
+            if let data = try await newer(Self.learnsetPath(g)) {
+                let l = try JSONDecoder().decode(Learnset.self, from: data)
+                try data.write(to: folder.appendingPathComponent(Self.learnsetPath(g)), options: .atomic)
+                learnsets[g.id] = l
+                changed = true
+            }
+            for game in g.list {
+                guard let data = try await newer(Self.itemsPath(game)) else { continue }
+                let p = try JSONDecoder().decode(ItemPlaces.self, from: data)
+                try data.write(to: folder.appendingPathComponent(Self.itemsPath(game)), options: .atomic)
+                places[game] = p
+                changed = true
+            }
+        }
+        return changed
     }
 
     func downloadAll() async {

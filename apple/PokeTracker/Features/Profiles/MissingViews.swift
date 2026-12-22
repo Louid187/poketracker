@@ -24,13 +24,14 @@ private extension MissingRoute {
 }
 
 struct MissingView: View {
-    enum Kind: String { case places, evolve }
+    enum Kind: String { case places, evolve, other }
     let route: MissingRoute
     @Query private var profiles: [GameProfile]
     @Query private var allRecords: [CaughtRecord]
     @AppStorage("missingKind") private var kindRaw = Kind.places.rawValue
     @AppStorage("missingPlacesMostFirst") private var mostFirst = true
     @State private var places: [(name: String, species: Set<Int>)]?
+    @State private var other: MissingOther?
     @State private var search = ""
     private let store = EncounterStore.shared
 
@@ -39,6 +40,14 @@ struct MissingView: View {
             if let (profile, dex, missing, records) = route.state(profiles, allRecords) {
                 if kindRaw == Kind.evolve.rawValue {
                     evolve(Evolutions.shared.gaps(missing: missing, records: records, game: profile.game), dex)
+                } else if kindRaw == Kind.other.rawValue {
+                    otherList(profile.game, dex)
+                        .task(id: OtherKey(missing: missing, loaded: store.file(profile.game) != nil)) {
+                            await store.load(profile.game)
+                            guard let file = store.file(profile.game) else { return }
+                            let ready = Evolutions.shared.gaps(missing: missing, records: records, game: profile.game).map(\.target)
+                            other = MissingOther(missing: missing, file: file, game: profile.game, ready: Set(ready))
+                        }
                 } else {
                     placeList(profile.game, dex, missing)
                         .searchable(text: $search, prompt: "Location")
@@ -57,6 +66,7 @@ struct MissingView: View {
                 Picker("What's Missing", selection: $kindRaw) {
                     Text("Places").tag(Kind.places.rawValue)
                     Text("Evolve").tag(Kind.evolve.rawValue)
+                    Text("Other").tag(Kind.other.rawValue)
                 }
                 .pickerStyle(.segmented)
                 .fixedSize()
@@ -104,19 +114,64 @@ struct MissingView: View {
                     }
                 }
             }
-        } else if store.failed.contains(game) {
+        } else {
+            waiting(game)
+        }
+    }
+
+    // Both lists fill themselves once the file is there.
+    @ViewBuilder private func waiting(_ game: Game) -> some View {
+        if store.failed.contains(game) {
             ContentUnavailableView {
                 Label("Download Failed", systemImage: "wifi.exclamationmark")
             } actions: {
-                Button("Try Again") {
-                    Task {
-                        await store.load(game)
-                        places = store.file(game)?.speciesByLocation()
-                    }
-                }
+                Button("Try Again") { Task { await store.load(game) } }
             }
         } else {
             ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    private struct OtherKey: Equatable {
+        let missing: [Int]
+        let loaded: Bool
+    }
+
+    /// What a walk through the grass doesn't give you.
+    @ViewBuilder private func otherList(_ game: Game, _ dex: RegionalDex) -> some View {
+        if let other {
+            if other.isEmpty {
+                ContentUnavailableView("Nothing Else Missing", systemImage: "checkmark.circle")
+            } else {
+                List {
+                    others("Only Once", other.once, dex) { Text($0) }
+                    others("Breed", other.breed, dex) { Text($0) }
+                    others("Evolve", other.evolve, dex) { Text($0) }
+                    others("Trade", other.trade, dex) { $0.namesText() }
+                    others("Not in This Game", other.elsewhere.map { ($0, ()) }, dex) { nil }
+                }
+            }
+        } else {
+            waiting(game)
+        }
+    }
+
+    @ViewBuilder private func others<D>(_ title: String, _ rows: [(species: Int, detail: D)], _ dex: RegionalDex,
+                                        text: @escaping (D) -> Text?) -> some View {
+        if !rows.isEmpty {
+            Section("\(title) (\(rows.count))") {
+                ForEach(rows, id: \.species) { row in
+                    MissingLink(species: row.species, dex: dex, profileID: route.profileID) {
+                        HStack(spacing: 10) {
+                            SpriteView(id: dex.pokemonID(row.species), shiny: false).frame(width: 44, height: 44)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(Pokedex.shared.name(dex.pokemonID(row.species)))
+                                text(row.detail)?.font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 

@@ -112,7 +112,7 @@ final class Facts {
     private let rawMoves: [Int: RawMove]
     private let groupOf: [Game: Int]
 
-    init(data: Data? = Bundle.main.url(forResource: "facts", withExtension: "json").flatMap { try? Data(contentsOf: $0) }) {
+    init(data: Data? = DataFiles.url("facts").flatMap { try? Data(contentsOf: $0) }) {
         let f = data.flatMap { try? JSONDecoder().decode(File.self, from: $0) }
         groups = f?.groups ?? []
         typeGenerations = f?.types ?? [:]

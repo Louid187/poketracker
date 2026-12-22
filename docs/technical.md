@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.7.6
+Up to date as of 0.7.8
 
 ## Architecture
 - SwiftUI, iOS 18+, iPhone only, portrait. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -154,6 +154,11 @@ records, Random Shiny and sprite URLs.
   ORAS is thin, Colosseum/XD minimal; the newer games come from another builder (next section). Two wrong
   PokeAPI rows are excluded in the builder (Tornadus/Thundurus at Team Flare HQ in B/W, New
   Mauville in Sun). Spot-checked: Black Route 3 (grass 40/20/20/10/10).
+- **ORAS** (0.7.8): `python3 -I tools/build_oras.py` with Serebii's Hoenn pages, after `build_encounters.py`. Every table with rates adds up to 100.
+  Serebii has no rates for hordes and DexNav Pokémon. DexNav Pokémon appear after the National Pokédex.
+- **Corrections** (0.7.8): `python3 -I tools/patch_encounters.py` adds the Bug-Catching Contest (Gen 2), Tornadus and Thundurus roaming in Black and
+  White, and revived fossils in X/Y and ORAS; Serebii pages in its header.
+- **Order**: `build_encounters.py`, `build_oras.py`, `patch_encounters.py`, `build_availability.py`, `build_versions.py`.
 - **Shiny locks**: hand-kept in `tools/build_shiny_locks.py` from https://www.serebii.net/games/shiny.shtml
   (read 2026-12-20). Serebii lists none for Gen 2–4 games. Its X/Y note says no legendary can be
   shiny there, which conflicts with its own X/Y list: the list is used.
@@ -201,6 +206,20 @@ records, Random Shiny and sprite URLs.
 - `GameProfile.dex` is the Dex a save file shows: with the goal Only Generation N, `RegionalDex.only(generation:)`, which keeps the regional
   numbers. `Game.dexGeneration` is the region's generation (2 for SoulSilver). Achievements use the full Dex.
 - `OddsRow.merged` joins versions of one group in Best Odds.
+
+## Fresh data, details per catch, transfers (0.7.8)
+- `Models/DataFiles.swift`: `DataFiles.url(name)` returns the downloaded copy of a bundled JSON file or the bundled one; every loader uses it.
+  Copies are in Application Support/Data as `<name>-<hash>.json`, and `versions.json` there is written last, so a broken download never
+  counts. `DataUpdater` checks once a day and once after an app update. Rules: `shared/formats/README.md` → Versions.
+- Test Mode shares the downloaded data; the day of the last check is per mode.
+- `Models/MissingOther.swift`: What's Missing → Other. Only Once = every place is a one-time way (gift, static, roaming, in-game trade…);
+  fossils and Game Corner prizes count as repeatable. It says nothing about legendaries that come back after beating the Champion again.
+- `Models/CatchDetails.swift`, `Features/Collection/CatchDetailViews.swift`: the details and their page.
+- `Models/Transfers.swift` with `transfers.json`. Sources, read 2026-12-22: [Serebii](https://www.serebii.net/pokemonhome/transfer.shtml),
+  [Bulbapedia](https://bulbapedia.bulbagarden.net/wiki/Transfer), and news on
+  [Legends: Z-A](https://screenrant.com/pokemon-legends-za-home-transfers-new-games-problem/),
+  [FireRed and LeafGreen on Switch](https://godisageek.com/2026/10/pokemon-home-4-1-0-firered-leafgreen-support/) and
+  [the end of Pokémon Bank](https://kotaku.com/pokemon-bank-shut-down-pokemon-home-transfer-2000724123).
 
 ## Stats, moves, items (0.7.5)
 - **Build**: `python3 -I tools/build_facts.py <pokeapi-csv-dir>` writes `facts.json` (bundled) and `learnsets/<group>.json`; then

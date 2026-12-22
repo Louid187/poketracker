@@ -65,6 +65,7 @@ struct RootView: View {
                 SandwichTimer.expire(context)
                 sync.configure(context)
                 sync.setActive(true)
+                Task { await DataUpdater.shared.checkDaily(defaults: sync.defaults) }
             } else if value == .background { sync.setActive(false) }
         }
         .modifier(PairPrompt(sync: sync, settings: false))

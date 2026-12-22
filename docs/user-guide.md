@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.7.6
+Up to date as of 0.7.8
 
 ## Hunts
 
@@ -99,6 +99,9 @@ Horde Encounters step by 5: odds are per Pokémon and a horde shows five.
   method (Overworld, Mass Outbreak…) so its odds are right, but has no encounter count or hunt time.
   A **Hunt** with 0 encounters means you hunted but didn't count: it's left out of the encounter
   averages and Luckiest/Longest.
+- **Battle Details** (under More): level, nature, ability, held item, up to four moves and IVs. All optional. Swipe a move to remove it.
+- **Where Can It Go?** on a catch lists the games it can move to from where it is now, what you need for it, and whether it can come back.
+  An orange date is the last day a way works.
 - **Evolved To**: pick what it has evolved into (only its own evolutions are offered; hidden for
   Pokémon that don't evolve). Its own screen still shows the form you caught
   (with an "Evolved to …" badge), but the collection lists and counts it as the evolved form.
@@ -251,6 +254,8 @@ fine). If you already logged catches from that game, it offers to add them.
     and rates. Rates are for the usual conditions; otherwise the row says what it needs, such as At night.
   - **Evolve**: missing Pokémon you can get by evolving a normal one you still have in the save, and how in that game. **You Have
     More Than One** comes first, because you keep one. Nothing changes until you set **Evolved To** on the catch.
+  - **Other**: what you can't simply catch again. **Only Once** (gifts, legendaries, trades in the game) with the place, **Breed**, **Evolve**
+    (from something you don't have yet), **Trade** with the version that has it, and **Not in This Game**.
 - **TMs** opens the save file's checklist: tick what you have, tap a TM for its move. The filter shows only the missing ones.
   Ticks sync and are in backups. Legends: Arceus has no TMs.
 - The profile shows that game's regional Dex in its order and sections. Tap a Pokémon to add a
@@ -333,7 +338,8 @@ Open Settings with the **gear** at the top left of the Hunts screen.
     offline. Keep the app open while it runs; if it stops, tap Download All again to continue.
   - **Delete Downloaded Sprites** frees the space; they download again when needed.
 - **Game Data**: how many games' encounters, moves and item places are downloaded (about 13 MB for everything),
-  **Download All**, and **Delete Game Data**. What a page needs also loads by itself.
+  **Download All**, and **Delete Game Data**. What a page needs also loads by itself. **Data From** is the day of the data you're using. The app looks
+  for corrected data once a day (if **Check for Updates** is on); **Check Now** does it right away. Some changes start with the next launch.
 - **Names and Pictures → Pokémon Names**: the language of Pokémon names, on this device. The rest of the app
   stays English. A few forms have no translated name and keep the English one. Plan requests always use English names.
 - **Names and Pictures → Game Logos**: logos for the 11 games that have a freely licensed one (Gold, Silver,
@@ -352,7 +358,7 @@ Open Settings with the **gear** at the top left of the Hunts screen.
   overwritten. Backups from ShinyTracker 0.0.1 work too (everything comes in as shiny).
 - **Check for Updates** (About): when on, opening the app checks GitHub for a newer release. If there
   is one for iPhone, a pop-up offers **Open Release** (the release page, to download the new IPA) or
-  **Later** (asks again next launch). Off: the app never contacts GitHub.
+  **Later** (asks again next launch). Off: no checks for updates or new data.
 - **What's New**: the first time you open a new version, a sheet shows that version's changes.
 
 ## Trash

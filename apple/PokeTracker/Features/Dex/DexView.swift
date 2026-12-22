@@ -186,7 +186,6 @@ struct PokemonPageView: View {
             opened = true
             shiny = startShiny ?? records.contains { $0.currentPokemonID == entry.id && $0.isShiny }
         }
-        .task { await store.refreshOutdated() }
     }
 
     private var profile: GameProfile? { profiles.first { $0.id == profileID } }

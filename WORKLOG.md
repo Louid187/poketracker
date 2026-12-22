@@ -24,7 +24,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Port iOS 0.6.1 together with the next major feature (`docs/port-0.5.0.md` section 3.8). No release on its own.
 - [x] Port iOS 0.6.2 to 0.7.0 in the same go (sections 3.9 and 3.10), without the Test Layout.
 - [x] Port iOS 0.7.1 in the same go (section 3.11).
-- [ ] Port iOS 0.7.2 to 0.7.6 with the next major feature (sections 3.12 to 3.15), including the layout of 0.7.0. No release on their own.
+- [ ] Port iOS 0.7.2 to 0.7.8 with the next major feature (sections 3.12 to 3.16), including the layout of 0.7.0. No release on their own.
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -35,6 +35,15 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.4.0: device identity, signed membership, discovery, live sessions, Settings and conflict UI.
 - [ ] Physical device linking and LAN sync checks by the user.
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
+
+## 2026-12-22 · Mac · Claude (Opus 5.6)
+- **iOS 0.7.8 released** (iOS only; 0.7.7 was skipped): fresh game data, What's Missing → Other, Battle Details, Where Can It Go?.
+- **New rule for shared data**: run `python3 -I tools/build_versions.py` after every change in `shared/data/`, before pushing. Installed iPhones
+  download the change within a day. New files: `versions.json`, `natures.json`, `transfers.json`.
+- Encounters changed for Gold, Silver, Crystal, Black, White, X, Y, Omega Ruby and Alpha Sapphire. **Please check in Flutter**: random tables can have entries
+  without `r` (hordes, DexNav), and existing installs keep their old downloads until the port.
+- Six optional Record fields (`level`, `nature`, `ability`, `heldItem`, `moves`, `ivs`); protocol 4 stays. Please check that Flutter keeps unknown Record
+  fields when it edits a synced catch. Port notes: `docs/port-0.5.0.md` section 3.16.
 
 ## 2026-12-22 · Mac · Claude (Opus 5.6)
 - **Roadmap page** on the docs site (`website/content/reference/roadmap.md`), agreed with the user; details in `AGENTS.md` → Roadmap.

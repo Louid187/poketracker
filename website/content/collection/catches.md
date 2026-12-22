@@ -26,6 +26,7 @@ Tap **More** for the rest. What you fill in stays visible.
 | **Phase** | It wasn't your target. **Phase Of** says what you were hunting |
 | **Shiny Charm** | You had the charm when you found it |
 | **No Date**, **No Duration** | You don't remember |
+| **Battle Details** | Level, nature, ability, held item, moves and IVs. Fill in as much as you like |
 | **Ball**, **Gender**, **Tags**, **Nickname**, **Notes** | Whatever you'd like to keep |
 
 ## Many at once
@@ -36,6 +37,11 @@ Use **Fill Boxes** in the box view: tap everything you have and save once. See [
 
 Open the Pokémon's page and tap the catch. **Delete** is at the bottom. Deleting a shiny from a hunt asks whether the hunt should go too.
 Deleted things stay in the [trash](../more/backup.md#trash) for 30 days.
+
+## Where can it go?
+
+Open a catch and tap **Where Can It Go?** to see the games it can move to from where it is now, what you need for it, and whether it can come
+back. An orange date is the last day a way works. It uses **Currently In** if you set it.
 
 ## Share card
 

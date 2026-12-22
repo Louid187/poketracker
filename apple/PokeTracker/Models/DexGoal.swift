@@ -65,7 +65,7 @@ final class DexGoals {
     private var choices: [Game: [DexGoal]] = [:]
     private var regional: [Game: Set<Int>] = [:]
 
-    init(data: Data? = Bundle.main.url(forResource: "dex-goals", withExtension: "json").flatMap { try? Data(contentsOf: $0) }) {
+    init(data: Data? = DataFiles.url("dex-goals").flatMap { try? Data(contentsOf: $0) }) {
         file = data.flatMap { try? JSONDecoder().decode(File.self, from: $0) }
     }
 

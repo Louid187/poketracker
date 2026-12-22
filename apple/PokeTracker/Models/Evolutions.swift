@@ -24,7 +24,7 @@ final class Evolutions {
     private struct File: Decodable { let evolutions: [Way] }
     private let byTarget: [Int: [Way]]
 
-    init(data: Data? = Bundle.main.url(forResource: "evolutions", withExtension: "json").flatMap { try? Data(contentsOf: $0) }) {
+    init(data: Data? = DataFiles.url("evolutions").flatMap { try? Data(contentsOf: $0) }) {
         let ways = data.flatMap { try? JSONDecoder().decode(File.self, from: $0) }?.evolutions ?? []
         byTarget = Dictionary(grouping: ways, by: \.to)
     }

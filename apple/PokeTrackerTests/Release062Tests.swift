@@ -242,8 +242,8 @@ final class Release062Tests: XCTestCase {
 
     func testOutbreaksAndWeather() throws {
         let s = try file(.scarlet), v = try file(.violet)
-        XCTAssertEqual(s.revision, EncounterStore.revisions[.scarlet])
-        XCTAssertEqual(v.revision, EncounterStore.revisions[.violet])
+        XCTAssertEqual(s.revision, 2)
+        XCTAssertEqual(v.revision, 2)
         XCTAssertEqual(s.supports(.massOutbreak, pokemonID: 633), true)       // Deino: Scarlet only
         XCTAssertEqual(v.supports(.massOutbreak, pokemonID: 633), false)
         let place = try XCTUnwrap(s.places(of: 1).first { $0.method == "Mass Outbreak" })

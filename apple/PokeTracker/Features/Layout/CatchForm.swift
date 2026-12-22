@@ -25,6 +25,7 @@ struct CatchDraft: Equatable {
     var tags: [String] = []
     var nickname = ""
     var notes = ""
+    var details = CatchDetails()
 
     init(pokemonID: Int?, shiny: Bool, game: Game, profileID: UUID?) {
         self.pokemonID = pokemonID
@@ -39,7 +40,7 @@ struct CatchDraft: Equatable {
         seconds = r.elapsedSeconds; noDuration = r.durationUnknown; date = r.date; noDate = r.dateUnknown
         isPhase = r.isPhase; phaseOf = r.phaseOfPokemonID; needsEvolution = r.needsEvolution
         evolvedTo = r.evolvedToPokemonID; charm = r.shinyCharm; ball = r.ballRaw; gender = r.genderRaw
-        tags = r.tags; nickname = r.nickname; notes = r.notes
+        tags = r.tags; nickname = r.nickname; notes = r.notes; details = r.details
     }
 
     /// Writes what differs, so an untouched catch stays untouched (sync).
@@ -69,6 +70,7 @@ struct CatchDraft: Equatable {
         if tags != old.tags { r.tags = tags }
         if nickname != old.nickname { r.nickname = nickname }
         if notes != old.notes { r.notes = notes }
+        if details != old.details { r.details = details }
     }
 
     /// A new record. Finds without a hunt have no encounters or hunt time.
@@ -93,6 +95,7 @@ struct CatchDraft: Equatable {
         r.ballRaw = ball
         r.genderRaw = gender
         r.tags = Tags.normalize(tags)
+        r.details = details
         if shiny, let method {
             r.oddsLabel = OddsCalculator.odds(game: game, method: method, settings: HuntSettings(shinyCharm: r.shinyCharm), chain: 0).label
         }
@@ -103,7 +106,7 @@ struct CatchDraft: Equatable {
 
     /// The fields under More, in order.
     enum Field: CaseIterable {
-        case profile, currentlyIn, time, ball, gender, evolvedTo, tags, nickname, notes, noDate, phase, needsEvolution, charm
+        case profile, currentlyIn, time, ball, gender, details, evolvedTo, tags, nickname, notes, noDate, phase, needsEvolution, charm
     }
 
     func applies(_ field: Field) -> Bool {
@@ -124,6 +127,7 @@ struct CatchDraft: Equatable {
         case .ball: ball != nil
         case .gender: gender != nil
         case .evolvedTo: evolvedTo != nil
+        case .details: !details.isEmpty
         case .tags: !tags.isEmpty
         case .nickname: !nickname.isEmpty
         case .notes: !notes.isEmpty
@@ -226,6 +230,8 @@ struct CatchFields: View {
             }
         case .ball: BallPicker(ballID: $draft.ball)
         case .gender: GenderPicker(pokemonID: draft.pokemonID, genderRaw: $draft.gender)
+        case .details:
+            CatchDetailsLink(details: $draft.details, pokemonID: draft.evolvedTo ?? draft.pokemonID, game: draft.game)
         case .evolvedTo:
             OptionalPokemonPicker(title: "Evolved To", pokemonID: $draft.evolvedTo,
                                   choices: Pokedex.shared.evolutions(of: draft.pokemonID ?? 0))
@@ -385,6 +391,9 @@ struct CatchPageView: View {
                     .listRowBackground(Color.clear)
             }
             CatchFields(draft: Binding(get: { CatchDraft(record) }, set: { $0.apply(to: record) }), record: record)
+            Section {
+                NavigationLink("Where Can It Go?") { TransferView(record: record) }
+            }
             if record.isShiny && (!record.oddsLabel.isEmpty || record.huntID != nil) {
                 Section("Hunt") {
                     if record.totalHuntEncounters > record.encounters {

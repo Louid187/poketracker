@@ -41,6 +41,8 @@ Tap **What's Missing** in a save file. It isn't there in the Shiny view, since m
   switch to the game's order.
 - **Evolve** lists the missing Pokémon you can get by evolving one you already have in that save, and how. The ones you have more than one of
   come first. When you've evolved it, open the catch and set **Evolved To**.
+- **Other** lists what you can't simply catch again: Pokémon you get **Only Once**, from eggs, by evolving something you don't have yet, or by
+  trading with another version, and the ones that aren't in the game.
 
 ## TMs
 

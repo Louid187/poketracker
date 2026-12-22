@@ -40,7 +40,7 @@ struct Ball: Decodable, Identifiable, Hashable {
 
     static let all: [Ball] = {
         struct File: Decodable { let balls: [Ball] }
-        let url = Bundle.main.url(forResource: "balls", withExtension: "json")
+        let url = DataFiles.url("balls")
         let data = url.flatMap { try? Data(contentsOf: $0) } ?? Data()
         return (try? JSONDecoder().decode(File.self, from: data))?.balls ?? []
     }()

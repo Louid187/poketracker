@@ -38,11 +38,13 @@ def main():
             children.setdefault(p["from"], []).append(p["id"])
 
     def root(i):
+        form = by_id[i].get("form")
         seen = set()
         while by_id.get(i, {}).get("from") and i not in seen:
             seen.add(i)
             i = by_id[i]["from"]
-        return i
+        # Eggs of a regional form hatch into that form, where the first stage has it.
+        return next((p["id"] for p in dex if form and p["dex"] == by_id[i]["dex"] and p.get("form") == form), i)
 
     regional = json.load(open(os.path.join(ROOT, "shared/data/regional-dexes.json")))["games"]
     in_dex = {g: {i for s in regional[g]["sections"] for i in s["species"]} for g in DEX_ONLY}
@@ -65,7 +67,10 @@ def main():
         result, stack = set(ids), list(ids)
         while stack:
             parent = stack.pop()
-            for c in children.get(parent, []):
+            # A regional form's evolution is listed under the species: Alolan Sandshrew → Alolan Sandslash.
+            form = by_id[parent].get("form")
+            same = [c for c in children.get(by_id[parent]["dex"], []) if by_id[c].get("form") == form] if form else []
+            for c in children.get(parent, []) + same:
                 if c not in result and allowed(c, parent, game, generation):
                     result.add(c)
                     stack.append(c)

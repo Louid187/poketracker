@@ -76,7 +76,7 @@ extension SyncItem {
                 continue
             }
             // Left out by an older app rather than changed there.
-            if (kind == .record && key == "oddsSoFar") || (kind == .profile && ["newOnly", "goal", "machines"].contains(key)),
+            if (kind == .record && ["oddsSoFar", "level", "nature", "ability", "heldItem", "moves", "ivs"].contains(key)) || (kind == .profile && ["newOnly", "goal", "machines"].contains(key)),
                a[key] == nil || b[key] == nil {
                 merged[key] = a[key] ?? b[key]
                 continue
