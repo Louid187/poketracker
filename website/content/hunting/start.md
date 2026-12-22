@@ -7,7 +7,7 @@ Hunts are for shinies. Tap **+ → New Hunt** on the Hunts tab, or **Start Hunt*
 | Field | What it does |
 |---|---|
 | **Single / Area** | One Pokémon, or [several in one place](area-hunts.md) |
-| **Pokémon** | Search by name, form ("alolan") or number ("#25") |
+| **Pokémon** | Search by name, form ("alolan vulpix") or number ("#25") |
 | **Game** | Starts with the game you used last |
 | **Profile** | The [save file](../collection/save-files.md) the shiny goes into. Filled in when the game has only one |
 | **Method** | Only the methods that exist in that game |

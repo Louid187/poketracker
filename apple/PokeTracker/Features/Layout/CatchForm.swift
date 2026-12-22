@@ -83,7 +83,7 @@ struct CatchDraft: Equatable {
         let count = hunted ? encounters : 0
         let r = CaughtRecord(pokemonID: pokemonID, isShiny: shiny, game: game, method: shiny ? method : nil,
                              encounters: count, totalHuntEncounters: count, date: date,
-                             elapsedSeconds: hunted && !noDuration ? seconds : 0, needsEvolution: needsEvolution,
+                             elapsedSeconds: hunted && !noDuration ? seconds : 0, needsEvolution: needsEvolution && canEvolve,
                              nickname: nickname.trimmingCharacters(in: .whitespaces),
                              notes: notes.trimmingCharacters(in: .whitespacesAndNewlines))
         r.dateUnknown = noDate
@@ -93,7 +93,7 @@ struct CatchDraft: Equatable {
         r.phaseOfPokemonID = shiny && isPhase ? phaseOf : nil
         r.shinyCharm = shiny && charm && game.hasShinyCharm
         r.evolvedToPokemonID = evolvedTo
-        r.evolutionTargetID = needsEvolution ? evolvesTo : nil
+        r.evolutionTargetID = r.needsEvolution ? evolvesTo : nil
         r.currentlyInRaw = currentlyIn == game.rawValue ? nil : currentlyIn
         r.profileID = profileID
         r.ballRaw = ball
@@ -119,6 +119,7 @@ struct CatchDraft: Equatable {
         case .phase: shiny
         case .charm: shiny && game.hasShinyCharm
         case .evolvedTo: evolvedTo != nil || pokemonID.map { !Pokedex.shared.evolutions(of: $0).isEmpty } ?? false
+        case .needsEvolution: canEvolve
         default: true
         }
     }
@@ -168,6 +169,7 @@ struct CatchDraft: Equatable {
         let later = Pokedex.shared.evolutions(of: new ?? 0)
         if let e = evolvedTo, !later.contains(where: { $0.id == e }) { evolvedTo = nil }
         if let e = evolvesTo, !later.contains(where: { $0.id == e }) { evolvesTo = nil }
+        if !canEvolve { change(needsEvolution: false) }
     }
 
     mutating func change(needsEvolution new: Bool) {
@@ -175,10 +177,11 @@ struct CatchDraft: Equatable {
         if !new { evolvesTo = nil }
     }
 
-    /// Once it has become what it was meant to, it no longer waits.
+    /// Once it has become what it was meant to, or its last stage, it no longer waits.
     mutating func change(evolvedTo new: Int?) {
-        if new != nil, new == target { change(needsEvolution: false) }
+        let done = new != nil && new == target
         evolvedTo = new
+        if done || !canEvolve { change(needsEvolution: false) }
     }
 
     // MARK: What it is waiting to become
@@ -190,8 +193,9 @@ struct CatchDraft: Equatable {
         let options = pokemonID.flatMap { Pokedex.shared.entry($0)?.genders } ?? []
         return options.count == 1 ? options[0] : nil
     }
+    var canEvolve: Bool { Evolutions.shared.canEvolve(current, gender: knownGender) }
     var target: Int? {
-        needsEvolution ? Evolutions.shared.target(chosen: evolvesTo, of: current, gender: knownGender, at: location) : nil
+        needsEvolution && canEvolve ? Evolutions.shared.target(chosen: evolvesTo, of: current, gender: knownGender, at: location) : nil
     }
     var targetChoices: (here: [PokemonEntry], elsewhere: [PokemonEntry]) {
         var c = Evolutions.shared.choices(of: current, gender: knownGender, at: location)

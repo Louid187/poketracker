@@ -1,6 +1,6 @@
 # File formats
 
-Up to date as of 0.8.0. The Swift code in `apple/PokeTracker/Models/` is the reference
+Up to date as of 0.8.1. The Swift code in `apple/PokeTracker/Models/` is the reference
 implementation; any other app must stay compatible with it. All JSON is UTF-8, dates are ISO 8601,
 games and methods are the raw names used in the Swift enums (`alphaSapphire`, `masuda`, …).
 

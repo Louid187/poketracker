@@ -1,13 +1,13 @@
 # User guide
 
-Up to date as of 0.8.0
+Up to date as of 0.8.1
 
 ## Hunts
 
 The list shows **Active** and **Completed** hunts. Tap **+** to start one.
 
 ### New Hunt
-- **Choose Pokémon**: search by name, form ("alolan") or dex number ("#25").
+- **Choose Pokémon**: search by name, form ("alolan vulpix") or dex number ("#25"). Accents, punctuation and word order don't matter, in any search field.
 - **Game**: grouped by generation. The app remembers the last game you used.
 - **Method**: only the methods that exist in that game.
 - **Bonuses**: only the ones that change the odds for that game and method:
@@ -79,7 +79,7 @@ Horde Encounters step by 5: odds are per Pokémon and a horde shows five.
   Pokémon show in colour; the rest are greyed out. The top shows caught / total for the current filter.
 - An orange arrow marks a Pokémon you flagged **Needs Evolution** (it still counts as caught). What it becomes shows in color with an orange border and
   is counted as **to Evolve**, not as caught. With several evolutions or stages, choose one under **Evolves To** on the catch; until then nothing lights up.
-  Each catch has its own: of three Charmander, one can wait for Charizard, one for Charmeleon, and one stays a Charmander.
+  The switch only shows while there's something left to evolve into. Each catch has its own: of three Charmander, one can wait for Charizard, one for Charmeleon, and one stays a Charmander.
 - Open the lit-up Pokémon and tap **Evolve** once it has evolved. With several catches waiting, choose which one.
 - **Filter** (top left) opens the filter sheet. The button shows how many sections are set.
   - **Show**: All, Caught, Missing, Needs Evolution or Evolved.

@@ -31,7 +31,7 @@ Tap **More** for the rest. What you fill in stays visible.
 
 ## Waiting to evolve
 
-Turn on **Needs Evolution** for a catch you want to evolve. It still counts as caught, and the Pokémon it becomes shows in color with an orange border.
+Turn on **Needs Evolution** for a catch you want to evolve. The switch only shows if it can still evolve. The catch still counts as caught, and the Pokémon it becomes shows in color with an orange border.
 
 - Some Pokémon can become more than one thing, such as Eevee or Charmander. Choose under **Evolves To**. Each catch has its own choice.
 - Once it has evolved, open the lit-up Pokémon and tap **Evolve**. If several catches are waiting, choose the right one. **Undo** takes it back.

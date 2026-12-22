@@ -190,7 +190,7 @@ struct BoxesView<Header: View>: View {
                                : AnyShapeStyle(.fill.quaternary),
                         in: RoundedRectangle(cornerRadius: 8))
             .overlay(alignment: .topTrailing) {
-                if (byPokemon[entry.id] ?? []).contains(where: \.needsEvolution) {
+                if (byPokemon[entry.id] ?? []).contains(where: \.isWaitingToEvolve) {
                     Image(systemName: "arrow.up.circle.fill").font(.caption2).foregroundStyle(.orange).padding(2)
                 }
             }

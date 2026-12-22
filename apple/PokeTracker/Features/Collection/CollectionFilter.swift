@@ -195,7 +195,7 @@ struct CollectionFilter: Codable, Equatable {
             switch status {
             case .all: return !hasRecordFilters || !matched.isEmpty
             case .caught: return !matched.isEmpty
-            case .needsEvolution: return matched.contains(where: \.needsEvolution)
+            case .needsEvolution: return matched.contains(where: \.isWaitingToEvolve)
             case .evolved: return matched.contains { $0.evolvedToPokemonID != nil }
             case .missing: return false
             }
@@ -414,7 +414,7 @@ struct MultiSelectLink: View {
                 }
                 ForEach(groups, id: \.0) { group in
                     Section(group.0) {
-                        ForEach(group.1.filter { search.isEmpty || $0.1.localizedCaseInsensitiveContains(search) }, id: \.0) { option in
+                        ForEach(group.1.filter { search.isEmpty || $0.1.matchesSearch(search) }, id: \.0) { option in
                             Button {
                                 if selection.contains(option.0) { selection.remove(option.0) }
                                 else { selection.insert(option.0) }

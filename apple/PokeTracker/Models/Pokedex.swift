@@ -42,7 +42,7 @@ struct PokemonEntry: Codable, Identifiable, Hashable {
 
     /// Whether the name matches a search, in the chosen language or English.
     func matches(_ text: String) -> Bool {
-        displayName.localizedCaseInsensitiveContains(text) || englishName.localizedCaseInsensitiveContains(text)
+        displayName.matchesSearch(text) || englishName.matchesSearch(text)
     }
 
     var dexLabel: String { String(format: "#%04d", dex) }

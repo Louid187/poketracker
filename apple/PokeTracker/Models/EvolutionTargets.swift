@@ -28,6 +28,9 @@ extension Evolutions {
         return out
     }
 
+    /// False for a last stage, and for forms and genders that don't evolve.
+    func canEvolve(_ id: Int, gender: Gender? = nil) -> Bool { !targets(of: id, gender: gender, in: nil).isEmpty }
+
     /// Where the choice is made: what works in the game it is in, and what only does elsewhere.
     func choices(of id: Int, gender: Gender?, at location: Location) -> (here: [PokemonEntry], elsewhere: [PokemonEntry]) {
         let all = targets(of: id, gender: gender, in: nil)
@@ -69,9 +72,12 @@ extension Evolutions {
 }
 
 extension CaughtRecord {
+    /// Marked, and there is still something it can become. Use this instead of the stored mark, which can be left over from before it evolved.
+    var isWaitingToEvolve: Bool { needsEvolution && Evolutions.shared.canEvolve(currentPokemonID, gender: gender) }
+
     /// The Pokémon it is waiting to become; nil when it isn't marked, or a choice is still open.
     var evolvesTo: Int? {
-        guard needsEvolution else { return nil }
+        guard isWaitingToEvolve else { return nil }
         return Evolutions.shared.target(chosen: evolutionTargetID, of: currentPokemonID, gender: gender, at: location)
     }
 }
@@ -109,7 +115,7 @@ enum PlanTargets {
         let targets = Dictionary(chosen.map { ($0.record, $0.target) }, uniquingKeysWith: min)
         let waiting = (try? context.fetch(FetchDescriptor<CaughtRecord>(predicate: #Predicate { $0.needsEvolution && $0.evolutionTargetID == nil }))) ?? []
         var changed = false
-        for r in waiting { if let t = targets[r.id] { r.evolutionTargetID = t; changed = true } }
+        for r in waiting where r.isWaitingToEvolve { if let t = targets[r.id] { r.evolutionTargetID = t; changed = true } }
         if changed { try? context.save() }
     }
 }

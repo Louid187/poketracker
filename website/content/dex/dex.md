@@ -5,7 +5,7 @@ Four views, picked at the top of the tab: **Pokémon**, **Places**, **Moves** an
 
 ## Pokémon
 
-Search by name or number. The filter button at the top right narrows the list down: caught, not caught or no shiny yet, generation, type,
+Search by name or number. Accents, punctuation and word order don't matter: "mr mime" and "alolan vulpix" both work. The filter button at the top right narrows the list down: caught, not caught or no shiny yet, generation, type,
 egg group, ability, the games that have it, and forms.
 
 Each page has:

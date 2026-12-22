@@ -540,7 +540,7 @@ struct PlacesListView: View {
     var body: some View {
         Group {
             if let file = store.file(game) {
-                let locs = file.locations.filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) }
+                let locs = file.locations.filter { search.isEmpty || $0.name.matchesSearch(search) }
                 List(locs, id: \.name) { loc in
                     NavigationLink(value: PlaceRoute(game: game, location: loc.name)) { Text(loc.name) }
                 }

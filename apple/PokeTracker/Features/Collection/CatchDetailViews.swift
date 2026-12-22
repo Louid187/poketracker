@@ -112,7 +112,7 @@ private struct HeldItemPicker: View {
 
     var body: some View {
         let here = Items.shared.all.filter { $0.games.contains(game) && $0.kind != .balls }
-        let shown = here.filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) }
+        let shown = here.filter { search.isEmpty || $0.name.matchesSearch(search) }
         List {
             if selection != nil && search.isEmpty {
                 Button("None", role: .destructive) { selection = nil; dismiss() }
@@ -157,7 +157,7 @@ private struct CatchMovePicker: View {
         let own = own(group)
         let shown = facts.moves.filter { m in
             index.map(m.groups.contains) ?? true && (selection == m.id || !taken.contains(m.id))
-                && (search.isEmpty || m.name.localizedCaseInsensitiveContains(search))
+                && (search.isEmpty || m.name.matchesSearch(search))
         }
         List {
             if selection != nil && search.isEmpty {

@@ -22,7 +22,7 @@ struct RecordRow: View {
                     Badge(text: record.phaseOfPokemonID.map { "Phase of \(Pokedex.shared.name($0))" } ?? "Phase",
                           color: .orange)
                 }
-                if record.needsEvolution {
+                if record.isWaitingToEvolve {
                     Badge(text: record.evolvesTo.map { "Evolves to \(Pokedex.shared.name($0))" } ?? "Needs Evolution", color: .orange)
                 }
                 if record.shinyCharm { Badge(text: "Charm", color: .yellow) }
@@ -330,9 +330,10 @@ struct MassEditView: View {
         case .currentlyIn:
             selected.forEach { $0.currentlyInRaw = location == $0.game.rawValue ? nil : location }
         case .needsEvolution:
-            selected.forEach {
-                $0.needsEvolution = needsEvolution
-                if !needsEvolution { $0.evolutionTargetID = nil }
+            // Pokémon that can't evolve any further stay unmarked.
+            for r in selected {
+                r.needsEvolution = needsEvolution && Evolutions.shared.canEvolve(r.currentPokemonID, gender: r.gender)
+                if !r.needsEvolution { r.evolutionTargetID = nil }
             }
         case .date:
             selected.forEach {

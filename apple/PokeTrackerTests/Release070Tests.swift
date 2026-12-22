@@ -158,10 +158,10 @@ final class Release070Tests: XCTestCase {
     // MARK: Catch form
 
     func testTheDraftKeepsEveryField() {
-        var d = CatchDraft(pokemonID: 25, shiny: true, game: .scarlet, profileID: UUID())
+        var d = CatchDraft(pokemonID: 172, shiny: true, game: .scarlet, profileID: UUID())
         d.change(chance: false)
         XCTAssertNotNil(d.method)
-        d.encounters = 12; d.seconds = 60; d.isPhase = true; d.phaseOf = 6; d.needsEvolution = true; d.evolvedTo = 26
+        d.encounters = 12; d.seconds = 60; d.isPhase = true; d.phaseOf = 6; d.needsEvolution = true; d.evolvedTo = 25
         d.charm = true; d.ball = "poke-ball"; d.gender = "female"; d.tags = ["A"]; d.nickname = "N"; d.notes = "M"
         d.currentlyIn = Location.homeRaw; d.details.level = 50
         let r = d.record()!

@@ -240,7 +240,7 @@ struct CollectionView: View {
                     NavigationLink(value: entry) {
                         let waiting = recs.isEmpty ? to.byPokemon[entry.id] ?? [] : []
                         DexCell(entry: entry, shiny: mode.isShiny || (recs + waiting).contains(where: \.isShiny), isCaught: !recs.isEmpty,
-                                needsEvolution: recs.contains(where: \.needsEvolution), waiting: !waiting.isEmpty)
+                                needsEvolution: recs.contains(where: \.isWaitingToEvolve), waiting: !waiting.isEmpty)
                     }
                     .buttonStyle(.plain)
                     .quickMenu(entry.id)
@@ -402,7 +402,7 @@ struct DexListRow: View {
                 }
             }
             Spacer()
-            if records.contains(where: \.needsEvolution) {
+            if records.contains(where: \.isWaitingToEvolve) {
                 Image(systemName: "arrow.up.circle.fill").foregroundStyle(.orange)
             }
             if records.isEmpty {

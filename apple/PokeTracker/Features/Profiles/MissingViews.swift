@@ -93,7 +93,7 @@ struct MissingView: View {
     @ViewBuilder private func placeList(_ game: Game, _ dex: RegionalDex, _ missing: [Int]) -> some View {
         if let places {
             let rows = Self.rows(places, missing: missing, mostFirst: mostFirst)
-                .filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) }
+                .filter { search.isEmpty || $0.name.matchesSearch(search) }
             if rows.isEmpty {
                 ContentUnavailableView("Nothing Missing in the Wild", systemImage: "checkmark.circle")
             } else {

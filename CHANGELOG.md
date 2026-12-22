@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.8.1] – 2026-12-22
+
+### Fixed
+- Needs Evolution could be switched on for a Pokémon that can't evolve any further, such as a Natu that already became Xatu, also in mass edit.
+- Catches that evolved while still marked kept showing as Needs Evolution.
+- Search found nothing when a name wasn't typed exactly, like "mr mime", "farfetchd", "ho oh" or "alolan vulpix". Accents, punctuation and
+  word order no longer matter, in every search field.
+
 ## [0.8.0] – 2026-12-22
 
 ### Added

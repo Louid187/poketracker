@@ -318,7 +318,7 @@ struct LearnsetView: View {
                 LearnsetLoader(group: group) { l in
                     let sections = l.rows(entry)
                     ForEach(sections, id: \.way) { way, rows in
-                        let shown = rows.filter { search.isEmpty || Facts.shared.move($0.move)?.name.localizedCaseInsensitiveContains(search) == true }
+                        let shown = rows.filter { search.isEmpty || Facts.shared.move($0.move)?.name.matchesSearch(search) == true }
                         if !shown.isEmpty {
                             Section(way.name) {
                                 ForEach(shown) { row in
@@ -376,7 +376,7 @@ struct MoveListView: View {
 
     var body: some View {
         let shown = Facts.shared.moves.filter {
-            (search.isEmpty || $0.name.localizedCaseInsensitiveContains(search))
+            (search.isEmpty || $0.name.matchesSearch(search))
                 && (type.isEmpty || $0.type == type) && (kindRaw.isEmpty || $0.kind.rawValue == kindRaw)
         }
         List(shown) { m in
@@ -490,7 +490,7 @@ struct ItemListView: View {
     var body: some View {
         let game = Game(rawValue: gameRaw)
         let shown = Items.shared.all.filter {
-            (search.isEmpty || $0.name.localizedCaseInsensitiveContains(search)) && (game == nil || $0.games.contains(game!))
+            (search.isEmpty || $0.name.matchesSearch(search)) && (game == nil || $0.games.contains(game!))
         }
         let byKind = Dictionary(grouping: shown, by: \.kind)
         List {
@@ -642,7 +642,7 @@ struct MachinesView: View {
     private func shown(_ name: String, _ data: ItemPlaces, _ have: Set<String>) -> Bool {
         if missingOnly && have.contains(name) { return false }
         guard !search.isEmpty, let m = data.machines[name] else { return true }
-        return ([name, Facts.shared.move(m.m)?.name ?? ""] + m.places).contains { $0.localizedCaseInsensitiveContains(search) }
+        return ([name, Facts.shared.move(m.m)?.name ?? ""] + m.places).contains { $0.matchesSearch(search) }
     }
 
     @ViewBuilder

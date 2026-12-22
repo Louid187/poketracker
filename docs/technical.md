@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.8.0
+Up to date as of 0.8.1
 
 ## Architecture
 - SwiftUI, iOS 18+, iPhone only, portrait. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -207,10 +207,14 @@ records, Random Shiny and sprite URLs.
   numbers. `Game.dexGeneration` is the region's generation (2 for SoulSilver). Achievements use the full Dex.
 - `OddsRow.merged` joins versions of one group in Best Odds.
 
+## Search (0.8.1)
+- Every search field uses `String.matchesSearch` (`Models/SearchText.swift`): all words, in any order, without accents, spaces or punctuation (♀ and ♂ stay).
+
 ## Waiting to evolve, details (0.8.0)
 - `CaughtRecord.evolutionTargetID` is what the user chose, `evolvesTo` what counts: the choice if it's still possible, or the only target there is.
   `Evolutions.targets` takes the later stages the game and gender allow, regional forms by their own line.
 - `WaitingToEvolve` groups the marked catches by target; every screen draws it with `.waitingBorder`. They never count as owned.
+- `CaughtRecord.isWaitingToEvolve` = marked and still able to evolve. Use it, not the stored `needsEvolution`: older catches can carry a stale mark (0.8.1).
 - `PlanTargets.adopt` runs when the app becomes active and gives catches marked in a plan before 0.8.0 their target.
 - Catch rate, gender, egg groups, size, EVs: PokeAPI. Items held in the wild: PokeAPI for Generation 3 to 7, `tools/held_items.json` for Generation 2, 8 and 9
   (Serebii's Pokémon pages, read 2026-12-22). Old berries are listed under today's names. Let's Go and the Legends games have none.

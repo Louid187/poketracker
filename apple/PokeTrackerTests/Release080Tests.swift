@@ -96,6 +96,49 @@ final class Release080Tests: XCTestCase {
         XCTAssertNil(d.evolvesTo)
     }
 
+    /// A Pokémon at its last stage can't need evolution (0.8.1).
+    @MainActor func testNothingLeftToEvolve() {
+        var d = CatchDraft(pokemonID: 177, shiny: false, game: .soulSilver, profileID: nil)   // Natu
+        XCTAssertTrue(d.applies(.needsEvolution))
+        d.change(needsEvolution: true)
+        XCTAssertEqual(d.target, 178)
+        d.change(evolvedTo: 178)
+        XCTAssertFalse(d.needsEvolution)
+        XCTAssertFalse(d.applies(.needsEvolution))
+        d.change(evolvedTo: nil)
+        XCTAssertTrue(d.applies(.needsEvolution))
+        // Became something else than planned.
+        d = CatchDraft(pokemonID: 133, shiny: false, game: .soulSilver, profileID: nil)
+        d.change(needsEvolution: true)
+        d.evolvesTo = 196
+        d.change(evolvedTo: 197)
+        XCTAssertFalse(d.needsEvolution)
+        XCTAssertNil(d.evolvesTo)
+        // Halfway there still waits, and can be marked.
+        d = CatchDraft(pokemonID: 4, shiny: false, game: .soulSilver, profileID: nil)
+        d.change(needsEvolution: true)
+        d.evolvesTo = 6
+        d.change(evolvedTo: 5)
+        XCTAssertEqual(d.target, 6)
+        // Another Pokémon chosen in the form.
+        d.change(pokemonID: 178)
+        XCTAssertFalse(d.needsEvolution)
+        // A mark left over from before it evolved doesn't count.
+        let natu = marked(177)
+        natu.evolvedToPokemonID = 178
+        XCTAssertFalse(natu.isWaitingToEvolve)
+        XCTAssertNil(natu.evolvesTo)
+        XCTAssertTrue(WaitingToEvolve([natu]).byPokemon.isEmpty)
+        var f = CollectionFilter()
+        f.status = .needsEvolution
+        XCTAssertFalse(f.matches(species: 178, state: .owned, records: [natu]))
+        XCTAssertTrue(marked(177).isWaitingToEvolve)
+        // Only female Combee evolve.
+        XCTAssertFalse(Evolutions.shared.canEvolve(415, gender: .male))
+        XCTAssertTrue(Evolutions.shared.canEvolve(415, gender: .female))
+        XCTAssertFalse(Evolutions.shared.canEvolve(83))         // Farfetch'd, unlike the Galarian one
+    }
+
     @MainActor func testPlans() throws {
         let context = try context()
         let plan = RoutePlan(file: PlanFile(title: "T", game: "soulSilver", steps: [PlanStep(title: "S", stops: [
@@ -232,5 +275,20 @@ final class Release080Tests: XCTestCase {
     func testNatures() {
         XCTAssertEqual(Nature.all.count, 25)
         for stat in 1...5 { XCTAssertEqual(Nature.all.filter { $0.up == stat && $0.down != stat }.count, 4) }
+    }
+
+    /// Names are found without their exact punctuation, accents or word order.
+    func testSearchForgivesSpelling() {
+        let dex = Pokedex.shared
+        for (query, id) in [("mr mime", 122), ("Mr. Mime", 122), ("farfetchd", 83), ("farfetch'd", 83), ("ho oh", 250),
+                            ("hooh", 250), ("porygon z", 474), ("type null", 772), ("flabebe", 669), ("alolan vulpix", 10103),
+                            ("vulpix alolan", 10103), ("jangmo o", 782), ("mime jr ", 439), ("#0177", 177), ("natu", 177)] {
+            XCTAssertTrue(dex.search(query).contains { $0.id == id }, query)
+        }
+        XCTAssertEqual(dex.search("xatu").map(\.id), [178])
+        XCTAssertTrue(dex.search("hopip").isEmpty)
+        XCTAssertTrue(dex.search("?").isEmpty)
+        XCTAssertEqual(dex.search(" ").count, dex.entries.count)
+        XCTAssertFalse("Mareep".matchesSearch("♀"))
     }
 }
