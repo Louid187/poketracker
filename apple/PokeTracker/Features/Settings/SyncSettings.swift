@@ -209,6 +209,7 @@ struct SyncConflictRow: Identifiable {
                 result[label] = String(describing: value)
             }
         }
+        values.removeValue(forKey: "oddsSoFar") // Follows the encounters.
         if let key = values["key"] as? String { result["Name"] = key }
         if let name = values["name"] as? String { result["Name"] = name }
         if let ms = values.removeValue(forKey: "timerStartedAtMS") as? Int64 {

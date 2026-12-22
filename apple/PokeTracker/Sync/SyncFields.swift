@@ -81,6 +81,9 @@ extension SyncItem {
             case "encounters", "chain":
                 guard let x = a[key] as? Int, let y = b[key] as? Int else { return nil }
                 merged[key] = max(x, y)
+            case "oddsSoFar":
+                // Goes with the higher count, like the encounters themselves.
+                merged[key] = (a["encounters"] as? Int ?? 0) >= (b["encounters"] as? Int ?? 0) ? a[key] : b[key]
             case "lastEncounterAt":
                 guard let x = a[key] as? String, let y = b[key] as? String else { return nil }
                 merged[key] = max(x, y)

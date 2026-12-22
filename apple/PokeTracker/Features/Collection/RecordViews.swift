@@ -5,6 +5,20 @@ import SwiftUI
 struct PokemonRecordsView: View {
     let entry: PokemonEntry
     let mode: CollectionMode?
+    @AppStorage(TestLayout.key) private var testLayout = false
+
+    var body: some View {
+        if testLayout {
+            PokemonPageView(entry: entry, startShiny: mode?.isShiny)
+        } else {
+            ClassicRecordsView(entry: entry, mode: mode)
+        }
+    }
+}
+
+private struct ClassicRecordsView: View {
+    let entry: PokemonEntry
+    let mode: CollectionMode?
     @Query(sort: \CaughtRecord.date, order: .reverse) private var allRecords: [CaughtRecord]
     @State private var adding: AddKind?
 
@@ -102,6 +116,15 @@ struct Badge: View {
 
 /// View and edit one catch.
 struct RecordDetailView: View {
+    let record: CaughtRecord
+    @AppStorage(TestLayout.key) private var testLayout = false
+
+    var body: some View {
+        if testLayout { CatchPageView(record: record) } else { ClassicRecordView(record: record) }
+    }
+}
+
+private struct ClassicRecordView: View {
     @Bindable var record: CaughtRecord
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -524,6 +547,8 @@ struct MassEditView: View {
 
     let pokemonIDs: Set<Int>
     var isShiny = false
+    /// Shiny and normal catches together (All).
+    var both = false
     var onApply: () -> Void
 
     @Environment(\.modelContext) private var context
@@ -547,7 +572,7 @@ struct MassEditView: View {
     @State private var tag = ""
 
     var body: some View {
-        let selected = allRecords.filter { $0.isShiny == isShiny && pokemonIDs.contains($0.currentPokemonID) }
+        let selected = allRecords.filter { (both || $0.isShiny == isShiny) && pokemonIDs.contains($0.currentPokemonID) }
         let caughtIDs = Set(selected.map(\.currentPokemonID))
         NavigationStack {
             Form {
@@ -608,9 +633,9 @@ struct MassEditView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Apply") {
+                    Button(TestLayout.done("Apply")) {
                         // Removing shinies deletes their records: confirm first.
-                        if isShiny && field == .caught && !caught && !selected.isEmpty {
+                        if (isShiny || both) && field == .caught && !caught && !selected.isEmpty {
                             confirmingRemove = true
                         } else {
                             apply(selected: selected, caughtIDs: caughtIDs)
@@ -618,7 +643,7 @@ struct MassEditView: View {
                     }
                 }
             }
-            .confirmationDialog("Delete \(selected.count) shiny records?", isPresented: $confirmingRemove,
+            .confirmationDialog(both ? "Delete \(selected.count) catches?" : "Delete \(selected.count) shiny records?", isPresented: $confirmingRemove,
                                 titleVisibility: .visible) {
                 Button("Delete", role: .destructive) { apply(selected: selected, caughtIDs: caughtIDs) }
             }

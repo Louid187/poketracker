@@ -96,7 +96,7 @@ struct HuntCounterView: View {
             }
         }
         .sheet(isPresented: $showingFound) {
-            if hunt.isArea { AreaFoundShinyView(hunt: hunt) } else { FoundShinyView(hunt: hunt) }
+            if hunt.isArea { AreaFoundShinyView(hunt: hunt, preselected: TestLayout.isOn ? taps.last : nil) } else { FoundShinyView(hunt: hunt) }
         }
         .sheet(isPresented: $showingAddSlot) {
             NavigationStack { PokemonPickerView(selection: $addingSlot) }
@@ -107,7 +107,7 @@ struct HuntCounterView: View {
             showingAddSlot = false
         }
         .sheet(isPresented: $showingCurve) {
-            OddsCurveView(odds: hunt.odds, encounters: hunt.phaseEncounters,
+            OddsCurveView(history: hunt.history, hunt: hunt,
                           luck: Luck.average(allRecords.filter { $0.huntID == hunt.id }))
         }
         .sheet(isPresented: $showingPhases) {
@@ -169,7 +169,7 @@ struct HuntCounterView: View {
         HStack {
             stat("Odds", odds.label)
             Divider().frame(height: 32)
-            stat("Chance by now", Format.percent(odds.chance(after: hunt.phaseEncounters)))
+            stat("Chance by now", Format.percent(hunt.history.chanceNow))
             Divider().frame(height: 32)
             TimelineView(.periodic(from: .now, by: 1)) { ctx in
                 stat("Time", Format.duration(hunt.elapsed(at: ctx.date)))
@@ -188,9 +188,9 @@ struct HuntCounterView: View {
             if let target = hunt.targetOdds {
                 stat("Target Odds", target.label)
                 Divider().frame(height: 32)
-                stat("Target by now", Format.percent(target.chance(after: hunt.phaseEncounters)))
+                stat("Target by now", Format.percent(hunt.targetHistory?.chanceNow ?? 0))
             } else {
-                stat("Chance by now", Format.percent(odds.chance(after: hunt.phaseEncounters)))
+                stat("Chance by now", Format.percent(hunt.history.chanceNow))
             }
             Divider().frame(height: 32)
             TimelineView(.periodic(from: .now, by: 1)) { ctx in
@@ -210,6 +210,7 @@ struct HuntCounterView: View {
                 ForEach(ordered) { slot in
                     Button {
                         guard hunt.isActive else { return }
+                        SandwichTimer.expire(context)
                         withAnimation(.snappy) { hunt.tap(slot.pokemonID, by: hunt.increment) }
                         taps.append(slot.pokemonID)
                         hunt.startTimer()
@@ -296,6 +297,7 @@ struct HuntCounterView: View {
                 .buttonStyle(.bordered)
 
                 Button {
+                    SandwichTimer.expire(context)
                     withAnimation(.snappy) { hunt.addEncounters(hunt.increment) }
                     hunt.startTimer()
                     tapCount += 1

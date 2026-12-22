@@ -65,7 +65,7 @@ struct OddsCalculatorView: View {
                 chain = 0
             }
             .onChange(of: method) { _, _ in chain = 0 }
-            .sheet(isPresented: $showingCurve) { OddsCurveView(odds: odds, encounters: encounters ?? 0) }
+            .sheet(isPresented: $showingCurve) { OddsCurveView(history: OddsHistory(stretches: OddsStretch.settled([], total: encounters ?? 0, odds: odds), odds: odds)) }
         }
     }
 }

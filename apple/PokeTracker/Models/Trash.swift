@@ -111,16 +111,41 @@ enum Trash {
 @MainActor @Observable
 final class TrashUndo {
     static let shared = TrashUndo()
+    /// Medals are on screen: the message waits behind them, and its seconds only start after.
+    var isCovered = false
     private(set) var items: [TrashItem] = []
     private(set) var count = 0
 
-    var title: String { items.count == 1 ? "\(items[0].title) deleted" : "\(items.count) items deleted" }
+    /// Undo for something just added (0.7.0); replaces the deleted items, and they it.
+    private var added: (title: String, undo: () -> Void)?
+    var isShowing: Bool { !items.isEmpty || added != nil }
+
+    var title: String { added?.title ?? deletedTitle }
+    private var deletedTitle: String { items.count == 1 ? "\(items[0].title) deleted" : "\(items.count) items deleted" }
 
     func offer(_ items: [TrashItem]) {
         guard !items.isEmpty else { return }
         self.items = items
+        added = nil
         count += 1
     }
 
-    func clear() { items = [] }
+    /// "… added · Undo", in the test layout only.
+    func offerAdded(_ title: String, undo: @escaping () -> Void) {
+        guard TestLayout.isOn else { return }
+        items = []
+        added = (title, undo)
+        count += 1
+    }
+
+    func perform(in context: ModelContext) {
+        let items = items, added = added
+        clear()
+        if let added { added.undo() } else { try? Trash.restore(items, in: context) }
+    }
+
+    func clear() {
+        items = []
+        added = nil
+    }
 }

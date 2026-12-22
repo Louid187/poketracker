@@ -8,6 +8,7 @@ struct DexView: View {
     @State private var search = ""
     @State private var path = NavigationPath()
     @State private var showingCalculator = false
+    @AppStorage(TestLayout.key) private var testLayout = false
 
     private var mode: Mode { Mode(rawValue: modeRaw) ?? .pokemon }
 
@@ -56,8 +57,10 @@ struct DexView: View {
                     }
                 }
             }
+            .quickMenu(testLayout, e.id)
             .themedPlainRow()
         }
+        .modifier(QuickActionHost())
         .listStyle(.plain)
         .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Name or number")
     }
@@ -68,6 +71,15 @@ struct DexView: View {
 /// One Pokémon: sprite, types, catches, evolutions, forms, where to find it, best odds, Start Hunt.
 struct PokemonPageView: View {
     let entry: PokemonEntry
+    /// The save file it was opened from (test layout).
+    var profileID: UUID?
+    /// Which sprite comes first; nil = shiny when you have one.
+    var startShiny: Bool? = true
+    @AppStorage(TestLayout.key) private var testLayout = false
+    @Query private var profiles: [GameProfile]
+    @State private var adding: CatchRequest?
+    @State private var prefill: HuntPrefill?
+    @State private var opened = false
     @Query private var records: [CaughtRecord]
     @Query private var wishes: [Wish]
     @Environment(\.modelContext) private var context
@@ -99,14 +111,20 @@ struct PokemonPageView: View {
                 .frame(maxWidth: .infinity)
                 .listRowBackground(Color.clear)
             }
+            if testLayout { actionRow }
             if ShinyLocks.shared.neverShiny(entry.id) {
                 Section {
                     Label("Can never be shiny", systemImage: "lock.fill").foregroundStyle(.orange)
                 }
             }
+            if testLayout {
+                saveFileSection
+                catchesSection
+            } else {
             Section("Your Catches") {
                 catchesLink(mode: .shiny, count: mine.filter(\.isShiny).count)
                 catchesLink(mode: .normal, count: mine.filter { !$0.isShiny }.count)
+            }
             }
             let chain = evolutionChain
             if chain.count > 1 {
@@ -133,6 +151,7 @@ struct PokemonPageView: View {
         .navigationTitle(entry.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            if !testLayout {
             ToolbarItem(placement: .primaryAction) {
                 Button {
                     if let w = wishes.first(where: { $0.pokemonID == entry.id }) {
@@ -149,12 +168,97 @@ struct PokemonPageView: View {
             ToolbarItem(placement: .primaryAction) {
                 Button { showingHunt = true } label: { Label("Start Hunt", systemImage: "scope") }
             }
+            }
         }
         .sheet(isPresented: $showingHunt) {
             NewHuntView(prefill: HuntPrefill(pokemonID: entry.id, game: placesGame))
         }
+        .sheet(item: $adding) { CatchFormView(request: $0) }
+        .sheet(item: $prefill) { NewHuntView(prefill: $0) }
+        .onAppear {
+            guard !opened else { return }
+            opened = true
+            shiny = startShiny ?? records.contains { $0.currentPokemonID == entry.id && $0.isShiny }
+        }
         .task { await store.refreshOutdated() }
         .navigationDestination(for: CollectionMode.self) { PokemonRecordsView(entry: entry, mode: $0) }
+    }
+
+    // MARK: Test layout
+
+    private var profile: GameProfile? { profiles.first { $0.id == profileID } }
+
+    private var actionRow: some View {
+        let wished = wishes.contains { $0.pokemonID == entry.id }
+        return Section {
+            HStack(spacing: 8) {
+                action("Add Catch", "plus") { adding = CatchRequest(pokemonID: entry.id, shiny: false, profile: profile) }
+                action("Add Shiny", "sparkles") { adding = CatchRequest(pokemonID: entry.id, shiny: true, profile: profile) }
+                action("Start Hunt", "scope") { prefill = HuntPrefill(pokemonID: entry.id, game: profile?.game ?? placesGame) }
+                action("Wishlist", wished ? "star.fill" : "star") { WishActions.toggle(entry.id, in: context) }
+                    .accessibilityAddTraits(wished ? .isSelected : [])
+            }
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+        }
+    }
+
+    private func action(_ title: String, _ icon: String, _ run: @escaping () -> Void) -> some View {
+        Button(action: run) {
+            VStack(spacing: 6) {
+                Image(systemName: icon).font(.title3).frame(height: 24)
+                Text(title).font(.caption).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 10)
+            .background(.tint.opacity(0.15), in: RoundedRectangle(cornerRadius: 14))
+        }
+        .buttonStyle(.borderless)
+    }
+
+    /// The Registered mark, and the games that have it when this one doesn't.
+    @ViewBuilder private var saveFileSection: some View {
+        if let profile, let dex = RegionalDexes.shared.dex(for: profile.game) {
+            let state = ProfileProgress(dex: dex, records: records.filter { $0.profileID == profile.id },
+                                        manual: profile.registered).state(entry.dex)
+            let marked = profile.registered.contains(entry.dex)
+            let games = state == .missing ? Availability.shared.exclusiveTo(species: entry.dex, missingFrom: profile.game) : []
+            if state != .owned && (marked || state == .missing) {
+                Section(profile.displayName) {
+                    Toggle("Registered", isOn: Binding(get: { marked }, set: {
+                        profile.setRegistered(entry.dex, $0)
+                        try? context.save()
+                    }))
+                    if !games.isEmpty {
+                        LabeledContent("Available In", value: ListFormatter.localizedString(byJoining: games.map(\.name)))
+                    }
+                }
+            }
+        }
+    }
+
+    /// Every catch, this save file's first (there all forms of the species count).
+    @ViewBuilder private var catchesSection: some View {
+        let mine = records.filter {
+            $0.pokemonID == entry.id || $0.currentPokemonID == entry.id
+                || (profileID != nil && $0.profileID == profileID && Pokedex.shared.entry($0.currentPokemonID)?.dex == entry.dex)
+        }
+        .sorted { a, b in
+            let x = a.profileID == profileID, y = b.profileID == profileID
+            return profileID != nil && x != y ? x : a.date > b.date
+        }
+        if !mine.isEmpty {
+            Section("Your Catches") {
+                ForEach(mine) { r in
+                    NavigationLink(value: r) {
+                        HStack(spacing: 12) {
+                            SpriteView(id: r.currentPokemonID, shiny: r.isShiny).frame(width: 44, height: 44)
+                            RecordRow(record: r)
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private func catchesLink(mode: CollectionMode, count: Int) -> some View {
@@ -177,13 +281,18 @@ struct PokemonPageView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 12) {
                 ForEach(list) { e in
-                    NavigationLink(value: e) {
-                        VStack(spacing: 2) {
-                            SpriteView(id: e.id, shiny: shiny).frame(width: 64, height: 64)
-                            Text(e.displayName).font(.caption).lineLimit(1)
+                    let label = VStack(spacing: 2) {
+                        SpriteView(id: e.id, shiny: shiny).frame(width: 64, height: 64)
+                        Text(e.displayName).font(.caption).lineLimit(1)
+                    }
+                    .frame(width: 84)
+                    .opacity(e.id == entry.id ? 0.5 : 1)
+                    Group {
+                        if let profileID {
+                            NavigationLink(value: PokemonRoute(entry: e, profileID: profileID)) { label }
+                        } else {
+                            NavigationLink(value: e) { label }
                         }
-                        .frame(width: 84)
-                        .opacity(e.id == entry.id ? 0.5 : 1)
                     }
                     .buttonStyle(.plain)
                     .disabled(e.id == entry.id)
@@ -262,7 +371,7 @@ struct PokemonPageView: View {
                     Toggle("Hide Dynamax Adventures", isOn: $hideDynamax)
                 }
                 ForEach(showAllOdds ? rows : Array(rows.prefix(8)), id: \.self) { r in
-                    HStack(spacing: 10) {
+                    let row = HStack(spacing: 10) {
                         GameImage(game: r.game).frame(width: 32, height: 32)
                         VStack(alignment: .leading) {
                             Text(r.method.name(in: r.game))
@@ -273,6 +382,14 @@ struct PokemonPageView: View {
                             Image(systemName: "lock.fill").foregroundStyle(.orange)
                         }
                         Text(r.odds.label).monospacedDigit()
+                    }
+                    if testLayout {
+                        Button { prefill = HuntPrefill(pokemonID: entry.id, game: r.game, method: r.method) } label: {
+                            row.contentShape(Rectangle())
+                        }
+                        .foregroundStyle(.primary)
+                    } else {
+                        row
                     }
                 }
                 if rows.count > 8 {

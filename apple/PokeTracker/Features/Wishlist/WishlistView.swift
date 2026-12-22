@@ -18,6 +18,8 @@ struct WishlistView: View {
     @State private var editing: Wish?
     @State private var prefill: HuntPrefill?
     @State private var showingNewCard = false
+    @State private var opened: PokemonEntry?
+    @AppStorage(TestLayout.key) private var testLayout = false
 
     private var mode: Mode { Mode(rawValue: modeRaw) ?? .list }
     private var card: BingoCard? { cards.first { $0.id.uuidString == cardRaw } ?? cards.last }
@@ -56,6 +58,8 @@ struct WishlistView: View {
             context.insert(wish)
             try? context.save()
         }
+        .modifier(QuickActionHost())
+        .navigationDestination(item: $opened) { PokemonPageView(entry: $0) }
         .sheet(item: $editing) { WishEditView(wish: $0) }
         .sheet(item: $prefill) { NewHuntView(prefill: $0) }
         .sheet(isPresented: $showingNewCard) {
@@ -121,7 +125,15 @@ struct WishlistView: View {
             }
         }
         .contentShape(Rectangle())
-        .onTapGesture { editing = w }
+        .onTapGesture {
+            if testLayout { opened = Pokedex.shared.entry(w.pokemonID) } else { editing = w }
+        }
+        .quickMenu(testLayout, w.pokemonID) {
+            Button("Edit Wish", systemImage: "slider.horizontal.3") { editing = w }
+        }
+        .swipeActions(edge: .leading) {
+            if testLayout { Button("Edit", systemImage: "slider.horizontal.3") { editing = w }.tint(.blue) }
+        }
     }
 
     private func delete(_ list: [Wish], _ offsets: IndexSet) {
@@ -132,7 +144,7 @@ struct WishlistView: View {
 
     @ViewBuilder private var bingo: some View {
         if let card {
-            BingoCardView(card: card, records: records, wishes: wishes) { prefill = $0 }
+            BingoCardView(card: card, records: records, wishes: wishes, open: { opened = $0 }) { prefill = $0 }
         } else {
             ContentUnavailableView {
                 Label("No Bingo Card", systemImage: "square.grid.3x3")
@@ -150,7 +162,7 @@ struct WishlistView: View {
                     ForEach(cards) { Text($0.name).tag($0.id.uuidString) }
                 }
             }
-            if let card {
+            if let card, !testLayout {
                 Divider()
                 Button("Delete Card", systemImage: "trash", role: .destructive) {
                     Trash.delete([card], in: context)
@@ -217,10 +229,12 @@ struct BingoCardView: View {
     @Bindable var card: BingoCard
     let records: [CaughtRecord]
     let wishes: [Wish]
+    var open: (PokemonEntry) -> Void = { _ in }
     var startHunt: (HuntPrefill) -> Void
     @Environment(\.modelContext) private var context
     @State private var changing: Int?
     @State private var picked: Int?
+    @AppStorage(TestLayout.key) private var testLayout = false
     @State private var showingSettings = false
 
     var body: some View {
@@ -269,7 +283,30 @@ struct BingoCardView: View {
         .sheet(isPresented: $showingSettings) { BingoSettingsView(card: card) }
     }
 
+    @ViewBuilder
     private func cell(_ i: Int, filled: Bool, winning: Bool) -> some View {
+        let id = card.cells[i]
+        if testLayout, let entry = Pokedex.shared.entry(id) {
+            Button { open(entry) } label: { face(id, filled: filled, winning: winning) }
+                .buttonStyle(.plain)
+                .quickMenu(true, id) { changeButtons(i) }
+        } else {
+            classicCell(i, filled: filled, winning: winning)
+        }
+    }
+
+    @ViewBuilder
+    private func changeButtons(_ i: Int) -> some View {
+        Button("Change Pokémon", systemImage: "arrow.triangle.2.circlepath") { changing = i }
+        Button("Make Free", systemImage: "star.circle") {
+            var cells = card.cells
+            cells[i] = 0
+            card.cells = cells
+            try? context.save()
+        }
+    }
+
+    private func classicCell(_ i: Int, filled: Bool, winning: Bool) -> some View {
         let id = card.cells[i]
         return Menu {
             if id != 0 {
@@ -292,6 +329,11 @@ struct BingoCardView: View {
                 }
             }
         } label: {
+            face(id, filled: filled, winning: winning)
+        }
+    }
+
+    private func face(_ id: Int, filled: Bool, winning: Bool) -> some View {
             ZStack {
                 RoundedRectangle(cornerRadius: 10)
                     .fill(winning ? AnyShapeStyle(.tint.opacity(0.35))
@@ -303,7 +345,6 @@ struct BingoCardView: View {
                 }
             }
             .aspectRatio(1, contentMode: .fit)
-        }
         .accessibilityLabel(id == 0 ? "Free" : "\(Pokedex.shared.name(id)), \(filled ? "caught" : "not caught")")
     }
 }
@@ -311,6 +352,7 @@ struct BingoCardView: View {
 /// Name, game and start date of a card.
 struct BingoSettingsView: View {
     @Bindable var card: BingoCard
+    @AppStorage(TestLayout.key) private var testLayout = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
 
@@ -327,6 +369,14 @@ struct BingoSettingsView: View {
                 if let from = card.countFrom {
                     DatePicker("Count From", selection: Binding(get: { from }, set: { card.countFrom = $0 }),
                                displayedComponents: .date)
+                }
+                if testLayout {
+                    Section {
+                        Button("Delete", role: .destructive) {
+                            dismiss()
+                            Trash.delete([card], in: context)
+                        }
+                    }
                 }
             }
             .keyboardDismissable()
@@ -406,7 +456,7 @@ struct NewBingoCardView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button("Create", action: create) }
+                ToolbarItem(placement: .confirmationAction) { Button(TestLayout.done("Create"), action: create) }
             }
         }
     }

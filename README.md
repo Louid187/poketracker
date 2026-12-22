@@ -80,6 +80,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
   **boxes of 30** like in Pokémon HOME. **Fill boxes by tapping** to enter many at once. Boxes can show
   shiny and normal **together, like the Dex in the games**: shinies appear shiny with a golden border.
 - **Egg Helper** for Breeding and Masuda hunts: steps per egg, eggs in boxes of 30, eggs per hour and what's left.
+- **Test Layout**: a tidier layout to try out, switched on in Settings.
 - **Test Mode**: a separate empty app with its own data and sync, for trying things without touching your collection.
 - **Quick add** from the list, and **multi-select mass edit** (caught, game, currently in,
   needs evolution, date).

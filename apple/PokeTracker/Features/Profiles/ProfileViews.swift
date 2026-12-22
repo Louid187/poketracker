@@ -11,8 +11,9 @@ struct ProfileDexView: View {
     let profile: GameProfile
     /// The collection's Shiny / Normal choice.
     let chosenMode: CollectionMode
-    /// Opens a Pokémon's catches (pushed by the screen that owns the navigation path).
-    var show: (PokemonEntry) -> Void = { _ in }
+    /// The path of the screen's navigation stack, to open Pokémon.
+    @Binding var path: NavigationPath
+    @AppStorage(TestLayout.key) private var testLayout = false
 
     @Environment(\.modelContext) private var context
     @Query private var allRecords: [CaughtRecord]
@@ -67,7 +68,7 @@ struct ProfileDexView: View {
                 let state = progress.state(s)
                 let marked = fill.active && !taken.contains(s) && fill.marked.contains(s)
                 Button {
-                    if !fill.active { picked = s } else if !taken.contains(s) { fill.toggle(s) }
+                    if !fill.active { open(s, dex) } else if !taken.contains(s) { fill.toggle(s) }
                 } label: {
                     ProfileBoxSlot(species: s, pokemonID: dex.pokemonID(s), state: marked ? .owned : state,
                                    shiny: marked ? mode.isShiny
@@ -81,9 +82,10 @@ struct ProfileDexView: View {
                 .buttonStyle(.plain)
                 .accessibilityValue(marked ? "marked" : "")
                 .opacity(visible(s, progress) ? 1 : 0.2)
-                .contextMenu {
-                    if !fill.active { actions(species: s, progress: progress, records: bySpecies[s] ?? []) }
-                }
+                .modifier(ProfileMenu(classic: !testLayout && !fill.active, quick: testLayout && !fill.active,
+                                      pokemonID: dex.pokemonID(s), profile: profile, registered: mark(s, progress)) {
+                    actions(species: s, progress: progress, records: bySpecies[s] ?? [])
+                })
             }
         }
         .modifier(BoxFillControls(fill: $fill, isShiny: mode.isShiny, game: profile.game) { game, date in
@@ -120,6 +122,7 @@ struct ProfileDexView: View {
             }
         }
         .searchable(text: $search, prompt: "Name or number")
+        .modifier(QuickActionHost())
         .confirmationDialog(picked.map { Pokedex.shared.name(dex.pokemonID($0)) } ?? "",
                             isPresented: Binding(get: { picked != nil }, set: { if !$0 { picked = nil } }),
                             titleVisibility: .visible, presenting: picked) { s in
@@ -145,7 +148,7 @@ struct ProfileDexView: View {
                     if !species.isEmpty {
                         Section {
                             ForEach(species, id: \.self) { s in
-                                Button { picked = s } label: {
+                                Button { open(s, dex) } label: {
                                     ProfileDexCell(species: s, pokemonID: dex.pokemonID(s), number: dex.number(of: s, in: section),
                                                    state: progress.state(s),
                                                    shiny: bySpecies[s]?.contains { $0.isShiny && $0.currentlyIn == nil } ?? false,
@@ -154,6 +157,7 @@ struct ProfileDexView: View {
                                                        ? Availability.shared.exclusiveTo(species: s, missingFrom: profile.game) : [])
                                 }
                                 .buttonStyle(.plain)
+                                .quickMenu(testLayout, dex.pokemonID(s), profile: profile, registered: mark(s, progress))
                             }
                         } header: {
                             if dex.sections.count > 1 {
@@ -216,8 +220,24 @@ struct ProfileDexView: View {
             Button("Mark as Registered") { setRegistered(species, true) }
         }
         if !records.isEmpty, let entry = Pokedex.shared.entry(records[0].currentPokemonID) {
-            Button("Show Catches") { show(entry) }
+            Button("Show Catches") { path.append(entry) }
         }
+    }
+
+    /// The page in the test layout, else the actions.
+    private func open(_ species: Int, _ dex: RegionalDex) {
+        if testLayout, let entry = Pokedex.shared.entry(dex.pokemonID(species)) {
+            path.append(PokemonRoute(entry: entry, profileID: profile.id))
+        } else {
+            picked = species
+        }
+    }
+
+    /// The state of the Registered mark; nil where it can't be set.
+    private func mark(_ species: Int, _ progress: ProfileProgress) -> Bool? {
+        if progress.state(species) == .owned || only == .shiny { return nil }
+        if profile.registered.contains(species) { return true }
+        return progress.state(species) == .missing ? false : nil
     }
 
     private func add(_ species: Int, shiny: Bool) {
@@ -231,9 +251,7 @@ struct ProfileDexView: View {
     }
 
     private func setRegistered(_ species: Int, _ on: Bool) {
-        var set = Set(profile.registered)
-        if on { set.insert(species) } else { set.remove(species) }
-        profile.registered = set.sorted()
+        profile.setRegistered(species, on)
         try? context.save()
     }
 }
@@ -345,7 +363,7 @@ struct NewProfileView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Create") {
+                    Button(TestLayout.done("Create")) {
                         let p = GameProfile(game: game, name: name.trimmingCharacters(in: .whitespaces))
                         context.insert(p)
                         try? context.save()
@@ -375,6 +393,76 @@ struct NewProfileView: View {
     private func finish(_ p: GameProfile) {
         onCreated(p)
         dismiss()
+    }
+}
+
+/// A box place's long-press menu: the quick one of the test layout, or today's.
+private struct ProfileMenu<Actions: View>: ViewModifier {
+    let classic: Bool
+    let quick: Bool
+    let pokemonID: Int
+    let profile: GameProfile
+    let registered: Bool?
+    @ViewBuilder let actions: () -> Actions
+
+    func body(content: Content) -> some View {
+        if quick {
+            content.quickMenu(true, pokemonID, profile: profile, registered: registered)
+        } else {
+            content.contextMenu { if classic { actions() } }
+        }
+    }
+}
+
+/// A profile's name, and Delete at the bottom.
+struct ProfileEditView: View {
+    let profile: GameProfile
+    let onDelete: () -> Void
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @State private var name: String
+    @State private var confirming = false
+
+    init(profile: GameProfile, onDelete: @escaping () -> Void) {
+        self.profile = profile
+        self.onDelete = onDelete
+        _name = State(initialValue: profile.name)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    LabeledContent("Game", value: profile.game.name)
+                    TextField(profile.game.name, text: $name)
+                }
+                Section {
+                    Button("Delete", role: .destructive) { confirming = true }
+                        .confirmationDialog("Delete \(profile.displayName)? Its Pokémon stay in your collection.",
+                                            isPresented: $confirming, titleVisibility: .visible) {
+                            Button("Delete", role: .destructive) {
+                                dismiss()
+                                onDelete()
+                                ProfileActions.delete(profile, in: context)
+                            }
+                        }
+                }
+            }
+            .keyboardDismissable()
+            .themed()
+            .navigationTitle("Edit Profile")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") {
+                        profile.name = name.trimmingCharacters(in: .whitespaces)
+                        try? context.save()
+                        dismiss()
+                    }
+                }
+            }
+        }
     }
 }
 

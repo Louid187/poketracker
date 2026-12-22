@@ -1,6 +1,6 @@
 # File formats
 
-Up to date as of 0.6.9. The Swift code in `apple/PokeTracker/Models/` is the reference
+Up to date as of 0.7.0. The Swift code in `apple/PokeTracker/Models/` is the reference
 implementation; any other app must stay compatible with it. All JSON is UTF-8, dates are ISO 8601,
 games and methods are the raw names used in the Swift enums (`alphaSapphire`, `masuda`, …).
 
@@ -34,6 +34,11 @@ Added in 0.6.0 (optional, absent = not set; see Wishlist and bingo below):
 Added in 0.6.1 (optional): `huntDays`. Per device, **not synced** (protocol unchanged). Counts +N, area
 taps and Undo (never below 0 for a day) and timer runs split at midnight; not carried-over totals or
 corrections in Edit. Restore keeps an existing row for the same day and hunt. Rows whose hunt is gone stay.
+
+Added in 0.7.0 (optional): Hunt `oddsSoFar`, the **current phase** by odds: `[{odds, encounters, approximate?}]`, `odds` = chance
+per encounter (0…1), `approximate` only when true, omitted when empty. Readers make it add up to `encounters` −
+`phaseStartEncounters`: extra encounters get the current odds, missing ones come off the entry with the current odds, then off
+the last. Write it before the odds change (settings, method, chain); empty it when a phase ends. Missing = current odds for all.
 
 Optional fields were added in later versions: readers must treat a missing field as its default.
 Restore only adds items whose `id` isn't there yet; it never overwrites.

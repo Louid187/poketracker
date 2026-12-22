@@ -2,6 +2,9 @@ import Foundation
 
 extension Backup.HuntDTO {
     func apply(to hunt: Hunt) {
+        // An app before 0.7.0 leaves `oddsSoFar` out: keep what this device knows.
+        if game != hunt.gameRaw || method != hunt.methodRaw || settings != hunt.settings { hunt.settleOdds() }
+        let known = oddsSoFar ?? hunt.savedStretches
         hunt.id = id
         hunt.gameRaw = game
         hunt.methodRaw = method
@@ -23,6 +26,7 @@ extension Backup.HuntDTO {
         hunt.profileID = profileID
         if completedAt != nil || onHoldSince != nil { hunt.timerStartedAt = nil }
         hunt.pokemonID = pokemonID
+        hunt.savedStretches = known
     }
 }
 

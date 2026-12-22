@@ -23,6 +23,8 @@ struct NewHuntView: View {
     @State private var loaded = false
     @State private var profileID: UUID?
     @State private var lockWarning: String?
+    @State private var carryOver = false
+    @AppStorage(TestLayout.key) private var testLayout = false
     @Query(sort: \GameProfile.createdAt) private var profiles: [GameProfile]
 
     var body: some View {
@@ -52,8 +54,8 @@ struct NewHuntView: View {
                     }
                 }
                 if isArea {
-                    AreaSlotsEditor(slots: $slots, showProgress: true)
-                } else {
+                    AreaSlotsEditor(slots: $slots, showProgress: !testLayout || carryOver)
+                } else if !testLayout {
                     Section("So Far") {
                         LabeledContent("Encounters") {
                             CountField(value: $startEncounters)
@@ -68,6 +70,15 @@ struct NewHuntView: View {
                     Picker("Method", selection: $method) {
                         ForEach(game.methods) { m in
                             Text(m.name(in: game)).tag(m)
+                        }
+                    }
+                    if testLayout {
+                        Toggle("Carry Over", isOn: $carryOver)
+                        if carryOver && !isArea {
+                            LabeledContent("Encounters") {
+                                CountField(value: $startEncounters).multilineTextAlignment(.trailing)
+                            }
+                            DurationField(title: "Time", seconds: $startSeconds)
                         }
                     }
                 }
@@ -86,7 +97,7 @@ struct NewHuntView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Start") { start() }
+                    Button(TestLayout.done("Start")) { start() }
                         .disabled(isArea ? slots.isEmpty : pokemonID == nil)
                 }
             }
@@ -154,6 +165,15 @@ struct NewHuntView: View {
         charmGamesRaw = games.sorted().joined(separator: ",")
 
         let hunt = Hunt(pokemonID: pokemonID, game: game, method: method, settings: settings)
+        // Numbers typed before Carry Over was switched off don't count.
+        if testLayout && !carryOver {
+            startEncounters = 0
+            startSeconds = 0
+            for i in slots.indices {
+                slots[i].count = 0
+                slots[i].priorSeconds = 0
+            }
+        }
         if isArea {
             hunt.areaName = areaName.trimmingCharacters(in: .whitespaces)
             hunt.slots = slots
@@ -167,6 +187,7 @@ struct NewHuntView: View {
         try? context.save()
         dismiss()
         onCreate(hunt)
+        if testLayout { AppRouter.shared.open(hunt) }
     }
 }
 

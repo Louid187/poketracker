@@ -21,7 +21,7 @@ struct PaceRow: View {
                     ForEach([0.5, 0.9], id: \.self) { chance in
                         Divider().frame(height: 28)
                         cell("to \(Int(chance * 100)) %",
-                             pace.secondsLeft(to: chance, encounters: hunt.phaseEncounters, odds: odds)
+                             pace.secondsLeft(to: chance, encounters: (hunt.targetHistory ?? hunt.history).equivalent, odds: odds)
                                 .map { "≈ " + Format.hours($0) } ?? "Reached")
                     }
                 }

@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.6.9
+Up to date as of 0.7.0
 
 ## Architecture
 - SwiftUI, iOS 18+, iPhone only, portrait. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -194,6 +194,17 @@ records, Random Shiny and sprite URLs.
 - Boxes (0.6.3): `BoxView.swift`. `CollectionFilter.pool` (Pokémon sections only) decides the places, `isFilled` the catches.
 - Hunt screen theme: `HuntTheme` (per device, `huntTheme` in UserDefaults, not synced); type colours
   in `PokemonType.color`.
+
+## Odds so far and Test Layout (0.7.0)
+- `Models/OddsStretches.swift`: a hunt saves how many encounters of the current phase were counted at which odds
+  (`stretchesData`, `oddsSoFar` in backups and sync). Chance = 1 − ∏(1 − pᵢ)^nᵢ. The hunt settles the list **before** anything
+  changes its odds; everything that shows a chance goes through `Hunt.history`.
+- A found shiny keeps only the odds at the moment of the find, so its luck uses those for all encounters.
+- `SandwichTimer` remembers the hunt and its old Sparkling Power in the defaults and restores it when the time is over, also
+  after a restart of the app.
+- **Test Layout**: `Features/Layout/` (`TestLayout.isOn`, key `testLayout`, per device). `CatchDraft` and `CatchFields` are the one
+  form for adding and editing. The old layout stays in the code until the user picks one.
+- `TrashUndo` also offers Undo for added items; it waits while medals are on screen.
 
 ## Encounters of the newer games (0.6.1)
 `python3 -I tools/build_encounters_new.py <source-dir>` writes BDSP, Legends: Arceus, Scarlet/Violet and

@@ -27,13 +27,14 @@ enum CollectionLayout: String, CaseIterable {
     }
 }
 
-/// The dex: every Pokémon, caught ones in colour. Shiny and normal collections are separate.
 /// Which kind the add form starts with; the sheet gets it with its item, never an earlier value.
 struct AddKind: Identifiable {
     let shiny: Bool
+    var pokemonID: Int?
     let id = UUID()
 }
 
+/// The dex: every Pokémon, caught ones in colour.
 struct CollectionView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \CaughtRecord.date, order: .reverse) private var allRecords: [CaughtRecord]
@@ -62,13 +63,15 @@ struct CollectionView: View {
     /// Boxes show shiny and normal catches together, like the Dex in the games.
     @AppStorage("boxesCombined") private var boxesCombined = true
     @State private var adding: AddKind?
+    @State private var editingProfile = false
+    @AppStorage(TestLayout.key) private var testLayout = false
 
     /// The chosen game profile, or nil for the global collection.
     private var profile: GameProfile? { profiles.first { $0.id.uuidString == scopeRaw } }
 
     private let columns = [GridItem(.adaptive(minimum: 76), spacing: 8)]
 
-    private var combined: Bool { boxesCombined && layout == .boxes && profile == nil }
+    private var combined: Bool { boxesCombined && (layout == .boxes || testLayout) && profile == nil }
     /// Together, the boxes use the normal collection's filter, and filling adds normal catches.
     private var mode: CollectionMode { combined ? .normal : CollectionMode(rawValue: modeRaw) ?? .shiny }
     private var layout: CollectionLayout { CollectionLayout(rawValue: layoutRaw) ?? .grid }
@@ -104,12 +107,13 @@ struct CollectionView: View {
     }
 
     private func profileScreen(_ profile: GameProfile) -> some View {
-        ProfileDexView(profile: profile, chosenMode: mode) { path.append($0) }
+        ProfileDexView(profile: profile, chosenMode: CollectionMode(rawValue: modeRaw) ?? .shiny, path: $path)
             .themed()
             .navigationTitle(profile.displayName)
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
             .navigationDestination(for: PokemonEntry.self) { PokemonRecordsView(entry: $0, mode: nil) }
+            .navigationDestination(for: PokemonRoute.self) { PokemonPageView(entry: $0.entry, profileID: $0.profileID) }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     ScopeMenu(scopeRaw: $scopeRaw, profiles: profiles, creating: $creatingProfile)
@@ -117,17 +121,24 @@ struct CollectionView: View {
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
                         Toggle("Missing Only", systemImage: "circle.dashed", isOn: $missingOnly)
+                        if testLayout {
+                            Button("Edit Profile", systemImage: "slider.horizontal.3") { editingProfile = true }
+                        } else {
                         Button("Rename", systemImage: "pencil") {
                             newName = profile.name
                             renaming = true
                         }
                         Button("Delete Profile", systemImage: "trash", role: .destructive) { confirmingDelete = true }
+                        }
                     } label: {
                         Label("Profile", systemImage: "ellipsis.circle")
                     }
                 }
             }
             .sheet(isPresented: $creatingProfile) { NewProfileView { scopeRaw = $0.id.uuidString } }
+            .sheet(isPresented: $editingProfile) {
+                ProfileEditView(profile: profile) { scopeRaw = "" }
+            }
             .alert("Rename Profile", isPresented: $renaming) {
                 TextField(profile.game.name, text: $newName)
                 Button("Save") {
@@ -170,10 +181,13 @@ struct CollectionView: View {
             .toolbar { toolbar }
             .toolbar(editMode.isEditing || fill.active ? .hidden : .visible, for: .tabBar)
             .environment(\.editMode, $editMode)
-            .sheet(item: $adding) { AddPokemonView(isShiny: $0.shiny) }
+            .modifier(QuickActionHost())
+            .sheet(item: $adding) {
+                if testLayout { CatchFormView(request: CatchRequest(pokemonID: $0.pokemonID, shiny: $0.shiny)) } else { AddPokemonView(isShiny: $0.shiny) }
+            }
             .sheet(isPresented: $showingFilter) { FilterSheet(filter: filter, mode: mode) }
             .sheet(isPresented: $showingMassEdit) {
-                MassEditView(pokemonIDs: selection, isShiny: mode.isShiny) {
+                MassEditView(pokemonIDs: selection, isShiny: mode.isShiny, both: combined) {
                     selection = []
                     editMode = .inactive
                 }
@@ -188,7 +202,7 @@ struct CollectionView: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .principal) {
-            if layout == .boxes { Text("Collection").font(.headline) } else { modePicker }
+            if layout == .boxes || testLayout { Text("Collection").font(.headline) } else { modePicker }
         }
         ToolbarItem(placement: .topBarLeading) {
             ScopeMenu(scopeRaw: $scopeRaw, profiles: profiles, creating: $creatingProfile)
@@ -234,7 +248,7 @@ struct CollectionView: View {
             ToolbarItem(placement: .primaryAction) {
                 if combined {
                     Menu {
-                        Button("Add Pokémon", systemImage: "plus") { add(shiny: false) }
+                        Button(testLayout ? "Add Catch" : "Add Pokémon", systemImage: "plus") { add(shiny: false) }
                         Button("Add Shiny", systemImage: "sparkles") { add(shiny: true) }
                     } label: {
                         Label("Add", systemImage: "plus")
@@ -250,21 +264,23 @@ struct CollectionView: View {
 
     private func gridView(entries: [PokemonEntry], byPokemon: [Int: [CaughtRecord]]) -> some View {
         ScrollView {
+            if testLayout { BoxModePicker() }
             progress(byPokemon: byPokemon)
             LazyVGrid(columns: columns, spacing: 8) {
                 ForEach(entries) { entry in
                     let recs = byPokemon[entry.id] ?? []
                     NavigationLink(value: entry) {
-                        DexCell(entry: entry, shiny: mode.isShiny, isCaught: !recs.isEmpty,
+                        DexCell(entry: entry, shiny: mode.isShiny || recs.contains(where: \.isShiny), isCaught: !recs.isEmpty,
                                 needsEvolution: recs.contains(where: \.needsEvolution))
                     }
                     .buttonStyle(.plain)
+                    .quickMenu(testLayout, entry.id)
                 }
             }
             .padding(.horizontal)
         }
         // Back to the top when the list changes: scrolled past a shorter list, the grid stayed blank.
-        .id([mode.rawValue, search, shinyFilterRaw, normalFilterRaw])
+        .id([combined ? "all" : mode.rawValue, search, shinyFilterRaw, normalFilterRaw])
     }
 
     // MARK: Boxes
@@ -298,15 +314,25 @@ struct CollectionView: View {
     private func listView(entries: [PokemonEntry], byPokemon: [Int: [CaughtRecord]]) -> some View {
         List(selection: $selection) {
             Section {
-                progress(byPokemon: byPokemon)
+                VStack(spacing: 0) {
+                    if testLayout { BoxModePicker().disabled(editMode.isEditing) }
+                    progress(byPokemon: byPokemon)
+                }
                     .listRowBackground(Color.clear)
                     .selectionDisabled()
             }
             ForEach(entries) { entry in
                 let recs = byPokemon[entry.id] ?? []
                 NavigationLink(value: entry) {
-                    DexListRow(entry: entry, shiny: mode.isShiny, records: recs) { quickAdd(entry, shiny: mode.isShiny) }
+                    DexListRow(entry: entry, shiny: mode.isShiny || recs.contains(where: \.isShiny), records: recs) {
+                        if testLayout {
+                            adding = AddKind(shiny: mode.isShiny, pokemonID: entry.id)
+                        } else {
+                            quickAdd(entry, shiny: mode.isShiny)
+                        }
+                    }
                 }
+                .quickMenu(testLayout && !editMode.isEditing, entry.id)
                 .tag(entry.id)
                 .themedPlainRow()
             }

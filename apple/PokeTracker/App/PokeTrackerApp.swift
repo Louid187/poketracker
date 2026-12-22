@@ -62,12 +62,14 @@ struct RootView: View {
             if value == .active {
                 DataMigration.runIfNeeded(context, defaults: sync.defaults)
                 Trash.purge(context)
+                SandwichTimer.expire(context)
                 sync.configure(context)
                 sync.setActive(true)
             } else if value == .background { sync.setActive(false) }
         }
         .modifier(PairPrompt(sync: sync, settings: false))
         .modifier(UndoBar())
+        .onChange(of: AppRouter.shared.requests) { tab = 0 }
         .achievementPrompts(sync.defaults)
         .updatePrompts()
         .modifier(AppThemeModifier())

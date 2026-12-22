@@ -252,3 +252,7 @@ Peers on protocol 3 get the update prompt and exchange nothing.
 - Record payloads may carry `tags` (sorted as in the backup, omitted when empty; one field). Saved
   filters may carry `tags` (sorted string array, omitted when empty; `"none"` = no tags).
 - Not synced (per device): the hunt screen theme.
+
+### Added in 0.7.0 (protocol 4 stays)
+Hunt payloads may carry `oddsSoFar` (see README.md), one field. Never a conflict: concurrent changes take the list of the side
+with more `encounters`. A payload without it comes from an app before 0.7.0: keep the local list and make it add up again.

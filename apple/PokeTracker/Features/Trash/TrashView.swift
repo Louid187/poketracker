@@ -77,15 +77,11 @@ struct UndoBar: ViewModifier {
     func body(content: Content) -> some View {
         content
             .overlay(alignment: .bottom) {
-                if !undo.items.isEmpty {
+                if undo.isShowing {
                     HStack {
                         Text(undo.title).lineLimit(1)
                         Spacer()
-                        Button("Undo") {
-                            let items = undo.items
-                            undo.clear()
-                            try? Trash.restore(items, in: context)
-                        }
+                        Button("Undo") { undo.perform(in: context) }
                         .fontWeight(.semibold)
                     }
                     .padding(.horizontal, 18)
@@ -98,9 +94,9 @@ struct UndoBar: ViewModifier {
                 }
             }
             .animation(.snappy, value: undo.count)
-            .animation(.snappy, value: undo.items.isEmpty)
-            .task(id: undo.count) {
-                guard !undo.items.isEmpty else { return }
+            .animation(.snappy, value: undo.isShowing)
+            .task(id: undo.isCovered ? -1 : undo.count) {
+                guard undo.isShowing, !undo.isCovered else { return }
                 try? await Task.sleep(for: .seconds(6))
                 if !Task.isCancelled { undo.clear() }
             }

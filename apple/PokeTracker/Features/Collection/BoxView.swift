@@ -149,6 +149,7 @@ struct BoxesView<Header: View>: View {
     let onQuickAdd: (PokemonEntry, Bool) -> Void
     @Binding var fill: BoxFill
     @ViewBuilder let header: Header
+    @AppStorage(TestLayout.key) private var testLayout = false
 
     private func isCaught(_ e: PokemonEntry) -> Bool { !(byPokemon[e.id] ?? []).isEmpty }
 
@@ -171,6 +172,10 @@ struct BoxesView<Header: View>: View {
             Button { fill.toggle(entry.id) } label: { place(entry, marked: !caught && fill.marked.contains(entry.id)) }
                 .buttonStyle(.plain)
                 .disabled(caught)
+        } else if testLayout {
+            NavigationLink(value: entry) { place(entry, marked: false) }
+                .buttonStyle(.plain)
+                .quickMenu(true, entry.id)
         } else {
             NavigationLink(value: entry) { place(entry, marked: false) }
                 .buttonStyle(.plain)

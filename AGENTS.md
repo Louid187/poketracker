@@ -209,12 +209,17 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - **0.6.8: shipped on iOS (2026-12-21)**: All / Shiny / Normal works in game profiles, in Grid and Boxes.
 - **0.6.9: shipped on iOS (2026-12-22)**: fixes from a three-tester report on 0.6.8 (Conflicts freeze, lock warnings, number
   fields, regional forms, visible conflicts). Sync protocol unchanged (4).
-- **0.7.0: one way to do each thing** (approved 2026-12-22, from the same report). The app is for the user, **not for
+- **0.7.0: one way to do each thing, shipped on iOS (2026-12-22)** (approved 2026-12-22, from the same report). The app is for the user, **not for
   first-time users**: no onboarding or explanations. The goal is **less clutter** and no action that works differently by screen.
   - One Pokémon page that opens from everywhere, with the same four actions: Add Catch, Add Shiny, Start Hunt, Wishlist.
+  - **Add Catch and Add Shiny always open the form** (2026-12-22), from the Pokémon page and the long-press menu, with
+    Pokémon, game and Shiny filled in. Fill Boxes is the one-tap way. Adding and editing show the same fields. No option
+    of a current form may go missing (catch, Found a Shiny, New Hunt, Edit Hunt); Found Shiny keeps opening its form.
   - Every add shows the same "Added · Undo" message. Same button words for finishing a form, same place for Delete.
+  - **Test Layout switch** (2026-12-22): the new layout and forms are behind Settings → **Test Layout** (`TestLayout`, per device, off by
+    default); off = the layout of 0.6.9. The odds and the sandwich timer work the same in both. Once the user decides, one of the two goes.
   - Odds stored per stretch of encounters, so "Chance by now" stays right when bonuses change; with it, the sandwich timer
-    switches Sparkling Power on and off. Changes the backup and sync formats: write `shared/formats/` first.
+    switches Sparkling Power on and off. Optional hunt field `oddsSoFar`; sync protocol unchanged (4).
   - Not wanted: adding up counts from two devices (hunting is on one device at a time), syncing the day log.
 
 ### Ideas board (round 2, rated by the user 2026-12-20, after 0.5.0)

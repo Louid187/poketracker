@@ -28,6 +28,8 @@ struct Backup: Codable {
         var timerStartedAtMS: Int64? // Only populated for sync, never for backup export.
         /// Added in 0.5.0.
         var profileID: UUID?
+        /// Added in 0.7.0: the current phase by odds; omitted when nothing is recorded.
+        var oddsSoFar: [OddsStretch]?
     }
 
     struct ShinyDTO: Codable {
@@ -175,7 +177,8 @@ struct Backup: Codable {
                     lastEncounterAt: $0.lastEncounterAt, elapsedSeconds: $0.elapsed(),
                     completedAt: $0.completedAt, notes: $0.notes,
                     lastShinyElapsed: $0.lastShinyElapsed, areaName: $0.areaName,
-                    slots: $0.isArea ? $0.slots : nil, onHoldSince: $0.onHoldSince, profileID: $0.profileID)
+                    slots: $0.isArea ? $0.slots : nil, onHoldSince: $0.onHoldSince, profileID: $0.profileID,
+                    oddsSoFar: $0.savedStretches)
         }
         self.shinies = shinies.map {
             ShinyDTO(id: $0.id, pokemonID: $0.pokemonID, game: $0.gameRaw, method: $0.methodRaw,
@@ -236,6 +239,7 @@ struct Backup: Codable {
             hunt.onHoldSince = h.onHoldSince
             hunt.profileID = h.profileID
             hunt.pokemonID = h.pokemonID
+            hunt.savedStretches = h.oddsSoFar
             context.insert(hunt)
             newHunts.append(hunt)
             added += 1

@@ -27,6 +27,8 @@ struct SettingsView: View {
 
     @AppStorage(AppTheme.storageKey) private var appTheme = AppTheme.standard.rawValue
 
+    @AppStorage(TestLayout.key) private var testLayout = false
+
     /// A theme's row: a filled dot in its colour, or a half dot for the ones that follow something.
     private func themeLabel(_ name: String, _ color: Color?) -> some View {
         Label {
@@ -68,7 +70,7 @@ struct SettingsView: View {
                     NavigationLink {
                         RandomShinyGamesView()
                     } label: {
-                        Label("Chance Games", systemImage: "sparkles")
+                        Label("\(CaughtRecord.chanceName) Games", systemImage: "sparkles")
                     }
                 }
                 Section {
@@ -91,6 +93,9 @@ struct SettingsView: View {
                 Section("Backup") {
                     Button("Export Backup", systemImage: "square.and.arrow.up") { export() }
                     Button("Import Backup", systemImage: "square.and.arrow.down") { showingImport = true }
+                }
+                Section {
+                    Toggle("Test Layout", isOn: $testLayout)
                 }
                 TestModeSection(sync: sync) { dismiss() }
                 Section("About") {
@@ -205,7 +210,7 @@ struct RandomShinyGamesView: View {
             }
         }
         .themed()
-        .navigationTitle("Chance Games")
+        .navigationTitle("\(CaughtRecord.chanceName) Games")
     }
 }
 

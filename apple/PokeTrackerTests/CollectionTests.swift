@@ -39,7 +39,7 @@ final class CollectionTests: XCTestCase {
         let hunted = CaughtRecord(pokemonID: 25, game: .scarlet, method: .masuda)
         XCTAssertEqual(hunted.methodName, "Masuda Method")
         let random = CaughtRecord(pokemonID: 25, game: .scarlet, method: nil)
-        XCTAssertEqual(random.methodName, "Chance")
+        XCTAssertEqual(random.methodName, CaughtRecord.chanceName)
         let normal = CaughtRecord(pokemonID: 25, isShiny: false, game: .scarlet, method: nil)
         XCTAssertNil(normal.methodName)
     }
@@ -332,7 +332,7 @@ final class FilterTests: XCTestCase {
         XCTAssertEqual(HuntMethod.randomEncounter.name(in: .leafGreen), HuntMethod.randomEncounter.name)
         let r = CaughtRecord(pokemonID: 25, game: .legendsArceus, method: .randomEncounter)
         r.foundByChance = true
-        XCTAssertEqual(r.methodName, "Overworld (Chance)")
+        XCTAssertEqual(r.methodName, "Overworld (\(CaughtRecord.chanceName))")
         XCTAssertNil(r.knownDuration)
     }
 }

@@ -8,6 +8,7 @@ struct SandwichView: View {
     var hunt: Hunt?
     @State private var type: String
     @State private var charm = false
+    @Environment(\.modelContext) private var context
     @AppStorage(SandwichBook.endKey) private var endsAt = 0.0
     @AppStorage(SandwichBook.typeKey) private var timerType = ""
 
@@ -33,12 +34,17 @@ struct SandwichView: View {
                             Label(PokemonType.name(timerType), systemImage: "timer")
                             Spacer()
                             Text(Format.duration(left)).font(.title3.bold().monospacedDigit())
-                            Button("Stop", role: .destructive) { endsAt = 0 }.buttonStyle(.bordered)
+                            Button("Stop", role: .destructive) {
+                                SandwichTimer.stop(context)
+                                endsAt = 0
+                            }.buttonStyle(.bordered)
                         }
                     } else {
                         Button("Start \(SandwichBook.shared.minutes)-Minute Timer", systemImage: "timer") {
+                            SandwichTimer.start(type: type, minutes: SandwichBook.shared.minutes, hunt: hunt, context: context)
+                            // Through this view's own storage too: a write from outside reaches it late.
                             timerType = type
-                            endsAt = Date().timeIntervalSince1970 + Double(SandwichBook.shared.minutes * 60)
+                            endsAt = AppData.defaults.double(forKey: SandwichBook.endKey)
                         }
                     }
                 }
@@ -99,13 +105,7 @@ struct SandwichPill: View {
     @AppStorage(SandwichBook.typeKey) private var timerType = ""
     @State private var showing = false
     @State private var ended = 0
-
-    private var types: [String] {
-        let ids = hunt.isArea ? (hunt.hasTargets ? hunt.openTargets : hunt.slots).map(\.pokemonID) : [hunt.pokemonID]
-        var out: [String] = []
-        for t in ids.flatMap({ Pokedex.shared.entry($0)?.types ?? [] }) where !out.contains(t) { out.append(t) }
-        return out
-    }
+    @Environment(\.modelContext) private var context
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
@@ -123,12 +123,18 @@ struct SandwichPill: View {
             let left = endsAt - Date().timeIntervalSince1970
             guard left > 0 else { return }
             try? await Task.sleep(for: .seconds(left))
-            if !Task.isCancelled { ended += 1 }
+            if !Task.isCancelled {
+                SandwichTimer.expire(context)
+                ended += 1
+            }
         }
         .sensoryFeedback(.warning, trigger: ended)
-        .sheet(isPresented: $showing, onDismiss: { if endsAt < Date().timeIntervalSince1970 { endsAt = 0 } }) {
+        .sheet(isPresented: $showing, onDismiss: {
+            let end = AppData.defaults.double(forKey: SandwichBook.endKey)
+            endsAt = end < Date().timeIntervalSince1970 ? 0 : end
+        }) {
             NavigationStack {
-                SandwichView(types: types, hunt: hunt)
+                SandwichView(types: hunt.pokemonTypes, hunt: hunt)
                     .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showing = false } } }
             }
         }

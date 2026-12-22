@@ -4,17 +4,19 @@ import SwiftUI
 
 /// The odds curve of a hunt: chance of having found the shiny by each encounter count.
 struct OddsCurveView: View {
-    let odds: Odds
-    let encounters: Int
+    let history: OddsHistory
+    /// The hunt it belongs to; nil in the calculator.
+    var hunt: Hunt?
     var luck: Double?
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        let half = odds.encounters(forChance: 0.5)
-        let ninety = odds.encounters(forChance: 0.9)
-        let end = max(odds.encounters(forChance: 0.99), Int(Double(encounters) * 1.15), 10)
+        let odds = history.odds, encounters = history.total
+        let half = history.encounters(forChance: 0.5)
+        let ninety = history.encounters(forChance: 0.9)
+        let end = max(history.encounters(forChance: 0.99), Int(Double(encounters) * 1.15), 10)
         let step = max(end / 120, 1)
-        let points = stride(from: 0, through: end, by: step).map { ($0, odds.chance(after: $0)) }
+        let points = stride(from: 0, through: end, by: step).map { ($0, history.chance(after: $0)) }
         NavigationStack {
             List {
                 Section {
@@ -44,12 +46,22 @@ struct OddsCurveView: View {
                 Section {
                     LabeledContent("Odds", value: odds.label)
                     LabeledContent("Encounters", value: Format.number(encounters))
-                    LabeledContent("Chance by Now", value: Format.percent(odds.chance(after: encounters)))
+                    LabeledContent("Chance by Now", value: Format.percent(history.chanceNow))
                     LabeledContent("Within Next 500", value: Format.percent(odds.chance(after: 500)))
                     LabeledContent("Within Next 1,000", value: Format.percent(odds.chance(after: 1000)))
                     LabeledContent("50 % At", value: Format.number(half))
                     LabeledContent("90 % At", value: Format.number(ninety))
                     if let luck { LabeledContent("Luck", value: Luck.label(luck)) }
+                }
+                if history.stretches.count > 1 {
+                    Section("Odds So Far") {
+                        ForEach(history.stretches, id: \.odds) { s in
+                            LabeledContent(s.label, value: "\(Format.number(s.encounters)) \(s.encounters == 1 ? "encounter" : "encounters")").monospacedDigit()
+                        }
+                        if let hunt, hunt.isActive {
+                            Button("Use \(odds.label) for All") { hunt.useCurrentOddsForAll() }
+                        }
+                    }
                 }
             }
             .themed()

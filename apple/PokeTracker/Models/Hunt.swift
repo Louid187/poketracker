@@ -68,6 +68,8 @@ final class Hunt {
     var areaName: String = ""
     /// Area Hunt: JSON of `[AreaSlot]`; empty for a single-target hunt.
     var slotsData: Data = Data()
+    /// The current phase by odds: JSON of `[OddsStretch]` (0.7.0); read it through `stretches`.
+    var stretchesData: Data = Data()
 
     init(pokemonID: Int, game: Game, method: HuntMethod, settings: HuntSettings) {
         self.id = UUID()
@@ -86,12 +88,20 @@ final class Hunt {
 
     var method: HuntMethod {
         get { HuntMethod(rawValue: methodRaw) ?? .randomEncounter }
-        set { methodRaw = newValue.rawValue }
+        set {
+            guard newValue.rawValue != methodRaw else { return }
+            settleOdds()
+            methodRaw = newValue.rawValue
+        }
     }
 
     var settings: HuntSettings {
         get { (try? JSONDecoder().decode(HuntSettings.self, from: settingsData)) ?? HuntSettings() }
-        set { settingsData = (try? JSONEncoder().encode(newValue)) ?? Data() }
+        set {
+            guard newValue != settings else { return }
+            settleOdds()
+            settingsData = (try? JSONEncoder().encode(newValue)) ?? Data()
+        }
     }
 
     var isActive: Bool { completedAt == nil }
@@ -230,14 +240,21 @@ final class Hunt {
     // MARK: Counter
 
     func addEncounters(_ n: Int) {
+        settleOdds()
         let before = encounters
         encounters = max(0, encounters + n)
         HuntDay.log(self, encounters: encounters - before)
+        // New encounters count at the odds they were met at; taken back ones at the odds they return to.
+        if n > 0 { settleOdds() }
         if chainLabel != nil { chain = max(0, chain + n) }
+        if n < 0 { settleOdds() }
         if n > 0 { lastEncounterAt = Date() }
     }
 
-    func breakChain() { chain = 0 }
+    func breakChain() {
+        settleOdds()
+        chain = 0
+    }
 
     func startTimer(at now: Date = Date()) {
         guard timerStartedAt == nil, isActive, !isOnHold else { return }
@@ -289,6 +306,7 @@ final class Hunt {
             completedAt = Date()
         } else {
             phaseStartEncounters = encounters
+            savedStretches = nil
         }
         return record
     }

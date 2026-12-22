@@ -219,6 +219,7 @@ struct AchievementPrompts: ViewModifier {
                         .transition(.opacity)
                 }
             }
+            .onChange(of: reached.isEmpty) { _, empty in TrashUndo.shared.isCovered = !empty }
             .task(id: records.count) { await checkWhenVisible() }
             .onReceive(NotificationCenter.default.publisher(for: Achievements.checkNotification)) { _ in
                 Task { await checkWhenVisible() }

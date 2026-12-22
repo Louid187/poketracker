@@ -88,7 +88,7 @@ final class CaughtRecord {
         return method?.name(in: game) ?? CaughtRecord.chanceName
     }
 
-    static let chanceName = "Chance"
+    static var chanceName: String { TestLayout.isOn ? "No Hunt" : "Chance" }
 
     var pokemonName: String { Pokedex.shared.name(pokemonID) }
 

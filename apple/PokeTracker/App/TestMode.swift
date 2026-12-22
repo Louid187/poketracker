@@ -39,7 +39,8 @@ enum AppData {
     /// Settings about this device rather than the collection; copied so test mode looks the same.
     static let copiedSettings = [
         SpriteStyle.storageKey, AppTheme.storageKey, HuntTheme.storageKey, GameLogos.enabledKey,
-        HuntMilestone.enabledKey, UpdateCheck.enabledKey, UpdateCheck.lastSeenVersionKey, "collectionLayout"
+        HuntMilestone.enabledKey, UpdateCheck.enabledKey, UpdateCheck.lastSeenVersionKey, "collectionLayout",
+        TestLayout.key
     ]
 
     static func copySettings(from: UserDefaults = .standard, to: UserDefaults = testDefaults) {
@@ -68,6 +69,7 @@ final class TestMode {
     func set(_ on: Bool) {
         guard on != isOn else { return }
         try? AppData.container(test: isOn).mainContext.save()
+        TrashUndo.shared.clear()
         if on { AppData.copySettings() }
         UserDefaults.standard.set(on, forKey: AppData.testKey)
         isOn = on
@@ -76,6 +78,7 @@ final class TestMode {
     /// Deletes everything in test mode, its sync link included.
     func deleteTestData() throws {
         guard isOn else { return }
+        TrashUndo.shared.clear()
         try AppData.erase(AppData.testContainer.mainContext)
         AppData.testDefaults.removePersistentDomain(forName: AppData.testSuite)
         AppData.copySettings()

@@ -22,7 +22,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Port 0.5.0 and 0.6.0 to Flutter together using protocol 4.
 - [x] Publish Windows and Android builds on v0.6.0 and update the release notes.
 - [ ] Port iOS 0.6.1 together with the next major feature (`docs/port-0.5.0.md` section 3.8). No release on its own.
-- [ ] Port iOS 0.6.2 to 0.6.9 in the same go (sections 3.9 and 3.10).
+- [ ] Port iOS 0.6.2 to 0.7.0 in the same go (sections 3.9 and 3.10), without the Test Layout.
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -33,6 +33,12 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.4.0: device identity, signed membership, discovery, live sessions, Settings and conflict UI.
 - [ ] Physical device linking and LAN sync checks by the user.
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
+
+## 2026-12-22 · Mac · Claude (Opus 5.6)
+- **iOS 0.7.0**: the 0.7.0 plan from `AGENTS.md`, its layout behind Settings → Test Layout (off by default).
+- Hunts keep the odds each encounter was counted at: new optional hunt field `oddsSoFar`. **Protocol stays 4.** Flutter 0.6.0 keeps
+  unknown hunt fields, so nothing gets lost there; iOS makes the list add up again after counting on Windows or Android.
+- For the PC: nothing to do now. Port notes are in `docs/port-0.5.0.md` section 3.10.
 
 ## 2026-12-22 · Mac · Claude (Opus 5.6)
 - **iOS 0.6.9 released** (iOS only): fixes from a test report on 0.6.8. Sync protocol unchanged (4).

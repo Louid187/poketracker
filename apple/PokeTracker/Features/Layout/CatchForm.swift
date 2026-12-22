@@ -1,0 +1,387 @@
+import SwiftData
+import SwiftUI
+
+/// Every field of a catch: the add form fills one, the catch page edits the record through one.
+struct CatchDraft: Equatable {
+    var pokemonID: Int?
+    var shiny = false
+    var game: Game = .scarlet
+    var currentlyIn: String?
+    var profileID: UUID?
+    var chance = true
+    var method: HuntMethod?
+    var encounters = 0
+    var seconds = 0.0
+    var noDuration = false
+    var date = Date()
+    var noDate = false
+    var isPhase = false
+    var phaseOf: Int?
+    var needsEvolution = false
+    var evolvedTo: Int?
+    var charm = false
+    var ball: String?
+    var gender: String?
+    var tags: [String] = []
+    var nickname = ""
+    var notes = ""
+
+    init(pokemonID: Int?, shiny: Bool, game: Game, profileID: UUID?) {
+        self.pokemonID = pokemonID
+        self.shiny = shiny
+        self.game = game
+        self.profileID = profileID
+    }
+
+    init(_ r: CaughtRecord) {
+        pokemonID = r.pokemonID; shiny = r.isShiny; game = r.game; currentlyIn = r.currentlyInRaw
+        profileID = r.profileID; chance = r.isChance; method = r.method; encounters = r.encounters
+        seconds = r.elapsedSeconds; noDuration = r.durationUnknown; date = r.date; noDate = r.dateUnknown
+        isPhase = r.isPhase; phaseOf = r.phaseOfPokemonID; needsEvolution = r.needsEvolution
+        evolvedTo = r.evolvedToPokemonID; charm = r.shinyCharm; ball = r.ballRaw; gender = r.genderRaw
+        tags = r.tags; nickname = r.nickname; notes = r.notes
+    }
+
+    /// Writes what differs, so an untouched catch stays untouched (sync).
+    func apply(to r: CaughtRecord) {
+        let old = CatchDraft(r)
+        if shiny != old.shiny { r.isShiny = shiny }
+        if game != old.game { r.game = game }
+        if currentlyIn != old.currentlyIn { r.currentlyInRaw = currentlyIn }
+        if profileID != old.profileID { r.profileID = profileID }
+        if chance != old.chance { r.foundByChance = chance }
+        if method != old.method { r.method = method }
+        if encounters != old.encounters {
+            if r.huntID == nil && r.totalHuntEncounters == old.encounters { r.totalHuntEncounters = encounters }
+            r.encounters = encounters
+        }
+        if seconds != old.seconds { r.elapsedSeconds = seconds }
+        if noDuration != old.noDuration { r.durationUnknown = noDuration }
+        if date != old.date { r.date = date }
+        if noDate != old.noDate { r.dateUnknown = noDate }
+        if isPhase != old.isPhase { r.isPhase = isPhase }
+        if phaseOf != old.phaseOf { r.phaseOfPokemonID = phaseOf }
+        if needsEvolution != old.needsEvolution { r.needsEvolution = needsEvolution }
+        if evolvedTo != old.evolvedTo { r.evolvedToPokemonID = evolvedTo }
+        if charm != old.charm { r.shinyCharm = charm }
+        if ball != old.ball { r.ballRaw = ball }
+        if gender != old.gender { r.genderRaw = gender }
+        if tags != old.tags { r.tags = tags }
+        if nickname != old.nickname { r.nickname = nickname }
+        if notes != old.notes { r.notes = notes }
+    }
+
+    /// A new record. Finds without a hunt have no encounters or hunt time.
+    func record() -> CaughtRecord? {
+        guard let pokemonID else { return nil }
+        let hunted = shiny && !chance
+        let count = hunted ? encounters : 0
+        let r = CaughtRecord(pokemonID: pokemonID, isShiny: shiny, game: game, method: shiny ? method : nil,
+                             encounters: count, totalHuntEncounters: count, date: date,
+                             elapsedSeconds: hunted && !noDuration ? seconds : 0, needsEvolution: needsEvolution,
+                             nickname: nickname.trimmingCharacters(in: .whitespaces),
+                             notes: notes.trimmingCharacters(in: .whitespacesAndNewlines))
+        r.dateUnknown = noDate
+        r.durationUnknown = hunted && noDuration
+        r.foundByChance = shiny && chance
+        r.isPhase = shiny && isPhase
+        r.phaseOfPokemonID = shiny && isPhase ? phaseOf : nil
+        r.shinyCharm = shiny && charm && game.hasShinyCharm
+        r.evolvedToPokemonID = evolvedTo
+        r.currentlyInRaw = currentlyIn == game.rawValue ? nil : currentlyIn
+        r.profileID = profileID
+        r.ballRaw = ball
+        r.genderRaw = gender
+        r.tags = Tags.normalize(tags)
+        if shiny, let method {
+            r.oddsLabel = OddsCalculator.odds(game: game, method: method, settings: HuntSettings(shinyCharm: r.shinyCharm), chain: 0).label
+        }
+        return r
+    }
+
+    // MARK: What a form shows
+
+    /// The fields under More, in order.
+    enum Field: CaseIterable {
+        case profile, currentlyIn, time, ball, gender, evolvedTo, tags, nickname, notes, noDate, phase, needsEvolution, charm
+    }
+
+    func applies(_ field: Field) -> Bool {
+        switch field {
+        case .time: shiny && !chance
+        case .phase: shiny
+        case .charm: shiny && game.hasShinyCharm
+        case .evolvedTo: evolvedTo != nil || pokemonID.map { !Pokedex.shared.evolutions(of: $0).isEmpty } ?? false
+        default: true
+        }
+    }
+
+    func isFilled(_ field: Field) -> Bool {
+        switch field {
+        case .profile: profileID != nil
+        case .currentlyIn: currentlyIn != nil
+        case .time: seconds > 0 || noDuration
+        case .ball: ball != nil
+        case .gender: gender != nil
+        case .evolvedTo: evolvedTo != nil
+        case .tags: !tags.isEmpty
+        case .nickname: !nickname.isEmpty
+        case .notes: !notes.isEmpty
+        case .noDate: noDate
+        case .phase: isPhase
+        case .needsEvolution: needsEvolution
+        case .charm: charm
+        }
+    }
+
+    var filled: Set<Field> { Set(Field.allCases.filter(isFilled)) }
+
+    // MARK: Changes that move other fields
+
+    mutating func change(game new: Game, linked: Bool) {
+        guard new != game else { return }
+        game = new
+        profileID = nil
+        if !linked, let m = method, !new.methods.contains(m) { method = chance ? nil : new.methods.first }
+    }
+
+    mutating func change(chance new: Bool) {
+        chance = new
+        if new {
+            encounters = 0
+            seconds = 0
+        } else if method == nil {
+            method = game.methods.first
+        }
+    }
+
+    mutating func change(pokemonID new: Int?) {
+        pokemonID = new
+        if let e = evolvedTo, !Pokedex.shared.evolutions(of: new ?? 0).contains(where: { $0.id == e }) { evolvedTo = nil }
+    }
+}
+
+/// The fields of a catch, the same for adding and editing. Filled ones stay in sight without More.
+struct CatchFields: View {
+    @Binding var draft: CatchDraft
+    /// The catch being edited; nil when adding.
+    var record: CaughtRecord?
+    @State private var more = false
+    /// Filled when the form opened (or when More was closed), so a field never vanishes while typing.
+    @State private var kept: Set<CatchDraft.Field>
+
+    init(draft: Binding<CatchDraft>, record: CaughtRecord? = nil) {
+        _draft = draft
+        self.record = record
+        _kept = State(initialValue: draft.wrappedValue.filled)
+    }
+
+    private var linked: Bool { record?.huntID != nil }
+
+    var body: some View {
+        Section {
+            Toggle("Shiny", isOn: $draft.shiny)
+            GamePicker(game: Binding(get: { draft.game }, set: { draft.change(game: $0, linked: linked) }))
+            if draft.shiny {
+                if linked {
+                    if let name = record?.methodName { LabeledContent("Method", value: name) }
+                } else {
+                    FoundByPicker(chance: Binding(get: { draft.chance }, set: { draft.change(chance: $0) }))
+                    MethodPicker(game: draft.game, method: $draft.method, allowNone: draft.chance)
+                }
+                if !draft.chance {
+                    LabeledContent("Encounters") {
+                        CountField(value: $draft.encounters).multilineTextAlignment(.trailing)
+                    }
+                }
+            }
+            if !draft.noDate { DatePicker("Date", selection: $draft.date, displayedComponents: .date) }
+        }
+        Section {
+            ForEach(CatchDraft.Field.allCases.filter { draft.applies($0) && (more || kept.contains($0)) }, id: \.self) { row($0) }
+            Button(more ? "Less" : "More", systemImage: more ? "chevron.up" : "chevron.down") {
+                kept = draft.filled
+                withAnimation { more.toggle() }
+            }
+        }
+    }
+
+    @ViewBuilder private func row(_ field: CatchDraft.Field) -> some View {
+        switch field {
+        case .profile: ProfilePicker(game: draft.game, profileID: $draft.profileID)
+        case .currentlyIn: LocationPicker(raw: $draft.currentlyIn)
+        case .time:
+            Toggle("No Duration", isOn: $draft.noDuration)
+            if !draft.noDuration {
+                if linked {
+                    if draft.seconds > 0 { LabeledContent("Time", value: Format.duration(draft.seconds)) }
+                } else {
+                    DurationField(title: "Hunt Time", seconds: $draft.seconds)
+                }
+            }
+        case .ball: BallPicker(ballID: $draft.ball)
+        case .gender: GenderPicker(pokemonID: draft.pokemonID, genderRaw: $draft.gender)
+        case .evolvedTo:
+            OptionalPokemonPicker(title: "Evolved To", pokemonID: $draft.evolvedTo,
+                                  choices: Pokedex.shared.evolutions(of: draft.pokemonID ?? 0))
+        case .tags: TagsLink(tags: $draft.tags)
+        case .nickname: TextField("Nickname", text: $draft.nickname)
+        case .notes: TextField("Notes", text: $draft.notes, axis: .vertical)
+        case .noDate: Toggle("No Date", isOn: $draft.noDate)
+        case .phase:
+            Toggle("Phase", isOn: $draft.isPhase)
+            if draft.isPhase { PhaseOfPicker(pokemonID: $draft.phaseOf) }
+        case .needsEvolution: Toggle("Needs Evolution", isOn: $draft.needsEvolution)
+        case .charm: Toggle("Shiny Charm", isOn: $draft.charm)
+        }
+    }
+}
+
+/// Add Catch and Add Shiny.
+struct CatchFormView: View {
+    let request: CatchRequest
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @State private var draft: CatchDraft
+
+    init(request: CatchRequest) {
+        self.request = request
+        let last = AppData.defaults.string(forKey: "lastGame").flatMap(Game.init(rawValue:)) ?? .scarlet
+        _draft = State(initialValue: CatchDraft(pokemonID: request.pokemonID, shiny: request.shiny,
+                                                game: request.profile?.game ?? last, profileID: request.profile?.id))
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    NavigationLink {
+                        PokemonPickerView(selection: Binding(get: { draft.pokemonID }, set: { draft.change(pokemonID: $0) }))
+                    } label: {
+                        if let id = draft.pokemonID {
+                            HStack {
+                                SpriteView(id: id, shiny: draft.shiny).frame(width: 44, height: 44)
+                                Text(Pokedex.shared.name(id))
+                            }
+                        } else {
+                            Label("Choose Pokémon", systemImage: "magnifyingglass")
+                        }
+                    }
+                }
+                CatchFields(draft: $draft)
+            }
+            .keyboardDismissable()
+            .themed()
+            .navigationTitle(draft.shiny ? "Add Shiny" : "Add Catch")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { save() }.disabled(draft.pokemonID == nil)
+                }
+            }
+        }
+    }
+
+    private func save() {
+        guard let record = draft.record() else { return }
+        AppData.defaults.set(draft.game.rawValue, forKey: "lastGame")
+        CatchActions.add([record], in: context)
+        dismiss()
+    }
+}
+
+@MainActor
+enum CatchActions {
+    /// Saves new catches and offers Undo. Species owned in a save file lose their Registered mark there.
+    static func add(_ records: [CaughtRecord], in context: ModelContext) {
+        records.forEach { context.insert($0) }
+        var before: [(GameProfile, [Int])] = []
+        for profile in (try? context.fetch(FetchDescriptor<GameProfile>())) ?? [] {
+            let species = Set(records.filter { $0.profileID == profile.id && $0.currentlyIn == nil }
+                .compactMap { Pokedex.shared.entry($0.currentPokemonID)?.dex })
+            guard !species.isDisjoint(with: profile.registered) else { continue }
+            before.append((profile, profile.registered))
+            profile.registered.removeAll(where: species.contains)
+        }
+        try? context.save()
+        offerUndo(records, in: context) { before.forEach { $0.0.registered = $0.1 } }
+    }
+
+    /// Offers Undo for catches that are already saved.
+    static func offerUndo(_ records: [CaughtRecord], in context: ModelContext, also: @escaping () -> Void = {}) {
+        guard let first = records.first else { return }
+        TrashUndo.shared.offerAdded(records.count == 1 ? "\(first.displayName) added" : "\(records.count) Pokémon added") {
+            records.forEach { context.delete($0) }
+            also()
+            try? context.save()
+        }
+    }
+}
+
+/// One catch: the form's fields, saved as they change.
+struct CatchPageView: View {
+    let record: CaughtRecord
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @State private var confirmingDelete = false
+    @State private var sharing = false
+    @State private var linkedHunt: Hunt?
+
+    var body: some View {
+        Form {
+            Section {
+                SpriteView(id: record.pokemonID, shiny: record.isShiny).frame(width: 160, height: 160)
+                    .frame(maxWidth: .infinity)
+                    .listRowBackground(Color.clear)
+            }
+            CatchFields(draft: Binding(get: { CatchDraft(record) }, set: { $0.apply(to: record) }), record: record)
+            if record.isShiny && (!record.oddsLabel.isEmpty || record.huntID != nil) {
+                Section("Hunt") {
+                    if record.totalHuntEncounters > record.encounters {
+                        LabeledContent("Hunt Total", value: Format.number(record.totalHuntEncounters))
+                    }
+                    if !record.oddsLabel.isEmpty { LabeledContent("Odds", value: record.oddsLabel) }
+                    if let luck = Luck.value(record) { LabeledContent("Luck", value: Luck.label(luck)) }
+                    if let id = record.huntID { NavigationLink("Phases") { PhaseTimelineView(huntID: id) } }
+                }
+            }
+            Section {
+                Button("Delete", role: .destructive) {
+                    linkedHunt = findHunt()
+                    confirmingDelete = true
+                }
+                .confirmationDialog(linkedHunt == nil ? "Delete this Pokémon from your collection?"
+                                                      : "This shiny came from a hunt. Delete the hunt too?",
+                                    isPresented: $confirmingDelete, titleVisibility: .visible) {
+                    if let hunt = linkedHunt {
+                        Button("Delete Pokémon Only", role: .destructive) { delete([record]) }
+                        Button("Delete Pokémon and Hunt", role: .destructive) { delete([record, hunt]) }
+                    } else {
+                        Button("Delete", role: .destructive) { delete([record]) }
+                    }
+                }
+            }
+        }
+        .keyboardDismissable()
+        .themed()
+        .navigationTitle(record.displayName)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button { sharing = true } label: { Label("Share Card", systemImage: "square.and.arrow.up") }
+            }
+        }
+        .sheet(isPresented: $sharing) { ShareCardView(record: record) }
+    }
+
+    private func findHunt() -> Hunt? {
+        guard let id = record.huntID else { return nil }
+        return try? context.fetch(FetchDescriptor<Hunt>(predicate: #Predicate { $0.id == id })).first
+    }
+
+    private func delete(_ models: [any PersistentModel]) {
+        dismiss()
+        Trash.delete(models, in: context)
+    }
+}

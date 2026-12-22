@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.6.9
+Up to date as of 0.7.0
 
 ## Hunts
 
@@ -46,8 +46,10 @@ The list shows **Active** and **Completed** hunts. Tap **+** to start one.
 - **+1** (or +step) adds encounters and starts the timer. **−** takes them back.
 - **Odds**: current odds per encounter. A "≈" means the real odds depend on something the app
   can't track (DexNav search level, Ultra Wormhole distance, XY Poké Radar).
-- **Chance by now**: the chance you'd have found at least one shiny by now at these odds, counted
-  from the start of the current phase.
+- **Chance by now**: the chance you'd have found at least one shiny by now, counted from the start of the
+  current phase. Every encounter keeps the odds it was counted at, so changing a bonus doesn't change the past.
+  The odds curve lists them under **Odds So Far**; its button counts them all at the current odds (if a bonus was set
+  wrong). Encounters from before 0.7.0 count at the odds the hunt had when you updated.
 - **Time**: hunt timer; **Start Timer / Pause**.
 - **per Hour, to 50 %, to 90 %**: your pace in this hunt and about how much more hunting time it takes until
   the chance is reached (for an Area Hunt with targets: the target odds). It uses the encounters and time
@@ -119,6 +121,19 @@ Pokémon that can be bred.
   special days in some games change them a little. Finding the eggs isn't included.
 - In a hunt: eggs of this phase, boxes, **Eggs per Hour** (from your timer), **Add Box of 30 Eggs**, and the eggs, boxes and
   steps left to 50 % and 90 %.
+
+### Test Layout
+**Settings → Test Layout** switches to a tidier layout. It only changes this device, never your data; switch back any time.
+
+- Tapping a Pokémon opens its page everywhere, with **Add Catch**, **Add Shiny**, **Start Hunt** and **Wishlist** and all its
+  catches. Holding it gives the same actions as a menu. In a save file both also have **Registered**.
+- Add Catch and Add Shiny open the form with everything known filled in. **More** shows the other fields. To add many fast,
+  use Fill Boxes.
+- After adding, **Undo** shows for a few seconds.
+- **All / Shiny / Normal** is under the search field in every view.
+- New Hunt: switch **Carry Over** on to enter encounters and time from another counter. Done opens the hunt.
+- On the wishlist and in bingo, tapping opens the page; hold for Edit Wish, Change Pokémon and Make Free.
+- **No Hunt** is what the other layout calls Chance.
 
 ### Test Mode
 **Settings → Test Mode** starts the app over with empty data of its own: hunts, collection, plans, profiles, wishlist, trash,
@@ -244,7 +259,8 @@ For Scarlet/Violet: the **Sandwich** button on a wild hunt, or on a Pokémon's p
   the easiest comes first. Make them in creative mode; the pieces listed must stay on the bread. Every recipe
   needs two Herba Mystica.
 - **Odds** compares hunting without and with the sandwich. In a hunt you can set its Sparkling Power right there.
-- **Timer**: 30 minutes, also shown on the hunt screen. It turns orange when the sandwich is over. The app
+- **Timer**: 30 minutes, also shown on the hunt screen. Started from a hunt with a Pokémon of that type, it sets the hunt's
+  Sparkling Power to Lv. 3 and puts it back when the time is over or you stop it. It turns orange when the sandwich is over. The app
   must be open for the haptic; there is no notification.
 - Sparkling Power works for wild Pokémon only, not for eggs or raids.
 

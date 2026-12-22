@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.7.0] – 2026-12-22
+
+### Test Layout
+- A tidier layout to try out: **Settings → Test Layout**. Off, everything stays where it was. On, you get:
+- **One Pokémon page**, from the collection, save files, boxes, the Dex, the wishlist and bingo, with Add Catch, Add Shiny,
+  Start Hunt and Wishlist at the top and every catch listed.
+- **Tap opens the page, holding is quick**: the same four actions, plus Registered in a save file.
+- **Add Catch and Add Shiny always open the form**, with the Pokémon, the game and Shiny filled in. Adding and editing show the
+  same fields; the rarely used ones are under **More**, and filled ones always show. Fill Boxes stays the one-tap way.
+- **Added · Undo** after a catch, a found shiny, Fill Boxes or a wish.
+- One **All / Shiny / Normal** switch at the same place in the grid, the list, the boxes and save files.
+- Every form ends with **Done**, and Delete is at the bottom.
+- New Hunt asks for earlier encounters and time only with **Carry Over** on.
+- Finds without a hunt are called **No Hunt** instead of Chance.
+- Tapping a method under Best Odds starts that hunt.
+
+### Added
+- **Odds So Far** in the odds curve: which encounters were counted at which odds, and a button to count them all at the current ones.
+
+### Changed
+- **Chance by now stays right when your bonuses change**: every encounter keeps the odds it was counted at. Milestones, time left
+  and the odds curve follow. Encounters from before 0.7.0 count at the odds the hunt has when you update.
+- **The sandwich timer switches Sparkling Power**: started from a hunt of its type, it sets Lv. 3, and puts it back when the
+  30 minutes are over.
+- Sync is unchanged: 0.7.0 syncs with 0.6.0 to 0.6.9.
+
 ## [0.6.9] – 2026-12-22
 
 ### Fixed

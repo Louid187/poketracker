@@ -1,6 +1,6 @@
 # Porting 0.5.0 and 0.6.0 to Windows and Android (on the PC)
 
-Up to date as of 0.6.9. For the coding agent on the Windows PC, and for you.
+Up to date as of 0.7.0. For the coding agent on the Windows PC, and for you.
 
 iOS 0.5.0 is released (`v0.5.0`, IPA attached). 0.5.0 is a major feature release, so Windows and
 Android get it too: port everything to the Flutter app in `flutter/`, then attach the Windows zip
@@ -180,7 +180,10 @@ No change to sync or the backup.
   shinies of deleted hunts; backup named after the local day.
 - **All / Shiny / Normal in game profiles** (0.6.8), Grid and Boxes: `ProfileProgress(… only:)`, `BoxModePicker`. The choice is
   shared with the collection's boxes. Shiny leaves out registered marks; test in `Release065Tests.swift`.
-- Expected results: `Release067Tests.swift`, `Release063Tests.swift`, `Release064Tests.swift`, `Release065Tests.swift`.
+- **0.7.0, in both layouts**: `Models/OddsStretches.swift`. `oddsSoFar` per hunt (`shared/formats/README.md`, `sync.md`), used for
+  Chance by now, milestones, pace and the odds curve; the sandwich timer switches Sparkling Power (`SandwichTimer`).
+- **0.7.0 Test Layout**: `Features/Layout/` and every `testLayout` check. **Don't port it yet**: the user is trying it out.
+- Expected results: `Release070Tests.swift` (odds, sync, sandwich), `Release067Tests.swift`, `Release063Tests.swift`, `Release064Tests.swift`, `Release065Tests.swift`.
 
 ## 4. Tests (offline only)
 Mirror the Swift tests in `apple/PokeTrackerTests/ProfileTests.swift` and the updated

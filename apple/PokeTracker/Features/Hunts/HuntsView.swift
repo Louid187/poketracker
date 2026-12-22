@@ -116,11 +116,12 @@ struct HuntsView: View {
             .navigationDestination(for: DayRoute.self) { _ in DoneTodayView() }
             .navigationDestination(for: WishlistRoute.self) { _ in WishlistView() }
             .navigationDestination(for: GameProfile.self) { p in
-                ProfileDexView(profile: p, chosenMode: CollectionMode(rawValue: modeRaw) ?? .shiny) { path.append($0) }
+                ProfileDexView(profile: p, chosenMode: CollectionMode(rawValue: modeRaw) ?? .shiny, path: $path)
                     .themed()
                     .navigationTitle(p.displayName)
                     .navigationBarTitleDisplayMode(.inline)
             }
+            .navigationDestination(for: PokemonRoute.self) { PokemonPageView(entry: $0.entry, profileID: $0.profileID) }
             .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
             .navigationDestination(for: PokemonEntry.self) {
                 PokemonRecordsView(entry: $0, mode: nil)
@@ -158,7 +159,7 @@ struct HuntsView: View {
                 }
             }
             .sheet(isPresented: $showingNew) {
-                NewHuntView { hunt in path.append(hunt) }
+                NewHuntView { hunt in if !TestLayout.isOn { path.append(hunt) } }
             }
             .fileImporter(isPresented: $importingPlan, allowedContentTypes: [.json, .plainText]) { result in
                 do {
@@ -169,6 +170,11 @@ struct HuntsView: View {
                 } catch {
                     importError = error.localizedDescription
                 }
+            }
+            .onChange(of: AppRouter.shared.requests, initial: true) {
+                guard let hunt = AppRouter.shared.take() else { return }
+                path = NavigationPath()
+                path.append(hunt)
             }
             .alert("Can't Import", isPresented: Binding(get: { importError != nil }, set: { if !$0 { importError = nil } })) {
                 Button("OK") { importError = nil }

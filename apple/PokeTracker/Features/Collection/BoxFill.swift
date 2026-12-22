@@ -17,17 +17,20 @@ struct BoxFill: Equatable {
     }
 
     /// Adds one catch per Pokémon. `date` nil = no date. Pokémon in `existing` are skipped. Returns how many were added.
-    @discardableResult
+    @MainActor @discardableResult
     static func add(_ pokemonIDs: [Int], isShiny: Bool, game: Game, date: Date?, profile: GameProfile? = nil,
                     existing: Set<Int>, in context: ModelContext) -> Int {
         let new = pokemonIDs.filter { !existing.contains($0) }
+        var records: [CaughtRecord] = []
         for id in new {
             let record = CaughtRecord(pokemonID: id, isShiny: isShiny, game: game, method: nil)
             record.foundByChance = isShiny
             record.profileID = profile?.id
             if let date { record.date = date } else { record.dateUnknown = true }
             context.insert(record)
+            records.append(record)
         }
+        let registered = profile?.registered
         if let profile {
             let species = Set(new.compactMap { Pokedex.shared.entry($0)?.dex })
             if !species.isDisjoint(with: profile.registered) {
@@ -35,6 +38,9 @@ struct BoxFill: Equatable {
             }
         }
         try? context.save()
+        CatchActions.offerUndo(records, in: context) {
+            if let profile, let registered { profile.registered = registered }
+        }
         return new.count
     }
 }
@@ -113,7 +119,7 @@ private struct BoxFillSaveView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
+                    Button(TestLayout.done("Save")) {
                         if fixedGame == nil { lastGameRaw = game.rawValue }
                         onSave(fixedGame ?? game, noDate ? nil : date)
                         dismiss()

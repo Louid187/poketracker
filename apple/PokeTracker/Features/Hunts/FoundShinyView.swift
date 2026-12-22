@@ -61,7 +61,7 @@ struct FoundShinyView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }.disabled(!isTarget && phasePokemonID == nil)
+                    Button(TestLayout.done("Save")) { save() }.disabled(!isTarget && phasePokemonID == nil)
                 }
             }
             .sensoryFeedback(.success, trigger: isTarget)
@@ -71,6 +71,7 @@ struct FoundShinyView: View {
     private var shownID: Int { isTarget ? hunt.pokemonID : (phasePokemonID ?? hunt.pokemonID) }
 
     private func save() {
+        let undo = hunt.shinyUndo(for: shownID)
         let record = hunt.recordShiny(pokemonID: shownID, isTarget: isTarget,
                                       nickname: nickname.trimmingCharacters(in: .whitespaces),
                                       notes: notes.trimmingCharacters(in: .whitespacesAndNewlines))
@@ -78,6 +79,7 @@ struct FoundShinyView: View {
         record.genderRaw = genderRaw
         context.insert(record)
         try? context.save()
+        CatchActions.offerUndo([record], in: context, also: undo)
         dismiss()
     }
 }
@@ -85,6 +87,8 @@ struct FoundShinyView: View {
 /// Area Hunt: pick which Pokémon is shiny, then keep hunting (phase) or complete the hunt.
 struct AreaFoundShinyView: View {
     let hunt: Hunt
+    /// Chosen when the form opens: the Pokémon counted last.
+    var preselected: Int?
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
 
@@ -148,9 +152,10 @@ struct AreaFoundShinyView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }.disabled(pokemonID == nil)
+                    Button(TestLayout.done("Save")) { save() }.disabled(pokemonID == nil)
                 }
             }
+            .onAppear { if pokemonID == nil, let preselected { select(preselected) } }
             .onChange(of: picking) { _, id in if let id { select(id) } }
         }
     }
@@ -168,6 +173,7 @@ struct AreaFoundShinyView: View {
 
     private func save() {
         guard let pokemonID else { return }
+        let undo = hunt.shinyUndo(for: pokemonID)
         if !hunt.slots.contains(where: { $0.pokemonID == pokemonID }) { hunt.addSlot(pokemonID) }
         let record = hunt.recordShiny(pokemonID: pokemonID, isTarget: isTarget(pokemonID), complete: complete,
                                       nickname: nickname.trimmingCharacters(in: .whitespaces),
@@ -176,6 +182,7 @@ struct AreaFoundShinyView: View {
         record.genderRaw = genderRaw
         context.insert(record)
         try? context.save()
+        CatchActions.offerUndo([record], in: context, also: undo)
         dismiss()
     }
 }

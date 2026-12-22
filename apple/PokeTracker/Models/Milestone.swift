@@ -38,6 +38,6 @@ enum HuntMilestone: Hashable {
 extension Hunt {
     /// Milestones passed in this phase: towards the open targets where an Area Hunt has them.
     var milestones: Set<HuntMilestone> {
-        HuntMilestone.reached(encounters: phaseEncounters, odds: targetOdds ?? odds)
+        HuntMilestone.reached(encounters: (targetHistory ?? history).equivalent, odds: targetOdds ?? odds)
     }
 }

@@ -18,8 +18,8 @@ struct HuntEditView: View {
                 Section {
                     LabeledContent("Game", value: hunt.game.name)
                     ProfilePicker(game: hunt.game, profileID: $hunt.profileID)
-                    Picker("Method", selection: $hunt.methodRaw) {
-                        ForEach(hunt.game.methods) { Text($0.name(in: hunt.game)).tag($0.rawValue) }
+                    Picker("Method", selection: $hunt.method) {
+                        ForEach(hunt.game.methods) { Text($0.name(in: hunt.game)).tag($0) }
                     }
                 }
                 if hunt.isArea {
@@ -49,7 +49,10 @@ struct HuntEditView: View {
                         get: { hunt.elapsed() }, set: { hunt.correctTime($0) }
                     ))
                     if let label = hunt.chainLabel {
-                        numberField(label, value: $hunt.chain)
+                        numberField(label, value: Binding(get: { hunt.chain }, set: {
+                            hunt.settleOdds()
+                            hunt.chain = $0
+                        }))
                     }
                     Stepper("Step: \(hunt.increment)", value: $hunt.increment, in: 1...100)
                 }
@@ -67,7 +70,31 @@ struct HuntEditView: View {
                         }
                     }
                     Button("Reset Counter") { confirmingReset = true }
-                    Button("Delete Hunt", role: .destructive) { confirmingDelete = true }
+                        .confirmationDialog("Reset encounters, chain and timer to zero?", isPresented: $confirmingReset,
+                                            titleVisibility: .visible) {
+                            Button("Reset", role: .destructive) {
+                                hunt.encounters = 0
+                                hunt.phaseStartEncounters = 0
+                                hunt.chain = 0
+                                hunt.elapsedSeconds = 0
+                                hunt.timerStartedAt = nil
+                                hunt.lastShinyElapsed = 0
+                                var slots = hunt.slots
+                                for i in slots.indices { slots[i].count = 0 }
+                                if hunt.isArea { hunt.slots = slots }
+                            }
+                        }
+                }
+                Section {
+                    Button(TestLayout.isOn ? "Delete" : "Delete Hunt", role: .destructive) { confirmingDelete = true }
+                        .confirmationDialog("Delete this hunt? Shinies you caught in it stay in your collection.",
+                                            isPresented: $confirmingDelete, titleVisibility: .visible) {
+                            Button("Delete Hunt", role: .destructive) {
+                                Trash.delete([hunt], in: context)
+                                dismiss()
+                                onDelete()
+                            }
+                        }
                 }
             }
             .keyboardDismissable()
@@ -76,28 +103,6 @@ struct HuntEditView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
-            }
-            .confirmationDialog("Reset encounters, chain and timer to zero?", isPresented: $confirmingReset,
-                                titleVisibility: .visible) {
-                Button("Reset", role: .destructive) {
-                    hunt.encounters = 0
-                    hunt.phaseStartEncounters = 0
-                    hunt.chain = 0
-                    hunt.elapsedSeconds = 0
-                    hunt.timerStartedAt = nil
-                    hunt.lastShinyElapsed = 0
-                    var slots = hunt.slots
-                    for i in slots.indices { slots[i].count = 0 }
-                    if hunt.isArea { hunt.slots = slots }
-                }
-            }
-            .confirmationDialog("Delete this hunt? Shinies you caught in it stay in your collection.",
-                                isPresented: $confirmingDelete, titleVisibility: .visible) {
-                Button("Delete Hunt", role: .destructive) {
-                    Trash.delete([hunt], in: context)
-                    dismiss()
-                    onDelete()
-                }
             }
         }
     }
