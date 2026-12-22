@@ -245,9 +245,14 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   Optional Profile field `machines`; sync protocol unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.15.
 - **0.7.6: shipped on iOS (2026-12-22)**: fix for moves, items and TMs staying on "Downloading…". Check new downloads in the app with nothing
   downloaded yet, after the data is on `main`.
-- **Next: 0.7.7** (user's rule: finish existing steps before adding new ones): Pokémon you get only once and those only from breeding or
-  trades in What's Missing, better place data for ORAS. After that: level, nature, ability, IVs and moves per catch, and
-  "Where can it go?" (moving between games). Then team, next battle, story checklist, game collection.
+- **Plan of the next updates** (agreed with the user, 2026-12-22; public at `website/content/reference/roadmap.md`: update that page with
+  every release and every change of plan, without dates for what's coming):
+  - **0.7.7**: Pokémon you get only once and those only from breeding or trades in What's Missing, better place data for ORAS.
+  - **0.7.8**: level, nature, ability, IVs, moves and held item per catch (optional); "Where can it go?" (moving between games).
+  - **0.8.0**: data without an app update, events and gift codes; Windows and Android catch up, with automatic backups on the linked PC.
+  - **Future, no version** (user: planned, but not the nearer future): story features (team, story checklist, Next Battle, Nuzlocke), game
+    collection, battling and training, Winds and Waves, GO, cards, Watch, Mac, sync server.
+  - **1.0 is the final release, once everything is in.** Don't plan the way there yet (user, 2026-12-22). After 0.9 comes 0.10.
 
 ### Ideas board (round 2, rated by the user 2026-12-20, after 0.5.0)
 Ratings, priorities and feedback live in the user's page

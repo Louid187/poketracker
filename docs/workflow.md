@@ -74,7 +74,7 @@ Android only release with major features (see `AGENTS.md`).
 - **Docs site** (`website/`, MkDocs Material, https://louid187.github.io/poketracker/): how to use the app, for its users. Not a
   Pokémon reference (user's rule, 2026-12-22): no odds tables, recipes or game facts. When a release changes
   something it covers, update the page and run `zsh tools/publish_docs.sh`; run it on every release anyway, since the version and
-  changelog are filled in from the project. It publishes to the `gh-pages` branch, without GitHub Actions.
+  changelog are filled in from the project. `reference/roadmap.md` is by hand: move what shipped to Released. It publishes to the `gh-pages` branch, without GitHub Actions.
 
 ## Release (iOS, on the Mac)
 1. Fold in all pending requests; run the tests.

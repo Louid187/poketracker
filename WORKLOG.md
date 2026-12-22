@@ -37,6 +37,10 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
 
 ## 2026-12-22 · Mac · Claude (Opus 5.6)
+- **Roadmap page** on the docs site (`website/content/reference/roadmap.md`), agreed with the user; details in `AGENTS.md` → Roadmap.
+- For the PC: the next Windows and Android release is planned for **0.8.0**, with automatic backups on the linked PC.
+
+## 2026-12-22 · Mac · Claude (Opus 5.6)
 - **iOS 0.7.5 and 0.7.6 released** (iOS only): battle facts, moves, items, TM checklist, Type Check. **The old layout is removed.** 0.7.6 fixes
   screens that stayed on "Downloading…" (iOS code only).
 - New shared data: `facts.json`, `items.json` (bundled), `learnsets/`, `items/` (downloaded from `main`); tools `build_facts.py`, `build_items.py`.

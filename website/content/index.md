@@ -7,6 +7,7 @@ The current version is **{{ version }}** on iPhone. Windows and Android follow w
 
 [Install PokeTracker](start/installation.md){ .md-button .md-button--primary }
 [Quick start](start/quick-start.md){ .md-button }
+[Roadmap](reference/roadmap.md){ .md-button }
 
 ## What it does
 
@@ -30,4 +31,4 @@ devices you linked yourself, over your local network.
 
 They describe the iPhone app with its current layout. Windows and Android work the same way, but some screens still look
 like the older iPhone layout and the newest features can be missing. The [changelog](reference/changelog.md) lists what
-each version added.
+each version added, and the [roadmap](reference/roadmap.md) what comes next.

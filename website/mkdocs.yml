@@ -99,5 +99,6 @@ nav:
   - Reference:
       - Data and privacy: reference/privacy.md
       - Build from source: reference/building.md
+      - Roadmap: reference/roadmap.md
       - Changelog: reference/changelog.md
       - Credits: reference/credits.md
