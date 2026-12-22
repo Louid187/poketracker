@@ -264,13 +264,18 @@ struct GamePicker: View {
     @Binding var game: Game
 
     var body: some View {
-        Picker("Game", selection: $game) {
+        Picker(selection: $game) {
             ForEach(Game.byGeneration, id: \.generation) { group in
                 Section("Generation \(group.generation)") {
                     ForEach(group.games) { g in Text(g.name).tag(g) }
                 }
             }
+        } label: {
+            Text("Game")
+        } currentValueLabel: {
+            game.nameText
         }
+        .tint(game.color)
     }
 }
 
@@ -281,7 +286,7 @@ struct LocationPicker: View {
     var sameLabel = "Same as Caught"
 
     var body: some View {
-        Picker(title, selection: $raw) {
+        Picker(selection: $raw) {
             Text(sameLabel).tag(String?.none)
             Text(Location.home.name).tag(String?.some(Location.homeRaw))
             ForEach(Game.byGeneration, id: \.generation) { group in
@@ -289,7 +294,12 @@ struct LocationPicker: View {
                     ForEach(group.games) { g in Text(g.name).tag(String?.some(g.rawValue)) }
                 }
             }
+        } label: {
+            Text(title)
+        } currentValueLabel: {
+            raw.flatMap(Location.init(raw:))?.nameText ?? Text(sameLabel)
         }
+        .tint(raw.flatMap(Game.init(rawValue:))?.color)
     }
 }
 

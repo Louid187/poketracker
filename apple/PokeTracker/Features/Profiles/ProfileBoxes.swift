@@ -27,7 +27,8 @@ struct ProfileBox: Identifiable, Equatable {
                 let part = places[start..<min(start + DexBox.size, places.count)]
                 out.append(ProfileBox(number: out.count + 1, part: dex.sections.count > 1 ? section.name : "",
                                       species: part.map(\.element),
-                                      first: (part.first?.offset ?? 0) + 1, last: (part.last?.offset ?? 0) + 1))
+                                      first: part.first.map { section.number(of: $0.element) } ?? 1,
+                                      last: part.last.map { section.number(of: $0.element) } ?? 1))
             }
         }
         return out
@@ -82,8 +83,8 @@ struct ProfileBoxSlot: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                         .padding(.horizontal, 4)
-                        .background(Capsule().fill(.orange))
-                        .foregroundStyle(.black)
+                        .background(Capsule().fill(first.badgeColor))
+                        .foregroundStyle(first.badgeTextColor)
                         .padding(2)
                 }
             }

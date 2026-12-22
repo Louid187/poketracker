@@ -120,7 +120,7 @@ struct YearRecapView: View {
                     }
                     Section {
                         if let m = r.topMethod { LabeledContent("Favourite Method", value: "\(m.0) · \(m.1)") }
-                        if let g = r.topGame { LabeledContent("Top Game", value: "\(g.0.name) · \(g.1)") }
+                        if let g = r.topGame { LabeledContent("Top Game") { Text("\(g.0.nameText) · \(g.1)") } }
                         if let b = r.bestMonth {
                             LabeledContent("Best Month", value: "\(Calendar.current.monthSymbols[b.0 - 1]) · \(b.1)")
                         }

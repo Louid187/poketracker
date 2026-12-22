@@ -195,6 +195,13 @@ records, Random Shiny and sprite URLs.
 - Hunt screen theme: `HuntTheme` (per device, `huntTheme` in UserDefaults, not synced); type colours
   in `PokemonType.color`.
 
+## Game colors and new-only Dex (after 0.7.0)
+- `color` per game in `odds.json`; `Features/Games/GameNames.swift` adjusts it to at least 4.5:1 contrast on cards, light and
+  dark. Use `Game.nameText` for every game name. Menus, dialogs and navigation titles can't show colors on iOS.
+- `GameProfile.dex` is the Dex a save file shows: with `newOnly`, `RegionalDex.only(generation:)`, which keeps the regional
+  numbers. `Game.dexGeneration` is the region's generation (2 for SoulSilver). Achievements use the full Dex.
+- `OddsRow.merged` joins versions of one group in Best Odds.
+
 ## Odds so far and Test Layout (0.7.0)
 - `Models/OddsStretches.swift`: a hunt saves how many encounters of the current phase were counted at which odds
   (`stretchesData`, `oddsSoFar` in backups and sync). Chance = 1 − ∏(1 − pᵢ)^nᵢ. The hunt settles the list **before** anything

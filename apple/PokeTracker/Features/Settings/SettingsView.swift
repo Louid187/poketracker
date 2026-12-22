@@ -198,7 +198,7 @@ struct RandomShinyGamesView: View {
                             excludedRaw = RandomShinyGames.raw(set)
                         } label: {
                             HStack {
-                                Text(game.name).foregroundStyle(.primary)
+                                game.nameText
                                 Spacer()
                                 if !excluded.contains(game) {
                                     Image(systemName: "checkmark").foregroundStyle(.tint)

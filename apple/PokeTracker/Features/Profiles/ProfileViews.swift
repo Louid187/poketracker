@@ -30,12 +30,12 @@ struct ProfileDexView: View {
     var body: some View {
         let own = allRecords.filter { $0.profileID == profile.id }
         let records = only.map { mode in own.filter { $0.isShiny == mode.isShiny } } ?? own
-        if let dex = RegionalDexes.shared.dex(for: profile.game) {
+        if let dex = profile.dex {
             let progress = ProfileProgress(dex: dex, records: own, manual: profile.registered, only: only)
             content(dex: dex, progress: progress, records: records)
         } else {
             ContentUnavailableView("No Regional Dex", systemImage: "book.closed",
-                                   description: Text(profile.game.name))
+                                   description: profile.game.nameText)
         }
     }
 
@@ -149,7 +149,7 @@ struct ProfileDexView: View {
                         Section {
                             ForEach(species, id: \.self) { s in
                                 Button { open(s, dex) } label: {
-                                    ProfileDexCell(species: s, pokemonID: dex.pokemonID(s), number: dex.number(of: s, in: section),
+                                    ProfileDexCell(species: s, pokemonID: dex.pokemonID(s), number: section.number(of: s),
                                                    state: progress.state(s),
                                                    shiny: bySpecies[s]?.contains { $0.isShiny && $0.currentlyIn == nil } ?? false,
                                                    mythical: progress.mythical.contains(s),
@@ -177,13 +177,13 @@ struct ProfileDexView: View {
             }
             .padding(.horizontal)
         }
-        .id("\(profile.id)\(missingOnly)\(search)\(only?.rawValue ?? "")")
+        .id("\(profile.id)\(profile.newOnly)\(missingOnly)\(search)\(only?.rawValue ?? "")")
     }
 
     private func header(_ p: ProfileProgress) -> some View {
         VStack(spacing: 6) {
-            Text(profile.name.isEmpty || profile.name == profile.game.name
-                 ? profile.game.name : "\(profile.name) · \(profile.game.name)")
+            (profile.name.isEmpty || profile.name == profile.game.name
+                ? profile.game.nameText : Text("\(profile.name) · \(profile.game.nameText)"))
                 .font(.headline)
             Text("\(p.done) / \(p.total)")
                 .font(.title2.monospacedDigit().weight(.bold))
@@ -241,7 +241,7 @@ struct ProfileDexView: View {
     }
 
     private func add(_ species: Int, shiny: Bool) {
-        guard let dex = RegionalDexes.shared.dex(for: profile.game) else { return }
+        guard let dex = profile.dex else { return }
         let record = CaughtRecord(pokemonID: dex.pokemonID(species), isShiny: shiny, game: profile.game, method: nil)
         record.foundByChance = shiny
         record.profileID = profile.id
@@ -253,13 +253,6 @@ struct ProfileDexView: View {
     private func setRegistered(_ species: Int, _ on: Bool) {
         profile.setRegistered(species, on)
         try? context.save()
-    }
-}
-
-private extension RegionalDex {
-    /// The species' regional number within its section (1-based; Victini-style 0 lists aren't special-cased).
-    func number(of species: Int, in section: Section) -> Int {
-        (section.species.firstIndex(of: species) ?? 0) + 1
     }
 }
 
@@ -285,8 +278,8 @@ struct ProfileDexCell: View {
                             .minimumScaleFactor(0.6)
                             .padding(.horizontal, 5)
                             .padding(.vertical, 1)
-                            .background(Capsule().fill(.orange))
-                            .foregroundStyle(.black)
+                            .background(Capsule().fill(first.badgeColor))
+                            .foregroundStyle(first.badgeTextColor)
                     }
                 }
             Text(String(format: "%03d", number))
@@ -346,16 +339,23 @@ struct NewProfileView: View {
     @State private var game: Game = .scarlet
     @State private var name = ""
     @State private var loaded = false
+    @State private var newOnly = false
     @State private var created: GameProfile?
 
     var body: some View {
         let importable = allRecords.filter { $0.profileID == nil && $0.game == game }
         NavigationStack {
             Form {
-                Picker("Game", selection: $game) {
+                Picker(selection: $game) {
                     ForEach(RegionalDexes.shared.games) { Text($0.name).tag($0) }
+                } label: {
+                    Text("Game")
+                } currentValueLabel: {
+                    game.nameText
                 }
+                .tint(game.color)
                 TextField(game.name, text: $name)
+                if game.hasNewOnlyDex { NewOnlyToggle(game: game, isOn: $newOnly) }
             }
             .themed()
             .navigationTitle("New Profile")
@@ -365,6 +365,7 @@ struct NewProfileView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(TestLayout.done("Create")) {
                         let p = GameProfile(game: game, name: name.trimmingCharacters(in: .whitespaces))
+                        p.newOnly = newOnly && game.hasNewOnlyDex
                         context.insert(p)
                         try? context.save()
                         if importable.isEmpty { finish(p) } else { created = p }
@@ -414,27 +415,38 @@ private struct ProfileMenu<Actions: View>: ViewModifier {
     }
 }
 
-/// A profile's name, and Delete at the bottom.
+/// The whole Dex, or only the Pokémon new in the game's generation.
+struct NewOnlyToggle: View {
+    let game: Game
+    @Binding var isOn: Bool
+
+    var body: some View { Toggle("Only Generation \(game.dexGeneration)", isOn: $isOn) }
+}
+
+/// A profile's name and Dex, and Delete at the bottom.
 struct ProfileEditView: View {
     let profile: GameProfile
     let onDelete: () -> Void
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var name: String
+    @State private var newOnly: Bool
     @State private var confirming = false
 
     init(profile: GameProfile, onDelete: @escaping () -> Void) {
         self.profile = profile
         self.onDelete = onDelete
         _name = State(initialValue: profile.name)
+        _newOnly = State(initialValue: profile.newOnly)
     }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    LabeledContent("Game", value: profile.game.name)
+                    LabeledContent("Game") { profile.game.nameText }
                     TextField(profile.game.name, text: $name)
+                    if profile.game.hasNewOnlyDex { NewOnlyToggle(game: profile.game, isOn: $newOnly) }
                 }
                 Section {
                     Button("Delete", role: .destructive) { confirming = true }
@@ -457,6 +469,7 @@ struct ProfileEditView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") {
                         profile.name = name.trimmingCharacters(in: .whitespaces)
+                        profile.newOnly = newOnly
                         try? context.save()
                         dismiss()
                     }
@@ -494,6 +507,8 @@ struct ProfilePicker: View {
                 Text("None").tag(UUID?.none)
                 ForEach(choices) { Text($0.displayName).tag(Optional($0.id)) }
             }
+            // Colored while the save file is just called like its game, as in `nameText`.
+            .tint(choices.first { $0.id == profileID && $0.displayName == $0.game.name }?.game.color)
         }
     }
 }

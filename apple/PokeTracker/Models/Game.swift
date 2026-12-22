@@ -22,6 +22,9 @@ enum Game: String, CaseIterable, Identifiable, Codable {
 
     var generation: Int { OddsTable.game(self).generation }
 
+    /// The generation whose Pokémon this game's Dex introduced: 2 for SoulSilver.
+    var dexGeneration: Int { OddsTable.game(self).dexGeneration ?? generation }
+
     /// Pokédex id of the box-art Pokémon, used as the game's picture.
     var mascot: Int? { OddsTable.game(self).mascot }
 

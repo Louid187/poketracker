@@ -1,5 +1,19 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- **Only the new Pokémon in a save file**: switch on Only Generation 2 in SoulSilver, for example, and it shows just those, in the
+  game's own order and with its numbers. Progress counts only them too. In New Profile, and later in the save file's ⋯ menu
+  (Test Layout: Edit Profile).
+- **Game names are shown in their game's color** all over the app.
+
+### Changed
+- **Where to Find** lists the games, folded. Tap one to see its places. In a save file, its game comes first.
+- **Best Odds** shows versions like X and Y in one row when method, odds and shiny lock are the same.
+- Types are shown in their colors.
+- Pokémon opened from the Dex start in their normal colors.
+
 ## [0.7.0] – 2026-12-22
 
 ### Test Layout

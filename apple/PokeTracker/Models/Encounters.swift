@@ -133,6 +133,13 @@ extension EncounterFile {
     }
 
     /// Where a Pokémon appears: one line per location, area and method.
+    /// How many `places(of:)` there are, without working out their rates.
+    func placeCount(of pokemonID: Int) -> Int {
+        locations.reduce(0) { sum, loc in
+            sum + loc.areas.reduce(0) { $0 + $1.tables.count { $0.entries.contains { $0.p == pokemonID } } }
+        }
+    }
+
     func places(of pokemonID: Int) -> [EncounterPlace] {
         var out: [EncounterPlace] = []
         for loc in locations {
@@ -308,11 +315,18 @@ final class EncounterStore {
         files = [:]
     }
 
-    /// Games whose (downloaded) data has the Pokémon.
-    func games(with pokemonID: Int) -> [Game] {
-        Self.games.filter { g in
-            file(g)?.locations.contains { $0.areas.contains { $0.tables.contains { $0.entries.contains { $0.p == pokemonID } } } } ?? false
+    /// Games whose (downloaded) data has the Pokémon, with the number of places; newest first, `first` at the top.
+    func games(with pokemonID: Int, first: Game? = nil) -> [(game: Game, places: Int)] {
+        // Newest games first, but the versions of a pair in their usual order.
+        var order: [Game] = []
+        for g in Self.games.reversed() where !order.contains(g) {
+            order += g.versionGroup.filter { Self.games.contains($0) }
         }
+        let found = order.compactMap { g -> (game: Game, places: Int)? in
+            let count = file(g)?.placeCount(of: pokemonID) ?? 0
+            return count > 0 ? (g, count) : nil
+        }
+        return found.filter { $0.game == first } + found.filter { $0.game != first }
     }
 }
 

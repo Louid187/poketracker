@@ -159,7 +159,7 @@ struct HuntCounterView: View {
         VStack(spacing: 4) {
             SpriteView(id: hunt.pokemonID)
                 .frame(width: 180, height: 180)
-            Text("\(hunt.game.name) · \(hunt.method.name(in: hunt.game))")
+            Text("\(hunt.game.nameText) · \(hunt.method.name(in: hunt.game))")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }

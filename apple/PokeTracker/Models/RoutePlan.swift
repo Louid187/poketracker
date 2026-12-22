@@ -154,7 +154,10 @@ struct PlanSource: Codable, Equatable {
 
 extension Game {
     /// The other versions of the same generation pair or trio, offered as allowed games by default.
-    var counterparts: [Game] {
+    var counterparts: [Game] { versionGroup.filter { $0 != self } }
+
+    /// The game with its other versions, in release order; only itself where there are none.
+    var versionGroup: [Game] {
         let groups: [[Game]] = [
             [.gold, .silver, .crystal], [.ruby, .sapphire, .emerald], [.fireRed, .leafGreen],
             [.colosseum, .xd], [.diamond, .pearl, .platinum], [.heartGold, .soulSilver],
@@ -162,7 +165,7 @@ extension Game {
             [.sun, .moon], [.ultraSun, .ultraMoon], [.letsGoPikachu, .letsGoEevee], [.sword, .shield],
             [.brilliantDiamond, .shiningPearl], [.scarlet, .violet],
         ]
-        return groups.first { $0.contains(self) }?.filter { $0 != self } ?? []
+        return groups.first { $0.contains(self) } ?? [self]
     }
 
     /// Accepts the app's raw value ("soulSilver"), the name ("SoulSilver", "Pokémon SoulSilver") or

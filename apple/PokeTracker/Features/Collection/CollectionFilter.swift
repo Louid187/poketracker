@@ -390,7 +390,7 @@ struct MultiSelectLink: View {
                                 else { selection.insert(option.0) }
                             } label: {
                                 HStack {
-                                    Text(option.1).foregroundStyle(.primary)
+                                    (Game(rawValue: option.0)?.nameText ?? Text(option.1).foregroundStyle(.primary))
                                     Spacer()
                                     if selection.contains(option.0) {
                                         Image(systemName: "checkmark").foregroundStyle(.tint)
@@ -404,7 +404,7 @@ struct MultiSelectLink: View {
             .themed()
             .navigationTitle(title)
         } label: {
-            LabeledContent(title, value: summary)
+            LabeledContent(title) { Game.coloredName(summary) }
         }
     }
 

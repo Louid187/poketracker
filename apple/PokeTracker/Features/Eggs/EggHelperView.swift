@@ -30,9 +30,14 @@ struct EggHelperView: View {
                     LabeledContent("Hatches", value: root == entry.dex ? entry.displayName : Pokedex.shared.name(root))
                 }
                 if hunt == nil {
-                    Picker("Game", selection: Binding(get: { game }, set: { picked = $0 })) {
+                    Picker(selection: Binding(get: { game }, set: { picked = $0 })) {
                         ForEach(games) { Text($0.name).tag($0) }
+                    } label: {
+                        Text("Game")
+                    } currentValueLabel: {
+                        game.nameText
                     }
+                    .tint(game.color)
                 }
                 if EggData.shared.hasAbility(game) {
                     Toggle("Flame Body or Magma Armor", isOn: $ability)

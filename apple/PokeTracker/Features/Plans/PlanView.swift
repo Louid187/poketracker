@@ -131,10 +131,10 @@ struct PlanView: View {
         let (have, total) = progress.count()
         return VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(file.gameValue?.name ?? file.game).font(.headline)
+                (file.gameValue?.nameText ?? Text(file.game)).font(.headline)
                 if let scope = file.scope { Text("· \(scope)").foregroundStyle(.secondary) }
                 if file.gameChoices.count > 1 {
-                    Text("+ " + file.gameChoices.dropFirst().map(\.name).joined(separator: ", "))
+                    Text("+ \(file.gameChoices.dropFirst().namesText(separator: ", "))")
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
@@ -497,7 +497,7 @@ struct AllowedGamesView: View {
                             if allowed.contains(g) { allowed.remove(g) } else { allowed.insert(g) }
                         } label: {
                             HStack {
-                                Text(g.name).foregroundStyle(.primary)
+                                g.nameText
                                 Spacer()
                                 if allowed.contains(g) { Image(systemName: "checkmark").foregroundStyle(.tint) }
                             }

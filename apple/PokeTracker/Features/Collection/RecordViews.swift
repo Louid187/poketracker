@@ -94,7 +94,7 @@ struct RecordRow: View {
                     Badge(text: "Evolved to \(Pokedex.shared.name(to))", color: .green)
                 }
             }
-            Text([record.gameLabel, record.methodName].compactMap { $0 }.joined(separator: " · "))
+            (record.methodName.map { Text("\(record.gameText) · \($0)") } ?? record.gameText)
                 .font(.subheadline).foregroundStyle(.secondary)
             Text(record.isShiny && record.encounters > 0
                  ? "\(record.dateLabel) · \(Format.number(record.encounters)) encounters"
@@ -617,7 +617,7 @@ struct MassEditView: View {
                             ForEach(profiles) { Text("\($0.displayName) (\($0.game.name))").tag(Optional($0.id)) }
                         }
                         if let p = profiles.first(where: { $0.id == profileID }) {
-                            LabeledContent("From \(p.game.name)", value: "\(selected.filter { $0.game == p.game }.count)")
+                            LabeledContent { Text("\(selected.filter { $0.game == p.game }.count)") } label: { Text("From \(p.game.nameText)") }
                         }
                     case .date:
                         Toggle("No Date", isOn: $noDate)

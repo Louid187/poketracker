@@ -40,7 +40,11 @@ struct OddsTable: Decodable {
         let id: String
         let name: String
         let mascot: Int?
+        /// "#RRGGBB", for the game's name.
+        let color: String?
         let generation: Int
+        /// The generation whose Pokémon are new in its Dex, where that isn't `generation` (remakes: SoulSilver = 2).
+        let dexGeneration: Int?
         let baseOdds: Double
         let charmRolls: Int
         let openWorld: Bool?

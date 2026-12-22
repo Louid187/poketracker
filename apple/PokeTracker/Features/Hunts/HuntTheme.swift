@@ -54,8 +54,8 @@ enum HuntTheme: String, CaseIterable, Identifiable {
 
 extension PokemonType {
     /// The usual colour of each type.
-    static func color(_ type: String) -> Color {
-        let hex: UInt32 = switch type {
+    static func hex(_ type: String) -> UInt32 {
+        switch type {
         case "normal": 0xA8A77A
         case "fire": 0xEE8130
         case "water": 0x6390F0
@@ -76,6 +76,10 @@ extension PokemonType {
         case "fairy": 0xD685AD
         default: 0x888888
         }
+    }
+
+    static func color(_ type: String) -> Color {
+        let hex = hex(type)
         return Color(red: Double(hex >> 16 & 0xFF) / 255, green: Double(hex >> 8 & 0xFF) / 255,
                      blue: Double(hex & 0xFF) / 255)
     }

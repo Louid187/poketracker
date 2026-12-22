@@ -204,8 +204,7 @@ struct HuntRow: View {
                 .frame(width: 56, height: 56)
             VStack(alignment: .leading, spacing: 2) {
                 Text(hunt.title).font(.headline).lineLimit(1)
-                Text((hunt.isArea ? "Area · \(hunt.slots.count) Pokémon · " : "")
-                     + "\(hunt.game.name) · \(hunt.method.name(in: hunt.game))")
+                Text("\(hunt.isArea ? "Area · \(hunt.slots.count) Pokémon · " : "")\(hunt.game.nameText) · \(hunt.method.name(in: hunt.game))")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -237,8 +236,8 @@ struct ProfileCard: View {
         HStack(spacing: 12) {
             GameImage(game: profile.game).frame(width: 44, height: 44)
             VStack(alignment: .leading, spacing: 4) {
-                Text(profile.displayName).font(.headline)
-                if let dex = RegionalDexes.shared.dex(for: profile.game) {
+                profile.nameText.font(.headline)
+                if let dex = profile.dex {
                     let p = ProfileProgress(dex: dex, records: records, manual: profile.registered)
                     ProgressView(value: Double(p.done), total: Double(max(p.total, 1))).tint(.green)
                     Text("\(p.done) / \(p.total) · \(p.ownedCount) Owned")

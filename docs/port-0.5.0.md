@@ -185,6 +185,12 @@ No change to sync or the backup.
 - **0.7.0 Test Layout**: `Features/Layout/` and every `testLayout` check. **Don't port it yet**: the user is trying it out.
 - Expected results: `Release070Tests.swift` (odds, sync, sandwich), `Release067Tests.swift`, `Release063Tests.swift`, `Release064Tests.swift`, `Release065Tests.swift`.
 
+### 3.11 iOS after 0.7.0 (not released yet)
+- Game names in their game's color on every screen (`color` in `odds.json`, contrast-adjusted, see `GameNames.swift`); type badges.
+- Where to Find: one folded row per game with its number of places. Best Odds: versions with the same method, odds and lock in one row.
+- Only Generation N per save file: Profile field `newOnly?`, `dexGeneration?` in `odds.json` (rules in `shared/formats/README.md`).
+- Pokémon opened from the Dex start in normal colors; from the wishlist in shiny.
+
 ## 4. Tests (offline only)
 Mirror the Swift tests in `apple/PokeTrackerTests/ProfileTests.swift` and the updated
 `CollectionTests.swift`, `LiveSyncTests.swift`, `SyncSessionTests.swift`: profile progress, import,

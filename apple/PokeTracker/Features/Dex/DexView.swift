@@ -39,7 +39,7 @@ struct DexView: View {
                 }
             }
             .sheet(isPresented: $showingCalculator) { OddsCalculatorView() }
-            .navigationDestination(for: PokemonEntry.self) { PokemonPageView(entry: $0) }
+            .navigationDestination(for: PokemonEntry.self) { PokemonPageView(entry: $0, startShiny: false) }
             .navigationDestination(for: Game.self) { PlacesListView(game: $0) }
             .navigationDestination(for: PlaceRoute.self) { LocationView(route: $0) }
             .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
@@ -74,7 +74,7 @@ struct PokemonPageView: View {
     /// The save file it was opened from (test layout).
     var profileID: UUID?
     /// Which sprite comes first; nil = shiny when you have one.
-    var startShiny: Bool? = true
+    var startShiny: Bool?
     @AppStorage(TestLayout.key) private var testLayout = false
     @Query private var profiles: [GameProfile]
     @State private var adding: CatchRequest?
@@ -83,11 +83,13 @@ struct PokemonPageView: View {
     @Query private var records: [CaughtRecord]
     @Query private var wishes: [Wish]
     @Environment(\.modelContext) private var context
-    @State private var shiny = true
+    @State private var shiny = false
     @State private var showingHunt = false
     @State private var showAllOdds = false
     @AppStorage("bestOddsHideDynamax") private var hideDynamax = false
+    /// The game unfolded last, for Start Hunt.
     @State private var placesGame: Game?
+    @State private var unfolded: Set<Game> = []
     private let store = EncounterStore.shared
 
     var body: some View {
@@ -224,14 +226,16 @@ struct PokemonPageView: View {
             let marked = profile.registered.contains(entry.dex)
             let games = state == .missing ? Availability.shared.exclusiveTo(species: entry.dex, missingFrom: profile.game) : []
             if state != .owned && (marked || state == .missing) {
-                Section(profile.displayName) {
+                Section {
                     Toggle("Registered", isOn: Binding(get: { marked }, set: {
                         profile.setRegistered(entry.dex, $0)
                         try? context.save()
                     }))
                     if !games.isEmpty {
-                        LabeledContent("Available In", value: ListFormatter.localizedString(byJoining: games.map(\.name)))
+                        LabeledContent("Available In") { games.namesText() }
                     }
+                } header: {
+                    profile.nameText
                 }
             }
         }
@@ -303,7 +307,7 @@ struct PokemonPageView: View {
 
     @ViewBuilder private var whereSection: some View {
         let downloaded = EncounterStore.games.filter(store.isDownloaded)
-        let games = store.games(with: entry.id)
+        let games = store.games(with: entry.id, first: profile?.game)
         Section("Where to Find") {
             if downloaded.isEmpty {
                 Button {
@@ -331,10 +335,17 @@ struct PokemonPageView: View {
                 Text("Not found in the wild")
                     .foregroundStyle(.secondary)
             } else {
-                Picker("Game", selection: Binding(get: { placesGame ?? games[0] }, set: { placesGame = $0 })) {
-                    ForEach(games) { Text($0.name).tag($0) }
-                }
-                let game = (placesGame.flatMap { games.contains($0) ? $0 : nil }) ?? games[0]
+                ForEach(games, id: \.game) { gameRow($0.game, places: $0.places) }
+            }
+        }
+    }
+
+    /// One game, folded; unfolds to its places and shiny locks.
+    private func gameRow(_ game: Game, places: Int) -> some View {
+        DisclosureGroup(isExpanded: Binding(get: { unfolded.contains(game) }, set: {
+            if $0 { unfolded.insert(game); placesGame = game } else { unfolded.remove(game) }
+        })) {
+            if unfolded.contains(game) {
                 ForEach(store.file(game)?.places(of: entry.id) ?? []) { p in
                     VStack(alignment: .leading, spacing: 2) {
                         HStack {
@@ -352,6 +363,15 @@ struct PokemonPageView: View {
                     Label("Shiny locked: \(locks.joined(separator: "; "))", systemImage: "lock.fill")
                         .foregroundStyle(.orange)
                 }
+            }
+        } label: {
+            HStack(spacing: 10) {
+                GameImage(game: game).frame(width: 32, height: 32)
+                game.nameText
+                Spacer()
+                Text(places == 1 ? "1 place" : "\(Format.number(places)) places")
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(.secondary)
             }
         }
     }
@@ -375,16 +395,19 @@ struct PokemonPageView: View {
                         GameImage(game: r.game).frame(width: 32, height: 32)
                         VStack(alignment: .leading) {
                             Text(r.method.name(in: r.game))
-                            Text(r.game.name).font(.caption).foregroundStyle(.secondary)
+                            r.games.namesText().font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer()
-                        if ShinyLocks.applies(to: r.method), !ShinyLocks.shared.locks(entry.id, in: r.game).isEmpty {
+                        if isLocked(r) {
                             Image(systemName: "lock.fill").foregroundStyle(.orange)
                         }
                         Text(r.odds.label).monospacedDigit()
                     }
                     if testLayout {
-                        Button { prefill = HuntPrefill(pokemonID: entry.id, game: r.game, method: r.method) } label: {
+                        Button {
+                            let game = profile.map(\.game).flatMap { r.games.contains($0) ? $0 : nil } ?? r.game
+                            prefill = HuntPrefill(pokemonID: entry.id, game: game, method: r.method)
+                        } label: {
                             row.contentShape(Rectangle())
                         }
                         .foregroundStyle(.primary)
@@ -400,11 +423,36 @@ struct PokemonPageView: View {
     }
 
     struct OddsRow: Hashable {
-        let game: Game
+        /// One game, or the versions that share this row.
+        var games: [Game]
         let method: HuntMethod
         let odds: Odds
-        static func == (a: OddsRow, b: OddsRow) -> Bool { a.game == b.game && a.method == b.method }
-        func hash(into h: inout Hasher) { h.combine(game); h.combine(method) }
+        var game: Game { games[0] }
+        static func == (a: OddsRow, b: OddsRow) -> Bool { a.games == b.games && a.method == b.method }
+        func hash(into h: inout Hasher) { h.combine(games); h.combine(method) }
+
+        /// Versions of the same games with the same method, odds and shiny lock in one row; the order stays.
+        static func merged(_ rows: [OddsRow], isLocked: (OddsRow) -> Bool) -> [OddsRow] {
+            var out: [OddsRow] = [], locked: [Bool] = []
+            for r in rows {
+                let lock = isLocked(r)
+                if let i = out.indices.first(where: {
+                    out[$0].method == r.method && out[$0].odds == r.odds && locked[$0] == lock
+                        && out[$0].game.versionGroup.contains(r.game)
+                }) {
+                    let together = out[i].games + r.games
+                    out[i].games = r.game.versionGroup.filter(together.contains)
+                } else {
+                    out.append(r)
+                    locked.append(lock)
+                }
+            }
+            return out
+        }
+    }
+
+    private func isLocked(_ r: OddsRow) -> Bool {
+        ShinyLocks.applies(to: r.method) && !ShinyLocks.shared.locks(entry.id, in: r.game).isEmpty
     }
 
     /// Games where it can be found (regional Dex or encounter data) × the methods that fit, best first.
@@ -412,7 +460,7 @@ struct PokemonPageView: View {
     private var bestOdds: [OddsRow] {
         guard !ShinyLocks.shared.neverShiny(entry.id) else { return [] }
         let unbreedable = entry.eggs == false
-        return Game.allCases.flatMap { g -> [OddsRow] in
+        let rows = Game.allCases.flatMap { g -> [OddsRow] in
             let inDex = RegionalDexes.shared.dex(for: g)?.species.contains(entry.dex) ?? false
             let file = store.file(g)
             let inData = file?.contains(entry.id) ?? false
@@ -426,21 +474,11 @@ struct PokemonPageView: View {
                 return ![.softReset, .runAway, .fossil, .friendSafari, .horde, .sosChain, .islandScan,
                          .dynamaxAdventure, .maxRaid, .pokeRadar, .chainFishing, .ultraWormhole].contains(m)
             }
-            return methods.map { OddsRow(game: g, method: $0, odds: OddsCalculator.bestOdds(game: g, method: $0)) }
+            return methods.map { OddsRow(games: [g], method: $0, odds: OddsCalculator.bestOdds(game: g, method: $0)) }
         }
         .sorted { $0.odds.probability != $1.odds.probability ? $0.odds.probability > $1.odds.probability
                   : $0.game.generation > $1.game.generation }
-    }
-}
-
-struct TypeBadge: View {
-    let type: String
-    var body: some View {
-        Text(type.capitalized)
-            .font(.caption.bold())
-            .padding(.horizontal, 8)
-            .padding(.vertical, 2)
-            .background(Capsule().fill(.secondary.opacity(0.25)))
+        return OddsRow.merged(rows, isLocked: isLocked)
     }
 }
 
@@ -466,7 +504,7 @@ struct PlacesGamesView: View {
                             NavigationLink(value: g) {
                                 HStack(spacing: 12) {
                                     GameImage(game: g).frame(width: 40, height: 40)
-                                    Text(g.name)
+                                    g.nameText
                                     Spacer()
                                     if store.isDownloaded(g) {
                                         Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)

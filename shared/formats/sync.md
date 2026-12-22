@@ -256,3 +256,6 @@ Peers on protocol 3 get the update prompt and exchange nothing.
 ### Added in 0.7.0 (protocol 4 stays)
 Hunt payloads may carry `oddsSoFar` (see README.md), one field. Never a conflict: concurrent changes take the list of the side
 with more `encounters`. A payload without it comes from an app before 0.7.0: keep the local list and make it add up again.
+
+### Added after 0.7.0 (protocol 4 stays)
+Profile payloads may carry `newOnly` (see README.md), a normal field. Missing = keep the local value.

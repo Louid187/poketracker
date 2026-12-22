@@ -124,6 +124,12 @@ struct CollectionView: View {
                         if testLayout {
                             Button("Edit Profile", systemImage: "slider.horizontal.3") { editingProfile = true }
                         } else {
+                        if profile.game.hasNewOnlyDex {
+                            NewOnlyToggle(game: profile.game, isOn: Binding(get: { profile.newOnly }, set: {
+                                profile.newOnly = $0
+                                try? context.save()
+                            }))
+                        }
                         Button("Rename", systemImage: "pencil") {
                             newName = profile.name
                             renaming = true
@@ -425,7 +431,7 @@ struct DexListRow: View {
                 HStack(spacing: 6) {
                     Text(entry.dexLabel).monospacedDigit()
                     if let first = records.first {
-                        Text(first.gameLabel)
+                        first.gameText
                     }
                     if shiny && records.count > 1 {
                         Text("×\(records.count)")

@@ -16,7 +16,7 @@ struct HuntEditView: View {
         NavigationStack {
             Form {
                 Section {
-                    LabeledContent("Game", value: hunt.game.name)
+                    LabeledContent("Game") { hunt.game.nameText }
                     ProfilePicker(game: hunt.game, profileID: $hunt.profileID)
                     Picker("Method", selection: $hunt.method) {
                         ForEach(hunt.game.methods) { Text($0.name(in: hunt.game)).tag($0) }

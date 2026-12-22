@@ -11,6 +11,8 @@ final class GameProfile {
     var createdAt: Date = Date()
     /// Species marked by hand as registered in this save's Dex but not owned (e.g. traded away).
     var registered: [Int] = []
+    /// Shows only the Pokémon new in the game's generation (0.7.1); nil = never chosen.
+    var newOnlyRaw: Bool?
 
     init(game: Game, name: String) {
         self.id = UUID()
@@ -22,6 +24,11 @@ final class GameProfile {
     var game: Game {
         get { Game(rawValue: gameRaw) ?? .scarlet }
         set { gameRaw = newValue.rawValue }
+    }
+
+    var newOnly: Bool {
+        get { newOnlyRaw ?? false }
+        set { if newValue != newOnly { newOnlyRaw = newValue } }
     }
 
     var displayName: String { name.isEmpty ? game.name : name }

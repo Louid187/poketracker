@@ -14,7 +14,7 @@ Written and read by Settings → Backup. Source: `Backup.swift`.
 | `hunts` | [Hunt] | id, pokemonID, game, method, settings, encounters, phaseStartEncounters, chain, increment, startedAt, lastEncounterAt?, elapsedSeconds, completedAt?, notes, lastShinyElapsed?, areaName?, slots?, onHoldSince?, profileID? |
 | `shinies` | [Record] | every caught Pokémon, shiny or not (`isShiny`); id, pokemonID, game, method?, encounters, totalHuntEncounters, oddsLabel, date, elapsedSeconds, huntID?, isPhase, nickname, notes, needsEvolution?, dateUnknown?, durationUnknown?, phaseOfPokemonID?, shinyCharm?, evolvedToPokemonID?, currentlyIn?, foundByChance?, speciesEncounters?, profileID?, ball?, gender?, tags? |
 | `plans` | [Plan]? | id, file (a plan file, below), importedAt, checked (tick keys) |
-| `profiles` | [Profile]? | game profiles (0.5.0): id, game, name, createdAt, registered ([Int], species ids) |
+| `profiles` | [Profile]? | game profiles (0.5.0): id, game, name, createdAt, registered ([Int], species ids), newOnly? |
 | `wishes` | [Wish]? | wishlist (0.6.0): id, pokemonID, game?, priority, notes, createdAt |
 | `bingoCards` | [BingoCard]? | bingo cards (0.6.0): id, name, size, cells, game?, countFrom?, createdAt |
 | `huntDays` | [HuntDay]? | day log for Done Today (0.6.1): `day` ("YYYY-MM-DD", device calendar), `huntID`, `pokemonID`, `encounters`, `seconds`; at most one per day and hunt |
@@ -39,6 +39,10 @@ Added in 0.7.0 (optional): Hunt `oddsSoFar`, the **current phase** by odds: `[{o
 per encounter (0…1), `approximate` only when true, omitted when empty. Readers make it add up to `encounters` −
 `phaseStartEncounters`: extra encounters get the current odds, missing ones come off the entry with the current odds, then off
 the last. Write it before the odds change (settings, method, chain); empty it when a phase ends. Missing = current odds for all.
+
+Added after 0.7.0 (optional): Profile `newOnly`: true = the save file shows, and counts in its progress, only the species whose
+generation is the game's `dexGeneration`, in Dex order with their regional numbers. Omitted until the user chooses; then true or
+false. Missing in a payload = keep the local value. The Dex medal still needs the whole Dex.
 
 Optional fields were added in later versions: readers must treat a missing field as its default.
 Restore only adds items whose `id` isn't there yet; it never overwrites.
@@ -68,7 +72,8 @@ Returned by the agent and imported by the app. Source: `RoutePlan.swift` (`PlanF
 The only definition of games, methods and shiny odds. Apps evaluate it; they don't hard-code odds.
 
 - `games[]`: `id` (the raw game name), `name`, `mascot` (Pokédex id of the box-art Pokémon, shown as
-  the game's picture), `generation`, `baseOdds` (8192 or 4096), `charmRolls`
+  the game's picture), `color` ("#RRGGBB" for the game's name; apps lighten or darken it until it's readable),
+  `generation`, `dexGeneration?` (the generation new in its Dex where that differs, e.g. 2 for SoulSilver), `baseOdds` (8192 or 4096), `charmRolls`
   (0 = no Shiny Charm), `openWorld?`, and `methods[]` in display order. Each method entry:
   `method`, `charm` (does the charm change the odds here), `bonuses?` (ids below), `chainLabel?`
   (shown counter name; absent = no chain), `rule`.

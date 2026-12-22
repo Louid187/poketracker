@@ -52,7 +52,7 @@ struct StatsView: View {
                             LabeledContent { Text(Format.number(g.1)) } label: {
                                 HStack(spacing: 10) {
                                     GameImage(game: g.0).frame(width: 32, height: 32)
-                                    Text(g.0.name)
+                                    g.0.nameText
                                 }
                             }
                         }
@@ -60,7 +60,9 @@ struct StatsView: View {
                 }
                 if !s.byLocation.isEmpty {
                     Section("Where They Are Now") {
-                        ForEach(s.byLocation, id: \.0) { LabeledContent($0.0, value: Format.number($0.1)) }
+                        ForEach(s.byLocation, id: \.0) { place in
+                            LabeledContent { Text(Format.number(place.1)) } label: { Game.coloredName(place.0) }
+                        }
                     }
                 }
                 if !s.byMethod.isEmpty {

@@ -59,7 +59,7 @@ struct WishlistView: View {
             try? context.save()
         }
         .modifier(QuickActionHost())
-        .navigationDestination(item: $opened) { PokemonPageView(entry: $0) }
+        .navigationDestination(item: $opened) { PokemonPageView(entry: $0, startShiny: true) }
         .sheet(item: $editing) { WishEditView(wish: $0) }
         .sheet(item: $prefill) { NewHuntView(prefill: $0) }
         .sheet(isPresented: $showingNewCard) {
@@ -105,10 +105,10 @@ struct WishlistView: View {
             SpriteView(id: w.pokemonID).frame(width: 52, height: 52)
             VStack(alignment: .leading, spacing: 2) {
                 Text(Pokedex.shared.name(w.pokemonID)).font(.headline)
-                let detail = [w.game?.name, caught.map { "Caught \(Format.date($0.date))" },
-                              w.notes.isEmpty ? nil : w.notes].compactMap { $0 }
-                if !detail.isEmpty {
-                    Text(detail.joined(separator: " · ")).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                let detail = [w.game?.nameText, caught.map { Text("Caught \(Format.date($0.date))") },
+                              w.notes.isEmpty ? nil : Text(w.notes)].compactMap { $0 }
+                if let first = detail.first {
+                    detail.dropFirst().reduce(first) { Text("\($0) · \($1)") }.font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
                 }
             }
             Spacer()
@@ -195,10 +195,7 @@ struct WishEditView: View {
                         ForEach(Wish.Priority.allCases) { Text($0.name).tag($0.rawValue) }
                     }
                     .pickerStyle(.segmented)
-                    Picker("Game", selection: $wish.gameRaw) {
-                        Text("Any").tag(String?.none)
-                        ForEach(Game.allCases) { Text($0.name).tag(Optional($0.rawValue)) }
-                    }
+                    OptionalGamePicker(raw: $wish.gameRaw)
                     TextField("Notes", text: $wish.notes, axis: .vertical)
                 }
                 Section {
@@ -360,10 +357,7 @@ struct BingoSettingsView: View {
         NavigationStack {
             Form {
                 TextField("Name", text: $card.name)
-                Picker("Game", selection: $card.gameRaw) {
-                    Text("Any").tag(String?.none)
-                    ForEach(Game.allCases) { Text($0.name).tag(Optional($0.rawValue)) }
-                }
+                OptionalGamePicker(raw: $card.gameRaw)
                 Toggle("All Shinies", isOn: Binding(get: { card.countFrom == nil },
                                                     set: { card.countFrom = $0 ? nil : Date() }))
                 if let from = card.countFrom {
@@ -443,10 +437,7 @@ struct NewBingoCardView: View {
                     }
                 }
                 Section {
-                    Picker("Game", selection: $gameRaw) {
-                        Text("Any").tag(String?.none)
-                        ForEach(Game.allCases) { Text($0.name).tag(Optional($0.rawValue)) }
-                    }
+                    OptionalGamePicker(raw: $gameRaw)
                     Toggle("Count Earlier Shinies", isOn: $allShinies)
                 }
             }

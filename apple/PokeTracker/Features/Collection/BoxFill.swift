@@ -104,7 +104,7 @@ private struct BoxFillSaveView: View {
         NavigationStack {
             Form {
                 if let fixedGame {
-                    LabeledContent("Game", value: fixedGame.name)
+                    LabeledContent("Game") { fixedGame.nameText }
                 } else {
                     GamePicker(game: $game)
                 }

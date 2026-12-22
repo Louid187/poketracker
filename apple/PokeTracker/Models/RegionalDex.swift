@@ -8,6 +8,17 @@ struct RegionalDex: Decodable {
         let species: [Int]
         /// National dex number → Pokémon id, where the game means a regional form (Paldean Wooper).
         var forms: [String: Int]?
+        /// The regional number of each species, where some of the Dex is left out.
+        var numbers: [Int: Int]? = nil
+
+        init(id: String, name: String, species: [Int], forms: [String: Int]? = nil, numbers: [Int: Int]? = nil) {
+            self.id = id; self.name = name; self.species = species; self.forms = forms; self.numbers = numbers
+        }
+
+        private enum CodingKeys: String, CodingKey { case id, name, species, forms }
+
+        /// The species' number in this section, as in the game (1-based).
+        func number(of dex: Int) -> Int { numbers?[dex] ?? (species.firstIndex(of: dex) ?? 0) + 1 }
     }
     let name: String
     let sections: [Section]
@@ -51,6 +62,35 @@ final class RegionalDexes {
 
     /// Games that have a regional Dex, in the app's game order.
     var games: [Game] { Game.allCases.filter { byGame[$0.rawValue] != nil } }
+}
+
+extension RegionalDex {
+    /// Only the species of one generation, in the same order and with their regional numbers.
+    func only(generation: Int, pokedex: Pokedex = .shared) -> RegionalDex {
+        RegionalDex(name: name, sections: sections.compactMap { s in
+            let kept = s.species.enumerated().filter { pokedex.base(of: $0.element)?.generation == generation }
+            guard !kept.isEmpty else { return nil }
+            return Section(id: s.id, name: s.name, species: kept.map(\.element), forms: s.forms,
+                           numbers: Dictionary(kept.map { ($0.element, $0.offset + 1) }, uniquingKeysWith: min))
+        })
+    }
+}
+
+extension Game {
+    /// Whether "only the new Pokémon" shows less than the whole Dex, and something at all.
+    var hasNewOnlyDex: Bool {
+        guard let dex = RegionalDexes.shared.dex(for: self) else { return false }
+        let new = dex.only(generation: dexGeneration).species.count
+        return new > 0 && new < dex.species.count
+    }
+}
+
+extension GameProfile {
+    /// The Dex this save file shows: the whole one, or only the Pokémon new in its generation.
+    var dex: RegionalDex? {
+        let full = RegionalDexes.shared.dex(for: game)
+        return newOnly && game.hasNewOnlyDex ? full?.only(generation: game.dexGeneration) : full
+    }
 }
 
 /// Where each species of a profile's Dex stands. Rules: shared/formats/README.md → Game profiles.

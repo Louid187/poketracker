@@ -71,6 +71,8 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - Every shiny hunting method must be present with **accurate odds**. ShinyHunt.com is the
   inspiration for the method list; odds checked against Serebii (Bulbapedia blocks automated
   access). Sources and disagreements are listed in `docs/technical.md`.
+- **Game names are always shown in their game's color** (2026-12-22), on every screen: `Game.nameText` (iOS), `color` in
+  `shared/data/odds.json`. Versions that share a row are written "X · Y", each in its color.
 - Collection has Shiny and Normal modes. "Needs Evolution" is a **reminder on a caught Pokémon**
   (it still counts as caught), not a placeholder.
 - Both Shiny and Normal modes have a list view with quick add and multi-select mass edit.
@@ -221,6 +223,9 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   - Odds stored per stretch of encounters, so "Chance by now" stays right when bonuses change; with it, the sandwich timer
     switches Sparkling Power on and off. Optional hunt field `oddsSoFar`; sync protocol unchanged (4).
   - Not wanted: adding up counts from two devices (hunting is on one device at a time), syncing the day log.
+- **After 0.7.0, implemented on iOS, not released (2026-12-22)**: Where to Find folded by game, one Best Odds row for versions like
+  X · Y, colored types and game names, Dex pages start in normal colors, **Only Generation N** per save file (just the
+  Pokémon new in the game's generation, in its Dex order; `newOnly`). Sync protocol unchanged (4).
 
 ### Ideas board (round 2, rated by the user 2026-12-20, after 0.5.0)
 Ratings, priorities and feedback live in the user's page

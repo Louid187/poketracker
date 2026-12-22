@@ -196,10 +196,10 @@ The **Dex** tab has two views, picked at the top.
   - Sprite with a **Normal / Shiny** switch, Dex number and types.
   - **Your Catches**: how many shiny and normal ones you have; tap to see them.
   - **Evolutions** and **Forms**: tap one to open its page.
-  - **Where to Find**: pick a game to see every location, method, level range and rate. Needs the
+  - **Where to Find**: every game it appears in; tap one to unfold its locations, methods, levels and rates. Needs the
     game's encounter data (downloaded on first use, or all at once in Settings).
   - **Best Odds**: every game and method it can be hunted with, best odds first (Shiny Charm and
-    every bonus on, longest chain). A lock marks games where an encounter of it is shiny locked.
+    every bonus on, longest chain). Versions with the same method, odds and lock share a row (X · Y). A lock marks games where an encounter of it is shiny locked.
     **Hide Dynamax Adventures** leaves those out.
   - **Start Hunt** (top right) opens New Hunt with this Pokémon.
 - **Places**: pick a game (Gold/Silver to Legends: Z-A), then a location. Each method (walking,
@@ -224,6 +224,9 @@ A profile is one save file of one game. Open the **game controller** at the top 
 Collection and choose **New Profile**: pick the game and a name (several profiles per game are
 fine). If you already logged catches from that game, it offers to add them.
 
+- **Only Generation 2** (the number depends on the game) shows just the Pokémon new in that generation, in the game's order
+  and with its numbers; progress counts only those. Choose it in New Profile, or later in the ⋯ menu (Test Layout: Edit
+  Profile). Your other catches stay saved. Games without older Pokémon in their Dex, or without new ones, don't have it.
 - The profile shows that game's regional Dex in its order and sections. Tap a Pokémon to add a
   catch or a shiny, mark it as registered, or see its catches.
 - **Owned**: in that save now. **Registered**: in the Dex but not owned (earlier evolution stages,
@@ -233,7 +236,8 @@ fine). If you already logged catches from that game, it offers to add them.
   assign one.
 - In New Hunt, pick a **Profile**: the shiny you find goes into it.
 - The Hunts screen shows a card for one profile; choose which (or Hide) from its menu.
-- **Version exclusives**: a missing Pokémon your game can't get on its own shows an orange label
+- **Version exclusives**: a missing Pokémon your game can't get on its own shows a label
+  in the other game's color
   with the version that can (e.g. **Shield** in a Sword profile); tap it for the details. Based on
   the encounter data.
 
