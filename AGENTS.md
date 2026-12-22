@@ -258,6 +258,11 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
       with its source, two where possible.
     - Proposed, not yet confirmed: events as a card on Hunts only while something runs, for games with a save file (switch for all), copyable
       code, Got It opens Add Catch, optional local reminder. They can use the data updates of 0.7.8.
+    - **Collection filters in save files** (user, 2026-12-22): a save file only has search and All / Shiny / Normal today. Give it the Collection's
+      filters, Needs Evolution above all, in Grid and Boxes.
+    - **Spare waiting to evolve** (user, 2026-12-22): with two Sunkern, one marked Needs Evolution, Sunflora shows in color with a notice that it still
+      has to be evolved. Proposed, not yet confirmed: it doesn't count as owned until then, and it works in save files and the Collection. Open: which
+      Pokémon lights up when there are several evolutions (Eevee); a catch made from a route plan already knows its target (`RoutePlan.evolvingKey`).
   - **Future, no version** (user: planned, but not the nearer future): story features (team, story checklist, Next Battle, Nuzlocke), game
     collection, battling and training, Winds and Waves, GO, cards, Watch, Mac, sync server.
   - **1.0 is the "feature complete for now" release, not the final one** (user, 2026-12-22): updates go on after it. Never call it final.

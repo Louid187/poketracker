@@ -75,6 +75,8 @@ Plans add to your save files, show rates and conditions, and take an earlier sta
 
 - Events and gift codes with their end dates
 - Automatic backups on your PC
+- Collection filters in save files, such as Needs Evolution
+- A spare that still needs to evolve lights up its evolution, with a reminder
 - Windows and Android catch up with the iPhone
 </div>
 

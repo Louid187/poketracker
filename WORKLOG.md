@@ -37,6 +37,9 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
 
 ## 2026-12-22 · Mac · Claude (Opus 5.6)
+- Two additions to the **0.8.0** plan: Collection filters in save files, and spares marked Needs Evolution lighting up their evolution. Details in `AGENTS.md`.
+
+## 2026-12-22 · Mac · Claude (Opus 5.6)
 - **iOS 0.7.9 released** (iOS only): route plans link to save files, show rates and conditions, and take an earlier stage as caught.
 - Optional Plan field `profileIDs` and new tick keys `e<pokemon>.<record id>` in `checked`; protocol 4 stays. **Please check that Flutter keeps both** when it
   edits a synced plan. Port notes: `docs/port-0.5.0.md` section 3.17.
