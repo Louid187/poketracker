@@ -101,6 +101,7 @@ Json? joinItems(Json local, Json other, Json Function(Json item) canonical) {
   if (a == null || b == null) return null;
   final merged = Json.of(a);
   for (final key in {...a.keys, ...b.keys}) {
+    if (key == 'newOnly' && b[key] == null) continue;
     if (key == 'timerStartedAtMS' || _fieldEqual(a, b, key)) continue;
     final Map left = fields[key] ?? (fields.isEmpty ? local['version'] : {});
     final Map right = otherFields[key] ?? (otherFields.isEmpty ? other['version'] : {});
@@ -123,6 +124,8 @@ Json? joinItems(Json local, Json other, Json Function(Json item) canonical) {
       return null;
     }
     switch (key) {
+      case 'oddsSoFar':
+        if (b[key] != null && b['encounters'] > a['encounters']) merged[key] = b[key];
       case 'encounters' || 'chain':
         final x = _int(a[key]), y = _int(b[key]);
         if (x == null || y == null) return null;
@@ -269,6 +272,22 @@ class Ledger {
   void apply(Json item) {
     final k = keyOf(item);
     final p = item['payload'] as Json?;
+    if (p != null) {
+      if (item['kind'] == 'profile' && p['newOnly'] == null) {
+        final flag = store.data.profiles.where((v) => v['id'] == item['id']).firstOrNull?['newOnly'];
+        if (flag != null) p['newOnly'] = flag;
+      }
+      if (item['kind'] == 'hunt' && p['oddsSoFar'] == null) {
+        final old = store.hunts.where((v) => v.id == item['id']).firstOrNull;
+        if (old != null &&
+            (p['game'] != old.gameRaw || p['method'] != old.methodRaw || !same(p['settings'], old.settings.toJson()))) {
+          old.settle();
+        }
+        if (old?.extra['oddsSoFar'] != null && old!.phaseStartEncounters == p['phaseStartEncounters']) {
+          p['oddsSoFar'] = old.extra['oddsSoFar'];
+        }
+      }
+    }
     void replace<T>(List<T> list, T Function(Json) parse, String Function(T) uuid) {
       final next = p == null ? null : parse(p);
       final i = list.indexWhere((v) => uuid(v) == item['id']);

@@ -12,10 +12,107 @@ import '../models/game.dart';
 import '../models/hunt.dart';
 import '../models/route_plan.dart';
 
+String dayKey(DateTime date) => date.toLocal().toIso8601String().substring(0, 10);
+
 class AppStore extends ChangeNotifier {
+  bool testing = false, quiet = false, closed = false;
+  Map<String, Payload> previous = {};
+  List<Payload> trash = [];
+  Payload? deleted;
+  Map<String, Payload> snapshot() {
+    final out = <String, Payload>{};
+    void keep(String kind, Payload v) {
+      out[v['id']] = {'kind': kind, 'item': v};
+    }
+
+    for (final r in records) {
+      keep('record', r.toJson());
+    }
+    for (final h in hunts) {
+      keep('hunt', h.toJson());
+    }
+    for (final p in plans) {
+      keep('plan', p.toJson());
+    }
+    for (final e in data.items.entries) {
+      for (final v in e.value) {
+        keep(e.key, Map.of(v));
+      }
+    }
+    return out;
+  }
+
+  void prune() {
+    trash.removeWhere((v) => DateTime.now().difference(DateTime.parse(v['deleted'])).inDays >= 30);
+  }
+
+  Future<void> undo(Payload v) async {
+    final Payload row = v['item'];
+    if (!snapshot().containsKey(row['id'])) {
+      switch (v['kind']) {
+        case 'record':
+          records.add(CaughtRecord.fromJson(row));
+        case 'hunt':
+          hunts.add(Hunt.fromJson(row));
+        case 'plan':
+          plans.add(RoutePlan.fromJson(row));
+        default:
+          data.items[v['kind']]!.add(row);
+      }
+    }
+    trash.remove(v);
+    await save();
+  }
+
+  void logRun(Hunt h, DateTime start, DateTime stop, List<Payload> rows) {
+    var t = start.toLocal();
+    while (t.isBefore(stop)) {
+      final next = DateTime(t.year, t.month, t.day + 1);
+      final end = next.isBefore(stop) ? next : stop;
+      final row = day(h, t, rows);
+      row['seconds'] += end.difference(t).inMilliseconds / 1000;
+      t = end;
+    }
+  }
+
+  Payload day(Hunt h, DateTime t, List<Payload> rows) {
+    final key = dayKey(t);
+    final old = rows.where((v) => v['day'] == key && v['huntID'] == h.id).firstOrNull;
+    if (old != null) return old;
+    final v = <String, dynamic>{'day': key, 'huntID': h.id, 'pokemonID': h.pokemonID, 'encounters': 0, 'seconds': 0.0};
+    rows.add(v);
+    return v;
+  }
+
+  List<Payload> get liveDays {
+    final list = [for (final v in data.days) Payload.of(v)];
+    for (final h in hunts) {
+      if (h.isTimerRunning) logRun(h, h.timerStartedAt!, DateTime.now(), list);
+    }
+    return list;
+  }
+
+  void stopSandwich() {
+    for (final h in hunts.where((h) => h.id == local('sandwichHunt') && h.settings.sparklingPower == 3)) {
+      h.settle();
+      h.settings.sparklingPower = int.tryParse(local('beforePower')) ?? 0;
+    }
+    _settings.remove('sandwichHunt');
+    _settings.remove('sandwichEnd');
+    _saveSettings();
+    save();
+  }
+
+  int get remaining => ((int.tryParse(local('sandwichEnd')) ?? 0) - DateTime.now().millisecondsSinceEpoch) ~/ 1000;
+  void expire() {
+    if (local('sandwichEnd').isNotEmpty && remaining <= 0) stopSandwich();
+  }
+
   AppStore(this.folder, {Backup? data, Map<String, dynamic>? settings})
     : data = data ?? Backup(),
-      _settings = settings ?? {};
+      _settings = settings ?? {} {
+    previous = snapshot();
+  }
 
   /// Loads from [folder], creating nothing until the first save.
   static Future<AppStore> open(Directory folder) async {
@@ -26,7 +123,10 @@ class AppStore extends ChangeNotifier {
     final settings = await settingsFile.exists()
         ? jsonDecode(await settingsFile.readAsString()) as Map<String, dynamic>
         : null;
-    return AppStore(folder, data: data, settings: settings)..sync = raw?['sync'] ?? <String, dynamic>{};
+    return AppStore(folder, data: data, settings: settings)
+      ..trash = List<Payload>.from(raw?['trash'] ?? [])
+      ..prune()
+      ..sync = raw?['sync'] ?? <String, dynamic>{};
   }
 
   final Directory folder;
@@ -38,6 +138,7 @@ class AppStore extends ChangeNotifier {
   Future<void> markSeen(String v) => _set('seen', v);
   Future<void> pending = Future.value();
   Future<void> write(String name, String text) {
+    if (closed) return pending;
     final next = pending.then((_) => _writeAtomic(_file(name), text));
     pending = next.catchError((_) {});
     return next;
@@ -51,10 +152,39 @@ class AppStore extends ChangeNotifier {
 
   /// Writes data.json (atomically) and notifies listeners.
   Future<void> save() async {
+    if (closed) return;
+    for (final h in hunts) {
+      if (h.counted != 0) {
+        final d = day(h, DateTime.now(), data.days);
+        d['encounters'] = (d['encounters'] + h.counted).clamp(0, 1 << 52);
+        h.counted = 0;
+      }
+      for (final r in h.runs) {
+        logRun(h, r.$1, r.$2, data.days);
+      }
+      h.runs.clear();
+    }
+    final now = snapshot();
+    for (final e in previous.entries) {
+      if (!now.containsKey(e.key)) {
+        deleted = {...e.value, 'deleted': DateTime.now().toUtc().toIso8601String()};
+        trash.insert(0, deleted!);
+      }
+    }
+    previous = now;
+    prune();
+
     notifyListeners();
     await folder.create(recursive: true);
     data.exportedAt = DateTime.now();
-    await write('data.json', jsonEncode({...data.toJson(store: true), if (sync.isNotEmpty) 'sync': sync}));
+    await write(
+      'data.json',
+      jsonEncode({
+        ...data.toJson(store: true),
+        if (trash.isNotEmpty) 'trash': trash,
+        if (sync.isNotEmpty) 'sync': sync,
+      }),
+    );
   }
 
   Future<void> _saveSettings() async {
@@ -83,6 +213,7 @@ class AppStore extends ChangeNotifier {
 
   /// Merges a backup; returns how many items were added.
   Future<int> restore(Backup incoming) async {
+    quiet = true;
     final added = data.restore(incoming);
     await save();
     return added;
@@ -90,7 +221,7 @@ class AppStore extends ChangeNotifier {
 
   /// A backup of everything now.
   String exportBackup() =>
-      Backup(items: data.items, hunts: data.hunts, shinies: data.shinies, plans: data.plans).encode();
+      Backup(days: data.days, items: data.items, hunts: data.hunts, shinies: data.shinies, plans: data.plans).encode();
 
   List<Hunt> get hunts => data.hunts;
   List<RoutePlan> get plans => data.plans;

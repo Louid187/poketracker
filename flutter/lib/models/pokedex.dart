@@ -2,6 +2,9 @@
 import 'dart:convert';
 
 /// One huntable Pokémon or form. `id` is the PokeAPI Pokémon id, which also names its sprite files.
+Map languages = {};
+String language = '';
+
 class PokemonEntry {
   const PokemonEntry({
     required this.id,
@@ -33,7 +36,10 @@ class PokemonEntry {
     from: j['from'] as int?,
   );
 
-  String get displayName {
+  String get displayName => label(true);
+  String get english => label(false);
+  String label(bool local) {
+    final name = !local ? this.name : languages[language]?['species']?['$dex'] ?? this.name;
     final f = form;
     if (f == null) return name;
     return '$name (${f.replaceAll(' Form', '').replaceAll(' Forme', '')})';
@@ -92,7 +98,9 @@ class Pokedex {
     final n = int.tryParse(q.replaceAll('#', ''));
     if (n != null) return entries.where((e) => e.dex == n).toList();
     final lower = q.toLowerCase();
-    return entries.where((e) => e.displayName.toLowerCase().contains(lower)).toList();
+    return entries
+        .where((e) => e.name.toLowerCase().contains(lower) || e.displayName.toLowerCase().contains(lower))
+        .toList();
   }
 
   static const generations = [1, 2, 3, 4, 5, 6, 7, 8, 9];

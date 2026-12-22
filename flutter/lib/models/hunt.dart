@@ -259,13 +259,103 @@ class Hunt {
 
   // MARK: Counter
 
+  final runs = <(DateTime, DateTime)>[];
+  int counted = 0;
+  List<Map<String, dynamic>> get stretches {
+    final out = [
+      for (final v in extra['oddsSoFar'] is List ? extra['oddsSoFar'] : [])
+        if (v is Map<String, dynamic> &&
+            v['encounters'] is int &&
+            v['encounters'] > 0 &&
+            v['odds'] is num &&
+            v['odds'] > 0 &&
+            v['odds'] <= 1)
+          Map<String, dynamic>.of(v),
+    ];
+    var gap = math.max(phaseEncounters, 0) - out.fold<int>(0, (n, v) => n + (v['encounters'] as int));
+    final o = odds;
+    final i = out.lastIndexWhere((v) => (v['odds'] - o.probability).abs() < 1e-12);
+    if (gap > 0) {
+      if (i < 0) {
+        out.add({'odds': o.probability, 'encounters': gap, if (o.isApproximate) 'approximate': true});
+      } else {
+        out[i]['encounters'] += gap;
+      }
+    } else if (gap < 0) {
+      for (final j in [if (i >= 0) i, ...List.generate(out.length, (k) => k).reversed]) {
+        final n = math.min<int>(-gap, out[j]['encounters']);
+        out[j]['encounters'] -= n;
+        gap += n;
+        if (gap == 0) break;
+      }
+      out.removeWhere((v) => v['encounters'] == 0);
+    }
+    return out;
+  }
+
+  void settle() {
+    final v = stretches;
+    if (v.isEmpty) {
+      extra.remove('oddsSoFar');
+    } else {
+      extra['oddsSoFar'] = v;
+    }
+  }
+
+  double chance(int n, {bool targets = false}) {
+    final share = targets && targetOdds != null ? targetShare : 1.0;
+    double miss = 1;
+    for (final v in stretches) {
+      if (n <= 0) break;
+      final used = math.min<int>(v['encounters'], n);
+      miss *= math.pow(1 - v['odds'] * share, used);
+      n -= used;
+    }
+    return 1 - miss * math.pow(1 - odds.probability * share, math.max(0, n));
+  }
+
+  int threshold(double level, {bool targets = false}) {
+    int lo = 0, hi = math.max(phaseEncounters, 1);
+    while (hi < 1 << 40 && chance(hi, targets: targets) < level) {
+      hi *= 2;
+    }
+    while (lo < hi) {
+      final mid = (lo + hi) ~/ 2;
+      if (chance(mid, targets: targets) < level) {
+        lo = mid + 1;
+      } else {
+        hi = mid;
+      }
+    }
+    return lo;
+  }
+
+  Set<String> get milestones {
+    final p = (targetOdds ?? odds).probability;
+    if (p <= 0 || p >= 1) return {};
+    final c = chance(phaseEncounters, targets: true);
+    final eq = c >= 1 ? 1 << 40 : (math.log(1 - c) / math.log(1 - p)).round();
+    return {
+      for (final n in [50, 90])
+        if (c >= n / 100) '$n % Chance',
+      for (final n in [1, 2, 3])
+        if (eq >= (n / p).round()) '$n× Odds',
+    };
+  }
+
   void addEncounters(int n) {
+    counted += math.max(0, encounters + n) - encounters;
+
     encounters = math.max(0, encounters + n);
+    settle();
     if (chainLabel != null) chain = math.max(0, chain + n);
     if (n > 0) lastEncounterAt = DateTime.now();
   }
 
-  void breakChain() => chain = 0;
+  void breakChain() {
+    settle();
+    chain = 0;
+  }
 
   /// Sync carries the start in whole milliseconds, so keep it at that precision.
   static DateTime _ms(DateTime d) => DateTime.fromMillisecondsSinceEpoch(d.millisecondsSinceEpoch, isUtc: true);
@@ -278,6 +368,7 @@ class Hunt {
   void pauseTimer([DateTime? now]) {
     final start = timerStartedAt;
     if (start == null) return;
+    runs.add((start, now ?? DateTime.now()));
     elapsedSeconds += math.max(0, (now ?? DateTime.now()).difference(start).inMicroseconds / 1e6);
     timerStartedAt = null;
   }
@@ -334,6 +425,7 @@ class Hunt {
       completedAt = DateTime.now();
     } else {
       phaseStartEncounters = encounters;
+      extra.remove('oddsSoFar');
     }
     return record;
   }

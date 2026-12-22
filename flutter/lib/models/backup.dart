@@ -35,6 +35,7 @@ Payload canonicalItem(String kind, Payload v) => {
 };
 
 class Backup {
+  final List<Payload> days;
   final Map<String, List<Payload>> items;
   List<Payload> get profiles => items['profile']!;
   List<Payload> get wishes => items['wish']!;
@@ -42,12 +43,14 @@ class Backup {
 
   Backup({
     this.version = currentVersion,
+    List<Payload>? days,
     Map<String, List<Payload>>? items,
     DateTime? exportedAt,
     List<Hunt>? hunts,
     List<CaughtRecord>? shinies,
     List<RoutePlan>? plans,
-  }) : items = items ?? {for (final k in sections.keys) k: <Payload>[]},
+  }) : days = days ?? [],
+       items = items ?? {for (final k in sections.keys) k: <Payload>[]},
        exportedAt = exportedAt ?? DateTime.now(),
        hunts = hunts ?? [],
        shinies = shinies ?? [],
@@ -63,6 +66,10 @@ class Backup {
   List<RoutePlan> plans;
 
   factory Backup.fromJson(Map<String, dynamic> j) => Backup(
+    days: [
+      for (final v in j['huntDays'] ?? [])
+        if (v is Payload) v,
+    ],
     items: {
       for (final e in sections.entries)
         e.key: [
@@ -82,6 +89,7 @@ class Backup {
   /// [store] = this app's own data file (keeps running timers); otherwise a backup as iOS writes it.
   Map<String, dynamic> toJson({bool store = false}) => {
     'version': currentVersion,
+    if (days.isNotEmpty) 'huntDays': days,
     for (final e in sections.entries)
       if (items[e.key]!.isNotEmpty) e.value: items[e.key],
     'exportedAt': formatDate(exportedAt),
@@ -116,6 +124,13 @@ class Backup {
     shinies.addAll(newRecords);
     plans.addAll(newPlans);
     int added = 0;
+    final seen = {for (final d in days) (d['day'], d['huntID'])};
+    for (final d in incoming.days) {
+      if (seen.add((d['day'], d['huntID']))) {
+        days.add(d);
+        added++;
+      }
+    }
     for (final k in sections.keys) {
       final list = items[k]!;
       final ids = list.map((v) => v['id']).toSet();

@@ -13,10 +13,17 @@ import 'odds.dart';
 import 'route_plan.dart';
 
 Map regions = {}, availability = {}, locks = {}, species = {};
+Map eggs = {}, logos = {};
+Map recipes = {};
+bool showLogos = true;
 List balls = [];
 Set<int> mythical = {};
 Future<void> loadCatalog() async {
   Future<dynamic> file(String name) async => jsonDecode(await rootBundle.loadString('assets/$name.json'));
+  languages = {for (final l in (await file('names'))['languages']) l['code']: l};
+  eggs = (await file('eggs'))['games'];
+  logos = (await file('game-logos'))['logos'];
+  recipes = (await file('sandwiches'))['recipes'];
   final regional = await file('regional-dexes');
   regions = regional['games'];
   mythical = Set<int>.from(regional['mythical']);
@@ -50,18 +57,34 @@ String? warning(int id, Game game) {
 Payload fresh() => {'id': newUUID(), 'createdAt': formatDate(DateTime.now())};
 int dex(int id) => Pokedex.shared.entry(id)?.dex ?? id;
 
+int dexGen(Game g) => g.table['dexGeneration'] ?? g.generation;
+bool inProfile(Payload p, int id) =>
+    p['newOnly'] != true || Pokedex.shared.entry(id)?.generation == dexGen(Game.fromRaw(p['game'])!);
+bool lockApplies(HuntMethod m) =>
+    [HuntMethod.randomEncounter, HuntMethod.softReset, HuntMethod.runAway, HuntMethod.hyperspace].contains(m);
+String? huntWarning(int id, Game g, HuntMethod m) {
+  if ([HuntMethod.breeding, HuntMethod.masuda].contains(m)) return null;
+  if (availability[g.raw] != null &&
+      !Pokedex.shared.entries.any((e) => e.dex == dex(id) && availability[g.raw].contains(e.id))) {
+    return "${Pokedex.shared.name(id)} isn't found in ${g.displayName}.";
+  }
+  return lockApplies(m) ? warning(id, g) : null;
+}
+
 class Progress {
   final owned = <int>{}, registered = <int>{}, total = <int>{};
   int get done => total.intersection({...owned, ...registered}).length;
   String get label => '$done / ${total.length}';
-  Progress(Payload p, List<CaughtRecord> records) {
+  Progress(Payload p, List<CaughtRecord> records, {String only = 'All'}) {
     for (final section in regions[p['game']]['sections']) {
-      total.addAll(List<int>.from(section['species']).where((id) => !mythical.contains(id)));
+      total.addAll(List<int>.from(section['species']).where((id) => !mythical.contains(id) && inProfile(p, id)));
     }
-    registered.addAll(List<int>.from(p['registered']));
+    if (only != 'Shiny') registered.addAll(List<int>.from(p['registered']));
     for (final r in records.where((r) => r.extra['profileID'] == p['id'])) {
+      if (only != 'All' && r.isShiny != (only == 'Shiny')) continue;
       final current = dex(r.currentPokemonID), original = dex(r.pokemonID);
       if (r.currentlyInRaw == null) owned.add(current);
+      if (only == 'Shiny') continue;
       registered.addAll([original, current]);
       int? v = current;
       final path = <int>{};
@@ -142,7 +165,7 @@ class Encounters {
   }
 
   Future<void> download(Game g) async {
-    if (read(g) != null) return;
+    if (read(g) != null && (!(g == Game.scarlet || g == Game.violet) || (read(g)?['revision'] ?? 0) >= 2)) return;
     final res = await http
         .get(
           Uri.parse('https://raw.githubusercontent.com/Louid187/poketracker/main/shared/data/encounters/${g.raw}.json'),
@@ -188,7 +211,7 @@ class TableData {
         return !options.containsKey(g) || (selected[g] ?? initial[g]) == c;
       })) {
         active.add(e);
-        if (random) (slots[e['s']] ??= []).add(e);
+        if (random && e["s"] != null && e["r"] != null) (slots[e['s']] ??= []).add(e);
       }
     }
     final results = <int, Payload>{};
@@ -215,6 +238,11 @@ HuntMethod encounterMethod(Game g, String m) {
     'horde' => HuntMethod.horde,
     'island-scan' => HuntMethod.islandScan,
     'old-rod' || 'good-rod' || 'super-rod' || 'super-rod-spots' => HuntMethod.chainFishing,
+    'tera-raid' => HuntMethod.teraRaid,
+    'grand-underground' => HuntMethod.grandUnderground,
+    'hyperspace' || 'hyperspace-alpha' => HuntMethod.hyperspace,
+    'mass-outbreak' => HuntMethod.massOutbreak,
+    'massive-mass-outbreak' => HuntMethod.massiveMassOutbreak,
     'max-raid' => HuntMethod.maxRaid,
     'dynamax-adventure' => HuntMethod.dynamaxAdventure,
     'gift' || 'gift-egg' || 'static' || 'roaming-grass' || 'roaming-water' => HuntMethod.softReset,
@@ -228,15 +256,32 @@ HuntMethod encounterMethod(Game g, String m) {
 }
 
 bool supports(String method, String m, bool random, List conditions) => switch (method) {
-  'randomEncounter' || 'numberBattled' || 'catchCombo' || 'dexNav' => random,
+  'randomEncounter' ||
+  'numberBattled' ||
+  'catchCombo' ||
+  'dexNav' => random && !['tera-raid', 'grand-underground'].contains(m) && !m.startsWith('hyperspace'),
   'pokeRadar' => m == 'walk',
   'chainFishing' => m.endsWith('-rod') || m == 'super-rod-spots',
   'horde' => m == 'horde',
   'sosChain' => m.startsWith('sos'),
   'islandScan' => m == 'island-scan',
   'dynamaxAdventure' => m == 'dynamax-adventure',
+  'teraRaid' => m == 'tera-raid',
+  'grandUnderground' => m == 'grand-underground',
+  'hyperspace' => m.startsWith('hyperspace'),
+  'massOutbreak' => m == 'mass-outbreak',
+  'massiveMassOutbreak' => m == 'massive-mass-outbreak',
   'maxRaid' => m == 'max-raid',
-  'softReset' => !random && !['npc-trade', 'dynamax-adventure', 'max-raid'].contains(m),
+  'softReset' =>
+    !random &&
+        ![
+          'wild-tera',
+          'mass-outbreak',
+          'massive-mass-outbreak',
+          'npc-trade',
+          'dynamax-adventure',
+          'max-raid',
+        ].contains(m),
   'runAway' => m.startsWith('roaming') || m == 'static',
   'fossil' => conditions.any((c) => c.contains('fossil')),
   'friendSafari' => conditions.any((c) => c.startsWith('friend-safari')),

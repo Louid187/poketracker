@@ -7,7 +7,8 @@ import 'hunt.dart';
 class ShinyStats {
   /// [randomShinyExcluded]: games whose chance finds are left out of By Method.
   factory ShinyStats(List<CaughtRecord> records, List<Hunt> hunts, {Set<Game> randomShinyExcluded = const {}}) {
-    final manual = records.where((r) => r.huntID == null).toList();
+    final ids = hunts.map((h) => h.id).toSet();
+    final manual = records.where((r) => !ids.contains(r.huntID)).toList();
     final counted = records.where((r) => r.encounters > 0 && !r.isChance).toList();
     final timed = [for (final r in records) ?r.knownDuration];
 

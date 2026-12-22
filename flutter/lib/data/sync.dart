@@ -13,14 +13,32 @@ import 'app_store.dart';
 import 'channel.dart';
 import 'ledger.dart';
 
-const appVersion = '0.6.0';
-const serviceType = '_poketracker._tcp';
+const appVersion = '0.7.1';
+
 const versions = {'protocol': 4, 'dataVersion': 4};
 bool compatible(Map m) => m['protocol'] == 4 && m['dataVersion'] == 4;
 String updateMessage(String name) => 'Update PokeTracker on $name';
 
 class Sync extends ChangeNotifier {
   Sync(this.store);
+  int get defaultPort => store.testing ? 47653 : 47652;
+  String get serviceType => store.testing ? '_poketest._tcp' : '_poketracker._tcp';
+  Timer? clock;
+  bool stopped = false;
+  Future<void> shutdown() async {
+    stopped = true;
+    clock?.cancel();
+    cancel();
+    for (final s in sockets.toList()) {
+      s.destroy();
+    }
+    await listener?.close();
+    await discovery?.stop();
+    await broadcast?.stop();
+    store.closed = true;
+    await store.pending;
+  }
+
   final AppStore store;
   late final ledger = Ledger(store, id);
   final storage = const FlutterSecureStorage();
@@ -62,6 +80,10 @@ class Sync extends ChangeNotifier {
   }
 
   Future<void> start() async {
+    clock = Timer.periodic(const Duration(seconds: 1), (_) {
+      store.expire();
+      if (ready) tick();
+    });
     try {
       id = state['device'] ??= newUUID();
       await loadIdentity();
@@ -69,14 +91,13 @@ class Sync extends ChangeNotifier {
       if (group != null) ledger.refresh();
       ready = true;
       await restart();
-      Timer.periodic(const Duration(seconds: 1), (_) => tick());
     } catch (e) {
       problem(e);
     }
   }
 
   Future<void> loadIdentity({bool rotate = false}) async {
-    const key = 'poketracker.identity';
+    final key = store.testing ? 'poketest.identity' : 'poketracker.identity';
     final seed = rotate ? null : await storage.read(key: key);
     if (seed == null) {
       check(group == null);
@@ -163,14 +184,14 @@ class Sync extends ChangeNotifier {
       broadcast = null;
       nearby.clear();
       addresses.clear();
-      if (!find && group == null) {
+      if (stopped || !find && group == null) {
         await listener?.close();
         listener = null;
         return;
       }
       if (listener == null) {
         try {
-          listener = await ServerSocket.bind(InternetAddress.anyIPv4, 47652);
+          listener = await ServerSocket.bind(InternetAddress.anyIPv4, defaultPort);
         } on SocketException {
           listener = await ServerSocket.bind(InternetAddress.anyIPv4, 0);
         }
@@ -228,10 +249,10 @@ class Sync extends ChangeNotifier {
 
   String? address(BonsoirService s) =>
       s.hostAddresses.where((a) => !a.contains(':')).firstOrNull ?? s.hostAddresses.firstOrNull;
-  Future<void> connect(String host, [int port = 47652, bool link = true]) async {
+  Future<void> connect(String host, [int? port, bool link = true]) async {
     if (!pending.add('$host:$port')) return;
     try {
-      final socket = await Socket.connect(host, port, timeout: const Duration(seconds: 6));
+      final socket = await Socket.connect(host, port ?? defaultPort, timeout: const Duration(seconds: 6));
       await run(socket, true, link);
     } catch (e) {
       if (link) problem(e);
@@ -241,7 +262,7 @@ class Sync extends ChangeNotifier {
   }
 
   Future<void> run(Socket socket, bool out, bool link) async {
-    if (sockets.length >= 24) {
+    if (stopped || sockets.length >= 24) {
       socket.destroy();
       return;
     }
@@ -521,7 +542,7 @@ class Sync extends ChangeNotifier {
         }
         for (final who in (state['hosts'] as Map? ?? {}).keys) {
           if (member(who) != null && !online.containsKey(who)) {
-            unawaited(connect(state['hosts'][who], 47652, false));
+            unawaited(connect(state['hosts'][who], defaultPort, false));
           }
         }
       }

@@ -37,6 +37,24 @@ enum SpriteStyle {
 
 /// Downloads sprites on demand and keeps them in `<app folder>/Sprites/<style>/<normal|shiny>/<id>.png`.
 class SpriteStore {
+  final _logos = <String, Future<Uint8List?>>{};
+  Future<Uint8List?> logo(String game) => _logos.putIfAbsent(game, () async {
+    final name = logos[game]?['file'];
+    if (name == null) return null;
+    final file = File('${root.path}/logos/$game.png');
+    try {
+      if (await file.exists()) return await file.readAsBytes();
+      final response = await _client
+          .get(Uri.https('commons.wikimedia.org', '/wiki/Special:FilePath/$name', {'width': '330'}))
+          .timeout(const Duration(seconds: 15));
+      if (response.statusCode != 200 || response.headers['content-type']?.startsWith('image/') != true) return null;
+      await file.parent.create(recursive: true);
+      await file.writeAsBytes(response.bodyBytes);
+      return response.bodyBytes;
+    } catch (_) {
+      return null;
+    }
+  });
   Future<Uint8List?> ball(Map b) async {
     final file = File('${root.path}/Balls/${b['id']}.png');
     try {
@@ -226,6 +244,12 @@ class SpriteDownloader extends ChangeNotifier {
     for (final b in balls) {
       if (_cancelled) break;
       await store.ball(b);
+    }
+    if (showLogos) {
+      for (final game in logos.keys) {
+        if (_cancelled) break;
+        await store.logo(game);
+      }
     }
     runningStyle = null;
     notifyListeners();
