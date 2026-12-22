@@ -38,6 +38,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 
 ## 2026-12-22 · Mac · Claude (Opus 5.6)
 - Two additions to the **0.8.0** plan: Collection filters in save files, and spares marked Needs Evolution lighting up their evolution. Details in `AGENTS.md`.
+- With several evolutions (Eevee), the user picks the target when turning on Needs Evolution. That will need an optional Record field in 0.8.0.
 
 ## 2026-12-22 · Mac · Claude (Opus 5.6)
 - **iOS 0.7.9 released** (iOS only): route plans link to save files, show rates and conditions, and take an earlier stage as caught.
