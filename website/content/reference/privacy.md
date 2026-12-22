@@ -7,7 +7,7 @@ PokeTracker has no account, no ads and no tracking. Your data is stored on your 
 | What | Where | Can I avoid it? |
 |---|---|---|
 | Sprites | GitHub | Download them all once, then the app works offline |
-| Encounter data | GitHub | Download it all once |
+| Encounters, moves and item places | GitHub | Download it all once |
 | Game logos | Wikimedia Commons | **Settings → Names and Pictures → Game Logos** |
 | Check for a new version | GitHub | **Settings → About → Check for Updates** |
 | Sync | Your linked devices, over the local network | Don't link any |

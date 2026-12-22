@@ -2,11 +2,12 @@
 
 Open them with the gear at the top left of the Hunts tab.
 
-## Sprites and encounter data
+## Sprites and game data
 
 - **Style**: Pokémon HOME (3D) or Pixel, like in the older games.
 - **Download All**: every sprite of that style, for offline use. Keep the app open while it runs.
-- **Encounter Data**: which games are downloaded for the [Dex](../dex/dex.md).
+- **Game Data**: how much of the encounters, moves and item places for the [Dex](../dex/dex.md) is downloaded. **Download All** gets everything, for
+  offline use.
 
 ## Names and Pictures
 
@@ -29,10 +30,6 @@ Which games' chance finds count in **Stats → By Method**.
 ## App Icon
 
 17 shiny Pokémon to choose from.
-
-## New Layout
-
-On by default. Off brings back the layout from before version 0.7. It only changes this device, never your data.
 
 ## Test Mode
 

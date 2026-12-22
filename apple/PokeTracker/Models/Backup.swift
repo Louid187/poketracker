@@ -147,12 +147,15 @@ struct Backup: Codable {
         var newOnly: Bool?
         /// 0.7.4, omitted until chosen.
         var goal: String?
+        /// 0.7.5, omitted until the TM checklist is used.
+        var machines: [String]?
 
         init(_ p: GameProfile) {
             id = p.id; game = p.gameRaw; name = p.name; createdAt = p.createdAt
             registered = Array(Set(p.registered)).sorted()
             newOnly = p.newOnlyRaw
             goal = p.goalRaw
+            machines = p.machinesRaw.map { Array(Set($0)).sorted() }
         }
 
         func apply(to p: GameProfile) {
@@ -161,6 +164,7 @@ struct Backup: Codable {
             // An older app leaves it out: keep what this device knows.
             p.newOnlyRaw = newOnly ?? p.newOnlyRaw
             p.goalRaw = goal ?? p.goalRaw
+            p.machinesRaw = machines.map { Array(Set($0)).sorted() } ?? p.machinesRaw
         }
     }
 

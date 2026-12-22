@@ -114,6 +114,7 @@ struct HuntsView: View {
             .navigationDestination(for: Hunt.self) { HuntCounterView(hunt: $0) }
             .navigationDestination(for: RoutePlan.self) { PlanView(plan: $0) }
             .navigationDestination(for: DayRoute.self) { _ in DoneTodayView() }
+            .factDestinations()
             .navigationDestination(for: WishlistRoute.self) { _ in WishlistView() }
             .navigationDestination(for: GameProfile.self) { p in
                 ProfileDexView(profile: p, chosenMode: CollectionMode(rawValue: modeRaw) ?? .shiny, path: $path)
@@ -159,7 +160,7 @@ struct HuntsView: View {
                 }
             }
             .sheet(isPresented: $showingNew) {
-                NewHuntView { hunt in if !TestLayout.isOn { path.append(hunt) } }
+                NewHuntView()
             }
             .fileImporter(isPresented: $importingPlan, allowedContentTypes: [.json, .plainText]) { result in
                 do {

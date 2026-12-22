@@ -9,7 +9,7 @@ off the device, such as iCloud Drive.
 
 A backup works on iPhone, Windows and Android, so it's also how you move without [sync](sync.md).
 
-Not included: sprites, encounter data, themes and the trash.
+Not included: sprites, game data, themes and the trash.
 
 ## Trash
 

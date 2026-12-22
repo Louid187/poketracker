@@ -15,6 +15,8 @@ final class GameProfile {
     var newOnlyRaw: Bool?
     /// What the save file counts towards (`DexGoal`, 0.7.4); nil = never chosen.
     var goalRaw: String?
+    /// TMs ticked off in this save file ("TM01"…, 0.7.5); nil = never used.
+    var machinesRaw: [String]?
 
     init(game: Game, name: String) {
         self.id = UUID()
@@ -26,6 +28,11 @@ final class GameProfile {
     var game: Game {
         get { Game(rawValue: gameRaw) ?? .scarlet }
         set { gameRaw = newValue.rawValue }
+    }
+
+    var machines: Set<String> {
+        get { Set(machinesRaw ?? []) }
+        set { machinesRaw = newValue.sorted() }
     }
 
     /// The save file to preselect for a game: the only one it has.

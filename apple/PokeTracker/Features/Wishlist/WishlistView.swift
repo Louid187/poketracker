@@ -19,7 +19,6 @@ struct WishlistView: View {
     @State private var prefill: HuntPrefill?
     @State private var showingNewCard = false
     @State private var opened: PokemonEntry?
-    @AppStorage(TestLayout.key) private var testLayout = true
 
     private var mode: Mode { Mode(rawValue: modeRaw) ?? .list }
     private var card: BingoCard? { cards.first { $0.id.uuidString == cardRaw } ?? cards.last }
@@ -126,13 +125,13 @@ struct WishlistView: View {
         }
         .contentShape(Rectangle())
         .onTapGesture {
-            if testLayout { opened = Pokedex.shared.entry(w.pokemonID) } else { editing = w }
+            opened = Pokedex.shared.entry(w.pokemonID)
         }
-        .quickMenu(testLayout, w.pokemonID) {
+        .quickMenu(w.pokemonID) {
             Button("Edit Wish", systemImage: "slider.horizontal.3") { editing = w }
         }
         .swipeActions(edge: .leading) {
-            if testLayout { Button("Edit", systemImage: "slider.horizontal.3") { editing = w }.tint(.blue) }
+            Button("Edit", systemImage: "slider.horizontal.3") { editing = w }.tint(.blue)
         }
     }
 
@@ -144,7 +143,7 @@ struct WishlistView: View {
 
     @ViewBuilder private var bingo: some View {
         if let card {
-            BingoCardView(card: card, records: records, wishes: wishes, open: { opened = $0 }) { prefill = $0 }
+            BingoCardView(card: card, records: records, wishes: wishes, open: { opened = $0 })
         } else {
             ContentUnavailableView {
                 Label("No Bingo Card", systemImage: "square.grid.3x3")
@@ -160,13 +159,6 @@ struct WishlistView: View {
             if cards.count > 1 {
                 Picker("Card", selection: Binding(get: { card?.id.uuidString ?? "" }, set: { cardRaw = $0 })) {
                     ForEach(cards) { Text($0.name).tag($0.id.uuidString) }
-                }
-            }
-            if let card, !testLayout {
-                Divider()
-                Button("Delete Card", systemImage: "trash", role: .destructive) {
-                    Trash.delete([card], in: context)
-                    cardRaw = ""
                 }
             }
         } label: {
@@ -227,11 +219,9 @@ struct BingoCardView: View {
     let records: [CaughtRecord]
     let wishes: [Wish]
     var open: (PokemonEntry) -> Void = { _ in }
-    var startHunt: (HuntPrefill) -> Void
     @Environment(\.modelContext) private var context
     @State private var changing: Int?
     @State private var picked: Int?
-    @AppStorage(TestLayout.key) private var testLayout = true
     @State private var showingSettings = false
 
     var body: some View {
@@ -283,12 +273,13 @@ struct BingoCardView: View {
     @ViewBuilder
     private func cell(_ i: Int, filled: Bool, winning: Bool) -> some View {
         let id = card.cells[i]
-        if testLayout, let entry = Pokedex.shared.entry(id) {
+        if let entry = Pokedex.shared.entry(id) {
             Button { open(entry) } label: { face(id, filled: filled, winning: winning) }
                 .buttonStyle(.plain)
-                .quickMenu(true, id) { changeButtons(i) }
+                .quickMenu(id) { changeButtons(i) }
         } else {
-            classicCell(i, filled: filled, winning: winning)
+            Button { changing = i } label: { face(id, filled: filled, winning: winning) }
+                .buttonStyle(.plain)
         }
     }
 
@@ -300,33 +291,6 @@ struct BingoCardView: View {
             cells[i] = 0
             card.cells = cells
             try? context.save()
-        }
-    }
-
-    private func classicCell(_ i: Int, filled: Bool, winning: Bool) -> some View {
-        let id = card.cells[i]
-        return Menu {
-            if id != 0 {
-                Text(Pokedex.shared.name(id))
-                Button("Start Hunt", systemImage: "scope") { startHunt(HuntPrefill(pokemonID: id, game: card.game)) }
-                if !wishes.contains(where: { $0.pokemonID == id }) {
-                    Button("Add to Wishlist", systemImage: "star") {
-                        context.insert(Wish(pokemonID: id, game: card.game))
-                        try? context.save()
-                    }
-                }
-            }
-            Button(id == 0 ? "Choose Pokémon" : "Change Pokémon", systemImage: "arrow.triangle.2.circlepath") { changing = i }
-            if id != 0 {
-                Button("Make Free", systemImage: "star.circle") {
-                    var cells = card.cells
-                    cells[i] = 0
-                    card.cells = cells
-                    try? context.save()
-                }
-            }
-        } label: {
-            face(id, filled: filled, winning: winning)
         }
     }
 
@@ -349,7 +313,6 @@ struct BingoCardView: View {
 /// Name, game and start date of a card.
 struct BingoSettingsView: View {
     @Bindable var card: BingoCard
-    @AppStorage(TestLayout.key) private var testLayout = true
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
 
@@ -364,12 +327,10 @@ struct BingoSettingsView: View {
                     DatePicker("Count From", selection: Binding(get: { from }, set: { card.countFrom = $0 }),
                                displayedComponents: .date)
                 }
-                if testLayout {
-                    Section {
-                        Button("Delete", role: .destructive) {
-                            dismiss()
-                            Trash.delete([card], in: context)
-                        }
+                Section {
+                    Button("Delete", role: .destructive) {
+                        dismiss()
+                        Trash.delete([card], in: context)
                     }
                 }
             }
@@ -447,7 +408,7 @@ struct NewBingoCardView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button(TestLayout.done("Create"), action: create) }
+                ToolbarItem(placement: .confirmationAction) { Button("Done", action: create) }
             }
         }
     }

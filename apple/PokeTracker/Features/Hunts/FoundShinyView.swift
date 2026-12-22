@@ -66,7 +66,7 @@ struct FoundShinyView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { CancelButton(changed: changed) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(TestLayout.done("Save")) { save() }.disabled(!isTarget && phasePokemonID == nil)
+                    Button("Done") { save() }.disabled(!isTarget && phasePokemonID == nil)
                 }
             }
             .sensoryFeedback(.success, trigger: isTarget)
@@ -162,7 +162,7 @@ struct AreaFoundShinyView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { CancelButton(changed: changed) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(TestLayout.done("Save")) { save() }.disabled(pokemonID == nil)
+                    Button("Done") { save() }.disabled(pokemonID == nil)
                 }
             }
             .onAppear { if pokemonID == nil, let preselected { select(preselected) } }

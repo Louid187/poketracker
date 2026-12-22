@@ -14,7 +14,7 @@ Written and read by Settings → Backup. Source: `Backup.swift`.
 | `hunts` | [Hunt] | id, pokemonID, game, method, settings, encounters, phaseStartEncounters, chain, increment, startedAt, lastEncounterAt?, elapsedSeconds, completedAt?, notes, lastShinyElapsed?, areaName?, slots?, onHoldSince?, profileID? |
 | `shinies` | [Record] | every caught Pokémon, shiny or not (`isShiny`); id, pokemonID, game, method?, encounters, totalHuntEncounters, oddsLabel, date, elapsedSeconds, huntID?, isPhase, nickname, notes, needsEvolution?, dateUnknown?, durationUnknown?, phaseOfPokemonID?, shinyCharm?, evolvedToPokemonID?, currentlyIn?, foundByChance?, speciesEncounters?, profileID?, ball?, gender?, tags? |
 | `plans` | [Plan]? | id, file (a plan file, below), importedAt, checked (tick keys) |
-| `profiles` | [Profile]? | game profiles (0.5.0): id, game, name, createdAt, registered ([Int], species ids), newOnly?, goal? |
+| `profiles` | [Profile]? | game profiles (0.5.0): id, game, name, createdAt, registered ([Int], species ids), newOnly?, goal?, machines? ([String]) |
 | `wishes` | [Wish]? | wishlist (0.6.0): id, pokemonID, game?, priority, notes, createdAt |
 | `bingoCards` | [BingoCard]? | bingo cards (0.6.0): id, name, size, cells, game?, countFrom?, createdAt |
 | `huntDays` | [HuntDay]? | day log for Done Today (0.6.1): `day` ("YYYY-MM-DD", device calendar), `huntID`, `pokemonID`, `encounters`, `seconds`; at most one per day and hunt |
@@ -49,6 +49,9 @@ false. Missing in a payload = keep the local value. The Dex medal still needs th
 
 Added in 0.7.4 (optional): Profile `goal`: what the save file shows and counts (see Game profiles). Omitted until the user
 chooses. Missing in a payload = keep the local value.
+
+Added in 0.7.5 (optional): Profile `machines`: the TMs, TRs and HMs ticked in this save file, sorted, named as in the game's `machines` (`TM01`, `TM001`
+in Scarlet/Violet and Legends: Z-A). Omitted until the first tick; `[]` once all are unticked. Missing in a payload = keep the local value.
 
 Optional fields were added in later versions: readers must treat a missing field as its default.
 Restore only adds items whose `id` isn't there yet; it never overwrites.
@@ -146,6 +149,25 @@ Hand-kept. `national`: game id → last National Dex number. `charm`: game id �
 `evolutions`: `[{to, from, how, gender?, games?}]`. `to` is a species, `from` the Pokémon ids (forms) that evolve this way, `how` the text to
 show, `gender` "m" or "f" if only that one does, `games` the game ids it holds in (absent = every game that has the Pokémon).
 Several entries for the same `to` and `from` are alternatives.
+
+## Facts (`shared/data/facts.json`, version 1, 0.7.5)
+Built by `tools/build_facts.py`; bundled. "Group" is a set of games with the same moves (`groups`: `[{id, games}]`, oldest first).
+- `groups`: also `generation`. `types`: type → the generation it came in. `chart`: attacker → defender → damage in percent, only what isn't 100.
+  `chartPast`: `[attacker, defender, percent, last generation]` for values that were different before.
+- `pokemon`: Pokémon id → `s` (HP, Attack, Defense, Sp. Atk, Sp. Def, Speed), `a` (slot → ability id; slot 3 is the hidden one), `l` (indexes of the
+  groups that have a learnset for it), `past`: older values, each with `g`, the **last generation** it applied to; `s` in there goes by index, ability 0 = none.
+- `abilities`: id → `n` name, `g` generation, `d` text. `moves`: id → `n` name, `t` type, `c` physical/special/status, `g` generation, `p` power, `a` accuracy, `pp`,
+  `o` priority, `e` effect chance, `d` text, `l` indexes of the groups that have it, `past`: older values, each with `u`; groups with an index **below** `u` use them.
+- Before Generation 4, physical or special depends on the move's type. Abilities start in Generation 3; Let's Go, Legends: Arceus and Legends: Z-A have none.
+- `Models/Facts.swift` is the reference reader, `Release075Tests.swift` has expected values.
+
+## Learnsets (`shared/data/learnsets/<group>.json`, 0.7.5)
+Downloaded. `pokemon`: id → `l` (`[level, move]`), `m` machine, `e` egg, `t` tutor, `r` reminder, `f` form change, `s` shadow (move ids). `machines`: name → move id.
+Egg moves belong to the first stage of a line.
+
+## Items (`shared/data/items.json` and `shared/data/items/<game>.json`, 0.7.5)
+`items.json` (bundled): `games` and `items`: `[{id, n name, k kind, d text, g}]`, `g` = indexes into `games` that have places for it.
+The file per game (downloaded): `items`: item id → `{l, s}`, `machines`: name → `{m move id, l, s}`; `l` = places, `s` = shops or crafting cost, both lists of text and optional.
 
 ## Balls (`shared/data/balls.json`)
 `balls[]`: `id`, `name`, `sprite` (path in github.com/PokeAPI/sprites, downloaded with the sprites), in picker order. Ids are stored on records; unknown ids show as the raw id.

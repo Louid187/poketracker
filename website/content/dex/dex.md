@@ -1,6 +1,7 @@
 # The Dex
 
-Two views, picked at the top of the tab: **Pokémon** and **Places**.
+Four views, picked at the top of the tab: **Pokémon**, **Places**, **Moves** and **Items**. The tools button at the top left has the
+[Type Check](#type-check) and the [odds calculator](../hunting/tools.md#odds-calculator).
 
 ## Pokémon
 
@@ -13,8 +14,15 @@ Each page has:
 - **Add Catch**, **Add Shiny**, **Start Hunt** and **Wishlist**
 - **Your Catches**
 - **Evolutions** and **Forms**
+- **Battle**: stats, weaknesses, abilities and moves
 - **Where to Find**: every game it appears in. Tap a game for the places, methods, levels and rates
 - **Best Odds**: every way to hunt it, best odds first
+
+### Battle
+
+Open the page from a [save file](../collection/save-files.md) and you see the values of that game. Anywhere else, you see today's.
+Tap an ability to see which other Pokémon have it. **Moves** lists what the Pokémon learns, by level, TM, egg, tutor and more. The
+controller button at the top right switches to another game.
 
 ### Reading Best Odds
 
@@ -26,7 +34,21 @@ start that hunt. A lock means that an encounter of this Pokémon is shiny locked
 Pick a game, then a location. You see a table for each method, with rates and levels. Choose the time of day, season or swarm where they matter.
 **Start Area Hunt** turns the place into an [area hunt](../hunting/area-hunts.md).
 
-## Encounter data
+## Moves
 
-Each game's data downloads when you first need it, or all at once under **Settings → Encounter Data** (about 9 MB). It covers Gold and Silver to
+Search by name, or filter by type and kind. A move's page shows its values and effect, where to get its TM, and which Pokémon learn it. Switch the
+game at the top right.
+
+## Items
+
+What each item does and where to get it. Tap a game to unfold its places. The filter at the top right shows only one game's items.
+
+## Type Check
+
+Open it with the tools button at the top left. Choose an opponent, or one or two types, and the generation. **Attack With** lists the types that hit
+hard. **Avoid Against** lists the types you shouldn't bring.
+
+## Game data
+
+Each game's data downloads when you first need it, or all at once under **Settings → Game Data** (about 13 MB). Places cover Gold and Silver to
 Legends: Z-A. Some newer games have no rates for wild Pokémon; you can enter your own in an area hunt.

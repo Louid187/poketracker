@@ -20,7 +20,7 @@ You only do this once per device. A new device is linked to all the others in th
 
 | Syncs | Stays on each device |
 |---|---|
-| Hunts, counts and running timers | Sprites and encounter data |
+| Hunts, counts and running timers | Sprites and game data |
 | Catches and tags | Theme, app icon and layout |
 | Save files, wishes and bingo cards | Active filters |
 | Route plans | Done Today |

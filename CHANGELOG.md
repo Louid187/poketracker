@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.7.5] – 2026-12-22
+
+### Added
+- **Battle facts on every Pokémon page**: stats, weaknesses and abilities, with the values of the game when you open it from a
+  save file (Pikachu's stats, for example, changed in Generation 6). Tap an ability to see who else has it.
+- **Moves**: what a Pokémon learns in each game by level, TM, egg, tutor and more. Every move has its own page with its power,
+  accuracy, PP and effect in that game, where its TM is, and who learns it.
+- **Moves and Items in the Dex tab**, next to Pokémon and Places. Search every move by name, type or kind.
+- **Items**: what 690 items do and where to get them in each game: balls, evolution items, held items, berries, Mega Stones and more.
+- **TM checklist in every save file**: tick off the TMs you have; each shows where to get it. Synced and in backups.
+- **Type Check** (Dex, tools button at the top left): choose an opponent or up to two types and see what hits hard and what to
+  avoid, for every generation's type chart.
+
+### Changed
+- Settings → Encounter Data is now **Game Data** and also downloads moves and item places. They load by themselves when needed.
+- The old layout and its switch (Settings → New Layout) are gone.
+
 ## [0.7.4] – 2026-12-22
 
 ### Added

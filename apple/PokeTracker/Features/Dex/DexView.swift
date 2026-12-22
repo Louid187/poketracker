@@ -3,15 +3,15 @@ import SwiftUI
 
 /// The Dex tab: every Pokémon, or the places of a game.
 struct DexView: View {
-    enum Mode: String { case pokemon, places }
+    enum Mode: String { case pokemon, places, moves, items }
     @AppStorage("dexMode") private var modeRaw = Mode.pokemon.rawValue
     @State private var search = ""
     @State private var path = NavigationPath()
     @State private var showingCalculator = false
+    @State private var showingTypes = false
     @AppStorage("dexFilter") private var filterRaw = ""
     @State private var showingFilter = false
     @Query private var records: [CaughtRecord]
-    @AppStorage(TestLayout.key) private var testLayout = true
 
     private var mode: Mode { Mode(rawValue: modeRaw) ?? .pokemon }
 
@@ -21,6 +21,8 @@ struct DexView: View {
                 switch mode {
                 case .pokemon: pokemonList
                 case .places: PlacesGamesView()
+                case .moves: MoveListView()
+                case .items: ItemListView()
                 }
             }
             .themed()
@@ -31,13 +33,17 @@ struct DexView: View {
                     Picker("Dex", selection: $modeRaw) {
                         Text("Pokémon").tag(Mode.pokemon.rawValue)
                         Text("Places").tag(Mode.places.rawValue)
+                        Text("Moves").tag(Mode.moves.rawValue)
+                        Text("Items").tag(Mode.items.rawValue)
                     }
                     .pickerStyle(.segmented)
-                    .fixedSize()
                 }
                 ToolbarItem(placement: .topBarLeading) {
-                    Button { showingCalculator = true } label: {
-                        Label("Odds Calculator", systemImage: "plus.forwardslash.minus")
+                    Menu {
+                        Button("Type Check", systemImage: "shield.lefthalf.filled") { showingTypes = true }
+                        Button("Odds Calculator", systemImage: "plus.forwardslash.minus") { showingCalculator = true }
+                    } label: {
+                        Label("Tools", systemImage: "wrench.and.screwdriver")
                     }
                 }
             }
@@ -54,6 +60,9 @@ struct DexView: View {
             }
             .sheet(isPresented: $showingFilter) { DexFilterSheet(filter: filter) }
             .sheet(isPresented: $showingCalculator) { OddsCalculatorView() }
+            .sheet(isPresented: $showingTypes) { TypeCheckView() }
+            .factDestinations()
+            .navigationDestination(for: PokemonRoute.self) { PokemonPageView(entry: $0.entry, profileID: $0.profileID) }
             .navigationDestination(for: PokemonEntry.self) { PokemonPageView(entry: $0, startShiny: false) }
             .navigationDestination(for: Game.self) { PlacesListView(game: $0) }
             .navigationDestination(for: PlaceRoute.self) { LocationView(route: $0) }
@@ -79,7 +88,7 @@ struct DexView: View {
                     }
                 }
             }
-            .quickMenu(testLayout, e.id)
+            .quickMenu(e.id)
             .themedPlainRow()
         }
         .modifier(QuickActionHost())
@@ -96,11 +105,10 @@ struct DexView: View {
 /// One Pokémon: sprite, types, catches, evolutions, forms, where to find it, best odds, Start Hunt.
 struct PokemonPageView: View {
     let entry: PokemonEntry
-    /// The save file it was opened from (test layout).
+    /// The save file it was opened from.
     var profileID: UUID?
     /// Which sprite comes first; nil = shiny when you have one.
     var startShiny: Bool?
-    @AppStorage(TestLayout.key) private var testLayout = true
     @Query private var profiles: [GameProfile]
     @State private var adding: CatchRequest?
     @State private var prefill: HuntPrefill?
@@ -111,7 +119,6 @@ struct PokemonPageView: View {
     @State private var shiny = false
     /// A Best Odds row shared by several games was tapped.
     @State private var choosingGame: OddsRow?
-    @State private var showingHunt = false
     @State private var showAllOdds = false
     @AppStorage("bestOddsHideDynamax") private var hideDynamax = false
     /// The game unfolded last, for Start Hunt.
@@ -121,7 +128,6 @@ struct PokemonPageView: View {
 
     var body: some View {
         let dex = Pokedex.shared
-        let mine = records.filter { $0.pokemonID == entry.id || $0.currentPokemonID == entry.id }
         List {
             Section {
                 VStack(spacing: 8) {
@@ -140,21 +146,14 @@ struct PokemonPageView: View {
                 .frame(maxWidth: .infinity)
                 .listRowBackground(Color.clear)
             }
-            if testLayout { actionRow }
+            actionRow
             if ShinyLocks.shared.neverShiny(entry.id) {
                 Section {
                     Label("Can never be shiny", systemImage: "lock.fill").foregroundStyle(.orange)
                 }
             }
-            if testLayout {
-                saveFileSection
-                catchesSection
-            } else {
-            Section("Your Catches") {
-                catchesLink(mode: .shiny, count: mine.filter(\.isShiny).count)
-                catchesLink(mode: .normal, count: mine.filter { !$0.isShiny }.count)
-            }
-            }
+            saveFileSection
+            catchesSection
             let chain = evolutionChain
             if chain.count > 1 {
                 Section("Evolutions") { pokemonStrip(chain) }
@@ -163,6 +162,7 @@ struct PokemonPageView: View {
             if !forms.isEmpty {
                 Section("Forms") { pokemonStrip(forms) }
             }
+            BattleSection(entry: entry, profile: profile)
             whereSection
             oddsSection
             if !EggData.shared.games(for: entry).isEmpty {
@@ -179,29 +179,6 @@ struct PokemonPageView: View {
         .themed()
         .navigationTitle(entry.displayName)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if !testLayout {
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    if let w = wishes.first(where: { $0.pokemonID == entry.id }) {
-                        Trash.delete([w], in: context, offerUndo: false)
-                    } else {
-                        context.insert(Wish(pokemonID: entry.id))
-                    }
-                    try? context.save()
-                } label: {
-                    let wished = wishes.contains { $0.pokemonID == entry.id }
-                    Label(wished ? "Remove from Wishlist" : "Add to Wishlist", systemImage: wished ? "star.fill" : "star")
-                }
-            }
-            ToolbarItem(placement: .primaryAction) {
-                Button { showingHunt = true } label: { Label("Start Hunt", systemImage: "scope") }
-            }
-            }
-        }
-        .sheet(isPresented: $showingHunt) {
-            NewHuntView(prefill: HuntPrefill(pokemonID: entry.id, game: placesGame))
-        }
         .sheet(item: $adding) { CatchFormView(request: $0) }
         .sheet(item: $prefill) { NewHuntView(prefill: $0) }
         .onAppear {
@@ -210,10 +187,7 @@ struct PokemonPageView: View {
             shiny = startShiny ?? records.contains { $0.currentPokemonID == entry.id && $0.isShiny }
         }
         .task { await store.refreshOutdated() }
-        .navigationDestination(for: CollectionMode.self) { PokemonRecordsView(entry: entry, mode: $0) }
     }
-
-    // MARK: Test layout
 
     private var profile: GameProfile? { profiles.first { $0.id == profileID } }
 
@@ -289,12 +263,6 @@ struct PokemonPageView: View {
                     }
                 }
             }
-        }
-    }
-
-    private func catchesLink(mode: CollectionMode, count: Int) -> some View {
-        NavigationLink(value: mode) {
-            LabeledContent(mode == .shiny ? "Shiny" : "Normal", value: Format.number(count))
         }
     }
 
@@ -432,26 +400,22 @@ struct PokemonPageView: View {
                         }
                         Text(r.odds.label).monospacedDigit()
                     }
-                    if testLayout {
-                        Button {
-                            if let game = r.games.count == 1 ? r.game : profile.map(\.game).flatMap({ r.games.contains($0) ? $0 : nil }) {
-                                prefill = HuntPrefill(pokemonID: entry.id, game: game, method: r.method)
-                            } else {
-                                choosingGame = r
-                            }
-                        } label: {
-                            row.contentShape(Rectangle())
+                    Button {
+                        if let game = r.games.count == 1 ? r.game : profile.map(\.game).flatMap({ r.games.contains($0) ? $0 : nil }) {
+                            prefill = HuntPrefill(pokemonID: entry.id, game: game, method: r.method)
+                        } else {
+                            choosingGame = r
                         }
-                        .confirmationDialog("Which game?", isPresented: Binding(get: { choosingGame == r }, set: { if !$0 { choosingGame = nil } }),
-                                            titleVisibility: .visible) {
-                            ForEach(r.games) { g in
-                                Button(g.name) { prefill = HuntPrefill(pokemonID: entry.id, game: g, method: r.method) }
-                            }
-                        }
-                        .foregroundStyle(.primary)
-                    } else {
-                        row
+                    } label: {
+                        row.contentShape(Rectangle())
                     }
+                    .confirmationDialog("Which game?", isPresented: Binding(get: { choosingGame == r }, set: { if !$0 { choosingGame = nil } }),
+                                        titleVisibility: .visible) {
+                        ForEach(r.games) { g in
+                            Button(g.name) { prefill = HuntPrefill(pokemonID: entry.id, game: g, method: r.method) }
+                        }
+                    }
+                    .foregroundStyle(.primary)
                 }
                 if rows.count > 8 {
                     Button(showAllOdds ? "Show Less" : "Show All \(rows.count)") { showAllOdds.toggle() }

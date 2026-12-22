@@ -42,6 +42,11 @@ Tap **What's Missing** in a save file. It isn't there in the Shiny view, since m
 - **Evolve** lists the missing Pokémon you can get by evolving one you already have in that save, and how. The ones you have more than one of
   come first. When you've evolved it, open the catch and set **Evolved To**.
 
+## TMs
+
+**TMs** in a save file is a checklist of every TM in that game, with the place to get it. Tap the circle to tick one off, or the row to see the move.
+The filter at the top right hides the ones you have.
+
 ## How it fits with your collection
 
 A catch in a save file is a normal catch, so it also counts in your whole collection and in Stats. It doesn't work the other way round:

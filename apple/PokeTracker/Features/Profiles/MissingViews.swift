@@ -221,12 +221,11 @@ private struct MissingLink<Label: View>: View {
     let profileID: UUID
     @ViewBuilder let label: () -> Label
     @Query private var profiles: [GameProfile]
-    @AppStorage(TestLayout.key) private var testLayout = true
 
     var body: some View {
         if let entry = Pokedex.shared.entry(dex.pokemonID(species)) {
             NavigationLink(value: PokemonRoute(entry: entry, profileID: profileID), label: label)
-                .quickMenu(testLayout, entry.id, profile: profiles.first { $0.id == profileID }, registered: false)
+                .quickMenu(entry.id, profile: profiles.first { $0.id == profileID }, registered: false)
         }
     }
 }

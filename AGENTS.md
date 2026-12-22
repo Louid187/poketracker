@@ -91,6 +91,9 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - App icon is chosen in Settings from bundled alternate icons (iOS can't use downloaded images as icons).
 
 ## Roadmap
+- **Long-term goal (user, 2026-12-22): PokeTracker becomes the only source and companion needed for playing Pokémon in any way.**
+  The gaps, in five steps, are on the page https://claude.ai/artifact/EvhJQKGT9xB3Dwrk61Xf4c (read it with the artifacts tools,
+  collection `goals`: the user's priority and notes per goal). Proposals until the user sets them to Now or Next.
 - **0.4.1 live sync (approved option A, 2026-12-20)**. Sync all saved hunts, timer starts
   and stops, catches, plans, saved filters, per-game Shiny Charm, hunt preferences and Stats
   game choices. Each device keeps its own navigation, collection view, active filters, sprites,
@@ -122,7 +125,7 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
     so the higher count wins automatically. Protocol: `shared/formats/sync.md`.
   - Protocol, pairing and merge rules get written in `shared/formats/` first; iOS and Flutter build
     against it; tested Mac ↔ PC on the home network.
-- **Windows and Android apps: ported through iOS 0.7.1 except Test Layout** (Flutter, `flutter/`; zip and APK on `v0.7.1`). Next on the PC: porting each new iOS version. Hand-over notes: `docs/windows-start.md`.
+- **Windows and Android apps: ported through iOS 0.7.1, with the layout from before 0.7.0** (Flutter, `flutter/`; zip and APK on `v0.7.1`). Next on the PC: porting each new iOS version. Hand-over notes: `docs/windows-start.md`.
 - **Route plans: shipped in 0.3.0.** Design kept for reference:
   - The app exports a **plan request**: game + the missing Pokémon (ids, names) only. **No encounter
     data in it**: locations, methods, times, items are the agent's own research (with sources).
@@ -219,8 +222,7 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
     Pokémon, game and Shiny filled in. Fill Boxes is the one-tap way. Adding and editing show the same fields. No option
     of a current form may go missing (catch, Found a Shiny, New Hunt, Edit Hunt); Found Shiny keeps opening its form.
   - Every add shows the same "Added · Undo" message. Same button words for finishing a form, same place for Delete.
-  - **Test Layout switch** (2026-12-22): the new layout and forms are behind Settings → **New Layout** (`TestLayout`, per device; on by
-    default since 0.7.2); off = the layout of 0.6.9. The odds and the sandwich timer work the same in both. Once the user decides, one of the two goes.
+  - The layout from before 0.7.0 was behind a switch until 0.7.4 and is **gone since 0.7.5** (approved by the user).
   - Odds stored per stretch of encounters, so "Chance by now" stays right when bonuses change; with it, the sandwich timer
     switches Sparkling Power on and off. Optional hunt field `oddsSoFar`; sync protocol unchanged (4).
   - Not wanted: adding up counts from two devices (hunting is on one device at a time), syncing the day log.
@@ -228,8 +230,7 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   X · Y, colored types and game names, Dex pages start in normal colors, **Only Generation N** per save file (just the
   Pokémon new in the game's generation, in its Dex order; `newOnly`). Sync protocol unchanged (4).
 
-- **0.7.2: shipped on iOS (2026-12-22)**: fixes from the 0.7.1 test report. The **new layout is on by default**; the old one stays
-  behind Settings → New Layout until the user has used the new one for a while, then ask whether to remove it. Catches gained the
+- **0.7.2: shipped on iOS (2026-12-22)**: fixes from the 0.7.1 test report. The **new layout is on by default**. Catches gained the
   optional `oddsSoFar`; sync protocol unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.12.
 
 - **0.7.3: shipped on iOS (2026-12-22)**: Mythicals count in save files (user's decision), so Johto's new Pokémon go to 100. Totals
@@ -238,6 +239,13 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - **0.7.4: shipped on iOS (2026-12-22)**: goal per save file (Regional Dex, Shiny Charm, one part, Only Generation N, National Dex),
   What's Missing (Places, Evolve), Dex filters. Optional Profile field `goal`; sync protocol unchanged (4). Port notes:
   `docs/port-0.5.0.md` section 3.14.
+
+- **0.7.5: shipped on iOS (2026-12-22)**: stats, weaknesses and abilities on the Pokémon page, moves per game, items, TM checklist per
+  save file, Type Check; old layout removed. Facts go on the Pokémon page, playthrough things in the save file, no new tabs.
+  Optional Profile field `machines`; sync protocol unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.15.
+- **Next: 0.7.6** (user's rule: finish existing steps before adding new ones): Pokémon you get only once and those only from breeding or
+  trades in What's Missing, better place data for ORAS. After that: level, nature, ability, IVs and moves per catch, and
+  "Where can it go?" (moving between games). Then team, next battle, story checklist, game collection.
 
 ### Ideas board (round 2, rated by the user 2026-12-20, after 0.5.0)
 Ratings, priorities and feedback live in the user's page

@@ -145,11 +145,8 @@ struct BoxesView<Header: View>: View {
     /// Pokémon that match the search and filter; the others are faded. nil = all.
     let highlighted: Set<Int>?
     let isFilled: (PokemonEntry) -> Bool
-    /// Adds a catch; true = shiny.
-    let onQuickAdd: (PokemonEntry, Bool) -> Void
     @Binding var fill: BoxFill
     @ViewBuilder let header: Header
-    @AppStorage(TestLayout.key) private var testLayout = true
 
     private func isCaught(_ e: PokemonEntry) -> Bool { !(byPokemon[e.id] ?? []).isEmpty }
 
@@ -172,23 +169,10 @@ struct BoxesView<Header: View>: View {
             Button { fill.toggle(entry.id) } label: { place(entry, marked: !caught && fill.marked.contains(entry.id)) }
                 .buttonStyle(.plain)
                 .disabled(caught)
-        } else if testLayout {
-            NavigationLink(value: entry) { place(entry, marked: false) }
-                .buttonStyle(.plain)
-                .quickMenu(true, entry.id)
         } else {
             NavigationLink(value: entry) { place(entry, marked: false) }
                 .buttonStyle(.plain)
-                .contextMenu {
-                    Section("\(entry.displayName) \(entry.dexLabel)") {
-                        if combined || !mode.isShiny {
-                            Button("Add Catch", systemImage: "plus") { onQuickAdd(entry, false) }
-                        }
-                        if combined || mode.isShiny {
-                            Button("Add Shiny", systemImage: "sparkles") { onQuickAdd(entry, true) }
-                        }
-                    }
-                }
+                .quickMenu(entry.id)
         }
     }
 

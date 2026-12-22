@@ -100,7 +100,7 @@ struct HuntCounterView: View {
             }
         }
         .sheet(isPresented: $showingFound) {
-            if hunt.isArea { AreaFoundShinyView(hunt: hunt, preselected: TestLayout.isOn ? taps.last : nil) } else { FoundShinyView(hunt: hunt) }
+            if hunt.isArea { AreaFoundShinyView(hunt: hunt, preselected: taps.last) } else { FoundShinyView(hunt: hunt) }
         }
         .sheet(isPresented: $showingAddSlot) {
             NavigationStack { PokemonPickerView(selection: $addingSlot) }

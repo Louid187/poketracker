@@ -4,7 +4,6 @@ import SwiftUI
 /// Sheet to set up a new hunt: target, game, method and odds modifiers.
 struct NewHuntView: View {
     var prefill: HuntPrefill? = nil
-    var onCreate: (Hunt) -> Void = { _ in }
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -24,7 +23,6 @@ struct NewHuntView: View {
     @State private var profileID: UUID?
     @State private var lockWarning: String?
     @State private var carryOver = false
-    @AppStorage(TestLayout.key) private var testLayout = true
     @Query(sort: \GameProfile.createdAt) private var profiles: [GameProfile]
 
     private var changed: Bool {
@@ -59,15 +57,7 @@ struct NewHuntView: View {
                     }
                 }
                 if isArea {
-                    AreaSlotsEditor(slots: $slots, showProgress: !testLayout || carryOver)
-                } else if !testLayout {
-                    Section("So Far") {
-                        LabeledContent("Encounters") {
-                            CountField(value: $startEncounters)
-                                .multilineTextAlignment(.trailing)
-                        }
-                        DurationField(title: "Time", seconds: $startSeconds)
-                    }
+                    AreaSlotsEditor(slots: $slots, showProgress: carryOver)
                 }
                 Section {
                     GamePicker(game: $game)
@@ -77,14 +67,12 @@ struct NewHuntView: View {
                             Text(m.name(in: game)).tag(m)
                         }
                     }
-                    if testLayout {
-                        Toggle("Carry Over", isOn: $carryOver)
-                        if carryOver && !isArea {
-                            LabeledContent("Encounters") {
-                                CountField(value: $startEncounters).multilineTextAlignment(.trailing)
-                            }
-                            DurationField(title: "Time", seconds: $startSeconds)
+                    Toggle("Carry Over", isOn: $carryOver)
+                    if carryOver && !isArea {
+                        LabeledContent("Encounters") {
+                            CountField(value: $startEncounters).multilineTextAlignment(.trailing)
                         }
+                        DurationField(title: "Time", seconds: $startSeconds)
                     }
                 }
                 HuntSettingsEditor(game: game, method: method, settings: $settings)
@@ -103,7 +91,7 @@ struct NewHuntView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { CancelButton(changed: changed) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(TestLayout.done("Start")) { start() }
+                    Button("Done") { start() }
                         .disabled(isArea ? slots.isEmpty : pokemonID == nil)
                 }
             }
@@ -172,7 +160,7 @@ struct NewHuntView: View {
 
         let hunt = Hunt(pokemonID: pokemonID, game: game, method: method, settings: settings)
         // Numbers typed before Carry Over was switched off don't count.
-        if testLayout && !carryOver {
+        if !carryOver {
             startEncounters = 0
             startSeconds = 0
             for i in slots.indices {
@@ -192,8 +180,7 @@ struct NewHuntView: View {
         context.insert(hunt)
         try? context.save()
         dismiss()
-        onCreate(hunt)
-        if testLayout { AppRouter.shared.open(hunt) }
+        AppRouter.shared.open(hunt)
     }
 }
 

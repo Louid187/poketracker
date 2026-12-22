@@ -119,7 +119,7 @@ private struct BoxFillSaveView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(TestLayout.done("Save")) {
+                    Button("Done") {
                         if fixedGame == nil { lastGameRaw = game.rawValue }
                         onSave(fixedGame ?? game, noDate ? nil : date)
                         dismiss()

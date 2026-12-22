@@ -1,16 +1,6 @@
 import SwiftData
 import SwiftUI
 
-/// The new layout (0.7.0, on by default since 0.7.2; New Layout in Settings): one Pokémon page everywhere, long press for quick actions,
-/// one catch form, "Added · Undo" and one All / Shiny / Normal switch.
-enum TestLayout {
-    static let key = "testLayout"
-    static var isOn: Bool { AppData.defaults.object(forKey: key) as? Bool ?? true }
-
-    /// Every form ends with "Done"; today's layout keeps its own words.
-    static func done(_ classic: String) -> String { isOn ? "Done" : classic }
-}
-
 /// Opens a hunt on the Hunts tab from anywhere.
 @MainActor @Observable
 final class AppRouter {
@@ -108,7 +98,7 @@ struct QuickMenu<Extra: View>: ViewModifier {
 }
 
 extension View {
-    func quickMenu(_ on: Bool, _ pokemonID: Int, profile: GameProfile? = nil, registered: Bool? = nil,
+    func quickMenu(_ pokemonID: Int, on: Bool = true, profile: GameProfile? = nil, registered: Bool? = nil,
                    @ViewBuilder extra: () -> some View = { EmptyView() }) -> some View {
         modifier(QuickMenu(on: on, pokemonID: pokemonID, profile: profile, registered: registered, extra: extra))
     }

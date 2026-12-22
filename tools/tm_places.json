@@ -1,0 +1,902 @@
+{
+ "gold": {
+  "TM01": [
+   "Cianwood City (Gym)"
+  ],
+  "TM02": [
+   "Ilex Forest",
+   "Goldenrod Department Store"
+  ],
+  "TM03": [
+   "Celadon Mansion (at night)"
+  ],
+  "TM04": [
+   "Route 35"
+  ],
+  "TM05": [
+   "Route 32"
+  ],
+  "TM06": [
+   "Fuchsia City (Gym)"
+  ],
+  "TM07": [
+   "Power Plant (after bringing back the machine part)"
+  ],
+  "TM08": [
+   "Route 36 (after the Sudowoodo)",
+   "Goldenrod Department Store"
+  ],
+  "TM09": [
+   "Held by a traded Abra or Kadabra"
+  ],
+  "TM10": [
+   "Lake of Rage",
+   "Celadon Department Store"
+  ],
+  "TM11": [
+   "Celadon Department Store"
+  ],
+  "TM12": [
+   "Ilex Forest"
+  ],
+  "TM13": [
+   "Route 39 (Moomoo Farm, after feeding the sick Miltank)"
+  ],
+  "TM14": [
+   "Goldenrod Game Corner (5,500 coins)"
+  ],
+  "TM15": [
+   "Celadon Game Corner (7,500 coins)"
+  ],
+  "TM16": [
+   "Mahogany Town (Gym)"
+  ],
+  "TM17": [
+   "Celadon Department Store"
+  ],
+  "TM18": [
+   "Slowpoke Well"
+  ],
+  "TM19": [
+   "Celadon City (Gym)"
+  ],
+  "TM20": [
+   "Burned Tower"
+  ],
+  "TM21": [
+   "Goldenrod Department Store (5th floor on Sundays, if your Pokémon dislikes you)"
+  ],
+  "TM22": [
+   "Route 27"
+  ],
+  "TM23": [
+   "Olivine City (Gym)"
+  ],
+  "TM24": [
+   "Dragon’s Den (from Clair, after the badge)"
+  ],
+  "TM25": [
+   "Goldenrod Game Corner (5,500 coins)"
+  ],
+  "TM26": [
+   "Victory Road"
+  ],
+  "TM27": [
+   "Goldenrod Department Store (5th floor on Sundays, if your Pokémon likes you)"
+  ],
+  "TM28": [
+   "National Park (outside)"
+  ],
+  "TM29": [
+   "Saffron City (Mr. Psychic’s house)",
+   "Celadon Game Corner (3,500 coins)"
+  ],
+  "TM30": [
+   "Ecruteak City (Gym)"
+  ],
+  "TM31": [
+   "Violet City (Gym)"
+  ],
+  "TM32": [
+   "Celadon Game Corner (1,500 coins)"
+  ],
+  "TM33": [
+   "Goldenrod Department Store"
+  ],
+  "TM34": [
+   "Olivine Lighthouse"
+  ],
+  "TM35": [
+   "Goldenrod Department Store (basement)"
+  ],
+  "TM36": [
+   "Route 43"
+  ],
+  "TM37": [
+   "Route 27 (house by Tohjo Falls)",
+   "Celadon Department Store"
+  ],
+  "TM38": [
+   "Goldenrod Game Corner (5,500 coins)"
+  ],
+  "TM39": [
+   "Union Cave"
+  ],
+  "TM40": [
+   "Mt. Mortar"
+  ],
+  "TM41": [
+   "Goldenrod Department Store"
+  ],
+  "TM42": [
+   "Viridian City"
+  ],
+  "TM43": [
+   "Lake of Rage"
+  ],
+  "TM44": [
+   "Ice Path"
+  ],
+  "TM45": [
+   "Goldenrod City (Gym)"
+  ],
+  "TM46": [
+   "Mahogany Town (Team Rocket hideout)"
+  ],
+  "TM47": [
+   "Route 28 (hidden house)",
+   "Rock Tunnel"
+  ],
+  "TM48": [
+   "Goldenrod Department Store"
+  ],
+  "TM49": [
+   "Azalea Town (Gym)"
+  ],
+  "TM50": [
+   "Route 31 (after delivering the mail with the Spearow)"
+  ],
+  "HM01": [
+   "Ilex Forest (after bringing back the Farfetch’d)"
+  ],
+  "HM02": [
+   "Cianwood City (outside the Gym)"
+  ],
+  "HM03": [
+   "Ecruteak City (Dance Theater, after the Kimono Girls)"
+  ],
+  "HM04": [
+   "Olivine City (house by the Pokémon Center)"
+  ],
+  "HM05": [
+   "Sprout Tower"
+  ],
+  "HM06": [
+   "Mahogany Town (Team Rocket hideout, from Lance)"
+  ],
+  "HM07": [
+   "Ice Path"
+  ]
+ },
+ "silver": {
+  "TM01": [
+   "Cianwood City (Gym)"
+  ],
+  "TM02": [
+   "Ilex Forest",
+   "Goldenrod Department Store"
+  ],
+  "TM03": [
+   "Celadon Mansion (at night)"
+  ],
+  "TM04": [
+   "Route 35"
+  ],
+  "TM05": [
+   "Route 32"
+  ],
+  "TM06": [
+   "Fuchsia City (Gym)"
+  ],
+  "TM07": [
+   "Power Plant (after bringing back the machine part)"
+  ],
+  "TM08": [
+   "Route 36 (after the Sudowoodo)",
+   "Goldenrod Department Store"
+  ],
+  "TM09": [
+   "Held by a traded Abra or Kadabra"
+  ],
+  "TM10": [
+   "Lake of Rage",
+   "Celadon Department Store"
+  ],
+  "TM11": [
+   "Celadon Department Store"
+  ],
+  "TM12": [
+   "Ilex Forest"
+  ],
+  "TM13": [
+   "Route 39 (Moomoo Farm, after feeding the sick Miltank)"
+  ],
+  "TM14": [
+   "Goldenrod Game Corner (5,500 coins)"
+  ],
+  "TM15": [
+   "Celadon Game Corner (7,500 coins)"
+  ],
+  "TM16": [
+   "Mahogany Town (Gym)"
+  ],
+  "TM17": [
+   "Celadon Department Store"
+  ],
+  "TM18": [
+   "Slowpoke Well"
+  ],
+  "TM19": [
+   "Celadon City (Gym)"
+  ],
+  "TM20": [
+   "Burned Tower"
+  ],
+  "TM21": [
+   "Goldenrod Department Store (5th floor on Sundays, if your Pokémon dislikes you)"
+  ],
+  "TM22": [
+   "Route 27"
+  ],
+  "TM23": [
+   "Olivine City (Gym)"
+  ],
+  "TM24": [
+   "Dragon’s Den (from Clair, after the badge)"
+  ],
+  "TM25": [
+   "Goldenrod Game Corner (5,500 coins)"
+  ],
+  "TM26": [
+   "Victory Road"
+  ],
+  "TM27": [
+   "Goldenrod Department Store (5th floor on Sundays, if your Pokémon likes you)"
+  ],
+  "TM28": [
+   "National Park (outside)"
+  ],
+  "TM29": [
+   "Saffron City (Mr. Psychic’s house)",
+   "Celadon Game Corner (3,500 coins)"
+  ],
+  "TM30": [
+   "Ecruteak City (Gym)"
+  ],
+  "TM31": [
+   "Violet City (Gym)"
+  ],
+  "TM32": [
+   "Celadon Game Corner (1,500 coins)"
+  ],
+  "TM33": [
+   "Goldenrod Department Store"
+  ],
+  "TM34": [
+   "Olivine Lighthouse"
+  ],
+  "TM35": [
+   "Goldenrod Department Store (basement)"
+  ],
+  "TM36": [
+   "Route 43"
+  ],
+  "TM37": [
+   "Route 27 (house by Tohjo Falls)",
+   "Celadon Department Store"
+  ],
+  "TM38": [
+   "Goldenrod Game Corner (5,500 coins)"
+  ],
+  "TM39": [
+   "Union Cave"
+  ],
+  "TM40": [
+   "Mt. Mortar"
+  ],
+  "TM41": [
+   "Goldenrod Department Store"
+  ],
+  "TM42": [
+   "Viridian City"
+  ],
+  "TM43": [
+   "Lake of Rage"
+  ],
+  "TM44": [
+   "Ice Path"
+  ],
+  "TM45": [
+   "Goldenrod City (Gym)"
+  ],
+  "TM46": [
+   "Mahogany Town (Team Rocket hideout)"
+  ],
+  "TM47": [
+   "Route 28 (hidden house)",
+   "Rock Tunnel"
+  ],
+  "TM48": [
+   "Goldenrod Department Store"
+  ],
+  "TM49": [
+   "Azalea Town (Gym)"
+  ],
+  "TM50": [
+   "Route 31 (after delivering the mail with the Spearow)"
+  ],
+  "HM01": [
+   "Ilex Forest (after bringing back the Farfetch’d)"
+  ],
+  "HM02": [
+   "Cianwood City (outside the Gym)"
+  ],
+  "HM03": [
+   "Ecruteak City (Dance Theater, after the Kimono Girls)"
+  ],
+  "HM04": [
+   "Olivine City (house by the Pokémon Center)"
+  ],
+  "HM05": [
+   "Sprout Tower"
+  ],
+  "HM06": [
+   "Mahogany Town (Team Rocket hideout, from Lance)"
+  ],
+  "HM07": [
+   "Ice Path"
+  ]
+ },
+ "crystal": {
+  "TM01": [
+   "Cianwood City (Gym)"
+  ],
+  "TM02": [
+   "Ilex Forest",
+   "Goldenrod Department Store"
+  ],
+  "TM03": [
+   "Celadon Mansion (at night)"
+  ],
+  "TM04": [
+   "Route 35"
+  ],
+  "TM05": [
+   "Route 32"
+  ],
+  "TM06": [
+   "Fuchsia City (Gym)"
+  ],
+  "TM07": [
+   "Power Plant (after bringing back the machine part)"
+  ],
+  "TM08": [
+   "Route 36 (after the Sudowoodo)",
+   "Goldenrod Department Store"
+  ],
+  "TM09": [
+   "Held by a traded Abra or Kadabra"
+  ],
+  "TM10": [
+   "Lake of Rage",
+   "Celadon Department Store"
+  ],
+  "TM11": [
+   "Celadon Department Store"
+  ],
+  "TM12": [
+   "Ilex Forest"
+  ],
+  "TM13": [
+   "Route 39 (Moomoo Farm, after feeding the sick Miltank)"
+  ],
+  "TM14": [
+   "Goldenrod Game Corner (5,500 coins)"
+  ],
+  "TM15": [
+   "Celadon Game Corner (7,500 coins)"
+  ],
+  "TM16": [
+   "Mahogany Town (Gym)"
+  ],
+  "TM17": [
+   "Celadon Department Store"
+  ],
+  "TM18": [
+   "Slowpoke Well"
+  ],
+  "TM19": [
+   "Celadon City (Gym)"
+  ],
+  "TM20": [
+   "Burned Tower"
+  ],
+  "TM21": [
+   "Goldenrod Department Store (5th floor on Sundays, if your Pokémon dislikes you)"
+  ],
+  "TM22": [
+   "Route 27"
+  ],
+  "TM23": [
+   "Olivine City (Gym)"
+  ],
+  "TM24": [
+   "Dragon’s Den (from Clair, after the badge)"
+  ],
+  "TM25": [
+   "Goldenrod Game Corner (5,500 coins)"
+  ],
+  "TM26": [
+   "Victory Road"
+  ],
+  "TM27": [
+   "Goldenrod Department Store (5th floor on Sundays, if your Pokémon likes you)"
+  ],
+  "TM28": [
+   "National Park (outside)"
+  ],
+  "TM29": [
+   "Saffron City (Mr. Psychic’s house)",
+   "Celadon Game Corner (3,500 coins)"
+  ],
+  "TM30": [
+   "Ecruteak City (Gym)"
+  ],
+  "TM31": [
+   "Violet City (Gym)"
+  ],
+  "TM32": [
+   "Celadon Game Corner (1,500 coins)"
+  ],
+  "TM33": [
+   "Goldenrod Department Store"
+  ],
+  "TM34": [
+   "Olivine Lighthouse"
+  ],
+  "TM35": [
+   "Goldenrod Department Store (basement)"
+  ],
+  "TM36": [
+   "Route 43"
+  ],
+  "TM37": [
+   "Route 27 (house by Tohjo Falls)",
+   "Celadon Department Store"
+  ],
+  "TM38": [
+   "Goldenrod Game Corner (5,500 coins)"
+  ],
+  "TM39": [
+   "Union Cave"
+  ],
+  "TM40": [
+   "Mt. Mortar"
+  ],
+  "TM41": [
+   "Goldenrod Department Store"
+  ],
+  "TM42": [
+   "Viridian City"
+  ],
+  "TM43": [
+   "Lake of Rage"
+  ],
+  "TM44": [
+   "Ice Path"
+  ],
+  "TM45": [
+   "Goldenrod City (Gym)"
+  ],
+  "TM46": [
+   "Mahogany Town (Team Rocket hideout)"
+  ],
+  "TM47": [
+   "Route 28 (hidden house)",
+   "Rock Tunnel"
+  ],
+  "TM48": [
+   "Goldenrod Department Store"
+  ],
+  "TM49": [
+   "Azalea Town (Gym)"
+  ],
+  "TM50": [
+   "Route 31 (after delivering the mail with the Spearow)"
+  ],
+  "HM01": [
+   "Ilex Forest (after bringing back the Farfetch’d)"
+  ],
+  "HM02": [
+   "Cianwood City (outside the Gym)"
+  ],
+  "HM03": [
+   "Ecruteak City (Dance Theater, after the Kimono Girls)"
+  ],
+  "HM04": [
+   "Olivine City (house by the Pokémon Center)"
+  ],
+  "HM05": [
+   "Sprout Tower"
+  ],
+  "HM06": [
+   "Mahogany Town (Team Rocket hideout, from Lance)"
+  ],
+  "HM07": [
+   "Ice Path"
+  ]
+ },
+ "ruby": {
+  "TM02": [
+   "Meteor Falls"
+  ],
+  "TM22": [
+   "Safari Zone"
+  ],
+  "TM23": [
+   "Meteor Falls"
+  ],
+  "TM36": [
+   "Dewford Town"
+  ],
+  "TM42": [
+   "Petalburg City (Gym)"
+  ],
+  "TM44": [
+   "Lilycove City"
+  ],
+  "TM45": [
+   "Verdanturf Town"
+  ],
+  "HM01": [
+   "Rustboro City"
+  ],
+  "HM02": [
+   "Route 119 (from your rival)"
+  ],
+  "HM03": [
+   "Petalburg City (from Wally’s father)"
+  ],
+  "HM04": [
+   "Rusturf Tunnel"
+  ],
+  "HM05": [
+   "Granite Cave"
+  ],
+  "HM06": [
+   "Mauville City"
+  ],
+  "HM07": [
+   "Cave of Origin (from Wallace)"
+  ],
+  "HM08": [
+   "Mossdeep City (from Steven)"
+  ]
+ },
+ "sapphire": {
+  "TM02": [
+   "Meteor Falls"
+  ],
+  "TM22": [
+   "Safari Zone"
+  ],
+  "TM23": [
+   "Meteor Falls"
+  ],
+  "TM36": [
+   "Dewford Town"
+  ],
+  "TM42": [
+   "Petalburg City (Gym)"
+  ],
+  "TM44": [
+   "Lilycove City"
+  ],
+  "TM45": [
+   "Verdanturf Town"
+  ],
+  "HM01": [
+   "Rustboro City"
+  ],
+  "HM02": [
+   "Route 119 (from your rival)"
+  ],
+  "HM03": [
+   "Petalburg City (from Wally’s father)"
+  ],
+  "HM04": [
+   "Rusturf Tunnel"
+  ],
+  "HM05": [
+   "Granite Cave"
+  ],
+  "HM06": [
+   "Mauville City"
+  ],
+  "HM07": [
+   "Cave of Origin (from Wallace)"
+  ],
+  "HM08": [
+   "Mossdeep City (from Steven)"
+  ]
+ },
+ "emerald": {
+  "TM02": [
+   "Meteor Falls"
+  ],
+  "TM22": [
+   "Safari Zone"
+  ],
+  "TM23": [
+   "Meteor Falls"
+  ],
+  "TM36": [
+   "Dewford Town"
+  ],
+  "TM42": [
+   "Petalburg City (Gym)"
+  ],
+  "TM44": [
+   "Lilycove City"
+  ],
+  "TM45": [
+   "Verdanturf Town"
+  ],
+  "HM01": [
+   "Rustboro City"
+  ],
+  "HM02": [
+   "Route 119 (from your rival)"
+  ],
+  "HM03": [
+   "Petalburg City (from Wally’s father)"
+  ],
+  "HM04": [
+   "Rusturf Tunnel"
+  ],
+  "HM05": [
+   "Granite Cave"
+  ],
+  "HM06": [
+   "Mauville City"
+  ],
+  "HM07": [
+   "Sootopolis City (from Wallace)"
+  ],
+  "HM08": [
+   "Mossdeep City (from Steven)"
+  ]
+ },
+ "diamond": {
+  "HM01": [
+   "Eterna City (from Cynthia)"
+  ],
+  "HM05": [
+   "Pastoria City (Great Marsh)"
+  ]
+ },
+ "pearl": {
+  "HM01": [
+   "Eterna City (from Cynthia)"
+  ],
+  "HM05": [
+   "Pastoria City (Great Marsh)"
+  ]
+ },
+ "fireRed": {
+  "HM01": [
+   "S.S. Anne (from the captain)"
+  ],
+  "HM06": [
+   "One Island (Ember Spa)"
+  ],
+  "HM07": [
+   "Four Island (Icefall Cave)"
+  ]
+ },
+ "leafGreen": {
+  "HM01": [
+   "S.S. Anne (from the captain)"
+  ],
+  "HM06": [
+   "One Island (Ember Spa)"
+  ],
+  "HM07": [
+   "Four Island (Icefall Cave)"
+  ]
+ },
+ "black": {
+  "HM01": [
+   "Striaton City (from Fennel)"
+  ]
+ },
+ "white": {
+  "HM01": [
+   "Striaton City (from Fennel)"
+  ]
+ },
+ "sword": {
+  "TR83": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR84": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR85": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR86": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR87": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR88": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR89": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR90": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR91": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR92": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR93": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR94": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR95": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR96": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR97": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR98": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR99": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ]
+ },
+ "shield": {
+  "TR83": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR84": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR85": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR86": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR87": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR88": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR89": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR90": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR91": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR92": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR93": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR94": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR95": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR96": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR97": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR98": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ],
+  "TR99": [
+   "Drop reward from Max Raid Battles",
+   "Cram-o-Matic",
+   "Wild Area (Watt Traders)"
+  ]
+ }
+}

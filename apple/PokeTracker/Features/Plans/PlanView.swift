@@ -14,8 +14,6 @@ struct PlanView: View {
     @State private var otherGameFor: Int?
     @State private var otherGame: Game = .scarlet
     @State private var confirmDelete = false
-    @State private var confirmDeleteBelow = false
-    @AppStorage(TestLayout.key) private var testLayout = true
 
     private var normalRecords: [CaughtRecord] { allRecords.filter { !$0.isShiny } }
     private var progress: PlanProgress {
@@ -43,16 +41,14 @@ struct PlanView: View {
                     }
                 }
             }
-            if testLayout {
-                Section {
-                    Button("Delete", role: .destructive) { confirmDeleteBelow = true }
-                        .confirmationDialog("Delete this plan?", isPresented: $confirmDeleteBelow, titleVisibility: .visible) {
-                            Button("Delete", role: .destructive) {
-                                Trash.delete([plan], in: context)
-                                dismiss()
-                            }
+            Section {
+                Button("Delete", role: .destructive) { confirmDelete = true }
+                    .confirmationDialog("Delete this plan?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                        Button("Delete", role: .destructive) {
+                            Trash.delete([plan], in: context)
+                            dismiss()
                         }
-                }
+                    }
             }
         }
         .themed()
@@ -65,18 +61,9 @@ struct PlanView: View {
                     if let url = markdownFile(file: file, progress: progress) {
                         ShareLink(item: url) { Label("Export for Obsidian", systemImage: "doc.text") }
                     }
-                    if !testLayout {
-                        Button("Delete Plan", systemImage: "trash", role: .destructive) { confirmDelete = true }
-                    }
                 } label: {
                     Label("More", systemImage: "ellipsis.circle")
                 }
-            }
-        }
-        .confirmationDialog("Delete this plan?", isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button("Delete Plan", role: .destructive) {
-                Trash.delete([plan], in: context)
-                dismiss()
             }
         }
         .confirmationDialog(choosingGame.map { "Where did you catch \(Pokedex.shared.name($0))?" } ?? "",
@@ -102,7 +89,7 @@ struct PlanView: View {
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) { Button("Cancel") { otherGameFor = nil } }
                         ToolbarItem(placement: .confirmationAction) {
-                            Button(TestLayout.done("Add")) {
+                            Button("Done") {
                                 if let id = otherGameFor { record(id, in: otherGame) }
                                 otherGameFor = nil
                             }

@@ -23,7 +23,7 @@ The current version is **{{ version }}** on iPhone. Windows and Android follow w
 ## Where your data is
 
 Everything stays on your devices. There is no account. The app goes online for three things: downloading sprites and
-encounter data, checking GitHub for a new version (you can [switch that off](more/settings.md#about)), and syncing with
+game data, checking GitHub for a new version (you can [switch that off](more/settings.md#about)), and syncing with
 devices you linked yourself, over your local network.
 
 ## About these pages

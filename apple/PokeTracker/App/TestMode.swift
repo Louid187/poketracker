@@ -39,8 +39,7 @@ enum AppData {
     /// Settings about this device rather than the collection; copied so test mode looks the same.
     static let copiedSettings = [
         SpriteStyle.storageKey, AppTheme.storageKey, HuntTheme.storageKey, GameLogos.enabledKey,
-        HuntMilestone.enabledKey, UpdateCheck.enabledKey, UpdateCheck.lastSeenVersionKey, "collectionLayout",
-        TestLayout.key
+        HuntMilestone.enabledKey, UpdateCheck.enabledKey, UpdateCheck.lastSeenVersionKey, "collectionLayout"
     ]
 
     static func copySettings(from: UserDefaults = .standard, to: UserDefaults = testDefaults) {

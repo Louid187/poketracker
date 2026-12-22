@@ -86,7 +86,7 @@ struct HuntEditView: View {
                         }
                 }
                 Section {
-                    Button(TestLayout.isOn ? "Delete" : "Delete Hunt", role: .destructive) { confirmingDelete = true }
+                    Button("Delete", role: .destructive) { confirmingDelete = true }
                         .confirmationDialog("Delete this hunt? Shinies you caught in it stay in your collection.",
                                             isPresented: $confirmingDelete, titleVisibility: .visible) {
                             Button("Delete Hunt", role: .destructive) {

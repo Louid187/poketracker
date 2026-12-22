@@ -19,7 +19,6 @@ final class Release070Tests: XCTestCase {
         Hunt(pokemonID: 25, game: .scarlet, method: method, settings: HuntSettings(shinyCharm: true))
     }
 
-    override func tearDown() { AppData.defaults.removeObject(forKey: TestLayout.key); super.tearDown() }
 
     // MARK: Odds
 
@@ -182,7 +181,6 @@ final class Release070Tests: XCTestCase {
 
     func testAddedUndo() throws {
         let (context, _) = try store()
-        AppData.defaults.set(true, forKey: TestLayout.key)
         let p = GameProfile(game: .soulSilver, name: "")
         p.registered = [25, 133]
         context.insert(p)
@@ -195,10 +193,6 @@ final class Release070Tests: XCTestCase {
         XCTAssertEqual(p.registered, [25, 133])
         XCTAssertFalse(TrashUndo.shared.isShowing)
         XCTAssertEqual(CaughtRecord.chanceName, "No Hunt")
-        AppData.defaults.set(false, forKey: TestLayout.key)
-        TrashUndo.shared.offerAdded("x") {}
-        XCTAssertFalse(TrashUndo.shared.isShowing)
-        XCTAssertEqual(CaughtRecord.chanceName, "Chance")
     }
 
     func testUndoOfAFoundShinyPutsTheHuntBack() {

@@ -1,6 +1,6 @@
 # Porting 0.5.0 and 0.6.0 to Windows and Android (on the PC)
 
-Up to date as of 0.7.4. For the coding agent on the Windows PC, and for you.
+Up to date as of 0.7.5. For the coding agent on the Windows PC, and for you.
 
 iOS 0.5.0 is released (`v0.5.0`, IPA attached). 0.5.0 is a major feature release, so Windows and
 Android get it too: port everything to the Flutter app in `flutter/`, then attach the Windows zip
@@ -192,7 +192,7 @@ No change to sync or the backup.
 - Pokémon opened from the Dex start in normal colors; from the wishlist in shiny.
 
 ### 3.12 iOS 0.7.2 (goes out with the next major feature, not on its own)
-- The new layout (`TestLayout`, key `testLayout`) is the default on iOS; the old one is still a switch. Ask the user before porting it.
+- The new layout is the default on iOS (the only one since 0.7.5, see 3.15).
 - Catches: optional `oddsSoFar` in backup and sync (rules in `shared/formats/`); luck, the odds text and the Over Odds medal use it.
 - − and Undo stop at the start of the phase; a logged shiny clears the area hunt's Undo.
 - Add Catch: `Availability.catchGame`, `GameProfile.only`, warning when the game doesn't have the Pokémon.
@@ -208,6 +208,13 @@ No change to sync or the backup.
   `dex-goals.json`. Counts per game: `Release074Tests.swift`.
 - **What's Missing** (Places and Evolve): new data `evolutions.json`, `Models/Evolutions.swift`, `Features/Profiles/MissingViews.swift`.
 - **Dex filters**: `Features/Dex/DexFilter.swift`. Bundle the two new data files.
+
+### 3.15 iOS 0.7.5 (goes out with the next major feature, not on its own)
+- **The old layout is gone on iOS**, so the layout of 0.7.0 is now the reference for Windows and Android too: one Pokémon page with four
+  actions, forms for Add Catch and Add Shiny, "Added · Undo" (`Features/Layout/QuickActions.swift`).
+- **Battle, Moves, Items, Type Check, TMs**: `Models/Facts.swift`, `Models/GameData.swift`, `Features/Dex/FactViews.swift`. Bundle `facts.json` and
+  `items.json`; download `learnsets/` and `items/` like the encounters. Formats: `shared/formats/README.md` → Facts, Learnsets, Items.
+- **Profile field `machines?`** (TM checklist) in backup and sync. Expected values: `Release075Tests.swift`.
 
 ## 4. Tests (offline only)
 Mirror the Swift tests in `apple/PokeTrackerTests/ProfileTests.swift` and the updated

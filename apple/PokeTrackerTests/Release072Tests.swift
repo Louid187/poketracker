@@ -122,13 +122,4 @@ final class Release072Tests: XCTestCase {
         XCTAssertEqual(Changelog.news(since: "0.6.9", current: "0.7.2", in: log).map(\.text), ["0.7.2", "Added", "c", "0.7.1", "b"])
         XCTAssertEqual(Changelog.news(since: "", current: "0.7.2", in: log).map(\.text), ["Added", "c"])
     }
-
-    func testTheNewLayoutIsOnUnlessSwitchedOff() {
-        let before = AppData.defaults.object(forKey: TestLayout.key)
-        defer { AppData.defaults.set(before, forKey: TestLayout.key) }
-        AppData.defaults.removeObject(forKey: TestLayout.key)
-        XCTAssertTrue(TestLayout.isOn)
-        AppData.defaults.set(false, forKey: TestLayout.key)
-        XCTAssertFalse(TestLayout.isOn)
-    }
 }

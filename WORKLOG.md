@@ -24,7 +24,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Port iOS 0.6.1 together with the next major feature (`docs/port-0.5.0.md` section 3.8). No release on its own.
 - [x] Port iOS 0.6.2 to 0.7.0 in the same go (sections 3.9 and 3.10), without the Test Layout.
 - [x] Port iOS 0.7.1 in the same go (section 3.11).
-- [ ] Port iOS 0.7.2 to 0.7.4 with the next major feature (sections 3.12 to 3.14). No release on their own.
+- [ ] Port iOS 0.7.2 to 0.7.5 with the next major feature (sections 3.12 to 3.15), including the layout of 0.7.0. No release on their own.
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -35,6 +35,12 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.4.0: device identity, signed membership, discovery, live sessions, Settings and conflict UI.
 - [ ] Physical device linking and LAN sync checks by the user.
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
+
+## 2026-12-22 · Mac · Claude (Opus 5.6)
+- **iOS 0.7.5 released** (iOS only): battle facts, moves, items, TM checklist, Type Check. **The old layout is removed.**
+- New shared data: `facts.json`, `items.json` (bundled), `learnsets/`, `items/` (downloaded from `main`); tools `build_facts.py`, `build_items.py`.
+- Optional Profile field `machines` in backup and sync; protocol 4 stays. Please check that Flutter keeps unknown profile fields when it
+  edits a synced profile. Port notes: `docs/port-0.5.0.md` section 3.15.
 
 ## 2026-12-22 · Mac · Claude (Opus 5.6)
 - **iOS 0.7.4 released** (iOS only): goal per save file, What's Missing (Places, Evolve), Dex filters.

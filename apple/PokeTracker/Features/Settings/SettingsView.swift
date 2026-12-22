@@ -27,7 +27,6 @@ struct SettingsView: View {
 
     @AppStorage(AppTheme.storageKey) private var appTheme = AppTheme.standard.rawValue
 
-    @AppStorage(TestLayout.key) private var testLayout = true
 
     /// A theme's row: a filled dot in its colour, or a half dot for the ones that follow something.
     private func themeLabel(_ name: String, _ color: Color?) -> some View {
@@ -93,9 +92,6 @@ struct SettingsView: View {
                 Section("Backup") {
                     Button("Export Backup", systemImage: "square.and.arrow.up") { export() }
                     Button("Import Backup", systemImage: "square.and.arrow.down") { showingImport = true }
-                }
-                Section {
-                    Toggle("New Layout", isOn: $testLayout)
                 }
                 TestModeSection(sync: sync) { dismiss() }
                 Section("About") {
@@ -259,32 +255,35 @@ struct SpriteSettingsSection: View {
     private func refresh() { downloaded = SpriteStore.shared.downloadedCount(style: style) }
 }
 
-/// Encounter data for the Dex (downloaded per game from the repo).
+/// Encounters, moves and item places for the Dex (downloaded per game from the repo).
 struct EncounterDataSection: View {
     private let store = EncounterStore.shared
+    private let data = GameDataStore.shared
     @State private var confirmingDelete = false
     @State private var refresh = 0
 
     var body: some View {
-        let count = store.downloadedCount
-        let total = EncounterStore.games.count
-        Section("Encounter Data") {
-            LabeledContent("Downloaded", value: "\(count) / \(total) games")
-            if store.downloadingAll {
+        let count = store.downloadedCount + data.downloadedCount
+        let total = EncounterStore.games.count + GameDataStore.allPaths.count
+        let downloading = store.downloadingAll || data.downloadingAll
+        Section("Game Data") {
+            LabeledContent("Encounters", value: "\(store.downloadedCount) / \(EncounterStore.games.count)")
+            LabeledContent("Moves and Items", value: "\(data.downloadedCount) / \(GameDataStore.allPaths.count)")
+            if downloading {
                 HStack { ProgressView(); Text("Downloading…") }
             } else if count < total {
                 Button("Download All", systemImage: "arrow.down.circle") {
-                    Task { await store.downloadAll(); refresh += 1 }
+                    Task { await store.downloadAll(); await data.downloadAll(); refresh += 1 }
                 }
             }
-            if count > 0 && !store.downloadingAll {
-                Button("Delete Encounter Data", role: .destructive) { confirmingDelete = true }
+            if count > 0 && !downloading {
+                Button("Delete Game Data", role: .destructive) { confirmingDelete = true }
             }
         }
         .id(refresh)
-        .confirmationDialog("Delete all downloaded encounter data?", isPresented: $confirmingDelete,
+        .confirmationDialog("Delete all downloaded game data?", isPresented: $confirmingDelete,
                             titleVisibility: .visible) {
-            Button("Delete", role: .destructive) { store.deleteAll(); refresh += 1 }
+            Button("Delete", role: .destructive) { store.deleteAll(); data.deleteAll(); refresh += 1 }
         }
     }
 }

@@ -40,7 +40,6 @@ struct CollectionView: View {
     @Query(sort: \CaughtRecord.date, order: .reverse) private var allRecords: [CaughtRecord]
     @AppStorage("collectionMode") private var modeRaw = CollectionMode.shiny.rawValue
     @AppStorage("collectionLayout") private var layoutRaw = CollectionLayout.grid.rawValue
-    @AppStorage("lastGame") private var lastGameRaw = Game.scarlet.rawValue
 
     @AppStorage(FilterStore.key(.shiny)) private var shinyFilterRaw = ""
     @AppStorage(FilterStore.key(.normal)) private var normalFilterRaw = ""
@@ -53,9 +52,6 @@ struct CollectionView: View {
     @AppStorage(CollectionScope.key) private var scopeRaw = ""
     @Query(sort: \GameProfile.createdAt) private var profiles: [GameProfile]
     @State private var creatingProfile = false
-    @State private var renaming = false
-    @State private var newName = ""
-    @State private var confirmingDelete = false
     @AppStorage("profileMissingOnly") private var missingOnly = false
     @AppStorage("boxesByGeneration") private var boxesByGeneration = false
     @AppStorage("boxesFormsApart") private var boxesFormsApart = false
@@ -64,14 +60,13 @@ struct CollectionView: View {
     @AppStorage("boxesCombined") private var boxesCombined = true
     @State private var adding: AddKind?
     @State private var editingProfile = false
-    @AppStorage(TestLayout.key) private var testLayout = true
 
     /// The chosen game profile, or nil for the global collection.
     private var profile: GameProfile? { profiles.first { $0.id.uuidString == scopeRaw } }
 
     private let columns = [GridItem(.adaptive(minimum: 76), spacing: 8)]
 
-    private var combined: Bool { boxesCombined && (layout == .boxes || testLayout) && profile == nil }
+    private var combined: Bool { boxesCombined && profile == nil }
     /// Together, the boxes use the normal collection's filter, and filling adds normal catches.
     private var mode: CollectionMode { combined ? .normal : CollectionMode(rawValue: modeRaw) ?? .shiny }
     private var layout: CollectionLayout { CollectionLayout(rawValue: layoutRaw) ?? .grid }
@@ -113,6 +108,7 @@ struct CollectionView: View {
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
             .navigationDestination(for: PokemonEntry.self) { PokemonRecordsView(entry: $0, mode: nil) }
+            .factDestinations()
             .navigationDestination(for: PokemonRoute.self) { PokemonPageView(entry: $0.entry, profileID: $0.profileID) }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -121,20 +117,7 @@ struct CollectionView: View {
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
                         Toggle("Missing Only", systemImage: "circle.dashed", isOn: $missingOnly)
-                        if testLayout {
-                            Button("Edit Profile", systemImage: "slider.horizontal.3") { editingProfile = true }
-                        } else {
-                        GoalPicker(game: profile.game, goal: Binding(get: { profile.goal }, set: {
-                            profile.goal = $0
-                            try? context.save()
-                        }))
-                        .pickerStyle(.menu)
-                        Button("Rename", systemImage: "pencil") {
-                            newName = profile.name
-                            renaming = true
-                        }
-                        Button("Delete Profile", systemImage: "trash", role: .destructive) { confirmingDelete = true }
-                        }
+                        Button("Edit Profile", systemImage: "slider.horizontal.3") { editingProfile = true }
                     } label: {
                         Label("Profile", systemImage: "ellipsis.circle")
                     }
@@ -144,29 +127,6 @@ struct CollectionView: View {
             .sheet(isPresented: $editingProfile) {
                 ProfileEditView(profile: profile) { scopeRaw = "" }
             }
-            .alert("Rename Profile", isPresented: $renaming) {
-                TextField(profile.game.name, text: $newName)
-                Button("Save") {
-                    profile.name = newName.trimmingCharacters(in: .whitespaces)
-                    try? context.save()
-                }
-                Button("Cancel", role: .cancel) {}
-            }
-            .confirmationDialog("Delete \(profile.displayName)? Its Pokémon stay in your collection.",
-                                isPresented: $confirmingDelete, titleVisibility: .visible) {
-                Button("Delete Profile", role: .destructive) {
-                    scopeRaw = ""
-                    ProfileActions.delete(profile, in: context)
-                }
-            }
-    }
-
-    private var modePicker: some View {
-        Picker("Collection", selection: $modeRaw) {
-            ForEach(CollectionMode.allCases) { Text($0.name).tag($0.rawValue) }
-        }
-        .pickerStyle(.segmented)
-        .fixedSize()
     }
 
     private func globalScreen(entries: [PokemonEntry], byPokemon: [Int: [CaughtRecord]]) -> some View {
@@ -181,6 +141,8 @@ struct CollectionView: View {
             .navigationTitle("Collection")
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: PokemonEntry.self) { PokemonRecordsView(entry: $0, mode: combined ? nil : mode) }
+            .navigationDestination(for: PokemonRoute.self) { PokemonPageView(entry: $0.entry, profileID: $0.profileID) }
+            .factDestinations()
             .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
             .searchable(text: $search, prompt: "Name or number")
             .toolbar { toolbar }
@@ -188,7 +150,7 @@ struct CollectionView: View {
             .environment(\.editMode, $editMode)
             .modifier(QuickActionHost())
             .sheet(item: $adding) {
-                if testLayout { CatchFormView(request: CatchRequest(pokemonID: $0.pokemonID, shiny: $0.shiny)) } else { AddPokemonView(isShiny: $0.shiny) }
+                CatchFormView(request: CatchRequest(pokemonID: $0.pokemonID, shiny: $0.shiny))
             }
             .sheet(isPresented: $showingFilter) { FilterSheet(filter: filter, mode: mode) }
             .sheet(isPresented: $showingMassEdit) {
@@ -207,7 +169,7 @@ struct CollectionView: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .principal) {
-            if layout == .boxes || testLayout { Text("Collection").font(.headline) } else { modePicker }
+            Text("Collection").font(.headline)
         }
         ToolbarItem(placement: .topBarLeading) {
             ScopeMenu(scopeRaw: $scopeRaw, profiles: profiles, creating: $creatingProfile)
@@ -253,7 +215,7 @@ struct CollectionView: View {
             ToolbarItem(placement: .primaryAction) {
                 if combined {
                     Menu {
-                        Button(testLayout ? "Add Catch" : "Add Pokémon", systemImage: "plus") { add(shiny: false) }
+                        Button("Add Catch", systemImage: "plus") { add(shiny: false) }
                         Button("Add Shiny", systemImage: "sparkles") { add(shiny: true) }
                     } label: {
                         Label("Add", systemImage: "plus")
@@ -269,7 +231,7 @@ struct CollectionView: View {
 
     private func gridView(entries: [PokemonEntry], byPokemon: [Int: [CaughtRecord]]) -> some View {
         ScrollView {
-            if testLayout { BoxModePicker() }
+            BoxModePicker()
             progress(byPokemon: byPokemon)
             LazyVGrid(columns: columns, spacing: 8) {
                 ForEach(entries) { entry in
@@ -279,7 +241,7 @@ struct CollectionView: View {
                                 needsEvolution: recs.contains(where: \.needsEvolution))
                     }
                     .buttonStyle(.plain)
-                    .quickMenu(testLayout, entry.id)
+                    .quickMenu(entry.id)
                 }
             }
             .padding(.horizontal)
@@ -302,7 +264,7 @@ struct CollectionView: View {
             mode: mode, combined: combined, byPokemon: byPokemon,
             highlighted: searching || f.status != .all || f.hasRecordFilters ? shown : nil,
             isFilled: { f.isFilled($0, byPokemon: byPokemon) },
-            onQuickAdd: { quickAdd($0, shiny: $1) }, fill: $fill) {
+            fill: $fill) {
                 BoxModePicker().disabled(fill.active)
                 progress(byPokemon: byPokemon)
             }
@@ -320,7 +282,7 @@ struct CollectionView: View {
         List(selection: $selection) {
             Section {
                 VStack(spacing: 0) {
-                    if testLayout { BoxModePicker().disabled(editMode.isEditing) }
+                    BoxModePicker().disabled(editMode.isEditing)
                     progress(byPokemon: byPokemon)
                 }
                     .listRowBackground(Color.clear)
@@ -330,28 +292,15 @@ struct CollectionView: View {
                 let recs = byPokemon[entry.id] ?? []
                 NavigationLink(value: entry) {
                     DexListRow(entry: entry, shiny: mode.isShiny || recs.contains(where: \.isShiny), records: recs) {
-                        if testLayout {
-                            adding = AddKind(shiny: mode.isShiny, pokemonID: entry.id)
-                        } else {
-                            quickAdd(entry, shiny: mode.isShiny)
-                        }
+                        adding = AddKind(shiny: mode.isShiny, pokemonID: entry.id)
                     }
                 }
-                .quickMenu(testLayout && !editMode.isEditing, entry.id)
+                .quickMenu(entry.id, on: !editMode.isEditing)
                 .tag(entry.id)
                 .themedPlainRow()
             }
         }
         .listStyle(.plain)
-    }
-
-    /// Normal: caught in the last game. Shiny: found by chance in the last game.
-    private func quickAdd(_ entry: PokemonEntry, shiny: Bool) {
-        let record = CaughtRecord(pokemonID: entry.id, isShiny: shiny,
-                                  game: Game(rawValue: lastGameRaw) ?? .scarlet, method: nil)
-        record.foundByChance = shiny
-        context.insert(record)
-        try? context.save()
     }
 
     private func add(shiny: Bool) {

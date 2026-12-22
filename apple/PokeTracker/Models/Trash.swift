@@ -132,9 +132,8 @@ final class TrashUndo {
         count += 1
     }
 
-    /// "… added · Undo", in the test layout only.
+    /// "… added · Undo".
     func offerAdded(_ title: String, undo: @escaping () -> Void) {
-        guard TestLayout.isOn else { return }
         items = []
         added = (title, undo)
         count += 1

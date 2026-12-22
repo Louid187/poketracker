@@ -42,6 +42,9 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 - **Shiny Bingo**: 3×3 to 5×5 cards, random (wishlist, all, a generation or a game) or chosen,
   filling as you catch, with lines and a full-card win.
 - **Odds calculator** for any game, method and bonuses, without a hunt.
+- **Battle facts** on every Pokémon page: stats, weaknesses, abilities and moves, with the values of the game you're in.
+- **Moves and items**: what a move or item does in each game, who learns it and where to get it.
+- **TM checklist** in game profiles, and a **Type Check** for any opponent and generation.
 - **What's Missing** in game profiles: the places with Pokémon you still need, and the ones you can get by evolving.
 - **Filters in the Dex tab**: caught or not, generation, type, games and forms.
 - **Version exclusive hints** in game profiles: what your version can't get and who has it.
@@ -82,7 +85,6 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
   **boxes of 30** like in Pokémon HOME. **Fill boxes by tapping** to enter many at once. Boxes can show
   shiny and normal **together, like the Dex in the games**: shinies appear shiny with a golden border.
 - **Egg Helper** for Breeding and Masuda hunts: steps per egg, eggs in boxes of 30, eggs per hour and what's left.
-- **Test Layout** is available on iOS only.
 - **Test Mode**: a separate empty app with its own data and sync, for trying things without touching your collection.
 - **Quick add** from the list, and **multi-select mass edit** (caught, game, currently in,
   needs evolution, date).

@@ -1,6 +1,6 @@
 # Workflow
 
-Up to date as of 0.7.4. How work on PokeTracker is done, for any coding agent or person.
+Up to date as of 0.7.5. How work on PokeTracker is done, for any coding agent or person.
 Project facts, decisions and preferences are in `AGENTS.md`; the platform split is in
 `docs/dev-setup.md`. If something here and `AGENTS.md` disagree, `AGENTS.md` wins.
 
@@ -72,7 +72,7 @@ Android only release with major features (see `AGENTS.md`).
   x.y.z" line: bump it on every release. Keep the feature list in `README.md` current.
 
 - **Docs site** (`website/`, MkDocs Material, https://louid187.github.io/poketracker/): how to use the app, for its users. Not a
-  Pokémon reference (user's rule, 2026-12-22): no odds tables, recipes or game facts. Describes the new layout. When a release changes
+  Pokémon reference (user's rule, 2026-12-22): no odds tables, recipes or game facts. When a release changes
   something it covers, update the page and run `zsh tools/publish_docs.sh`; run it on every release anyway, since the version and
   changelog are filled in from the project. It publishes to the `gh-pages` branch, without GitHub Actions.
 

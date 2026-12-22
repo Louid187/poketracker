@@ -102,7 +102,7 @@ final class CaughtRecord {
         set { methodRaw = newValue?.rawValue }
     }
 
-    /// "Masuda Method", "Overworld (Chance)", "Chance", or nil for normal catches.
+    /// "Masuda Method", "Overworld (No Hunt)", "No Hunt", or nil for normal catches.
     var methodName: String? {
         guard isShiny else { return nil }
         if isChance {
@@ -111,7 +111,7 @@ final class CaughtRecord {
         return method?.name(in: game) ?? CaughtRecord.chanceName
     }
 
-    static var chanceName: String { TestLayout.isOn ? "No Hunt" : "Chance" }
+    static let chanceName = "No Hunt"
 
     var pokemonName: String { Pokedex.shared.name(pokemonID) }
 

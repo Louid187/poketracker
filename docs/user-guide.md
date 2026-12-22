@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.7.4
+Up to date as of 0.7.5
 
 ## Hunts
 
@@ -122,8 +122,7 @@ Pokémon that can be bred.
 - In a hunt: eggs of this phase, boxes, **Eggs per Hour** (from your timer), **Add Box of 30 Eggs**, and the eggs, boxes and
   steps left to 50 % and 90 %.
 
-### New Layout
-On by default since 0.7.2. **Settings → New Layout** switches back to the old one. It only changes this device, never your data.
+### Adding and tapping
 Add Catch suggests a game that has the Pokémon and its save file, and asks before adding one the game doesn't have.
 
 - Tapping a Pokémon opens its page everywhere, with **Add Catch**, **Add Shiny**, **Start Hunt** and **Wishlist** and all its
@@ -134,7 +133,7 @@ Add Catch suggests a game that has the Pokémon and its save file, and asks befo
 - **All / Shiny / Normal** is under the search field in every view.
 - New Hunt: switch **Carry Over** on to enter encounters and time from another counter. Done opens the hunt.
 - On the wishlist and in bingo, tapping opens the page; hold for Edit Wish, Change Pokémon and Make Free.
-- **No Hunt** is what the other layout calls Chance.
+- **No Hunt** means found without a hunt.
 
 ### Test Mode
 **Settings → Test Mode** starts the app over with empty data of its own: hunts, collection, plans, profiles, wishlist, trash,
@@ -191,13 +190,16 @@ The seal button beside the **+** on the Hunts screen, or the first row in Stats.
   time carried over or corrected in Edit don't count as done today.
 
 ## Dex
-The **Dex** tab has two views, picked at the top. The filter button in **Pokémon** shows only what's caught, not
+The **Dex** tab has four views, picked at the top. The filter button in **Pokémon** shows only what's caught, not
 caught or has no shiny yet, and filters by generation, type, the games that have it, and forms.
 
 - **Pokémon**: search by name or number and open a Pokémon's page:
   - Sprite with a **Normal / Shiny** switch, Dex number and types.
   - **Your Catches**: how many shiny and normal ones you have; tap to see them.
   - **Evolutions** and **Forms**: tap one to open its page.
+  - **Battle**: **Stats**, **Weaknesses** (all matchups), **Abilities** and **Moves**. Opened from a save file, it shows the values of that
+    game, otherwise today's. Tap an ability to see who else has it. Moves opens the list per game: by level, TM, egg, tutor and so on;
+    the controller button switches the game.
   - **Where to Find**: every game it appears in; tap one to unfold its locations, methods, levels and rates. Needs the
     game's encounter data (downloaded on first use, or all at once in Settings).
   - **Best Odds**: every game and method it can be hunted with, best odds first (Shiny Charm and
@@ -208,6 +210,13 @@ caught or has no shiny yet, and filters by generation, type, the games that have
   fishing, surfing…) has its table with rates and levels; choose time of day, season, swarm and
   the like where they change the table. **Start Area Hunt** opens New Hunt as an Area Hunt with
   every Pokémon and its rate filled in. Locked Pokémon of that place are listed under Shiny Locked.
+
+- **Moves**: every move, by name, type and kind (physical, special, status). A move's page shows its type, power, accuracy, PP and
+  effect in the chosen game, where its TM is, and who learns it.
+- **Items**: balls, evolution items, held items, berries, Mega Stones and more. The filter shows one game only. An item's page says what it
+  does and, per game, where to find or buy it.
+- **Type Check** (tools button, top left): choose an opponent, or one or two types, and the generation. **Attack With** hits hard, **Not Very
+  Effective** doesn't, and **Avoid Against** lists the types its attacks are strong against.
 
 **Newer games**: Brilliant Diamond/Shining Pearl have full rates, except the Grand Underground.
 Legends: Arceus, Scarlet/Violet and Legends: Z-A list what appears where with levels, but no spawn rates
@@ -226,7 +235,7 @@ A profile is one save file of one game. Open the **game controller** at the top 
 Collection and choose **New Profile**: pick the game and a name (several profiles per game are
 fine). If you already logged catches from that game, it offers to add them.
 
-- **Goal**: what the save file shows and counts. Choose it in New Profile, or later in the ⋯ menu (new layout: Edit Profile).
+- **Goal**: what the save file shows and counts. Choose it in New Profile, or later in **⋯ → Edit Profile**.
   Your other catches stay saved. Each game only offers the goals that make a difference:
   - **Regional Dex**: everything in the game's own Dex.
   - **Shiny Charm**: the Pokémon the game asks for before it gives you the charm, without Mythicals. That's the National Dex in
@@ -242,6 +251,8 @@ fine). If you already logged catches from that game, it offers to add them.
     and rates. Rates are for the usual conditions; otherwise the row says what it needs, such as At night.
   - **Evolve**: missing Pokémon you can get by evolving a normal one you still have in the save, and how in that game. **You Have
     More Than One** comes first, because you keep one. Nothing changes until you set **Evolved To** on the catch.
+- **TMs** opens the save file's checklist: tick what you have, tap a TM for its move. The filter shows only the missing ones.
+  Ticks sync and are in backups. Legends: Arceus has no TMs.
 - The profile shows that game's regional Dex in its order and sections. Tap a Pokémon to add a
   catch or a shiny, mark it as registered, or see its catches.
 - **Owned**: in that save now. **Registered**: in the Dex but not owned (earlier evolution stages,
@@ -284,7 +295,7 @@ For Scarlet/Violet: the **Sandwich** button on a wild hunt, or on a Pokémon's p
 - Sparkling Power works for wild Pokémon only, not for eggs or raids.
 
 ## Odds calculator
-Dex tab, top left. Pick a game, method, bonuses and (for chains) the chain length: it shows the odds,
+Dex tab, tools button at the top left. Pick a game, method, bonuses and (for chains) the chain length: it shows the odds,
 the expected encounters, when you reach 50 / 90 / 99 %, the chance within 500 and 1,000, the chance
 by your own encounter count, and the odds curve.
 
@@ -321,8 +332,8 @@ Open Settings with the **gear** at the top left of the Hunts screen.
     the chosen style (2,288 images: roughly 40 MB for HOME, about 10 MB for Pixel) so the app works
     offline. Keep the app open while it runs; if it stops, tap Download All again to continue.
   - **Delete Downloaded Sprites** frees the space; they download again when needed.
-- **Encounter Data**: how many games' encounter data is downloaded (about 9 MB for all 37),
-  **Download All**, and **Delete Encounter Data**.
+- **Game Data**: how many games' encounters, moves and item places are downloaded (about 13 MB for everything),
+  **Download All**, and **Delete Game Data**. What a page needs also loads by itself.
 - **Names and Pictures → Pokémon Names**: the language of Pokémon names, on this device. The rest of the app
   stays English. A few forms have no translated name and keep the English one. Plan requests always use English names.
 - **Names and Pictures → Game Logos**: logos for the 11 games that have a freely licensed one (Gold, Silver,

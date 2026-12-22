@@ -9,7 +9,7 @@ The chart button on the counter. It shows your chance at every encounter count, 
 
 ## Odds calculator
 
-The button at the top left of the **Dex** tab. Pick a game, a method and bonuses to see the odds and the curve without starting a hunt.
+The tools button at the top left of the **Dex** tab. Pick a game, a method and bonuses to see the odds and the curve without starting a hunt.
 
 ## Egg Helper
 

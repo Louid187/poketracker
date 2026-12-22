@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.7.4
+Up to date as of 0.7.5
 
 ## Architecture
 - SwiftUI, iOS 18+, iPhone only, portrait. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -202,6 +202,18 @@ records, Random Shiny and sprite URLs.
   numbers. `Game.dexGeneration` is the region's generation (2 for SoulSilver). Achievements use the full Dex.
 - `OddsRow.merged` joins versions of one group in Best Odds.
 
+## Stats, moves, items (0.7.5)
+- **Build**: `python3 -I tools/build_facts.py <pokeapi-csv-dir>` writes `facts.json` (bundled) and `learnsets/<group>.json`; then
+  `python3 -I tools/build_items.py <pokeapi-csv-dir> <item-pages-dir> <tm-lists-dir>` writes `items.json` (bundled) and `items/<game>.json`.
+  Learnsets and item places are downloaded from `main` like the encounters, so they work only once pushed.
+- **Sources**: PokeAPI for stats, abilities, moves, learnsets, item names and effects. 89 newer moves and some items have no text there:
+  `tools/move_texts.json`, `tools/item_texts.json` (written by hand). Item and TM places are facts read from Serebii's item pages and TM lists
+  (`tools/item_places.py`), gaps in `tools/tm_places.json`. The move of every TM is checked against PokeAPI while building.
+- **Known gaps**: Colosseum and XD have no places; TMs without one: TM59 and TM100 (Sun/Moon), four in Ultra Sun/Ultra Moon, TM24 in Let's Go, TM100 in Brilliant
+  Diamond/Shining Pearl. The Mega Stones of the Mega Dimension DLC have no places.
+- `Models/Facts.swift` (values per generation or game group), `Models/GameData.swift` (`GameDataStore` downloads to Application Support/GameData),
+  `Features/Dex/FactViews.swift` (all screens; `FactRoute` and `.factDestinations()` on each stack). Physical or special goes by type before Generation 4.
+
 ## Goals, What's Missing, Dex filters (0.7.4)
 - `DexGoal` / `DexGoals` (`Models/DexGoal.swift`) build and keep the Dex behind each goal; `GameProfile.dex` is the one the save
   file shows. `shared/data/dex-goals.json` is hand-kept. **Shiny Charm sources**: [Serebii's item page](https://www.serebii.net/itemdex/shinycharm.shtml)
@@ -214,7 +226,7 @@ records, Random Shiny and sprite URLs.
 - `Features/Profiles/MissingViews.swift`: What's Missing; its destinations sit on `ProfileDexView`, which opens from Collection and Hunts.
 - `Features/Dex/DexFilter.swift`: the Dex tab's filter, kept per device (`dexFilter`).
 
-## Odds so far and the new layout (0.7.0)
+## Odds so far and the layout (0.7.0)
 - **On a catch** (0.7.2): `CaughtRecord.oddsSoFar`, set by `recordShiny` when the phase had several odds. `countedOdds` ignores it once
   the encounters are edited. `OddsCalculator.bestOddsNeed` works out what Best Odds assumes by switching each bonus off.
 - `Models/OddsStretches.swift`: a hunt saves how many encounters of the current phase were counted at which odds
@@ -223,8 +235,8 @@ records, Random Shiny and sprite URLs.
 - A found shiny keeps only the odds at the moment of the find, so its luck uses those for all encounters.
 - `SandwichTimer` remembers the hunt and its old Sparkling Power in the defaults and restores it when the time is over, also
   after a restart of the app.
-- **New layout** (on by default since 0.7.2): `Features/Layout/` (`TestLayout.isOn`, key `testLayout`, per device). `CatchDraft` and `CatchFields` are the one
-  form for adding and editing. The old layout stays in the code until the user picks one.
+- **Layout**: `Features/Layout/QuickActions.swift` has the shared actions and menus; `CatchDraft` and `CatchFields` are the one form for adding and
+  editing. The layout from before 0.7.0 was removed in 0.7.5.
 - `TrashUndo` also offers Undo for added items; it waits while medals are on screen.
 
 ## Encounters of the newer games (0.6.1)

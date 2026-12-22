@@ -13,7 +13,6 @@ struct ProfileDexView: View {
     let chosenMode: CollectionMode
     /// The path of the screen's navigation stack, to open Pokémon.
     @Binding var path: NavigationPath
-    @AppStorage(TestLayout.key) private var testLayout = true
 
     @Environment(\.modelContext) private var context
     @Query private var allRecords: [CaughtRecord]
@@ -22,7 +21,6 @@ struct ProfileDexView: View {
     @AppStorage("collectionLayout") private var collectionLayoutRaw = CollectionLayout.grid.rawValue
     @AppStorage("boxesCombined") private var boxesCombined = true
     @State private var search = ""
-    @State private var picked: Int?
     @State private var fill = BoxFill()
 
     private let columns = [GridItem(.adaptive(minimum: 76), spacing: 8)]
@@ -84,11 +82,7 @@ struct ProfileDexView: View {
                 .buttonStyle(.plain)
                 .accessibilityValue(marked ? "marked" : "")
                 .opacity(visible(s, progress) ? 1 : 0.2)
-                .modifier(tile(s, dex, progress, bySpecies))
-                .modifier(ProfileMenu(classic: !testLayout && !fill.active, quick: testLayout && !fill.active,
-                                      pokemonID: dex.pokemonID(s), profile: profile, registered: mark(s, progress)) {
-                    actions(species: s, progress: progress, records: bySpecies[s] ?? [])
-                })
+                .quickMenu(dex.pokemonID(s), on: !fill.active, profile: profile, registered: mark(s, progress))
             }
         }
         .modifier(BoxFillControls(fill: $fill, isShiny: mode.isShiny, game: profile.game) { game, date in
@@ -130,19 +124,6 @@ struct ProfileDexView: View {
         .modifier(QuickActionHost())
     }
 
-    /// Today's layout: the actions, from the tapped place.
-    private func tile(_ s: Int, _ dex: RegionalDex, _ progress: ProfileProgress, _ bySpecies: [Int: [CaughtRecord]]) -> some ViewModifier {
-        TileDialog(on: !testLayout, title: Pokedex.shared.name(dex.pokemonID(s)),
-                   isPresented: Binding(get: { picked == s }, set: { if !$0 { picked = nil } })) {
-            actions(species: s, progress: progress, records: bySpecies[s] ?? [])
-        } message: {
-            let games = Availability.shared.exclusiveTo(species: s, missingFrom: profile.game)
-            if !games.isEmpty {
-                Text("Not in \(profile.game.name). Available in \(ListFormatter.localizedString(byJoining: games.map(\.name))).")
-            }
-        }
-    }
-
     private func grid(dex: RegionalDex, progress: ProfileProgress, bySpecies: [Int: [CaughtRecord]]) -> some View {
         var placed = Set<Int>()
         let shown = dex.sections.map { section in
@@ -166,8 +147,7 @@ struct ProfileDexView: View {
                                                        ? Availability.shared.exclusiveTo(species: s, missingFrom: profile.game) : [])
                                 }
                                 .buttonStyle(.plain)
-                                .modifier(tile(s, dex, progress, bySpecies))
-                                .quickMenu(testLayout, dex.pokemonID(s), profile: profile, registered: mark(s, progress))
+                                .quickMenu(dex.pokemonID(s), profile: profile, registered: mark(s, progress))
                             }
                         } header: {
                             if dex.sections.count > 1 {
@@ -208,15 +188,20 @@ struct ProfileDexView: View {
                     .foregroundStyle(.blue)
             }
             .font(.subheadline.monospacedDigit())
-            // Missing shinies are for hunts, not for this list.
-            if only != .shiny && p.done < p.total {
-                Button("What's Missing", systemImage: "map") {
-                    path.append(MissingRoute(profileID: profile.id, normalOnly: only == .normal))
+            HStack {
+                // Missing shinies are for hunts, not for this list.
+                if only != .shiny && p.done < p.total {
+                    Button("What's Missing", systemImage: "map") {
+                        path.append(MissingRoute(profileID: profile.id, normalOnly: only == .normal))
+                    }
                 }
-                .buttonStyle(.bordered)
-                .padding(.top, 4)
-                .disabled(fill.active)
+                if profile.game != .legendsArceus {
+                    Button("TMs", systemImage: "opticaldisc") { path.append(FactRoute.machines(profile.id)) }
+                }
             }
+            .buttonStyle(.bordered)
+            .padding(.top, 4)
+            .disabled(fill.active)
         }
         .padding()
     }
@@ -229,29 +214,9 @@ struct ProfileDexView: View {
         return Pokedex.shared.base(of: species)?.matches(q) ?? false
     }
 
-    @ViewBuilder
-    private func actions(species: Int, progress: ProfileProgress, records: [CaughtRecord]) -> some View {
-        Button(mode.isShiny ? "Add Shiny" : "Add Catch") { add(species, shiny: mode.isShiny) }
-        if combined { Button("Add Shiny") { add(species, shiny: true) } }
-        if only == .shiny {
-            // Registered marks don't show among the shinies.
-        } else if profile.registered.contains(species) {
-            Button("Unmark Registered") { setRegistered(species, false) }
-        } else if progress.state(species) == .missing {
-            Button("Mark as Registered") { setRegistered(species, true) }
-        }
-        if !records.isEmpty, let entry = Pokedex.shared.entry(records[0].currentPokemonID) {
-            Button("Show Catches") { path.append(entry) }
-        }
-    }
-
-    /// The page in the test layout, else the actions.
     private func open(_ species: Int, _ dex: RegionalDex) {
-        if testLayout, let entry = Pokedex.shared.entry(dex.pokemonID(species)) {
-            path.append(PokemonRoute(entry: entry, profileID: profile.id))
-        } else {
-            picked = species
-        }
+        guard let entry = Pokedex.shared.entry(dex.pokemonID(species)) else { return }
+        path.append(PokemonRoute(entry: entry, profileID: profile.id))
     }
 
     /// The state of the Registered mark; nil where it can't be set.
@@ -259,46 +224,6 @@ struct ProfileDexView: View {
         if progress.state(species) == .owned || only == .shiny { return nil }
         if profile.registered.contains(species) { return true }
         return progress.state(species) == .missing ? false : nil
-    }
-
-    private func add(_ species: Int, shiny: Bool) {
-        guard let dex = profile.dex else { return }
-        let record = CaughtRecord(pokemonID: dex.pokemonID(species), isShiny: shiny, game: profile.game, method: nil)
-        record.foundByChance = shiny
-        record.profileID = profile.id
-        context.insert(record)
-        if profile.registered.contains(species) { profile.registered.removeAll { $0 == species } }
-        try? context.save()
-    }
-
-    private func setRegistered(_ species: Int, _ on: Bool) {
-        profile.setRegistered(species, on)
-        try? context.save()
-    }
-}
-
-private struct TileDialog<Actions: View, Message: View>: ViewModifier {
-    let on: Bool
-    let title: String
-    @Binding var isPresented: Bool
-    @ViewBuilder let actions: () -> Actions
-    @ViewBuilder let message: () -> Message
-
-    init(on: Bool, title: String, isPresented: Binding<Bool>, @ViewBuilder actions: @escaping () -> Actions,
-         @ViewBuilder message: @escaping () -> Message) {
-        self.on = on
-        self.title = title
-        _isPresented = isPresented
-        self.actions = actions
-        self.message = message
-    }
-
-    func body(content: Content) -> some View {
-        if on {
-            content.confirmationDialog(title, isPresented: $isPresented, titleVisibility: .visible, actions: actions, message: message)
-        } else {
-            content
-        }
     }
 }
 
@@ -418,7 +343,7 @@ struct NewProfileView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(TestLayout.done("Create")) {
+                    Button("Done") {
                         let p = GameProfile(game: game, name: name.trimmingCharacters(in: .whitespaces))
                         p.goal = goal
                         context.insert(p)
@@ -449,24 +374,6 @@ struct NewProfileView: View {
     private func finish(_ p: GameProfile) {
         onCreated(p)
         dismiss()
-    }
-}
-
-/// A box place's long-press menu: the quick one of the test layout, or today's.
-private struct ProfileMenu<Actions: View>: ViewModifier {
-    let classic: Bool
-    let quick: Bool
-    let pokemonID: Int
-    let profile: GameProfile
-    let registered: Bool?
-    @ViewBuilder let actions: () -> Actions
-
-    func body(content: Content) -> some View {
-        if quick {
-            content.quickMenu(true, pokemonID, profile: profile, registered: registered)
-        } else {
-            content.contextMenu { if classic { actions() } }
-        }
     }
 }
 

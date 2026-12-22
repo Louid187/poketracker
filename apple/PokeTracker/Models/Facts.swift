@@ -1,0 +1,254 @@
+import Foundation
+
+/// Stats, abilities, type chart and moves of every game (shared/data/facts.json, built by tools/build_facts.py).
+/// Values are today's; `past` says what was different up to a generation or group of games.
+final class Facts {
+    static let shared = Facts()
+
+    /// Games that share learnsets and move values, oldest first.
+    struct Group: Decodable, Hashable {
+        let id: String
+        let games: [String]
+        let generation: Int
+        var list: [Game] { games.compactMap(Game.init(rawValue:)) }
+    }
+
+    struct Ability: Decodable {
+        let n: String
+        let d: String
+        let g: Int
+    }
+
+    struct AbilitySlot: Hashable, Identifiable {
+        let id: Int
+        let hidden: Bool
+    }
+
+    enum MoveClass: String, Decodable {
+        case physical, special, status
+        var name: String { rawValue.capitalized }
+        var symbol: String {
+            switch self {
+            case .physical: "burst.fill"
+            case .special: "circle.hexagongrid.fill"
+            case .status: "circle.lefthalf.filled"
+            }
+        }
+    }
+
+    /// A move with the values of one game.
+    struct Move: Identifiable, Hashable {
+        let id: Int
+        let name: String
+        let type: String
+        let kind: MoveClass
+        let power: Int?
+        let accuracy: Int?
+        let pp: Int?
+        let priority: Int
+        let chance: Int?
+        let text: String
+        /// Indexes of the groups where a Pokémon learns it.
+        let groups: [Int]
+        static func == (a: Move, b: Move) -> Bool { a.id == b.id }
+        func hash(into h: inout Hasher) { h.combine(id) }
+    }
+
+    private struct File: Decodable {
+        let groups: [Group]
+        let types: [String: Int]
+        let chart: [String: [String: Int]]
+        let chartPast: [PastFactor]
+        let pokemon: [String: RawPokemon]
+        let abilities: [String: Ability]
+        let moves: [String: RawMove]
+    }
+    private struct PastFactor: Decodable {
+        let attack: String, target: String, factor: Int, generation: Int
+        init(from decoder: Decoder) throws {
+            var c = try decoder.unkeyedContainer()
+            attack = try c.decode(String.self); target = try c.decode(String.self)
+            factor = try c.decode(Int.self); generation = try c.decode(Int.self)
+        }
+    }
+    private struct RawPokemon: Decodable {
+        struct Past: Decodable {
+            let g: Int
+            let s: [String: Int]?
+            let a: [String: Int]?
+            let t: [String]?
+        }
+        let s: [Int]
+        let a: [String: Int]
+        let past: [Past]?
+        let l: [Int]
+    }
+    private struct RawMove: Decodable {
+        struct Past: Decodable {
+            let u: Int
+            let t: String?
+            let p: Int?, pp: Int?, a: Int?, e: Int?
+        }
+        let n: String, t: String, c: MoveClass, g: Int
+        let p: Int?, a: Int?, pp: Int?, o: Int?, e: Int?
+        let d: String
+        let past: [Past]?
+        let l: [Int]
+    }
+
+    static let statNames = ["HP", "Attack", "Defense", "Sp. Atk", "Sp. Def", "Speed"]
+    static let newestGeneration = 9
+    /// Up to Generation 3 the type decided whether a move was physical.
+    private static let oldPhysical: Set<String> = ["normal", "fighting", "flying", "poison", "ground", "rock", "bug", "ghost", "steel"]
+    private static let typeOrder = ["normal", "fire", "water", "electric", "grass", "ice", "fighting", "poison", "ground",
+                                    "flying", "psychic", "bug", "rock", "ghost", "dragon", "dark", "steel", "fairy"]
+
+    let groups: [Group]
+    private let typeGenerations: [String: Int]
+    private let chart: [String: [String: Int]]
+    private let chartPast: [PastFactor]
+    private let pokemon: [Int: RawPokemon]
+    private let abilities: [Int: Ability]
+    private let rawMoves: [Int: RawMove]
+    private let groupOf: [Game: Int]
+
+    init(data: Data? = Bundle.main.url(forResource: "facts", withExtension: "json").flatMap { try? Data(contentsOf: $0) }) {
+        let f = data.flatMap { try? JSONDecoder().decode(File.self, from: $0) }
+        groups = f?.groups ?? []
+        typeGenerations = f?.types ?? [:]
+        chart = f?.chart ?? [:]
+        chartPast = f?.chartPast ?? []
+        func byID<T>(_ d: [String: T]?) -> [Int: T] {
+            Dictionary((d ?? [:]).compactMap { k, v in Int(k).map { ($0, v) } }, uniquingKeysWith: { a, _ in a })
+        }
+        pokemon = byID(f?.pokemon)
+        abilities = byID(f?.abilities)
+        rawMoves = byID(f?.moves)
+        groupOf = Dictionary((f?.groups ?? []).enumerated().flatMap { i, g in g.list.map { ($0, i) } }, uniquingKeysWith: { a, _ in a })
+    }
+
+    func groupIndex(_ game: Game) -> Int? { groupOf[game] }
+    func group(_ game: Game) -> Group? { groupOf[game].map { groups[$0] } }
+
+    // MARK: Pokémon
+
+    /// HP, Attack, Defense, Sp. Atk, Sp. Def, Speed in a generation (nil = today).
+    func stats(_ id: Int, generation: Int? = nil) -> [Int] {
+        guard let p = pokemon[id] else { return [] }
+        var out = p.s
+        for old in past(p, generation) {
+            for (i, v) in old.s ?? [:] { if let i = Int(i), out.indices.contains(i) { out[i] = v } }
+        }
+        return out
+    }
+
+    func types(_ entry: PokemonEntry, generation: Int? = nil) -> [String] {
+        guard let p = pokemon[entry.id] else { return entry.types }
+        return past(p, generation).compactMap(\.t).last ?? entry.types
+    }
+
+    /// Abilities in slot order; none before Generation 3.
+    func abilities(_ id: Int, generation: Int? = nil) -> [AbilitySlot] {
+        guard let p = pokemon[id], (generation ?? 9) >= 3 else { return [] }
+        var slots = p.a
+        for old in past(p, generation) { slots.merge(old.a ?? [:]) { $1 } }
+        var out: [AbilitySlot] = []
+        for slot in ["1", "2", "3"] {
+            guard let a = slots[slot], let info = abilities[a], info.g <= generation ?? 9,
+                  !out.contains(where: { $0.id == a }) else { continue }
+            out.append(AbilitySlot(id: a, hidden: slot == "3"))
+        }
+        return out
+    }
+
+    func ability(_ id: Int) -> Ability? { abilities[id] }
+
+    /// Pokémon that can have the ability.
+    func pokemon(withAbility id: Int, generation: Int? = nil) -> [PokemonEntry] {
+        Pokedex.shared.entries.filter { e in
+            e.generation <= generation ?? 9 && abilities(e.id, generation: generation).contains { $0.id == id }
+        }
+    }
+
+    /// What was different then, newest change first: the oldest that applies is written last.
+    private func past(_ p: RawPokemon, _ generation: Int?) -> [RawPokemon.Past] {
+        guard let generation else { return [] }
+        return (p.past ?? []).filter { generation <= $0.g }.sorted { $0.g > $1.g }
+    }
+
+    /// Games without abilities.
+    static func hasAbilities(_ game: Game) -> Bool {
+        game.generation >= 3 && ![.letsGoPikachu, .letsGoEevee, .legendsArceus, .legendsZA].contains(game)
+    }
+
+    // MARK: Types
+
+    func types(generation: Int = newestGeneration) -> [String] {
+        Self.typeOrder.filter { typeGenerations[$0, default: 1] <= generation }
+    }
+
+    /// How much damage an attack does: 0, 0.25, 0.5, 1, 2 or 4 times.
+    func damage(_ attack: String, on targets: [String], generation: Int = newestGeneration) -> Double {
+        targets.reduce(1) { result, target in
+            let old = chartPast.first { $0.attack == attack && $0.target == target && generation <= $0.generation }?.factor
+            return result * Double(old ?? chart[attack]?[target] ?? 100) / 100
+        }
+    }
+
+    /// Attack types by the damage they do to these types, strongest first; normal damage left out.
+    func matchups(against targets: [String], generation: Int = newestGeneration) -> [(factor: Double, types: [String])] {
+        let byFactor = Dictionary(grouping: types(generation: generation)) { damage($0, on: targets, generation: generation) }
+        return byFactor.filter { $0.key != 1 }.sorted { $0.key > $1.key }.map { ($0.key, $0.value) }
+    }
+
+    static func factorLabel(_ f: Double) -> String {
+        switch f {
+        case 0.5: "½×"
+        case 0.25: "¼×"
+        default: "\(Int(f))×"
+        }
+    }
+
+    /// Abilities that stop a type completely, with the generation that starts in.
+    private static let immunities: [Int: (type: String, from: Int)] = [
+        26: ("ground", 3), 10: ("electric", 3), 11: ("water", 3), 18: ("fire", 3), 87: ("water", 4), 78: ("electric", 4),
+        31: ("electric", 5), 114: ("water", 5), 157: ("grass", 5), 297: ("ground", 9), 273: ("fire", 9),
+    ]
+    static func immunity(ability id: Int, generation: Int = newestGeneration) -> String? {
+        immunities[id].flatMap { $0.from <= generation ? $0.type : nil }
+    }
+
+    // MARK: Moves
+
+    /// A move with the values it has in the game (nil = today).
+    func move(_ id: Int, in game: Game? = nil) -> Move? {
+        guard let m = rawMoves[id] else { return nil }
+        var type = m.t, power = m.p, accuracy = m.a, pp = m.pp, chance = m.e
+        if let game, let index = groupOf[game] {
+            for old in (m.past ?? []).filter({ index < $0.u }).sorted(by: { $0.u > $1.u }) {
+                type = old.t ?? type; power = old.p ?? power; accuracy = old.a ?? accuracy
+                pp = old.pp ?? pp; chance = old.e ?? chance
+            }
+        }
+        var kind = m.c
+        if let game, game.generation < 4, kind != .status { kind = Self.oldPhysical.contains(type) ? .physical : .special }
+        return Move(id: id, name: m.n, type: type, kind: kind, power: power, accuracy: accuracy, pp: pp, priority: m.o ?? 0,
+                    chance: chance == 0 ? nil : chance, text: m.d, groups: m.l)
+    }
+
+    /// Every move in name order, with today's values.
+    lazy var moves: [Move] = rawMoves.keys.compactMap { move($0) }.sorted { $0.name < $1.name }
+
+    // MARK: Learnsets
+
+    /// The Pokémon whose moves count for this one: forms without their own use the base form's.
+    func learnsetID(_ entry: PokemonEntry) -> Int {
+        if !(pokemon[entry.id]?.l ?? []).isEmpty { return entry.id }
+        return Pokedex.shared.base(of: entry.dex)?.id ?? entry.id
+    }
+
+    /// The groups of games with moves for this Pokémon.
+    func learnsetGroups(_ entry: PokemonEntry) -> [Group] {
+        (pokemon[learnsetID(entry)]?.l ?? []).map { groups[$0] }
+    }
+}
