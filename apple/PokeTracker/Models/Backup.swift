@@ -145,11 +145,14 @@ struct Backup: Codable {
         var registered: [Int]
         /// 0.7.1, omitted until chosen.
         var newOnly: Bool?
+        /// 0.7.4, omitted until chosen.
+        var goal: String?
 
         init(_ p: GameProfile) {
             id = p.id; game = p.gameRaw; name = p.name; createdAt = p.createdAt
             registered = Array(Set(p.registered)).sorted()
             newOnly = p.newOnlyRaw
+            goal = p.goalRaw
         }
 
         func apply(to p: GameProfile) {
@@ -157,6 +160,7 @@ struct Backup: Codable {
             p.registered = Array(Set(registered)).sorted()
             // An older app leaves it out: keep what this device knows.
             p.newOnlyRaw = newOnly ?? p.newOnlyRaw
+            p.goalRaw = goal ?? p.goalRaw
         }
     }
 

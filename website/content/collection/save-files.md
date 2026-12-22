@@ -18,11 +18,29 @@ The same menu switches between your save files and **Global**, your whole collec
 
 Progress counts both, Mythical Pokémon included. Boxes count only what you own.
 
-## Only the new Pokémon
+## Choose a goal
 
-Switch on **Only Generation 2** (the number depends on the game) when you create the profile, or later in
-**⋯ → Edit Profile**. The Dex then shows only the Pokémon that were new in that generation. Your other catches stay saved. Games
-where it would make no difference don't offer it.
+**Goal** decides what the save file shows and counts. Set it when you create the profile, or later in **⋯ → Edit Profile**. Your other
+catches stay saved. Each game only offers the goals that make a difference there.
+
+| Goal | What counts |
+|---|---|
+| Regional Dex | Everything in the game's own Dex |
+| Shiny Charm | What the game asks for before it gives you the charm |
+| One part | For example only Isle of Armor or Kitakami |
+| Only Generation 2 | Only the Pokémon new in that generation. The number depends on the game |
+| National Dex | Every Pokémon up to that game, for a living Dex |
+
+With a National Dex, a crossed circle marks Pokémon the game doesn't have at all.
+
+## What's Missing
+
+Tap **What's Missing** in a save file. It isn't there in the Shiny view, since missing shinies are for hunts.
+
+- **Places** lists the locations where you still need something, most first. Tap one to see how to find each Pokémon. The arrows at the top right
+  switch to the game's order.
+- **Evolve** lists the missing Pokémon you can get by evolving one you already have in that save, and how. The ones you have more than one of
+  come first. When you've evolved it, open the catch and set **Evolved To**.
 
 ## How it fits with your collection
 

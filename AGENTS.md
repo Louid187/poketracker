@@ -235,21 +235,24 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - **0.7.3: shipped on iOS (2026-12-22)**: Mythicals count in save files (user's decision), so Johto's new Pokémon go to 100. Totals
   per game are pinned in `DexCountTests`. Sync protocol unchanged (4).
 
+- **0.7.4: shipped on iOS (2026-12-22)**: goal per save file (Regional Dex, Shiny Charm, one part, Only Generation N, National Dex),
+  What's Missing (Places, Evolve), Dex filters. Optional Profile field `goal`; sync protocol unchanged (4). Port notes:
+  `docs/port-0.5.0.md` section 3.14.
+
 ### Ideas board (round 2, rated by the user 2026-12-20, after 0.5.0)
 Ratings, priorities and feedback live in the user's page
 https://claude.ai/artifact/Swkj6N9wf1gouPAvPxMjfS (read it with the artifacts tools, collection `ideas`;
 `before` holds the round-1 choice). Shipped in 0.5.0: Pokédex, shiny-lock warning, best method,
 ball and gender, luck, Year in Shinies, odds curve, game profiles.
-- **Now / Next**: nothing left; everything rated so far shipped by 0.6.7.
-- **Later**, in no fixed order (user notes in quotes): National Dex in a save file; what's missing, by place;
-  evolve to fill gaps ("Clarify": explain it before building); Apple Watch app (discussed 2026-12-21, parked: the
+- **Now / Next**: nothing left; everything rated so far shipped by 0.6.7, and four from Later in 0.7.4.
+- **Later**, in no fixed order (user notes in quotes): Apple Watch app (discussed 2026-12-21, parked: the
   user's own signing certificate has no Apple Watch support, a FlareStore certificate does; switching the
   real app to another certificate may force a reinstall, so back up first and test with a separate test app;
   counter-first design, iPhone relays sync); macOS app; sync server ("low priority"); Lock Screen counter
   ("maybe later"); Windows hotkey and mini overlay; Siri/Shortcuts/Action button ("low prio"); several hunts
   on one screen; hunt presets; completion goals; normal vs shiny viewer; HOME transfer paths; marks and
-  ribbons; Dex filters; Pokémon GO collection; event and gift tracker; compare with a friend; automatic
-  backups; collection to Obsidian; CSV/Excel export.
+  ribbons; Pokémon GO collection; event and gift tracker; compare with a friend; automatic
+  backups (2026-12-22: later, where to save them on iOS is unclear); collection to Obsidian; CSV/Excel export.
 - **No** (don't build or suggest again unless the user asks): accessibility pass, auto-counter,
   GitHub Actions CI, Discord webhook, keyboard keys ("maybe sometime"), photo of the shiny, Report a
   Problem, global search, spares and trades, collection web page, Home Screen widget, **CSV import**

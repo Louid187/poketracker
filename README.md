@@ -42,6 +42,8 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 - **Shiny Bingo**: 3×3 to 5×5 cards, random (wishlist, all, a generation or a game) or chosen,
   filling as you catch, with lines and a full-card win.
 - **Odds calculator** for any game, method and bonuses, without a hunt.
+- **What's Missing** in game profiles: the places with Pokémon you still need, and the ones you can get by evolving.
+- **Filters in the Dex tab**: caught or not, generation, type, games and forms.
 - **Version exclusive hints** in game profiles: what your version can't get and who has it.
 - **Tags** on catches, with a filter. **Themes** for the whole app and the hunt screen: the hunt's type colour or your pick.
 
@@ -90,9 +92,9 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 - **Filters for almost anything**: status, generation, type, forms, caught in, currently in,
   found by, method, ball, gender, flags, date and encounter ranges. Save filters you use often.
 - **Ball and gender** per catch, with ball pictures.
-- **Game profiles**: one per save file, with that game's regional Dex, Owned and Registered
-  progress, as a grid or boxes of 30, and a card on the Hunts screen. Optionally only the Pokémon
-  new in the game's generation. Catches in a profile count towards the whole collection.
+- **Game profiles**: one per save file, with that game's regional Dex, Owned and Registered progress, and a goal: the
+  regional Dex, the Shiny Charm, one part of it, only the generation's new Pokémon, or the National Dex.
+  Catches in a profile count towards the whole collection.
 
 ### Route plans
 - Make a **plan request** for a game: it lists the Pokémon you're missing and the games the route

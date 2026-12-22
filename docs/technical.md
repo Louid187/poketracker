@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.7.3
+Up to date as of 0.7.4
 
 ## Architecture
 - SwiftUI, iOS 18+, iPhone only, portrait. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -198,9 +198,21 @@ records, Random Shiny and sprite URLs.
 ## Game colors and new-only Dex (0.7.1)
 - `color` per game in `odds.json`; `Features/Games/GameNames.swift` adjusts it to at least 4.5:1 contrast on cards, light and
   dark. Use `Game.nameText` for every game name. Menus, dialogs and navigation titles can't show colors on iOS.
-- `GameProfile.dex` is the Dex a save file shows: with `newOnly`, `RegionalDex.only(generation:)`, which keeps the regional
+- `GameProfile.dex` is the Dex a save file shows: with the goal Only Generation N, `RegionalDex.only(generation:)`, which keeps the regional
   numbers. `Game.dexGeneration` is the region's generation (2 for SoulSilver). Achievements use the full Dex.
 - `OddsRow.merged` joins versions of one group in Best Odds.
+
+## Goals, What's Missing, Dex filters (0.7.4)
+- `DexGoal` / `DexGoals` (`Models/DexGoal.swift`) build and keep the Dex behind each goal; `GameProfile.dex` is the one the save
+  file shows. `shared/data/dex-goals.json` is hand-kept. **Shiny Charm sources**: [Serebii's item page](https://www.serebii.net/itemdex/shinycharm.shtml)
+  and game pages (Sun/Moon: 300 without Magearna and Marshadow; Legends: Arceus: research level 10 for the 237 non-Mythical
+  Pokémon), and several guides for Scarlet/Violet (the 400 of Paldea, no DLC) and Legends: Z-A (Mable's research level 50, not a Dex).
+  Let's Go: Serebii only says "completing the Pokédex"; the app leaves out Mew, Meltan and Melmetal as Mythicals.
+- `shared/data/evolutions.json`: `python3 -I tools/build_evolutions.py <pokeapi-csv-dir> shared/data`. PokeAPI's `is_default` rows hold
+  from their version on, the others only in their own version. The tool fixes gaps in the source (Wurmple, Feebas, Nosepass in
+  Legends: Arceus). `Release074Tests` lists the evolutions that really don't exist in a game.
+- `Features/Profiles/MissingViews.swift`: What's Missing; its destinations sit on `ProfileDexView`, which opens from Collection and Hunts.
+- `Features/Dex/DexFilter.swift`: the Dex tab's filter, kept per device (`dexFilter`).
 
 ## Odds so far and the new layout (0.7.0)
 - **On a catch** (0.7.2): `CaughtRecord.oddsSoFar`, set by `recordShiny` when the phase had several odds. `countedOdds` ignores it once

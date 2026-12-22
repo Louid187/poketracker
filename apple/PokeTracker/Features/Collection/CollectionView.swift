@@ -124,12 +124,11 @@ struct CollectionView: View {
                         if testLayout {
                             Button("Edit Profile", systemImage: "slider.horizontal.3") { editingProfile = true }
                         } else {
-                        if profile.game.hasNewOnlyDex {
-                            NewOnlyToggle(game: profile.game, isOn: Binding(get: { profile.newOnly }, set: {
-                                profile.newOnly = $0
-                                try? context.save()
-                            }))
-                        }
+                        GoalPicker(game: profile.game, goal: Binding(get: { profile.goal }, set: {
+                            profile.goal = $0
+                            try? context.save()
+                        }))
+                        .pickerStyle(.menu)
                         Button("Rename", systemImage: "pencil") {
                             newName = profile.name
                             renaming = true

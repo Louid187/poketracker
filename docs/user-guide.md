@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.7.3
+Up to date as of 0.7.4
 
 ## Hunts
 
@@ -191,7 +191,8 @@ The seal button beside the **+** on the Hunts screen, or the first row in Stats.
   time carried over or corrected in Edit don't count as done today.
 
 ## Dex
-The **Dex** tab has two views, picked at the top.
+The **Dex** tab has two views, picked at the top. The filter button in **Pokémon** shows only what's caught, not
+caught or has no shiny yet, and filters by generation, type, the games that have it, and forms.
 
 - **Pokémon**: search by name or number and open a Pokémon's page:
   - Sprite with a **Normal / Shiny** switch, Dex number and types.
@@ -225,9 +226,22 @@ A profile is one save file of one game. Open the **game controller** at the top 
 Collection and choose **New Profile**: pick the game and a name (several profiles per game are
 fine). If you already logged catches from that game, it offers to add them.
 
-- **Only Generation 2** (the number depends on the game) shows just the Pokémon new in that generation, in the game's order
-  and with its numbers; progress counts only those. Choose it in New Profile, or later in the ⋯ menu (new layout: Edit
-  Profile). Your other catches stay saved. Games without older Pokémon in their Dex, or without new ones, don't have it.
+- **Goal**: what the save file shows and counts. Choose it in New Profile, or later in the ⋯ menu (new layout: Edit Profile).
+  Your other catches stay saved. Each game only offers the goals that make a difference:
+  - **Regional Dex**: everything in the game's own Dex.
+  - **Shiny Charm**: the Pokémon the game asks for before it gives you the charm, without Mythicals. That's the National Dex in
+    Black 2/White 2, X/Y, Omega Ruby/Alpha Sapphire and Brilliant Diamond/Shining Pearl, only Galar in Sword/Shield, only
+    Paldea in Scarlet/Violet, and the regional Dex in the others. Legends: Arceus also wants research level 10 for each.
+    Legends: Z-A gives the charm for research level 50, so it doesn't have this goal.
+  - **One part**, such as Isle of Armor or Kitakami, in games with several.
+  - **Only Generation 2** (the number depends on the game): just the Pokémon new in that generation, in the game's order.
+  - **National Dex**: every Pokémon up to that game, by National Dex number. A crossed circle marks the ones the game doesn't
+    have at all; bring them in from another game. Mark Box leaves them out.
+- **What's Missing** opens from the save file, in All and Normal:
+  - **Places**: every location with something you still need, most first (or in the game's order). Tap one for methods, levels
+    and rates. Rates are for the usual conditions; otherwise the row says what it needs, such as At night.
+  - **Evolve**: missing Pokémon you can get by evolving a normal one you still have in the save, and how in that game. **You Have
+    More Than One** comes first, because you keep one. Nothing changes until you set **Evolved To** on the catch.
 - The profile shows that game's regional Dex in its order and sections. Tap a Pokémon to add a
   catch or a shiny, mark it as registered, or see its catches.
 - **Owned**: in that save now. **Registered**: in the Dex but not owned (earlier evolution stages,

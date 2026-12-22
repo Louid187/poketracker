@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.7.4] – 2026-12-22
+
+### Added
+- **Goal per save file**: choose what a save file counts towards in New Profile or Edit Profile. Regional Dex, Shiny Charm (what
+  the game asks for before you get it), one part such as Kitakami, Only Generation N, or the National Dex for a living Dex.
+  Pokémon the game doesn't have at all carry a small mark.
+- **What's Missing** in a save file:
+  - **Places**: every location with the Pokémon you still need there, with method, level and rate.
+  - **Evolve**: missing Pokémon you can get by evolving one you have in that save, and how. The ones you have a spare of come first.
+- **Filters in the Dex tab**: caught, not caught or no shiny yet, generation, type, the games that have it, and forms.
+
+### Changed
+- Only Generation N is now one of the goals. Save files that use it keep it.
+
 ## [0.7.3] – 2026-12-22
 
 ### Changed

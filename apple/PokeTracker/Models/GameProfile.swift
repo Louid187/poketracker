@@ -13,6 +13,8 @@ final class GameProfile {
     var registered: [Int] = []
     /// Shows only the Pokémon new in the game's generation (0.7.1); nil = never chosen.
     var newOnlyRaw: Bool?
+    /// What the save file counts towards (`DexGoal`, 0.7.4); nil = never chosen.
+    var goalRaw: String?
 
     init(game: Game, name: String) {
         self.id = UUID()
@@ -24,11 +26,6 @@ final class GameProfile {
     var game: Game {
         get { Game(rawValue: gameRaw) ?? .scarlet }
         set { gameRaw = newValue.rawValue }
-    }
-
-    var newOnly: Bool {
-        get { newOnlyRaw ?? false }
-        set { if newValue != newOnly { newOnlyRaw = newValue } }
     }
 
     /// The save file to preselect for a game: the only one it has.

@@ -8,6 +8,9 @@ struct DexView: View {
     @State private var search = ""
     @State private var path = NavigationPath()
     @State private var showingCalculator = false
+    @AppStorage("dexFilter") private var filterRaw = ""
+    @State private var showingFilter = false
+    @Query private var records: [CaughtRecord]
     @AppStorage(TestLayout.key) private var testLayout = true
 
     private var mode: Mode { Mode(rawValue: modeRaw) ?? .pokemon }
@@ -38,6 +41,18 @@ struct DexView: View {
                     }
                 }
             }
+            .toolbar {
+                if mode == .pokemon {
+                    ToolbarItem(placement: .primaryAction) {
+                        let active = filter.wrappedValue.activeCount
+                        Button { showingFilter = true } label: {
+                            Label(active > 0 ? "Filter (\(active))" : "Filter",
+                                  systemImage: active > 0 ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+                        }
+                    }
+                }
+            }
+            .sheet(isPresented: $showingFilter) { DexFilterSheet(filter: filter) }
             .sheet(isPresented: $showingCalculator) { OddsCalculatorView() }
             .navigationDestination(for: PokemonEntry.self) { PokemonPageView(entry: $0, startShiny: false) }
             .navigationDestination(for: Game.self) { PlacesListView(game: $0) }
@@ -46,8 +61,15 @@ struct DexView: View {
         }
     }
 
+    private var filter: Binding<DexFilter> {
+        Binding(get: { FilterStore.decode(filterRaw, as: DexFilter.self) ?? DexFilter() },
+                set: { filterRaw = $0.isEmpty ? "" : FilterStore.encode($0) })
+    }
+
     private var pokemonList: some View {
-        List(Pokedex.shared.search(search)) { e in
+        let shown = filter.wrappedValue.entries(Pokedex.shared.search(search), caught: Set(records.map(\.currentPokemonID)),
+                                                shiny: Set(records.filter(\.isShiny).map(\.currentPokemonID)))
+        return List(shown) { e in
             NavigationLink(value: e) {
                 HStack(spacing: 12) {
                     SpriteView(id: e.id, shiny: false).frame(width: 44, height: 44)
@@ -62,6 +84,9 @@ struct DexView: View {
         }
         .modifier(QuickActionHost())
         .listStyle(.plain)
+        .overlay {
+            if shown.isEmpty { ContentUnavailableView("No Pokémon", systemImage: "line.3.horizontal.decrease.circle") }
+        }
         .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Name or number")
     }
 }

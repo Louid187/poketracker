@@ -240,7 +240,7 @@ struct ProfileCard: View {
                 if let dex = profile.dex {
                     let p = ProfileProgress(dex: dex, records: records, manual: profile.registered)
                     ProgressView(value: Double(p.done), total: Double(max(p.total, 1))).tint(.green)
-                    Text("\(p.done) / \(p.total) · \(p.ownedCount) Owned")
+                    Text((profile.goal == .regional ? "" : "\(profile.goal.name(in: profile.game)) · ") + "\(p.done) / \(p.total) · \(p.ownedCount) Owned")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }

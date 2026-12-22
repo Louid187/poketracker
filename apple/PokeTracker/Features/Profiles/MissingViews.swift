@@ -1,0 +1,246 @@
+import SwiftData
+import SwiftUI
+
+/// What's missing in a save file: by place, or by evolving what is there (0.7.4).
+struct MissingRoute: Hashable {
+    let profileID: UUID
+    /// Only the normal catches count, as in the Normal view.
+    let normalOnly: Bool
+}
+
+struct MissingPlaceRoute: Hashable {
+    let missing: MissingRoute
+    let location: String
+}
+
+private extension MissingRoute {
+    /// The save file's missing species in Dex order, and its catches.
+    func state(_ profiles: [GameProfile], _ all: [CaughtRecord]) -> (profile: GameProfile, dex: RegionalDex, missing: [Int], records: [CaughtRecord])? {
+        guard let profile = profiles.first(where: { $0.id == profileID }), let dex = profile.dex else { return nil }
+        let records = all.filter { $0.profileID == profileID }
+        let progress = ProfileProgress(dex: dex, records: records, manual: profile.registered, only: normalOnly ? .normal : nil)
+        return (profile, dex, dex.species.filter { progress.state($0) == .missing }, records)
+    }
+}
+
+struct MissingView: View {
+    enum Kind: String { case places, evolve }
+    let route: MissingRoute
+    @Query private var profiles: [GameProfile]
+    @Query private var allRecords: [CaughtRecord]
+    @AppStorage("missingKind") private var kindRaw = Kind.places.rawValue
+    @AppStorage("missingPlacesMostFirst") private var mostFirst = true
+    @State private var places: [(name: String, species: Set<Int>)]?
+    @State private var search = ""
+    private let store = EncounterStore.shared
+
+    var body: some View {
+        Group {
+            if let (profile, dex, missing, records) = route.state(profiles, allRecords) {
+                if kindRaw == Kind.evolve.rawValue {
+                    evolve(Evolutions.shared.gaps(missing: missing, records: records, game: profile.game), dex)
+                } else {
+                    placeList(profile.game, dex, missing)
+                        .searchable(text: $search, prompt: "Location")
+                        .task(id: store.file(profile.game) == nil) {
+                            await store.load(profile.game)
+                            places = store.file(profile.game)?.speciesByLocation()
+                        }
+                }
+            }
+        }
+        .themed()
+        .navigationTitle("What's Missing")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Picker("What's Missing", selection: $kindRaw) {
+                    Text("Places").tag(Kind.places.rawValue)
+                    Text("Evolve").tag(Kind.evolve.rawValue)
+                }
+                .pickerStyle(.segmented)
+                .fixedSize()
+            }
+            if kindRaw == Kind.places.rawValue {
+                ToolbarItem(placement: .primaryAction) {
+                    Menu {
+                        Picker("Order", selection: $mostFirst) {
+                            Text("Most Missing First").tag(true)
+                            Text("Game Order").tag(false)
+                        }
+                    } label: {
+                        Label("Order", systemImage: "arrow.up.arrow.down")
+                    }
+                }
+            }
+        }
+        .modifier(QuickActionHost())
+    }
+
+    @ViewBuilder private func placeList(_ game: Game, _ dex: RegionalDex, _ missing: [Int]) -> some View {
+        if let places {
+            let rows = Self.rows(places, missing: missing, mostFirst: mostFirst)
+                .filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) }
+            if rows.isEmpty {
+                ContentUnavailableView("Nothing Missing in the Wild", systemImage: "checkmark.circle")
+            } else {
+                List(rows, id: \.name) { row in
+                    NavigationLink(value: MissingPlaceRoute(missing: route, location: row.name)) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack {
+                                Text(row.name)
+                                Spacer()
+                                Text("\(row.species.count)").font(.headline.monospacedDigit()).foregroundStyle(.secondary)
+                            }
+                            HStack(spacing: 4) {
+                                ForEach(row.species.prefix(7), id: \.self) { s in
+                                    SpriteView(id: dex.pokemonID(s), shiny: false).frame(width: 34, height: 34)
+                                }
+                            }
+                            .accessibilityHidden(true)
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityLabel("\(row.name), \(row.species.count) missing")
+                    }
+                }
+            }
+        } else if store.failed.contains(game) {
+            ContentUnavailableView {
+                Label("Download Failed", systemImage: "wifi.exclamationmark")
+            } actions: {
+                Button("Try Again") {
+                    Task {
+                        await store.load(game)
+                        places = store.file(game)?.speciesByLocation()
+                    }
+                }
+            }
+        } else {
+            ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    /// The places with something missing, each with its missing species in Dex order.
+    static func rows(_ places: [(name: String, species: Set<Int>)], missing: [Int], mostFirst: Bool) -> [(name: String, species: [Int])] {
+        let rows = places.compactMap { p -> (name: String, species: [Int])? in
+            let here = missing.filter(p.species.contains)
+            return here.isEmpty ? nil : (p.name, here)
+        }
+        guard mostFirst else { return rows }
+        return rows.enumerated().sorted {
+            ($1.element.species.count, $0.offset) < ($0.element.species.count, $1.offset)
+        }.map(\.element)
+    }
+
+    @ViewBuilder private func evolve(_ gaps: [Evolutions.Gap], _ dex: RegionalDex) -> some View {
+        if gaps.isEmpty {
+            ContentUnavailableView("Nothing to Evolve", systemImage: "checkmark.circle")
+        } else {
+            List {
+                section("You Have More Than One", gaps.filter { $0.count > 1 }, dex)
+                section("You Have One", gaps.filter { $0.count == 1 }, dex)
+            }
+        }
+    }
+
+    @ViewBuilder private func section(_ title: String, _ gaps: [Evolutions.Gap], _ dex: RegionalDex) -> some View {
+        if !gaps.isEmpty {
+            Section(title) {
+                ForEach(gaps) { g in
+                    MissingLink(species: g.target, dex: dex, profileID: route.profileID) {
+                        HStack(spacing: 10) {
+                            SpriteView(id: dex.pokemonID(g.target), shiny: false).frame(width: 44, height: 44)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(Pokedex.shared.name(dex.pokemonID(g.target)))
+                                Text(g.how).font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            VStack(spacing: 0) {
+                                SpriteView(id: g.source, shiny: false).frame(width: 34, height: 34)
+                                if g.count > 1 {
+                                    Text("×\(g.count)").font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+                                }
+                            }
+                            .accessibilityElement()
+                            .accessibilityLabel("from \(Pokedex.shared.name(g.source)), you have \(g.count)")
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// One place: what's missing there and how to find it.
+struct MissingPlaceView: View {
+    let route: MissingPlaceRoute
+    @Query private var profiles: [GameProfile]
+    @Query private var allRecords: [CaughtRecord]
+    private let store = EncounterStore.shared
+
+    var body: some View {
+        List {
+            if let (profile, dex, missing, _) = route.missing.state(profiles, allRecords), let file = store.file(profile.game) {
+                let here = file.missing(missing, at: route.location)
+                ForEach(here, id: \.species) { row in
+                    MissingLink(species: row.species, dex: dex, profileID: route.missing.profileID) {
+                        HStack(alignment: .top, spacing: 12) {
+                            SpriteView(id: dex.pokemonID(row.species), shiny: false).frame(width: 44, height: 44)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(Pokedex.shared.name(dex.pokemonID(row.species)))
+                                ForEach(row.places) { p in
+                                    HStack(alignment: .firstTextBaseline) {
+                                        Text(([p.area, p.method, p.levels] + p.conditions).filter { !$0.isEmpty }.joined(separator: " · "))
+                                        Spacer()
+                                        if let r = p.rate { Text(PokemonPageView.rateText(r)).monospacedDigit() }
+                                    }
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    }
+                }
+                if here.isEmpty {
+                    ContentUnavailableView("Nothing Missing Here", systemImage: "checkmark.circle")
+                        .listRowBackground(Color.clear)
+                }
+            }
+        }
+        .themed()
+        .navigationTitle(route.location)
+        .navigationBarTitleDisplayMode(.inline)
+        .modifier(QuickActionHost())
+    }
+}
+
+/// Opens the Pokémon's page in the save file; holding shows the usual actions.
+private struct MissingLink<Label: View>: View {
+    let species: Int
+    let dex: RegionalDex
+    let profileID: UUID
+    @ViewBuilder let label: () -> Label
+    @Query private var profiles: [GameProfile]
+    @AppStorage(TestLayout.key) private var testLayout = true
+
+    var body: some View {
+        if let entry = Pokedex.shared.entry(dex.pokemonID(species)) {
+            NavigationLink(value: PokemonRoute(entry: entry, profileID: profileID), label: label)
+                .quickMenu(testLayout, entry.id, profile: profiles.first { $0.id == profileID }, registered: false)
+        }
+    }
+}
+
+extension EncounterFile {
+    /// The missing species found at a location, in the order given, with where and how.
+    func missing(_ species: [Int], at location: String, pokedex: Pokedex = .shared) -> [(species: Int, places: [EncounterPlace])] {
+        let ids = Set(locations.filter { $0.name == location }
+            .flatMap { $0.areas.flatMap { $0.tables.flatMap { $0.entries.map(\.p) } } })
+        let bySpecies = Dictionary(grouping: ids) { pokedex.entry($0)?.dex ?? 0 }
+        return species.compactMap { s in
+            guard let forms = bySpecies[s] else { return nil }
+            var seen = Set<String>()
+            return (s, forms.sorted().flatMap { places(of: $0, at: location) }.filter { seen.insert($0.id).inserted })
+        }
+    }
+}

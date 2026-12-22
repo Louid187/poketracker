@@ -6,7 +6,7 @@ options:
   createIntermediateGroups: true
 settings:
   base:
-    MARKETING_VERSION: 0.7.3
+    MARKETING_VERSION: 0.7.4
     CURRENT_PROJECT_VERSION: 1
     SWIFT_VERSION: "5.0"
     DEVELOPMENT_TEAM: ""
@@ -23,6 +23,10 @@ targets:
       - path: ../shared/data/regional-dexes.json
         buildPhase: resources
       - path: ../shared/data/shiny-locks.json
+        buildPhase: resources
+      - path: ../shared/data/dex-goals.json
+        buildPhase: resources
+      - path: ../shared/data/evolutions.json
         buildPhase: resources
       - path: ../shared/data/availability.json
         buildPhase: resources

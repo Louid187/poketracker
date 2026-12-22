@@ -140,9 +140,9 @@ extension EncounterFile {
         }
     }
 
-    func places(of pokemonID: Int) -> [EncounterPlace] {
+    func places(of pokemonID: Int, at location: String? = nil) -> [EncounterPlace] {
         var out: [EncounterPlace] = []
-        for loc in locations {
+        for loc in locations where location == nil || loc.name == location {
             for area in loc.areas {
                 for table in area.tables {
                     let hits = table.entries.filter { $0.p == pokemonID }

@@ -1,6 +1,6 @@
 # Workflow
 
-Up to date as of 0.7.3. How work on PokeTracker is done, for any coding agent or person.
+Up to date as of 0.7.4. How work on PokeTracker is done, for any coding agent or person.
 Project facts, decisions and preferences are in `AGENTS.md`; the platform split is in
 `docs/dev-setup.md`. If something here and `AGENTS.md` disagree, `AGENTS.md` wins.
 
@@ -64,6 +64,9 @@ Android only release with major features (see `AGENTS.md`).
 - `CHANGELOG.md`, newest first: `## [x.y.z] – YYYY-MM-DD` with `Added` / `Changed` / `Fixed`. Write
   what changed **for the user**, not which files moved. Unreleased work under `## [Unreleased]`.
   The iOS app bundles it for What's New, so keep each section short and readable.
+- **Bug fixes** (user's rule, 2026-12-22): list every bug fix under `Fixed`, one line each. When a release is a single feature with
+  only minor fixes beside it, write "Fixed small bugs" instead. Never write it when nothing was fixed. The GitHub Release and the
+  docs site's changelog page use the same text.
 - Docs: `docs/README.md` (index), `docs/user-guide.md` (every screen and setting),
   `docs/technical.md` (architecture, data, testing, release). Every page has an "Up to date as of
   x.y.z" line: bump it on every release. Keep the feature list in `README.md` current.

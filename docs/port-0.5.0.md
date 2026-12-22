@@ -1,6 +1,6 @@
 # Porting 0.5.0 and 0.6.0 to Windows and Android (on the PC)
 
-Up to date as of 0.7.3. For the coding agent on the Windows PC, and for you.
+Up to date as of 0.7.4. For the coding agent on the Windows PC, and for you.
 
 iOS 0.5.0 is released (`v0.5.0`, IPA attached). 0.5.0 is a major feature release, so Windows and
 Android get it too: port everything to the Flutter app in `flutter/`, then attach the Windows zip
@@ -202,6 +202,12 @@ No change to sync or the backup.
 ### 3.13 iOS 0.7.3 (goes out with the next major feature, not on its own)
 - Mythicals count in a save file's total, its parts and boxes; Mark Box still skips them. Expected totals for every game:
   `apple/PokeTrackerTests/DexCountTests.swift`.
+
+### 3.14 iOS 0.7.4 (goes out with the next major feature, not on its own)
+- **Goal per save file**: Profile field `goal?` next to `newOnly?`; rules in `shared/formats/README.md` → Game profiles. New data
+  `dex-goals.json`. Counts per game: `Release074Tests.swift`.
+- **What's Missing** (Places and Evolve): new data `evolutions.json`, `Models/Evolutions.swift`, `Features/Profiles/MissingViews.swift`.
+- **Dex filters**: `Features/Dex/DexFilter.swift`. Bundle the two new data files.
 
 ## 4. Tests (offline only)
 Mirror the Swift tests in `apple/PokeTrackerTests/ProfileTests.swift` and the updated

@@ -11,8 +11,8 @@ reinstall the app with the same tool, **without deleting it first**. Your data s
 
 ## A Pokémon is missing from my save file
 
-Save files show the regional Dex of that game. Pokémon that aren't in it only show in **Global**. Also check that **Only Generation …** and
-**Missing Only** are off in the **⋯** menu.
+A save file shows the Pokémon of its **Goal**, which you can change in **⋯ → Edit Profile**. Everything else only shows in **Global**. Also
+check that **Missing Only** is off in the **⋯** menu.
 
 ## My catch doesn't show in the save file
 

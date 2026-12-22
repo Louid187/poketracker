@@ -4,7 +4,10 @@ Two views, picked at the top of the tab: **Pokémon** and **Places**.
 
 ## Pokémon
 
-Search by name or number. Each page has:
+Search by name or number. The filter button at the top right narrows the list down: caught, not caught or no shiny yet, generation, type,
+the games that have it, and forms.
+
+Each page has:
 
 - the sprite, with a **Normal / Shiny** switch, and the types
 - **Add Catch**, **Add Shiny**, **Start Hunt** and **Wishlist**

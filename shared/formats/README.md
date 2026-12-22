@@ -14,7 +14,7 @@ Written and read by Settings → Backup. Source: `Backup.swift`.
 | `hunts` | [Hunt] | id, pokemonID, game, method, settings, encounters, phaseStartEncounters, chain, increment, startedAt, lastEncounterAt?, elapsedSeconds, completedAt?, notes, lastShinyElapsed?, areaName?, slots?, onHoldSince?, profileID? |
 | `shinies` | [Record] | every caught Pokémon, shiny or not (`isShiny`); id, pokemonID, game, method?, encounters, totalHuntEncounters, oddsLabel, date, elapsedSeconds, huntID?, isPhase, nickname, notes, needsEvolution?, dateUnknown?, durationUnknown?, phaseOfPokemonID?, shinyCharm?, evolvedToPokemonID?, currentlyIn?, foundByChance?, speciesEncounters?, profileID?, ball?, gender?, tags? |
 | `plans` | [Plan]? | id, file (a plan file, below), importedAt, checked (tick keys) |
-| `profiles` | [Profile]? | game profiles (0.5.0): id, game, name, createdAt, registered ([Int], species ids), newOnly? |
+| `profiles` | [Profile]? | game profiles (0.5.0): id, game, name, createdAt, registered ([Int], species ids), newOnly?, goal? |
 | `wishes` | [Wish]? | wishlist (0.6.0): id, pokemonID, game?, priority, notes, createdAt |
 | `bingoCards` | [BingoCard]? | bingo cards (0.6.0): id, name, size, cells, game?, countFrom?, createdAt |
 | `huntDays` | [HuntDay]? | day log for Done Today (0.6.1): `day` ("YYYY-MM-DD", device calendar), `huntID`, `pokemonID`, `encounters`, `seconds`; at most one per day and hunt |
@@ -46,6 +46,9 @@ changed during it. Use it for luck only while its encounters add up to the shiny
 Added in 0.7.1 (optional): Profile `newOnly`: true = the save file shows, and counts in its progress, only the species whose
 generation is the game's `dexGeneration`, in Dex order with their regional numbers. Omitted until the user chooses; then true or
 false. Missing in a payload = keep the local value. The Dex medal still needs the whole Dex.
+
+Added in 0.7.4 (optional): Profile `goal`: what the save file shows and counts (see Game profiles). Omitted until the user
+chooses. Missing in a payload = keep the local value.
 
 Optional fields were added in later versions: readers must treat a missing field as its default.
 Restore only adds items whose `id` isn't there yet; it never overwrites.
@@ -126,6 +129,23 @@ A profile is one save file of one game. Rules every app follows:
   - Otherwise missing. Progress = (owned + registered) / Dex size, Mythicals included; owned is shown
     on its own too.
 - Deleting a profile keeps its records and clears their `profileID`.
+- **Goal** (0.7.4) replaces the regional Dex above with another list of species. `goal` is one of:
+  - `regional`: the whole regional Dex (the default).
+  - `charm`: the Dex named in `dex-goals.json` → `charm`, without Mythicals. Not offered for games without an entry.
+  - `part:<section id>`: one section of the regional Dex. Offered when there are several; not for the one `charm` already is.
+  - `new`: only the game's `dexGeneration`, as with `newOnly`.
+  - `national`: species 1 to `dex-goals.json` → `national`, numbered by National Dex; a species of the regional Dex keeps the form it
+    has there. Offered when it's more than the regional Dex.
+- Apps before 0.7.4 only know `newOnly`, so write both: `goal: "new"` with `newOnly: true`; any other goal with `newOnly: false` if
+  it was true. Reading: `newOnly: true` wins over `goal`; `goal: "new"` without it, or a goal the game doesn't have, means `regional`.
+
+## Dex goals (`shared/data/dex-goals.json`, version 1, 0.7.4)
+Hand-kept. `national`: game id → last National Dex number. `charm`: game id → `national`, `regional` or a section id.
+
+## Evolutions (`shared/data/evolutions.json`, version 1, 0.7.4)
+`evolutions`: `[{to, from, how, gender?, games?}]`. `to` is a species, `from` the Pokémon ids (forms) that evolve this way, `how` the text to
+show, `gender` "m" or "f" if only that one does, `games` the game ids it holds in (absent = every game that has the Pokémon).
+Several entries for the same `to` and `from` are alternatives.
 
 ## Balls (`shared/data/balls.json`)
 `balls[]`: `id`, `name`, `sprite` (path in github.com/PokeAPI/sprites, downloaded with the sprites), in picker order. Ids are stored on records; unknown ids show as the raw id.

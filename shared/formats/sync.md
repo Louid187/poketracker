@@ -257,6 +257,10 @@ Peers on protocol 3 get the update prompt and exchange nothing.
 Hunt payloads may carry `oddsSoFar` (see README.md), one field. Never a conflict: concurrent changes take the list of the side
 with more `encounters`. A payload without it comes from an app before 0.7.0: keep the local list and make it add up again.
 
+### Added in 0.7.4 (protocol 4 stays)
+Profile payloads may carry `goal` (see README.md), a normal field. Missing = keep the local value; in a merge, a `goal` that only
+one side has is kept and is never a conflict.
+
 ### Added in 0.7.2 (protocol 4 stays)
 Record payloads may carry `oddsSoFar` (see README.md), a normal field. Missing = keep the local value. In a merge, a record's
 `oddsSoFar` or a profile's `newOnly` that only one side has is kept and is never a conflict.

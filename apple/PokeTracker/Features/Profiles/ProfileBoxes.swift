@@ -58,6 +58,8 @@ struct ProfileBoxSlot: View {
     let state: ProfileProgress.State
     let shiny: Bool
     var mythical = false
+    /// The game doesn't have it at all.
+    var outside = false
     var marked = false
     var exclusiveTo: [Game] = []
 
@@ -71,6 +73,8 @@ struct ProfileBoxSlot: View {
             .overlay(alignment: .topTrailing) {
                 if state == .registered {
                     Image(systemName: "book.closed.fill").font(.caption2).foregroundStyle(.blue).padding(3)
+                } else if outside {
+                    Image(systemName: "nosign").font(.caption2).foregroundStyle(.secondary).padding(3)
                 } else if mythical {
                     Image(systemName: "sparkle").font(.caption2).foregroundStyle(.purple).padding(3)
                 }
@@ -98,7 +102,7 @@ struct ProfileBoxSlot: View {
         switch state {
         case .owned: shiny ? "shiny" : "owned"
         case .registered: "registered"
-        case .missing: "missing"
+        case .missing: outside ? "missing, not in this game" : "missing"
         }
     }
 

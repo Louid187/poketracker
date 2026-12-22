@@ -67,12 +67,22 @@ final class RegionalDexes {
 extension RegionalDex {
     /// Only the species of one generation, in the same order and with their regional numbers.
     func only(generation: Int, pokedex: Pokedex = .shared) -> RegionalDex {
+        filtered { pokedex.base(of: $0)?.generation == generation }
+    }
+
+    /// The species that pass, in the same order and with their numbers.
+    func filtered(_ keep: (Int) -> Bool) -> RegionalDex {
         RegionalDex(name: name, sections: sections.compactMap { s in
-            let kept = s.species.enumerated().filter { pokedex.base(of: $0.element)?.generation == generation }
+            let kept = s.species.enumerated().filter { keep($0.element) }
             guard !kept.isEmpty else { return nil }
             return Section(id: s.id, name: s.name, species: kept.map(\.element), forms: s.forms,
-                           numbers: Dictionary(kept.map { ($0.element, $0.offset + 1) }, uniquingKeysWith: min))
+                           numbers: Dictionary(kept.map { ($0.element, s.numbers?[$0.element] ?? $0.offset + 1) }, uniquingKeysWith: min))
         })
+    }
+
+    /// One section on its own.
+    func part(_ id: String) -> RegionalDex? {
+        sections.first { $0.id == id }.map { RegionalDex(name: $0.name, sections: [$0]) }
     }
 }
 
@@ -82,14 +92,6 @@ extension Game {
         guard let dex = RegionalDexes.shared.dex(for: self) else { return false }
         let new = dex.only(generation: dexGeneration).species.count
         return new > 0 && new < dex.species.count
-    }
-}
-
-extension GameProfile {
-    /// The Dex this save file shows: the whole one, or only the Pokémon new in its generation.
-    var dex: RegionalDex? {
-        let full = RegionalDexes.shared.dex(for: game)
-        return newOnly && game.hasNewOnlyDex ? full?.only(generation: game.dexGeneration) : full
     }
 }
 

@@ -58,7 +58,8 @@ struct ProfileDexView: View {
         }, shiny: mode.isShiny, fill: $fill,
            markable: { index in
                boxes[index].species.filter {
-                   progress.state($0) != .owned && !progress.mythical.contains($0) && visible($0, progress)
+                   progress.state($0) != .owned && !progress.mythical.contains($0) && !profile.isOutside($0)
+                       && visible($0, progress)
                }
            }) {
             BoxModePicker().disabled(fill.active)
@@ -74,7 +75,8 @@ struct ProfileDexView: View {
                                    shiny: marked ? mode.isShiny
                                        // Only a shiny that is still in the save.
                                        : bySpecies[s]?.contains { $0.isShiny && $0.currentlyIn == nil } ?? false,
-                                   mythical: progress.mythical.contains(s), marked: marked,
+                                   mythical: progress.mythical.contains(s),
+                                   outside: state == .missing && profile.isOutside(s), marked: marked,
                                    exclusiveTo: state == .missing
                                        ? Availability.shared.exclusiveTo(species: s, missingFrom: profile.game) : [])
                         .boxMark(marked)
@@ -122,6 +124,8 @@ struct ProfileDexView: View {
                 .disabled(fill.active)
             }
         }
+        .navigationDestination(for: MissingRoute.self) { MissingView(route: $0) }
+        .navigationDestination(for: MissingPlaceRoute.self) { MissingPlaceView(route: $0) }
         .searchable(text: $search, prompt: "Name or number")
         .modifier(QuickActionHost())
     }
@@ -157,6 +161,7 @@ struct ProfileDexView: View {
                                                    state: progress.state(s),
                                                    shiny: bySpecies[s]?.contains { $0.isShiny && $0.currentlyIn == nil } ?? false,
                                                    mythical: progress.mythical.contains(s),
+                                                   outside: progress.state(s) == .missing && profile.isOutside(s),
                                                    exclusiveTo: progress.state(s) == .missing
                                                        ? Availability.shared.exclusiveTo(species: s, missingFrom: profile.game) : [])
                                 }
@@ -181,7 +186,7 @@ struct ProfileDexView: View {
             }
             .padding(.horizontal)
         }
-        .id("\(profile.id)\(profile.newOnly)\(missingOnly)\(search)\(only?.rawValue ?? "")")
+        .id("\(profile.id)\(profile.goal.raw)\(missingOnly)\(search)\(only?.rawValue ?? "")")
     }
 
     private func header(_ p: ProfileProgress) -> some View {
@@ -189,6 +194,9 @@ struct ProfileDexView: View {
             (profile.name.isEmpty || profile.name == profile.game.name
                 ? profile.game.nameText : Text("\(profile.name) · \(profile.game.nameText)"))
                 .font(.headline)
+            if profile.goal != .regional {
+                Text(profile.goal.name(in: profile.game)).font(.subheadline.weight(.medium)).foregroundStyle(.tint)
+            }
             Text("\(p.done) / \(p.total)")
                 .font(.title2.monospacedDigit().weight(.bold))
             ProgressView(value: Double(p.done), total: Double(max(p.total, 1)))
@@ -200,6 +208,15 @@ struct ProfileDexView: View {
                     .foregroundStyle(.blue)
             }
             .font(.subheadline.monospacedDigit())
+            // Missing shinies are for hunts, not for this list.
+            if only != .shiny && p.done < p.total {
+                Button("What's Missing", systemImage: "map") {
+                    path.append(MissingRoute(profileID: profile.id, normalOnly: only == .normal))
+                }
+                .buttonStyle(.bordered)
+                .padding(.top, 4)
+                .disabled(fill.active)
+            }
         }
         .padding()
     }
@@ -292,6 +309,8 @@ struct ProfileDexCell: View {
     let state: ProfileProgress.State
     let shiny: Bool
     var mythical = false
+    /// The game doesn't have it at all.
+    var outside = false
     /// Counterpart games that have this species when the profile's game can't get it.
     var exclusiveTo: [Game] = []
 
@@ -321,6 +340,9 @@ struct ProfileDexCell: View {
         .overlay(alignment: .topTrailing) {
             if state == .registered {
                 Image(systemName: "book.closed.fill").font(.caption).foregroundStyle(.blue).padding(5)
+            } else if outside {
+                Image(systemName: "nosign").font(.caption).foregroundStyle(.secondary).padding(5)
+                    .accessibilityLabel("not in this game")
             } else if mythical {
                 Image(systemName: "sparkle").font(.caption).foregroundStyle(.purple).padding(5)
             }
@@ -368,7 +390,7 @@ struct NewProfileView: View {
     @State private var game: Game = .scarlet
     @State private var name = ""
     @State private var loaded = false
-    @State private var newOnly = false
+    @State private var goal = DexGoal.regional
     @State private var created: GameProfile?
 
     var body: some View {
@@ -385,7 +407,10 @@ struct NewProfileView: View {
                 .tint(game.color)
                 .id(game) // The closed picker keeps its first color otherwise.
                 TextField(game.name, text: $name)
-                if game.hasNewOnlyDex { NewOnlyToggle(game: game, isOn: $newOnly) }
+                GoalPicker(game: game, goal: $goal)
+            }
+            .onChange(of: game) { _, new in
+                if !DexGoal.choices(for: new).contains(goal) { goal = .regional }
             }
             .themed()
             .navigationTitle("New Profile")
@@ -395,7 +420,7 @@ struct NewProfileView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(TestLayout.done("Create")) {
                         let p = GameProfile(game: game, name: name.trimmingCharacters(in: .whitespaces))
-                        p.newOnly = newOnly && game.hasNewOnlyDex
+                        p.goal = goal
                         context.insert(p)
                         try? context.save()
                         if importable.isEmpty { finish(p) } else { created = p }
@@ -445,12 +470,21 @@ private struct ProfileMenu<Actions: View>: ViewModifier {
     }
 }
 
-/// The whole Dex, or only the Pokémon new in the game's generation.
-struct NewOnlyToggle: View {
+/// What the save file counts towards, with how many Pokémon that is.
+struct GoalPicker: View {
     let game: Game
-    @Binding var isOn: Bool
+    @Binding var goal: DexGoal
 
-    var body: some View { Toggle("Only Generation \(game.dexGeneration)", isOn: $isOn) }
+    var body: some View {
+        let choices = DexGoal.choices(for: game)
+        if choices.count > 1 {
+            Picker("Goal", selection: $goal) {
+                ForEach(choices, id: \.self) { g in
+                    Text("\(g.name(in: game)) (\(Format.number(DexGoals.shared.dex(for: game, goal: g)?.species.count ?? 0)))").tag(g)
+                }
+            }
+        }
+    }
 }
 
 /// A profile's name and Dex, and Delete at the bottom.
@@ -460,14 +494,14 @@ struct ProfileEditView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var name: String
-    @State private var newOnly: Bool
+    @State private var goal: DexGoal
     @State private var confirming = false
 
     init(profile: GameProfile, onDelete: @escaping () -> Void) {
         self.profile = profile
         self.onDelete = onDelete
         _name = State(initialValue: profile.name)
-        _newOnly = State(initialValue: profile.newOnly)
+        _goal = State(initialValue: profile.goal)
     }
 
     var body: some View {
@@ -476,7 +510,7 @@ struct ProfileEditView: View {
                 Section {
                     LabeledContent("Game") { profile.game.nameText }
                     TextField(profile.game.name, text: $name)
-                    if profile.game.hasNewOnlyDex { NewOnlyToggle(game: profile.game, isOn: $newOnly) }
+                    GoalPicker(game: profile.game, goal: $goal)
                 }
                 Section {
                     Button("Delete", role: .destructive) { confirming = true }
@@ -499,7 +533,7 @@ struct ProfileEditView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") {
                         profile.name = name.trimmingCharacters(in: .whitespaces)
-                        profile.newOnly = newOnly
+                        profile.goal = goal
                         try? context.save()
                         dismiss()
                     }

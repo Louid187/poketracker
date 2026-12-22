@@ -1,0 +1,97 @@
+import SwiftData
+import SwiftUI
+
+/// What the Dex tab's list shows (0.7.4). Within one section any chosen value matches; all sections must match.
+struct DexFilter: Codable, Equatable {
+    enum Status: String, Codable, CaseIterable, Identifiable {
+        case all, caught, missing, noShiny
+        var id: String { rawValue }
+        var name: String {
+            switch self {
+            case .all: "All"
+            case .caught: "Caught"
+            case .missing: "Not Caught"
+            case .noShiny: "No Shiny"
+            }
+        }
+    }
+
+    var status = Status.all
+    var generations: Set<Int> = []
+    var types: Set<String> = []
+    /// Games that have it.
+    var games: Set<String> = []
+    var includeForms = true
+
+    var activeCount: Int {
+        [status != .all, !generations.isEmpty, !types.isEmpty, !games.isEmpty, !includeForms].count { $0 }
+    }
+    var isEmpty: Bool { activeCount == 0 }
+
+    /// `caught` and `shiny` hold the Pokémon ids in the collection, by their current form.
+    func entries(_ candidates: [PokemonEntry], caught: Set<Int>, shiny: Set<Int>) -> [PokemonEntry] {
+        guard !isEmpty else { return candidates }
+        let available = Set(games.compactMap(Game.init(rawValue:)).flatMap(Self.pokemon))
+        return candidates.filter { e in
+            if !generations.isEmpty && !generations.contains(e.generation) { return false }
+            if !types.isEmpty && types.isDisjoint(with: e.types) { return false }
+            if !includeForms && e.form != nil { return false }
+            if !games.isEmpty && !available.contains(e.id) { return false }
+            switch status {
+            case .all: return true
+            case .caught: return caught.contains(e.id)
+            case .missing: return !caught.contains(e.id)
+            case .noShiny: return !shiny.contains(e.id)
+            }
+        }
+    }
+
+    /// What the game has: found, evolved or bred there, and everything in its own Dex.
+    private static func pokemon(in game: Game) -> Set<Int> {
+        let dex = RegionalDexes.shared.dex(for: game)
+        return Availability.shared.pokemon(in: game).union(dex.map { d in d.species.map(d.pokemonID) } ?? [])
+    }
+}
+
+struct DexFilterSheet: View {
+    @Binding var stored: DexFilter
+    @State private var filter: DexFilter
+    @Environment(\.dismiss) private var dismiss
+
+    init(filter: Binding<DexFilter>) {
+        _stored = filter
+        _filter = State(initialValue: filter.wrappedValue)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Picker("Show", selection: $filter.status) {
+                        ForEach(DexFilter.Status.allCases) { Text($0.name).tag($0) }
+                    }
+                }
+                Section {
+                    MultiSelectLink(title: "Generation", selection: Binding(
+                        get: { Set(filter.generations.map(String.init)) },
+                        set: { filter.generations = Set($0.compactMap(Int.init)) }),
+                        groups: [("", Pokedex.generations.map { (String($0), "Generation \($0)") })])
+                    MultiSelectLink(title: "Type", selection: $filter.types,
+                                    groups: [("", PokemonType.all.map { ($0, PokemonType.name($0)) })])
+                    MultiSelectLink(title: "Available In", selection: $filter.games, groups: FilterSheet.gameGroups)
+                    Toggle("Include Forms", isOn: $filter.includeForms)
+                }
+            }
+            .themed()
+            .navigationTitle("Filter")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Reset All") { filter = DexFilter() }.disabled(filter.isEmpty)
+                }
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
+        }
+        .onChange(of: filter) { _, new in stored = new }
+    }
+}
