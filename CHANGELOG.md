@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.7.3] – 2026-12-22
+
+### Changed
+- **Mythical Pokémon count in save files**: Johto's new Pokémon now go to 100 with Celebi, instead of 99. The same in every
+  game, for the whole Dex, its parts and its boxes. Mark Box still leaves them out; tap those yourself.
+
 ## [0.7.2] – 2026-12-22
 
 ### Changed

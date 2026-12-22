@@ -24,7 +24,7 @@ final class ProfileBoxTests: XCTestCase {
         XCTAssertGreaterThan(Set(sword.map(\.part)).count, 1)
     }
 
-    /// Only what is physically in the save fills a box; registered and Mythical ones don't.
+    /// Only what is physically in the save fills a box; registered ones don't.
     func testBoxCountsOwnedOnly() {
         let dex = RegionalDex(name: "Test", sections: [.init(id: "a", name: "A", species: [4, 5, 6, 151])])
         let evolved = CaughtRecord(pokemonID: 4, isShiny: false, game: .soulSilver, method: nil)
@@ -32,7 +32,7 @@ final class ProfileBoxTests: XCTestCase {
         let progress = ProfileProgress(dex: dex, records: [evolved], manual: [], mythical: [151])
         let count = ProfileBox.boxes(dex)[0].count(progress)
         XCTAssertEqual(count.have, 1)
-        XCTAssertEqual(count.total, 3)
+        XCTAssertEqual(count.total, 4)
         XCTAssertEqual(progress.done, 3)
     }
 

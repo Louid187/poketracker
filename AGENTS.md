@@ -232,6 +232,9 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   behind Settings → New Layout until the user has used the new one for a while, then ask whether to remove it. Catches gained the
   optional `oddsSoFar`; sync protocol unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.12.
 
+- **0.7.3: shipped on iOS (2026-12-22)**: Mythicals count in save files (user's decision), so Johto's new Pokémon go to 100. Totals
+  per game are pinned in `DexCountTests`. Sync protocol unchanged (4).
+
 ### Ideas board (round 2, rated by the user 2026-12-20, after 0.5.0)
 Ratings, priorities and feedback live in the user's page
 https://claude.ai/artifact/Swkj6N9wf1gouPAvPxMjfS (read it with the artifacts tools, collection `ideas`;

@@ -1,6 +1,6 @@
 # Porting 0.5.0 and 0.6.0 to Windows and Android (on the PC)
 
-Up to date as of 0.7.2. For the coding agent on the Windows PC, and for you.
+Up to date as of 0.7.3. For the coding agent on the Windows PC, and for you.
 
 iOS 0.5.0 is released (`v0.5.0`, IPA attached). 0.5.0 is a major feature release, so Windows and
 Android get it too: port everything to the Flutter app in `flutter/`, then attach the Windows zip
@@ -61,7 +61,7 @@ Extend `test/pokedex_copy_test.dart` (or add a test next to it) so every copied 
   and search; tap a Pokémon → Add Catch / Add Shiny, Mark or Unmark as Registered, Show Catches.
   ⋯ menu: Missing Only, Rename, Delete (catches stay, unlinked).
 - Owned / Registered / missing rules exactly as in the format doc (earlier evolution stages count as
-  registered; Mythicals don't count towards the total).
+  registered; Mythicals count since 0.7.3).
 - Profile picker in catch details, Add Pokémon, mass edit (only catches of that game; changing the
   game clears a mismatched profile), New Hunt (preselected when the game has exactly one profile) and
   Edit Hunt. A shiny found in a hunt gets the hunt's profile.
@@ -198,6 +198,10 @@ No change to sync or the backup.
 - Add Catch: `Availability.catchGame`, `GameProfile.only`, warning when the game doesn't have the Pokémon.
 - Best Odds: `bestOddsNeed` under each row, "Which game?" on shared rows. What's New covers every skipped version.
 - Forms ask before discarding (`CancelButton`).
+
+### 3.13 iOS 0.7.3 (goes out with the next major feature, not on its own)
+- Mythicals count in a save file's total, its parts and boxes; Mark Box still skips them. Expected totals for every game:
+  `apple/PokeTrackerTests/DexCountTests.swift`.
 
 ## 4. Tests (offline only)
 Mirror the Swift tests in `apple/PokeTrackerTests/ProfileTests.swift` and the updated

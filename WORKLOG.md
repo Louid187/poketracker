@@ -24,7 +24,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Port iOS 0.6.1 together with the next major feature (`docs/port-0.5.0.md` section 3.8). No release on its own.
 - [x] Port iOS 0.6.2 to 0.7.0 in the same go (sections 3.9 and 3.10), without the Test Layout.
 - [x] Port iOS 0.7.1 in the same go (section 3.11).
-- [ ] Port iOS 0.7.2 with the next major feature (section 3.12). No release on its own.
+- [ ] Port iOS 0.7.2 and 0.7.3 with the next major feature (sections 3.12 and 3.13). No release on their own.
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -35,6 +35,11 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.4.0: device identity, signed membership, discovery, live sessions, Settings and conflict UI.
 - [ ] Physical device linking and LAN sync checks by the user.
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
+
+## 2026-12-22 · Mac · Claude (Opus 5.6)
+- **iOS 0.7.3 released** (iOS only): Mythicals count in a save file's total, parts and boxes. Checked the Dex of all 34 games.
+- No data or protocol change, but the counting rule in `shared/formats/README.md` changed. Until the port, Windows and Android
+  show a lower total for the same save file. Port notes: `docs/port-0.5.0.md` section 3.13.
 
 ## 2026-12-22 · Mac · Claude (Opus 5.6)
 - **iOS 0.7.2 released** (iOS only): fixes from the 0.7.1 test report, new layout on by default.

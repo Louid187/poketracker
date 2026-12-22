@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.7.2
+Up to date as of 0.7.3
 
 ## Hunts
 
@@ -167,7 +167,7 @@ missing ones are shown pale, so you see where a gap is.
   (a form beside its species counts to the species' generation). **Forms in Own Boxes** puts all forms after the last species.
 - **Game profiles have boxes too**, in that game's own Dex order (SoulSilver: Box 1 = Johto 001 to 030). The view button in
   the profile switches between Grid and Boxes; until you choose, it follows the collection's layout. A box counts what you
-  **own** in that save, Mythicals aside. A blue book marks registered Pokémon. Each part of a Dex starts a new box. Tap a
+  **own** in that save. A blue book marks registered Pokémon. Each part of a Dex starts a new box. Tap a
   Pokémon, or hold it, to add a catch, mark it registered or show its catches.
 
 ### List view (Shiny and Normal)
@@ -231,7 +231,7 @@ fine). If you already logged catches from that game, it offers to add them.
 - The profile shows that game's regional Dex in its order and sections. Tap a Pokémon to add a
   catch or a shiny, mark it as registered, or see its catches.
 - **Owned**: in that save now. **Registered**: in the Dex but not owned (earlier evolution stages,
-  or marked by hand). Progress counts both; Mythical Pokémon don't count.
+  or marked by hand). Progress counts both, Mythical Pokémon included.
 - Catches in a profile are real catches: they show in the whole collection and in Stats. Catches
   added outside a profile never appear in it; use **Profile** in a catch's details or mass edit to
   assign one.

@@ -26,7 +26,7 @@ final class ProfileTests: XCTestCase {
         XCTAssertEqual(p.state(5), .registered)
         XCTAssertEqual(p.state(4), .registered)
         XCTAssertEqual(p.state(25), .missing)
-        XCTAssertEqual(p.total, 6)          // Mew left out, Raichu once
+        XCTAssertEqual(p.total, 7)          // Mew too, Raichu once
         XCTAssertEqual(p.done, 3)
         XCTAssertEqual(p.ownedCount, 1)
     }
@@ -39,8 +39,8 @@ final class ProfileTests: XCTestCase {
         XCTAssertEqual(p.state(132), .registered)
         XCTAssertEqual(p.state(26), .owned)
         XCTAssertEqual(p.state(25), .registered)
-        XCTAssertEqual(p.state(151), .registered)  // shown, but not in the total
-        XCTAssertEqual(p.done, 3)
+        XCTAssertEqual(p.state(151), .registered)
+        XCTAssertEqual(p.done, 4)
         XCTAssertEqual(regional.species, [4, 5, 6, 25, 26, 132, 151])
     }
 

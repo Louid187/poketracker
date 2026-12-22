@@ -166,11 +166,10 @@ struct ProfileDexView: View {
                             }
                         } header: {
                             if dex.sections.count > 1 {
-                                let counted = section.species.filter { !progress.mythical.contains($0) }
                                 HStack {
                                     Text(section.name).font(.headline)
                                     Spacer()
-                                    Text("\(counted.filter { progress.state($0) != .missing }.count) / \(counted.count)")
+                                    Text("\(section.species.filter { progress.state($0) != .missing }.count) / \(section.species.count)")
                                         .monospacedDigit().foregroundStyle(.secondary)
                                 }
                                 .padding(.vertical, 6)

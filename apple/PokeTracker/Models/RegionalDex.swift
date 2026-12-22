@@ -100,6 +100,7 @@ struct ProfileProgress {
     let dex: RegionalDex
     let owned: Set<Int>
     let registered: Set<Int>
+    /// Only marked in the views, and left out of Mark Box.
     let mythical: Set<Int>
 
     init(dex: RegionalDex, records: [CaughtRecord], manual: [Int], pokedex: Pokedex = .shared,
@@ -138,9 +139,8 @@ struct ProfileProgress {
         owned.contains(species) ? .owned : registered.contains(species) ? .registered : .missing
     }
 
-    /// Species that count for completion: Mythicals are left out.
-    var countable: [Int] { dex.species.filter { !mythical.contains($0) } }
-    var total: Int { countable.count }
-    var done: Int { countable.filter { state($0) != .missing }.count }
-    var ownedCount: Int { countable.filter(owned.contains).count }
+    /// Every species counts, Mythicals too (since 0.7.3).
+    var total: Int { dex.species.count }
+    var done: Int { dex.species.filter { state($0) != .missing }.count }
+    var ownedCount: Int { dex.species.filter(owned.contains).count }
 }

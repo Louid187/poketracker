@@ -34,10 +34,9 @@ struct ProfileBox: Identifiable, Equatable {
         return out
     }
 
-    /// Owned / counted places. Only what is in the save fills a box; Mythicals don't count.
+    /// Owned / all places. Only what is in the save fills a box.
     func count(_ progress: ProfileProgress) -> (have: Int, total: Int) {
-        let counted = species.filter { !progress.mythical.contains($0) }
-        return (counted.filter { progress.state($0) == .owned }.count, counted.count)
+        (species.filter { progress.state($0) == .owned }.count, species.count)
     }
 }
 
