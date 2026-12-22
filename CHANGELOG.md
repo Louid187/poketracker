@@ -19,6 +19,11 @@
 - Safari Zone in HeartGold and SoulSilver: Pokémon that need blocks showed far too high rates, often 100 % instead of 10 %.
 - The roaming Pokémon in Johto had a German place name.
 
+### Windows and Android
+- Both apps move from 0.7.1 to 0.7.9. The unified layout replaces the old screens. Tap a Pokémon for its page or hold for quick actions.
+- Includes save file goals, What's Missing, Dex filters, battle details, moves, items, TM checklists, Type Check, transfers and game data updates.
+- What's New covers every skipped release. Sync continues to use protocol 4.
+
 ## [0.7.8] – 2026-12-22
 
 There is no 0.7.7: everything planned for it is in here.

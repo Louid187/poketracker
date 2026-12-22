@@ -52,11 +52,14 @@ class _Boxes extends State<Boxes> {
         }
       }
     } else {
-      for (final section in regions[p['game']]['sections']) {
+      for (final section in sectionsFor(p)) {
         final ids = List<int>.from(section['species']);
         for (final (i, n) in ids.indexed) {
           final int id = section['forms']?['$n'] ?? n;
-          if (!search.contains(id) && !search.contains(n) || !inProfile(p, n)) continue;
+          if (!search.contains(id) && !search.contains(n) ||
+              (!inProfile(p, n) || goalOf(p) == 'charm' && mythical.contains(n))) {
+            continue;
+          }
           if (s.local('profileMissingOnly') == '1' && (owned.containsKey(n) || progress!.registered.contains(n))) {
             continue;
           }
@@ -79,73 +82,20 @@ class _Boxes extends State<Boxes> {
         mark(id);
         return;
       }
-      final n = key(id);
-      final manual = p?['registered']?.contains(n) == true;
-      final list = s.records.where(
-        (r) =>
-            (p == null || r.extra['profileID'] == p['id']) &&
-            key(r.currentPokemonID) == n &&
-            (mode == 'All' || r.isShiny == (mode == 'Shiny')),
-      );
-      if (quick && p == null && mode != 'All') {
-        await openPage(context, AddPokemonScreen(pokemonID: id, isShiny: mode == 'Shiny'));
-        return;
-      }
-      await showModalBottomSheet<void>(
-        context: context,
-        builder: (c) => SafeArea(
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              ListTile(
-                title: Text(d.name(id)),
-                subtitle: p != null && !owned.containsKey(n) && exclusive(Game.fromRaw(p['game'])!, n) != null
-                    ? Text('Available in ${exclusive(Game.fromRaw(p['game'])!, n)}')
-                    : null,
-                onTap: () {
-                  Navigator.pop(c);
-                  openPage(
-                    context,
-                    PokemonPage(id, game: Game.fromRaw(p?['game'] ?? ''), initialShiny: mode == 'Shiny'),
-                  );
-                },
-              ),
-              for (final sh in [false, true])
-                if (mode == 'All' || sh == (mode == 'Shiny'))
-                  ListTile(
-                    title: Text(sh ? 'Add Shiny' : 'Add Catch'),
-                    onTap: () {
-                      Navigator.pop(c);
-                      openPage(context, AddPokemonScreen(pokemonID: id, isShiny: sh, profile: p));
-                    },
-                  ),
-              if (p != null && mode != 'Shiny' && !owned.containsKey(n))
-                ListTile(
-                  title: Text(manual ? 'Unmark as Registered' : 'Mark as Registered'),
-                  onTap: () {
-                    final ids = Set<int>.from(p['registered']);
-                    if (manual) {
-                      ids.remove(n);
-                    } else {
-                      ids.add(n);
-                    }
-                    p['registered'] = ids.toList()..sort();
-                    s.save();
-                    Navigator.pop(c);
-                  },
-                ),
-              for (final r in list)
-                ListTile(
-                  title: RecordRow(record: r),
-                  onTap: () {
-                    Navigator.pop(c);
-                    openPage(context, RecordDetailScreen(recordID: r.id));
-                  },
-                ),
-            ],
+      final g = Game.fromRaw(p?['game']);
+      if (quick) {
+        await quickActions(context, id, game: g, profile: p);
+      } else {
+        await openPage(
+          context,
+          PokemonPage(
+            id,
+            game: g,
+            profile: p,
+            initialShiny: mode == 'Shiny' || mode == 'All' && owned[key(id)]?.any((r) => r.isShiny) == true,
           ),
-        ),
-      );
+        );
+      }
     }
 
     Widget tile((int, int) item) {
@@ -177,6 +127,10 @@ class _Boxes extends State<Boxes> {
                   ),
                 ),
                 Positioned(bottom: 1, left: 2, child: Text('#$no', style: const TextStyle(fontSize: 10))),
+                if (p != null &&
+                    !inGame(id, Game.fromRaw(p['game'])!) &&
+                    exclusive(Game.fromRaw(p['game'])!, dex(id)) == null)
+                  const Positioned(top: 2, left: 2, child: Icon(Icons.block, size: 12)),
                 if (selected.contains(id))
                   const Icon(Icons.check_circle)
                 else if (progress?.registered.contains(n) == true)
@@ -295,13 +249,16 @@ class _Boxes extends State<Boxes> {
                   child: const Text('Cancel'),
                 ),
                 TextButton(
-                  onPressed: () => setState(() => selected.addAll(cells.map((e) => e.$1))),
+                  onPressed: () => setState(
+                    () => selected.addAll(cells.map((e) => e.$1).where((id) => !mythical.contains(dex(id)))),
+                  ),
                   child: const Text('Mark Box'),
                 ),
                 FilledButton(
                   onPressed: selected.isEmpty
                       ? null
                       : () {
+                          final previous = s.records.length;
                           for (final id in selected) {
                             s.records.add(
                               CaughtRecord(
@@ -315,13 +272,18 @@ class _Boxes extends State<Boxes> {
                               ),
                             );
                           }
+                          final batch = s.records.skip(previous).toList();
                           s.save();
+                          added(context, () {
+                            s.records.removeWhere(batch.contains);
+                            s.save();
+                          });
                           setState(() {
                             selected.clear();
                             filling = false;
                           });
                         },
-                  child: Text('Save ${selected.length}'),
+                  child: Text('Done (${selected.length})'),
                 ),
               ],
             ),

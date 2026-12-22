@@ -6,11 +6,11 @@ import 'ui/sync_screen.dart';
 import 'dart:convert';
 
 import 'models/catalog.dart';
+import 'models/game_data.dart';
 import 'ui/features.dart';
 
 import 'models/game.dart';
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -27,9 +27,7 @@ const pokedexAsset = 'assets/pokedex.json';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  oddsTable = jsonDecode(await rootBundle.loadString('assets/odds.json'));
-  Pokedex.shared = Pokedex.fromJsonString(await rootBundle.loadString(pokedexAsset));
-  await loadCatalog();
+
   final folder = await getApplicationSupportDirectory();
   await launch(folder, File('${folder.path}/testing').existsSync());
 }
@@ -54,6 +52,13 @@ Future<void> launch(Directory base, bool test, {bool clear = false}) async {
     } else if (await marker.exists()) {
       await marker.delete();
     }
+    await initializeData(folder);
+    oddsTable = jsonDecode(await catalogText(folder, 'odds.json'));
+    games
+      ..clear()
+      ..addAll({for (final g in oddsTable['games']) g['id']: g as Map});
+    Pokedex.shared = Pokedex.fromJsonString(await catalogText(folder, 'pokedex.json'));
+    await loadCatalog(folder);
     SpriteStore.shared = SpriteStore(folder);
     final store = await AppStore.open(folder);
     store.testing = test;
@@ -155,10 +160,7 @@ class _RootViewState extends State<RootView> {
             }
           });
         });
-        final files = encounters(context);
-        for (final g in [Game.scarlet, Game.violet]) {
-          if (files.has(g)) files.download(g).catchError((_) {});
-        }
+        if (store.checks) checkData(context, false);
         notices(context, store);
       }
     });

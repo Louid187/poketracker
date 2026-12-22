@@ -30,6 +30,7 @@ class _HuntCounterScreenState extends State<HuntCounterScreen> {
 
   /// Area Hunt: Pokémon tapped, newest last, for Undo.
   final List<int> _taps = [];
+  int? phase;
 
   @override
   void initState() {
@@ -63,6 +64,10 @@ class _HuntCounterScreenState extends State<HuntCounterScreen> {
   Widget build(BuildContext context) {
     final hunt = _hunt(context);
     if (hunt == null) return const Scaffold();
+    if (!hunt.isActive || phase != hunt.phaseStartEncounters) {
+      _taps.clear();
+      phase = hunt.phaseStartEncounters;
+    }
     final odds = hunt.odds;
     final label = hunt.chainLabel;
 
@@ -333,7 +338,9 @@ class _HuntCounterScreenState extends State<HuntCounterScreen> {
               style: big,
               icon: const Icon(Icons.undo),
               label: const Text('Undo'),
-              onPressed: _taps.isEmpty ? null : () => _change(() => hunt.tap(_taps.removeLast(), -hunt.increment)),
+              onPressed: _taps.isEmpty || hunt.phaseEncounters <= 0
+                  ? null
+                  : () => _change(() => hunt.tap(_taps.removeLast(), -hunt.increment)),
             ),
           )
         else
@@ -344,7 +351,9 @@ class _HuntCounterScreenState extends State<HuntCounterScreen> {
                 height: 96,
                 child: OutlinedButton(
                   style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
-                  onPressed: () => _change(() => hunt.addEncounters(-hunt.increment)),
+                  onPressed: hunt.phaseEncounters <= 0
+                      ? null
+                      : () => _change(() => hunt.addEncounters(-hunt.increment)),
                   child: const Icon(Icons.remove, size: 28),
                 ),
               ),

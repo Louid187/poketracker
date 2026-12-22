@@ -4,6 +4,7 @@ import '../features.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/hunt.dart';
+import '../../models/odds.dart';
 import '../../models/pokedex.dart';
 import '../form_widgets.dart';
 import '../pokemon_records_screen.dart';
@@ -15,8 +16,8 @@ AppBar _bar(BuildContext context, {required bool canSave, required VoidCallback 
   centerTitle: true,
   automaticallyImplyLeading: false,
   leadingWidth: 90,
-  leading: TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
-  actions: [TextButton(onPressed: canSave ? onSave : null, child: const Text('Save'))],
+  leading: TextButton(onPressed: () => discard(context), child: const Text('Cancel')),
+  actions: [TextButton(onPressed: canSave ? onSave : null, child: const Text('Done'))],
 );
 
 /// Records a shiny found during a hunt: the target (ends the hunt) or a phase (another shiny; the hunt goes on).
@@ -42,46 +43,56 @@ class _FoundShinyScreenState extends State<FoundShinyScreen> {
     if (hunt == null) return const Scaffold();
     final shownID = isTarget ? hunt.pokemonID : (phasePokemonID ?? hunt.pokemonID);
 
-    return Scaffold(
-      appBar: _bar(context, canSave: isTarget || phasePokemonID != null, onSave: () => _save(hunt, shownID)),
-      body: ListView(
-        children: [
-          ListTile(
-            title: SegmentedButton<bool>(
-              segments: [
-                ButtonSegment(value: true, label: Text(hunt.pokemonName)),
-                const ButtonSegment(value: false, label: Text('Phase')),
-              ],
-              selected: {isTarget},
-              showSelectedIcon: false,
-              onSelectionChanged: (s) => setState(() => isTarget = s.first),
-            ),
-          ),
-          if (!isTarget)
+    return GuardForm(
+      child: Scaffold(
+        appBar: _bar(context, canSave: isTarget || phasePokemonID != null, onSave: () => _save(hunt, shownID)),
+        body: ListView(
+          children: [
             ListTile(
-              leading: phasePokemonID == null ? const Icon(Icons.search) : SpriteView(id: phasePokemonID!, size: 44),
-              title: Text(phasePokemonID == null ? 'Choose Pokémon' : Pokedex.shared.name(phasePokemonID!)),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () async {
-                final id = await pickPokemon(context, selection: phasePokemonID);
-                if (id != null) setState(() => phasePokemonID = id);
-              },
+              title: SegmentedButton<bool>(
+                segments: [
+                  ButtonSegment(value: true, label: Text(hunt.pokemonName)),
+                  const ButtonSegment(value: false, label: Text('Phase')),
+                ],
+                selected: {isTarget},
+                showSelectedIcon: false,
+                onSelectionChanged: (s) => setState(() => isTarget = s.first),
+              ),
             ),
-          const Divider(),
-          Center(child: SpriteView(id: shownID, size: 140)),
-          ValueRow(title: 'Encounters', value: Format.number(hunt.phaseEncounters)),
-          ValueRow(title: 'Odds', value: hunt.odds.label),
-          const Divider(),
-          TextRow(hint: 'Nickname', value: nickname, onChanged: (v) => nickname = v),
-          ...details(extra, shownID, () => setState(() {})),
-          TextRow(hint: 'Notes', value: notes, multiline: true, onChanged: (v) => notes = v),
-        ],
+            if (!isTarget)
+              ListTile(
+                leading: phasePokemonID == null ? const Icon(Icons.search) : SpriteView(id: phasePokemonID!, size: 44),
+                title: Text(phasePokemonID == null ? 'Choose Pokémon' : Pokedex.shared.name(phasePokemonID!)),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () async {
+                  final id = await pickPokemon(context, selection: phasePokemonID);
+                  if (id != null) setState(() => phasePokemonID = id);
+                },
+              ),
+            const Divider(),
+            Center(child: SpriteView(id: shownID, size: 140)),
+            ValueRow(title: 'Encounters', value: Format.number(hunt.phaseEncounters)),
+            ValueRow(
+              title: 'Odds',
+              value: hunt.stretches.length <= 1
+                  ? hunt.odds.label
+                  : hunt.stretches
+                        .map((v) => "${v['encounters']} × ${Odds(probability: v['odds'].toDouble()).label}")
+                        .join(' · '),
+            ),
+            const Divider(),
+            TextRow(hint: 'Nickname', value: nickname, onChanged: (v) => nickname = v),
+            battleEditor(extra, hunt.game, shownID, () => setState(() {})),
+            ...details(extra, shownID, () => setState(() {})),
+            TextRow(hint: 'Notes', value: notes, multiline: true, onChanged: (v) => notes = v),
+          ],
+        ),
       ),
     );
   }
 
   void _save(Hunt hunt, int shownID) {
-    final store = AppScope.of(context);
+    final before = Hunt.fromJson(hunt.toJson(store: true));
     final record = hunt.recordShiny(
       pokemonID: shownID,
       isTarget: isTarget,
@@ -92,7 +103,7 @@ class _FoundShinyScreenState extends State<FoundShinyScreen> {
       ...extra,
       ...hunt.extra.containsKey('profileID') ? {'profileID': hunt.extra['profileID']} : <String, dynamic>{},
     }, record.pokemonID);
-    store.add(record);
+    addRecord(context, record, before: before);
     Navigator.of(context).pop();
   }
 }
@@ -131,71 +142,81 @@ class _AreaFoundShinyScreenState extends State<AreaFoundShinyScreen> {
     final ordered = [...slots.where((s) => s.isTarget), ...slots.where((s) => !s.isTarget)];
     final id = pokemonID;
 
-    return Scaffold(
-      appBar: _bar(context, canSave: id != null, onSave: () => _save(hunt)),
-      body: ListView(
-        children: [
-          const SectionHeader('Which one is shiny?'),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final slot in ordered)
-                  Tooltip(
-                    message: Pokedex.shared.name(slot.pokemonID),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(10),
-                      onTap: () => _select(hunt, slot.pokemonID),
-                      child: Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: id == slot.pokemonID ? Colors.amber.withValues(alpha: 0.3) : Colors.transparent,
-                          borderRadius: BorderRadius.circular(10),
+    return GuardForm(
+      child: Scaffold(
+        appBar: _bar(context, canSave: id != null, onSave: () => _save(hunt)),
+        body: ListView(
+          children: [
+            const SectionHeader('Which one is shiny?'),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final slot in ordered)
+                    Tooltip(
+                      message: Pokedex.shared.name(slot.pokemonID),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(10),
+                        onTap: () => _select(hunt, slot.pokemonID),
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: id == slot.pokemonID ? Colors.amber.withValues(alpha: 0.3) : Colors.transparent,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: SpriteView(id: slot.pokemonID, size: 60),
                         ),
-                        child: SpriteView(id: slot.pokemonID, size: 60),
                       ),
                     ),
-                  ),
-              ],
-            ),
-          ),
-          ListTile(
-            leading: const Icon(Icons.search),
-            title: const Text('Another Pokémon'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () async {
-              final picked = await pickPokemon(context);
-              if (picked != null) _select(hunt, picked);
-            },
-          ),
-          if (id != null) ...[
-            const Divider(),
-            ValueRow(title: 'Pokémon', value: Pokedex.shared.name(id)),
-            ValueRow(title: 'Encounters', value: Format.number(hunt.phaseEncounters)),
-            ValueRow(title: 'Odds', value: hunt.odds.label),
-            ListTile(
-              title: SegmentedButton<bool>(
-                expandedInsets: EdgeInsets.zero,
-                segments: [
-                  ButtonSegment(
-                    value: false,
-                    label: Text(_isTarget(hunt, id) || !hunt.hasTargets ? 'Keep Hunting' : 'Phase'),
-                  ),
-                  const ButtonSegment(value: true, label: Text('Complete Hunt')),
                 ],
-                selected: {complete},
-                showSelectedIcon: false,
-                onSelectionChanged: (s) => setState(() => complete = s.first),
               ),
             ),
-            const Divider(),
-            TextRow(hint: 'Nickname', value: nickname, onChanged: (v) => nickname = v),
-            ...details(extra, id, () => setState(() {})),
-            TextRow(hint: 'Notes', value: notes, multiline: true, onChanged: (v) => notes = v),
+            ListTile(
+              leading: const Icon(Icons.search),
+              title: const Text('Another Pokémon'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () async {
+                final picked = await pickPokemon(context);
+                if (picked != null) _select(hunt, picked);
+              },
+            ),
+            if (id != null) ...[
+              const Divider(),
+              ValueRow(title: 'Pokémon', value: Pokedex.shared.name(id)),
+              ValueRow(title: 'Encounters', value: Format.number(hunt.phaseEncounters)),
+              ValueRow(
+                title: 'Odds',
+                value: hunt.stretches.length <= 1
+                    ? hunt.odds.label
+                    : hunt.stretches
+                          .map((v) => "${v['encounters']} × ${Odds(probability: v['odds'].toDouble()).label}")
+                          .join(' · '),
+              ),
+              ListTile(
+                title: SegmentedButton<bool>(
+                  expandedInsets: EdgeInsets.zero,
+                  segments: [
+                    ButtonSegment(
+                      value: false,
+                      label: Text(_isTarget(hunt, id) || !hunt.hasTargets ? 'Keep Hunting' : 'Phase'),
+                    ),
+                    const ButtonSegment(value: true, label: Text('Complete Hunt')),
+                  ],
+                  selected: {complete},
+                  showSelectedIcon: false,
+                  onSelectionChanged: (s) => setState(() => complete = s.first),
+                ),
+              ),
+              const Divider(),
+              TextRow(hint: 'Nickname', value: nickname, onChanged: (v) => nickname = v),
+              battleEditor(extra, hunt.game, id, () => setState(() {})),
+              ...details(extra, id, () => setState(() {})),
+              TextRow(hint: 'Notes', value: notes, multiline: true, onChanged: (v) => notes = v),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -203,7 +224,7 @@ class _AreaFoundShinyScreenState extends State<AreaFoundShinyScreen> {
   void _save(Hunt hunt) {
     final id = pokemonID;
     if (id == null) return;
-    final store = AppScope.of(context);
+    final before = Hunt.fromJson(hunt.toJson(store: true));
     if (!hunt.slots.any((s) => s.pokemonID == id)) hunt.addSlot(id);
     final record = hunt.recordShiny(
       pokemonID: id,
@@ -216,7 +237,7 @@ class _AreaFoundShinyScreenState extends State<AreaFoundShinyScreen> {
       ...extra,
       ...hunt.extra.containsKey('profileID') ? {'profileID': hunt.extra['profileID']} : <String, dynamic>{},
     }, record.pokemonID);
-    store.add(record);
+    addRecord(context, record, before: before);
     Navigator.of(context).pop();
   }
 }

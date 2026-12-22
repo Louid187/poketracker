@@ -6,6 +6,7 @@ Future<void> wishEditor(BuildContext context, {int? target, Data? existing}) asy
   final row = <String, dynamic>{...fresh(), 'priority': 'medium', 'notes': '', 'pokemonID': ?target, ...?existing};
   final save = await showDialog<bool>(
     context: context,
+    barrierDismissible: false,
     builder: (ctx) => StatefulBuilder(
       builder: (c, set) {
         final id = row['pokemonID'];
@@ -38,8 +39,8 @@ Future<void> wishEditor(BuildContext context, {int? target, Data? existing}) asy
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancel')),
-            FilledButton(onPressed: id == null ? null : () => Navigator.pop(c, true), child: const Text('Save')),
+            TextButton(onPressed: () => discard(c), child: const Text('Cancel')),
+            FilledButton(onPressed: id == null ? null : () => Navigator.pop(c, true), child: const Text('Done')),
           ],
         );
       },
@@ -48,6 +49,12 @@ Future<void> wishEditor(BuildContext context, {int? target, Data? existing}) asy
   if (save == true) {
     if (existing == null) {
       s.data.wishes.add(row);
+      if (context.mounted) {
+        added(context, () {
+          s.data.wishes.remove(row);
+          s.save();
+        });
+      }
     } else {
       existing
         ..clear()
@@ -131,7 +138,11 @@ class _WishState extends State<Wishlist> {
                         if (w['notes'] != '') w['notes'],
                       ].join(' · '),
                     ),
-                    onTap: () => wishEditor(context, existing: w),
+                    onTap: () => openPage(
+                      context,
+                      PokemonPage(w['pokemonID'], game: Game.fromRaw(w['game']), initialShiny: true),
+                    ),
+                    onLongPress: () => quickActions(context, w['pokemonID'], game: Game.fromRaw(w['game'])),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -218,7 +229,9 @@ Widget bingoCard(BuildContext c, AppStore s, Data card) {
                             onPressed: () => changeCell(c, s, card, i),
                           )
                         : InkWell(
-                            onTap: () => changeCell(c, s, card, i),
+                            onTap: () =>
+                                openPage(c, PokemonPage(id, game: Game.fromRaw(card['game']), initialShiny: true)),
+                            onLongPress: () => changeCell(c, s, card, i),
                             child: Column(
                               children: [
                                 Expanded(
@@ -299,7 +312,7 @@ class _BingoState extends State<BingoEditor> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: const Text('New Bingo Card'),
-      actions: [TextButton(onPressed: create, child: const Text('Create'))],
+      actions: [TextButton(onPressed: create, child: const Text('Done'))],
     ),
     body: ListView(
       children: [

@@ -110,6 +110,29 @@ void main() {
         await t.pumpAndSettle();
         expect(find.text('Egg Helper'), findsOneWidget);
       });
+      testWidgets('Type Check', (t) async => show(t, typeCheck()));
+      testWidgets('Moves and Items', (t) async {
+        await show(t, const DexScreen());
+        await t.tap(find.text('Moves'));
+        await t.pump();
+        expect(t.takeException(), isNull);
+        await t.tap(find.text('Items'));
+        await t.pump();
+        expect(t.takeException(), isNull);
+      });
+      testWidgets('Battle panel', (t) async {
+        await show(
+          t,
+          Scaffold(
+            body: ListView(
+              children: [factsPanel(25, Game.gold), transferPanel(record), battleEditor({}, Game.gold, 25, () {})],
+            ),
+          ),
+        );
+        await t.tap(find.text('Battle & Moves'));
+        await t.pumpAndSettle();
+        expect(t.takeException(), isNull);
+      });
       testWidgets('Calculator', (t) async => show(t, const Calculator()));
       testWidgets('Recap', (t) async => show(t, const Recap()));
       testWidgets('Settings', (t) async => show(t, SettingsScreen(downloader: SpriteDownloader(SpriteStore.shared))));

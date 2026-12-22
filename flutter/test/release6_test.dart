@@ -88,7 +88,7 @@ void main() {
   test('Combined notes since 0.6.0 with current upgrade instructions', () {
     final text = File('assets/CHANGELOG.md').readAsStringSync();
     expect(text, File('../CHANGELOG.md').readAsStringSync());
-    final notes = whatsNew(text);
+    final notes = whatsNew(text, '0.6.0');
     for (final key in [
       'Achievements',
       'Egg Helper',
@@ -149,7 +149,7 @@ void main() {
     final progress = Progress(profile, data.shinies);
     expect(progress.owned, contains(3));
     expect(progress.registered, containsAll([1, 2, 10]));
-    expect(progress.total, isNot(contains(151)));
+    expect(progress.total, contains(151)); // Mythicals count since 0.7.3.
     expect(luck(r), closeTo(.90438, .0001));
     final f = CollectionFilter()
       ..balls = {'poke'}
@@ -224,9 +224,11 @@ void main() {
             final t = TableData(data, table);
             final rows = t.rows({});
             if (t.random && rows.isNotEmpty) {
-              if((table['entries'] as List).every((e)=>e['s']==null&&e['r']==null)){
- expect(rows.every((r)=>r['rate']==0),true,reason:g.raw);
- }else{expect(rows.fold<double>(0, (sum, r) => sum + r['rate']), closeTo(100, .001), reason: g.raw);}
+              if ((table['entries'] as List).every((e) => e['r'] == null)) {
+                expect(rows.every((r) => r['rate'] == 0), true, reason: g.raw);
+              } else {
+                expect(rows.fold<double>(0, (sum, r) => sum + r['rate']), closeTo(100, .001), reason: g.raw);
+              }
             }
           }
         }

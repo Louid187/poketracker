@@ -40,7 +40,8 @@ class SettingsScreen extends StatelessWidget {
           children: [
             const SectionHeader('Sprites'),
             SpriteSettingsSection(downloader: downloader),
-            const SectionHeader('Encounter Data'),
+            const SectionHeader('Game Data'),
+            dataUpdateRow(context),
             const EncounterSettings(),
             ...extraSettings(context),
             const SectionHeader('Theme'),

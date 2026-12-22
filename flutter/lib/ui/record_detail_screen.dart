@@ -41,6 +41,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
         title: Text(r.displayName),
         centerTitle: true,
         actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Done')),
           IconButton(tooltip: "Share Card", icon: const Icon(Icons.share), onPressed: () => shareCard(context, r)),
         ],
       ),
@@ -51,7 +52,13 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
             child: SpriteView(id: r.pokemonID, shiny: r.isShiny, size: 160),
           ),
           ValueRow(title: 'Pokémon', value: r.pokemonName),
-          GamePicker(game: r.game, onChanged: (g) => _edit(r, () => r.game = g)),
+          GamePicker(
+            game: r.game,
+            onChanged: (g) => _edit(r, () {
+              r.game = g;
+              defaultSave(store, r.extra, g);
+            }),
+          ),
           LocationPicker(raw: r.currentlyInRaw, onChanged: (v) => _edit(r, () => r.currentlyIn = Location.fromRaw(v))),
           if (r.isShiny) ...[
             if (r.huntID == null) ...[
@@ -85,7 +92,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
               ),
             if (r.totalHuntEncounters > r.encounters)
               ValueRow(title: 'Hunt Total', value: Format.number(r.totalHuntEncounters)),
-            if (r.oddsLabel.isNotEmpty) ValueRow(title: 'Odds', value: r.oddsLabel),
+            if (r.oddsLabel.isNotEmpty) ValueRow(title: 'Odds', value: oddsText(r)),
             if (!r.isChance)
               SwitchRow(
                 title: 'No Duration',
@@ -107,35 +114,53 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
           if (!r.dateUnknown) DateField(title: 'Date', date: r.date, onChanged: (d) => _edit(r, () => r.date = d)),
           const Divider(),
           SwitchRow(title: 'Shiny', value: r.isShiny, onChanged: (v) => _edit(r, () => r.isShiny = v)),
-          if (r.isShiny) ...[
-            SwitchRow(title: 'Phase', value: r.isPhase, onChanged: (v) => _edit(r, () => r.isPhase = v)),
-            if (r.isPhase)
-              OptionalPokemonPicker(
-                title: 'Phase Of',
-                pokemonID: r.phaseOfPokemonID,
-                onChanged: (id) => _edit(r, () => r.phaseOfPokemonID = id),
+          ExpansionTile(
+            title: const Text('More'),
+            initiallyExpanded:
+                r.isPhase ||
+                r.needsEvolution ||
+                r.evolvedToPokemonID != null ||
+                r.nickname.isNotEmpty ||
+                r.notes.isNotEmpty,
+            children: [
+              if (r.isShiny) ...[
+                SwitchRow(title: 'Phase', value: r.isPhase, onChanged: (v) => _edit(r, () => r.isPhase = v)),
+                if (r.isPhase)
+                  OptionalPokemonPicker(
+                    title: 'Phase Of',
+                    pokemonID: r.phaseOfPokemonID,
+                    onChanged: (id) => _edit(r, () => r.phaseOfPokemonID = id),
+                  ),
+              ],
+              SwitchRow(
+                title: 'Needs Evolution',
+                value: r.needsEvolution,
+                onChanged: (v) => _edit(r, () => r.needsEvolution = v),
               ),
-          ],
-          SwitchRow(
-            title: 'Needs Evolution',
-            value: r.needsEvolution,
-            onChanged: (v) => _edit(r, () => r.needsEvolution = v),
+              if (evolutions.isNotEmpty || r.evolvedToPokemonID != null)
+                OptionalPokemonPicker(
+                  title: 'Evolved To',
+                  pokemonID: r.evolvedToPokemonID,
+                  choices: evolutions,
+                  onChanged: (id) => _edit(r, () => r.evolvedToPokemonID = id),
+                ),
+              if (r.isShiny && r.game.hasShinyCharm)
+                SwitchRow(
+                  title: 'Shiny Charm',
+                  value: r.shinyCharm,
+                  onChanged: (v) => _edit(r, () => r.shinyCharm = v),
+                ),
+              const Divider(),
+              TextRow(hint: 'Nickname', value: r.nickname, onChanged: (v) => _edit(r, () => r.nickname = v)),
+              TextRow(hint: 'Notes', value: r.notes, multiline: true, onChanged: (v) => _edit(r, () => r.notes = v)),
+            ],
           ),
-          if (evolutions.isNotEmpty || r.evolvedToPokemonID != null)
-            OptionalPokemonPicker(
-              title: 'Evolved To',
-              pokemonID: r.evolvedToPokemonID,
-              choices: evolutions,
-              onChanged: (id) => _edit(r, () => r.evolvedToPokemonID = id),
-            ),
-          if (r.isShiny && r.game.hasShinyCharm)
-            SwitchRow(title: 'Shiny Charm', value: r.shinyCharm, onChanged: (v) => _edit(r, () => r.shinyCharm = v)),
-          const Divider(),
-          TextRow(hint: 'Nickname', value: r.nickname, onChanged: (v) => _edit(r, () => r.nickname = v)),
           profileChoice(context, r.game, r.extra, () => _edit(r, () {})),
+          transferPanel(r),
+          battleEditor(r.extra, r.game, r.pokemonID, () => _edit(r, () {})),
           ...details(r.extra, r.pokemonID, () => _edit(r, () {})),
           if (luck(r) != null) ListTile(title: Text(luckLabel(luck(r)!))),
-          TextRow(hint: 'Notes', value: r.notes, multiline: true, onChanged: (v) => _edit(r, () => r.notes = v)),
+
           const Divider(),
           ListTile(
             title: const Text('Delete', style: TextStyle(color: Colors.red)),
@@ -164,7 +189,8 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
 
 /// Add a Pokémon caught outside the app's hunts.
 class AddPokemonScreen extends StatefulWidget {
-  const AddPokemonScreen({super.key, this.pokemonID, required this.isShiny, this.profile});
+  const AddPokemonScreen({super.key, this.pokemonID, required this.isShiny, this.profile, this.initialGame});
+  final Game? initialGame;
   final Data? profile;
 
   final int? pokemonID;
@@ -198,7 +224,7 @@ class _AddPokemonScreenState extends State<AddPokemonScreen> {
 
   void _setGame(Game g) => setState(() {
     game = g;
-    extra.remove('profileID');
+    defaultSave(AppScope.of(context), extra, g);
     final m = method;
     if (m != null && !g.methods.contains(m)) method = chance ? null : g.methods.first;
   });
@@ -209,6 +235,11 @@ class _AddPokemonScreenState extends State<AddPokemonScreen> {
   });
 
   void _setSelected(int id) => setState(() {
+    if (selected == null) {
+      final s = AppScope.of(context);
+      game = catchGame(s, id);
+      defaultSave(s, extra, game);
+    }
     selected = id;
     final e = evolvedTo;
     if (e != null && !Pokedex.shared.evolutions(id).any((x) => x.id == e)) evolvedTo = null;
@@ -220,85 +251,111 @@ class _AddPokemonScreenState extends State<AddPokemonScreen> {
     if (!_loaded) {
       _loaded = true;
       selected = widget.pokemonID;
-      game = Game.fromRaw(widget.profile?['game']) ?? store.lastGame;
+      game =
+          Game.fromRaw(widget.profile?['game']) ??
+          widget.initialGame ??
+          (selected == null ? store.lastGame : catchGame(store, selected!));
+      defaultSave(store, extra, game);
       if (widget.profile != null) extra['profileID'] = widget.profile!['id'];
     }
     final evolutions = selected == null ? const <PokemonEntry>[] : Pokedex.shared.evolutions(selected!);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(shiny ? 'Add Shiny' : 'Add Pokémon'),
-        centerTitle: true,
-        automaticallyImplyLeading: false,
-        leadingWidth: 90,
-        leading: TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
-        actions: [TextButton(onPressed: selected == null ? null : _save, child: const Text('Save'))],
-      ),
-      body: ListView(
-        children: [
-          ListTile(
-            leading: selected == null ? const Icon(Icons.search) : SpriteView(id: selected!, shiny: shiny, size: 44),
-            title: Text(selected == null ? 'Choose Pokémon' : Pokedex.shared.name(selected!)),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () async {
-              final id = await pickPokemon(context, selection: selected);
-              if (id != null) _setSelected(id);
-            },
-          ),
-          SwitchRow(title: 'Shiny', value: shiny, onChanged: (v) => setState(() => shiny = v)),
-          const Divider(),
-          GamePicker(game: game, onChanged: _setGame),
-          LocationPicker(raw: currentlyIn, onChanged: (v) => setState(() => currentlyIn = v)),
-          if (shiny) ...[
-            FoundByPicker(chance: chance, onChanged: _setChance),
-            MethodPicker(game: game, method: method, allowNone: chance, onChanged: (m) => setState(() => method = m)),
-            if (!chance) ...[
-              NumberRow(title: 'Encounters', value: encounters, onChanged: (v) => encounters = v ?? 0),
-              SwitchRow(title: 'No Duration', value: noDuration, onChanged: (v) => setState(() => noDuration = v)),
-              if (!noDuration)
-                DurationField(title: 'Hunt Time', seconds: huntSeconds, onChanged: (s) => huntSeconds = s),
-            ],
-          ],
-          SwitchRow(title: 'No Date', value: noDate, onChanged: (v) => setState(() => noDate = v)),
-          if (!noDate) DateField(title: 'Date', date: date, onChanged: (d) => setState(() => date = d)),
-          if (shiny) ...[
-            SwitchRow(title: 'Phase', value: isPhase, onChanged: (v) => setState(() => isPhase = v)),
-            if (isPhase)
-              OptionalPokemonPicker(
-                title: 'Phase Of',
-                pokemonID: phaseOf,
-                onChanged: (id) => setState(() => phaseOf = id),
-              ),
-          ],
-          SwitchRow(
-            title: 'Needs Evolution',
-            value: needsEvolution,
-            onChanged: (v) => setState(() => needsEvolution = v),
-          ),
-          if (evolutions.isNotEmpty)
-            OptionalPokemonPicker(
-              title: 'Evolved To',
-              pokemonID: evolvedTo,
-              choices: evolutions,
-              onChanged: (id) => setState(() => evolvedTo = id),
+    return GuardForm(
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(shiny ? 'Add Shiny' : 'Add Catch'),
+          centerTitle: true,
+          automaticallyImplyLeading: false,
+          leadingWidth: 90,
+          leading: TextButton(onPressed: () => discard(context), child: const Text('Cancel')),
+          actions: [TextButton(onPressed: selected == null ? null : _save, child: const Text('Done'))],
+        ),
+        body: ListView(
+          children: [
+            ListTile(
+              leading: selected == null ? const Icon(Icons.search) : SpriteView(id: selected!, shiny: shiny, size: 44),
+              title: Text(selected == null ? 'Choose Pokémon' : Pokedex.shared.name(selected!)),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () async {
+                final id = await pickPokemon(context, selection: selected);
+                if (id != null) _setSelected(id);
+              },
             ),
-          if (shiny && game.hasShinyCharm)
-            SwitchRow(title: 'Shiny Charm', value: shinyCharm, onChanged: (v) => setState(() => shinyCharm = v)),
-          const Divider(),
-          TextRow(hint: 'Nickname', value: nickname, onChanged: (v) => nickname = v),
-          profileChoice(context, game, extra, () => setState(() {})),
-          ...details(extra, selected, () => setState(() {})),
-          TextRow(hint: 'Notes', value: notes, multiline: true, onChanged: (v) => notes = v),
-          const SizedBox(height: 24),
-        ],
+            SwitchRow(title: 'Shiny', value: shiny, onChanged: (v) => setState(() => shiny = v)),
+            const Divider(),
+            GamePicker(game: game, onChanged: _setGame),
+
+            if (shiny) ...[
+              FoundByPicker(chance: chance, onChanged: _setChance),
+              MethodPicker(game: game, method: method, allowNone: chance, onChanged: (m) => setState(() => method = m)),
+              if (!chance) ...[
+                NumberRow(title: 'Encounters', value: encounters, onChanged: (v) => encounters = v ?? 0),
+                SwitchRow(title: 'No Duration', value: noDuration, onChanged: (v) => setState(() => noDuration = v)),
+                if (!noDuration)
+                  DurationField(title: 'Hunt Time', seconds: huntSeconds, onChanged: (s) => huntSeconds = s),
+              ],
+            ],
+            SwitchRow(title: 'No Date', value: noDate, onChanged: (v) => setState(() => noDate = v)),
+            if (!noDate) DateField(title: 'Date', date: date, onChanged: (d) => setState(() => date = d)),
+            profileChoice(context, game, extra, () => setState(() {})),
+            ...details(extra, selected, () => setState(() {})),
+            ExpansionTile(
+              title: const Text('More'),
+              initiallyExpanded:
+                  currentlyIn != null ||
+                  isPhase ||
+                  needsEvolution ||
+                  evolvedTo != null ||
+                  nickname.isNotEmpty ||
+                  notes.isNotEmpty,
+              children: [
+                LocationPicker(raw: currentlyIn, onChanged: (v) => setState(() => currentlyIn = v)),
+                if (shiny) ...[
+                  SwitchRow(title: 'Phase', value: isPhase, onChanged: (v) => setState(() => isPhase = v)),
+                  if (isPhase)
+                    OptionalPokemonPicker(
+                      title: 'Phase Of',
+                      pokemonID: phaseOf,
+                      onChanged: (id) => setState(() => phaseOf = id),
+                    ),
+                ],
+                SwitchRow(
+                  title: 'Needs Evolution',
+                  value: needsEvolution,
+                  onChanged: (v) => setState(() => needsEvolution = v),
+                ),
+                if (evolutions.isNotEmpty)
+                  OptionalPokemonPicker(
+                    title: 'Evolved To',
+                    pokemonID: evolvedTo,
+                    choices: evolutions,
+                    onChanged: (id) => setState(() => evolvedTo = id),
+                  ),
+                if (shiny && game.hasShinyCharm)
+                  SwitchRow(title: 'Shiny Charm', value: shinyCharm, onChanged: (v) => setState(() => shinyCharm = v)),
+                const Divider(),
+                TextRow(hint: 'Nickname', value: nickname, onChanged: (v) => nickname = v),
+                TextRow(hint: 'Notes', value: notes, multiline: true, onChanged: (v) => notes = v),
+              ],
+            ),
+            battleEditor(extra, game, selected, () => setState(() {})),
+            const SizedBox(height: 24),
+          ],
+        ),
       ),
     );
   }
 
-  void _save() {
+  Future<void> _save() async {
     final id = selected;
     if (id == null) return;
     final store = AppScope.of(context);
+    if (!inGame(id, game) &&
+        await confirm(context, "${Pokedex.shared.name(id)} isn't found in ${game.displayName}.", ['Add Anyway']) ==
+            null) {
+      return;
+    }
+    if (!mounted) return;
     store.lastGame = game;
     // Chance finds have no encounter count or hunt time.
     final hunted = shiny && !chance;
@@ -330,7 +387,7 @@ class _AddPokemonScreenState extends State<AddPokemonScreen> {
     }
     record.phaseOfPokemonID = shiny && isPhase ? phaseOf : null;
     applyDetails(record.extra, extra, record.pokemonID);
-    store.add(record);
+    addRecord(context, record);
     Navigator.of(context).pop();
   }
 }
@@ -415,7 +472,7 @@ class _MassEditScreenState extends State<MassEditScreen> {
         centerTitle: true,
         automaticallyImplyLeading: false,
         leadingWidth: 90,
-        leading: TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
+        leading: TextButton(onPressed: () => discard(context), child: const Text('Cancel')),
         actions: [
           TextButton(
             onPressed: () async {

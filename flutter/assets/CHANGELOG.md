@@ -1,5 +1,116 @@
 # Changelog
 
+## [0.7.9] – 2026-12-22
+
+### Added
+- **Save files in route plans**: every plan has a **Profile** choice for each of its games that has a save file. New plans pick a
+  game's only save file by themselves. When you choose one, the app offers to add the catches from the plan that aren't in a save file yet.
+- **Rates and conditions in route plans**: every Pokémon you still need shows where it is, how to find it, its level, its rate and
+  what it takes, such as "At night" or "During a swarm".
+- **Caught an earlier stage?** The orange arrows beside a Pokémon in a plan add the stage you caught, marked Needs Evolution. Once it
+  has evolved, the plan checks it off. Tap its box to mark it as evolved right there.
+
+### Changed
+- Places on the Pokémon page and in What's Missing show the rate for Pokémon that need a condition too, and a better rate if there is one.
+- Checking off a Pokémon in a plan shows the same "added · Undo" message as everywhere else.
+
+### Fixed
+- Pokémon checked off in a route plan weren't added to a save file.
+- Safari Zone in HeartGold and SoulSilver: Pokémon that need blocks showed far too high rates, often 100 % instead of 10 %.
+- The roaming Pokémon in Johto had a German place name.
+
+### Windows and Android
+- Both apps move from 0.7.1 to 0.7.9. The unified layout replaces the old screens. Tap a Pokémon for its page or hold for quick actions.
+- Includes save file goals, What's Missing, Dex filters, battle details, moves, items, TM checklists, Type Check, transfers and game data updates.
+- What's New covers every skipped release. Sync continues to use protocol 4.
+
+## [0.7.8] – 2026-12-22
+
+There is no 0.7.7: everything planned for it is in here.
+
+### Added
+- **Game data without an app update**: the app checks once a day for corrected or new Pokémon data and downloads only what changed.
+  Settings → Game Data shows how old the data is and has **Check Now**. It follows the Check for Updates switch.
+- **What's Missing → Other**: Pokémon you can get only once in a save file, the ones that come from eggs, evolving or trades, and
+  the ones the game doesn't have.
+- **Battle Details** on every catch, all optional: level, nature, ability, held item, up to four moves and IVs. Also when you find a
+  shiny in a hunt. Synced and in backups.
+- **Where Can It Go?** on every catch: the games it can move to, how, and whether it can come back. Ways that end with Pokémon Bank
+  on 26 February 2027 show that date.
+- **Omega Ruby and Alpha Sapphire**: far more places, with hordes, DexNav Pokémon and the Mirage spots. 260 Pokémon each instead of 146.
+
+### Changed
+- After an app update, the first check downloads changed encounters, moves and item places again by itself.
+
+### Fixed
+- Scyther and Pinsir were missing in Gold, Silver and Crystal: the Bug-Catching Contest is there now.
+- Tornadus in Black and Thundurus in White were missing.
+- Revived fossils were missing in X, Y, Omega Ruby and Alpha Sapphire.
+- Evolutions of regional forms, such as Alolan Sandslash and Alolan Persian, counted as not available in the games that have them.
+- Sun, Moon, Ultra Sun and Ultra Moon counted regular forms, such as the regular Rattata, that are only there in their Alolan form.
+
+## [0.7.6] – 2026-12-22
+
+### Fixed
+- Moves, item places and TM lists stayed on "Downloading…" the first time you opened them, until you left the page and came back.
+
+## [0.7.5] – 2026-12-22
+
+### Added
+- **Battle facts on every Pokémon page**: stats, weaknesses and abilities, with the values of the game when you open it from a
+  save file (Pikachu's stats, for example, changed in Generation 6). Tap an ability to see who else has it.
+- **Moves**: what a Pokémon learns in each game by level, TM, egg, tutor and more. Every move has its own page with its power,
+  accuracy, PP and effect in that game, where its TM is, and who learns it.
+- **Moves and Items in the Dex tab**, next to Pokémon and Places. Search every move by name, type or kind.
+- **Items**: what 690 items do and where to get them in each game: balls, evolution items, held items, berries, Mega Stones and more.
+- **TM checklist in every save file**: tick off the TMs you have; each shows where to get it. Synced and in backups.
+- **Type Check** (Dex, tools button at the top left): choose an opponent or up to two types and see what hits hard and what to
+  avoid, for every generation's type chart.
+
+### Changed
+- Settings → Encounter Data is now **Game Data** and also downloads moves and item places. They load by themselves when needed.
+- The old layout and its switch (Settings → New Layout) are gone.
+
+## [0.7.4] – 2026-12-22
+
+### Added
+- **Goal per save file**: choose what a save file counts towards in New Profile or Edit Profile. Regional Dex, Shiny Charm (what
+  the game asks for before you get it), one part such as Kitakami, Only Generation N, or the National Dex for a living Dex.
+  Pokémon the game doesn't have at all carry a small mark.
+- **What's Missing** in a save file:
+  - **Places**: every location with the Pokémon you still need there, with method, level and rate.
+  - **Evolve**: missing Pokémon you can get by evolving one you have in that save, and how. The ones you have a spare of come first.
+- **Filters in the Dex tab**: caught, not caught or no shiny yet, generation, type, the games that have it, and forms.
+
+### Changed
+- Only Generation N is now one of the goals. Save files that use it keep it.
+
+## [0.7.3] – 2026-12-22
+
+### Changed
+- **Mythical Pokémon count in save files**: Johto's new Pokémon now go to 100 with Celebi, instead of 99. The same in every
+  game, for the whole Dex, its parts and its boxes. Mark Box still leaves them out; tap those yourself.
+
+## [0.7.2] – 2026-12-22
+
+### Changed
+- **The new layout is now on by default.** Settings → New Layout (was Test Layout) switches back to the old one.
+- **Add Catch picks a fitting game**: the last one you used if it has the Pokémon, otherwise one of your save files that does.
+  It asks before adding a Pokémon the game doesn't have.
+- **Add Catch always shows Profile**, and fills it in when the game has one save file.
+- **Best Odds shows what the odds need**, such as Chain 40 or Shiny Charm. Tapping a row for several versions asks which game.
+- **Luck and Odds of a found shiny** count each encounter at the odds it had, when the odds changed during the hunt.
+- **What's New** lists every version since your last update.
+- Forms ask before you lose what you entered.
+
+### Fixed
+- Undo and − in a hunt no longer go back past the last shiny, which made the phase negative.
+- The game picker takes the color of the new game after you change it.
+- The Added · Undo message no longer covers the buttons in a hunt.
+- The Sync Conflict button in a hunt is no longer hidden under the top bar.
+- Found Shiny is readable in light mode.
+- In the old layout, a save file's pop-up opens at the Pokémon you tapped. Delete on a catch asks at the button.
+
 ## [0.7.1] – 2026-12-22
 
 ### Added

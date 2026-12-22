@@ -5,21 +5,26 @@ Future<void> createProfile(BuildContext context) async {
   final games = Game.values.where((g) => regions.containsKey(g.raw));
   Game game = games.contains(store.lastGame) ? store.lastGame : games.first;
   String name = '';
-  bool? only;
+  String goal = 'regional';
   final ok = await showDialog<bool>(
     context: context,
+    barrierDismissible: false,
     builder: (ctx) => StatefulBuilder(
       builder: (c, set) => AlertDialog(
         title: const Text('New Profile'),
         scrollable: true,
         content: Column(
           children: [
-            choice('Game', game.raw, gameNames(games), (v) => set(() => game = Game.fromRaw(v)!)),
-            SwitchListTile(
-              title: Text('Only Generation ${dexGen(game)}'),
-              value: only == true,
-              onChanged: (v) => set(() => only = v),
+            choice(
+              'Game',
+              game.raw,
+              gameNames(games),
+              (v) => set(() {
+                game = Game.fromRaw(v)!;
+                goal = 'regional';
+              }),
             ),
+            choice('Goal', goal, goalNames(game), (v) => set(() => goal = v)),
             TextField(
               decoration: const InputDecoration(labelText: 'Name'),
               onChanged: (v) => name = v.trim(),
@@ -27,8 +32,8 @@ Future<void> createProfile(BuildContext context) async {
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Create')),
+          TextButton(onPressed: () => discard(c), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Done')),
         ],
       ),
     ),
@@ -38,7 +43,8 @@ Future<void> createProfile(BuildContext context) async {
     ...fresh(),
     'game': game.raw,
     'name': name.isEmpty ? game.displayName : name,
-    'newOnly': ?only,
+    'goal': goal,
+    'newOnly': goal == 'new',
     'registered': <int>[],
   };
   final records = store.records.where((r) => r.game == game && r.extra['profileID'] == null).toList();
@@ -142,20 +148,37 @@ class _ProfileState extends State<ProfilePage> {
             itemBuilder: (_) => [
               CheckedPopupMenuItem(value: 'boxes', checked: boxes, child: const Text('Boxes')),
               CheckedPopupMenuItem(value: 'grid', checked: !boxes, child: const Text('Grid')),
-              CheckedPopupMenuItem(
-                value: 'gen',
-                checked: p['newOnly'] == true,
-                child: Text('Only Generation ${dexGen(game)}'),
-              ),
+              const PopupMenuItem(value: 'gen', child: Text('Edit Profile')),
+              const PopupMenuItem(value: 'places', child: Text("What's Missing")),
+              const PopupMenuItem(value: 'tm', child: Text('TM Checklist')),
               CheckedPopupMenuItem(value: 'missing', checked: missing, child: const Text('Missing Only')),
               const PopupMenuItem(value: 'rename', child: Text('Rename')),
               const PopupMenuItem(value: 'delete', child: Text('Delete')),
             ],
             onSelected: (v) async {
               if (v == 'boxes' || v == 'grid') s.setLocal('profileBoxes', v == 'boxes' ? '1' : '');
+              if (v == 'places') openPage(context, MissingPage(p));
+              if (v == 'tm') openPage(context, MachinePage(p));
               if (v == 'gen') {
-                p['newOnly'] = p['newOnly'] != true;
-                await s.save();
+                final key = await showDialog<String>(
+                  context: context,
+                  builder: (c) => SimpleDialog(
+                    title: const Text('Goal'),
+                    children: [
+                      for (final e in goalNames(game).entries)
+                        ListTile(
+                          title: Text(e.value),
+                          selected: goalOf(p) == e.key,
+                          onTap: () => Navigator.pop(c, e.key),
+                        ),
+                    ],
+                  ),
+                );
+                if (key != null) {
+                  p['goal'] = key;
+                  p['newOnly'] = key == 'new';
+                  await s.save();
+                }
               }
               if (v == 'missing') {
                 s.setLocal('profileMissingOnly', missing ? '' : '1');

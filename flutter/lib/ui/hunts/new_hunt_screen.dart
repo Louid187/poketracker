@@ -16,7 +16,16 @@ import '../sprite_view.dart';
 
 /// Sheet to set up a new hunt: target, game, method and odds modifiers. Returns the new hunt.
 class NewHuntScreen extends StatefulWidget {
-  const NewHuntScreen({super.key, this.target, this.initialGame, this.initialMethod, this.area, this.initialSlots});
+  const NewHuntScreen({
+    super.key,
+    this.target,
+    this.initialGame,
+    this.initialMethod,
+    this.area,
+    this.initialSlots,
+    this.initialProfile,
+  });
+  final Data? initialProfile;
   final int? target;
   final Game? initialGame;
   final HuntMethod? initialMethod;
@@ -39,6 +48,7 @@ class _NewHuntScreenState extends State<NewHuntScreen> {
   bool isArea = false;
   String areaName = '';
   List<AreaSlot> slots = [];
+  bool carry = false;
   int startEncounters = 0;
   double startSeconds = 0;
   Game game = Game.scarlet;
@@ -50,6 +60,7 @@ class _NewHuntScreenState extends State<NewHuntScreen> {
     final store = AppScope.of(context);
     game = widget.initialGame ?? store.lastGame;
     defaultProfile(game);
+    if (widget.initialProfile?['game'] == game.raw) extra['profileID'] = widget.initialProfile!['id'];
     method = widget.initialMethod ?? game.methods.first;
     pokemonID = widget.target;
     isArea = widget.initialSlots != null;
@@ -76,65 +87,81 @@ class _NewHuntScreenState extends State<NewHuntScreen> {
       _loaded = true;
       _loadDefaults();
     }
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('New Hunt'),
-        centerTitle: true,
-        automaticallyImplyLeading: false,
-        leadingWidth: 90,
-        leading: TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
-        actions: [TextButton(onPressed: _canStart ? _create : null, child: const Text('Start'))],
-      ),
-      body: ListView(
-        children: [
-          ListTile(
-            title: SegmentedButton<bool>(
-              segments: const [
-                ButtonSegment(value: false, label: Text('Single')),
-                ButtonSegment(value: true, label: Text('Area')),
-              ],
-              selected: {isArea},
-              showSelectedIcon: false,
-              onSelectionChanged: (s) => setState(() => isArea = s.first),
-            ),
-          ),
-          if (isArea)
-            TextRow(hint: 'Area Name', value: areaName, onChanged: (v) => areaName = v)
-          else
+    return GuardForm(
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('New Hunt'),
+          centerTitle: true,
+          automaticallyImplyLeading: false,
+          leadingWidth: 90,
+          leading: TextButton(onPressed: () => discard(context), child: const Text('Cancel')),
+          actions: [TextButton(onPressed: _canStart ? _create : null, child: const Text('Done'))],
+        ),
+        body: ListView(
+          children: [
             ListTile(
-              leading: pokemonID == null ? const Icon(Icons.search) : SpriteView(id: pokemonID!, size: 44),
-              title: Text(pokemonID == null ? 'Choose Pokémon' : Pokedex.shared.name(pokemonID!)),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () async {
-                final id = await pickPokemon(context, selection: pokemonID);
-                if (id != null) setState(() => pokemonID = id);
-              },
+              title: SegmentedButton<bool>(
+                segments: const [
+                  ButtonSegment(value: false, label: Text('Single')),
+                  ButtonSegment(value: true, label: Text('Area')),
+                ],
+                selected: {isArea},
+                showSelectedIcon: false,
+                onSelectionChanged: (s) => setState(() => isArea = s.first),
+              ),
             ),
-          if (isArea)
-            AreaSlotsEditor(slots: slots, showProgress: true, onChanged: (s) => setState(() => slots = s))
-          else ...[
-            const SectionHeader('So Far'),
-            NumberRow(title: 'Encounters', value: startEncounters, onChanged: (v) => startEncounters = v ?? 0),
-            DurationField(title: 'Time', seconds: startSeconds, onChanged: (s) => startSeconds = s),
+            if (isArea)
+              TextRow(hint: 'Area Name', value: areaName, onChanged: (v) => areaName = v)
+            else
+              ListTile(
+                leading: pokemonID == null ? const Icon(Icons.search) : SpriteView(id: pokemonID!, size: 44),
+                title: Text(pokemonID == null ? 'Choose Pokémon' : Pokedex.shared.name(pokemonID!)),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () async {
+                  final id = await pickPokemon(context, selection: pokemonID);
+                  if (id != null) setState(() => pokemonID = id);
+                },
+              ),
+            SwitchRow(
+              title: 'Carry Over',
+              value: carry,
+              onChanged: (v) => setState(() {
+                carry = v;
+                if (!v) {
+                  startSeconds = 0;
+                  startEncounters = 0;
+                  for (final slot in slots) {
+                    slot.count = 0;
+                    slot.priorSeconds = 0;
+                  }
+                }
+              }),
+            ),
+            if (isArea)
+              AreaSlotsEditor(slots: slots, showProgress: carry, onChanged: (s) => setState(() => slots = s))
+            else if (carry) ...[
+              NumberRow(title: 'Encounters', value: startEncounters, onChanged: (v) => startEncounters = v ?? 0),
+              DurationField(title: 'Time', seconds: startSeconds, onChanged: (s) => startSeconds = s),
+            ],
+            const Divider(),
+            GamePicker(game: game, onChanged: _setGame),
+            profileChoice(context, game, extra, () => setState(() {})),
+            LabeledRow(
+              title: 'Method',
+              child: GroupedDropdown<HuntMethod>(
+                value: method,
+                groups: [
+                  ('', [for (final m in game.methods) (m, m.nameIn(game))]),
+                ],
+                onChanged: (m) => setState(() => method = m),
+              ),
+            ),
+            HuntSettingsEditor(game: game, method: method, settings: settings, onChanged: () => setState(() {})),
+            const Divider(),
+            ValueRow(title: 'Odds', value: OddsCalculator.odds(game, method, settings, 0).label),
+            const SizedBox(height: 24),
           ],
-          const Divider(),
-          GamePicker(game: game, onChanged: _setGame),
-          profileChoice(context, game, extra, () => setState(() {})),
-          LabeledRow(
-            title: 'Method',
-            child: GroupedDropdown<HuntMethod>(
-              value: method,
-              groups: [
-                ('', [for (final m in game.methods) (m, m.nameIn(game))]),
-              ],
-              onChanged: (m) => setState(() => method = m),
-            ),
-          ),
-          HuntSettingsEditor(game: game, method: method, settings: settings, onChanged: () => setState(() {})),
-          const Divider(),
-          ValueRow(title: 'Odds', value: OddsCalculator.odds(game, method, settings, 0).label),
-          const SizedBox(height: 24),
-        ],
+        ),
       ),
     );
   }

@@ -146,6 +146,7 @@ class _HuntEditScreenState extends State<HuntEditScreen> {
                 if (await confirm(context, 'Mark as Completed?', ['Complete']) != null && context.mounted) {
                   _change(() {
                     hunt.pauseTimer();
+                    hunt.onHoldSince = null;
                     hunt.completedAt = DateTime.now();
                   });
                   Navigator.pop(context, false);

@@ -18,7 +18,7 @@ class _DownloadState extends State<EncounterSettings> {
   int failed = 0;
   Future<void> run(bool download) async {
     final files = encounters(context);
-    if (!download && await confirm(context, 'Delete encounter data?', ['Delete']) == null) return;
+    if (!download && await confirm(context, 'Delete downloaded game data?', ['Delete']) == null) return;
     if (!mounted) return;
     setState(() {
       busy = true;
@@ -37,6 +37,23 @@ class _DownloadState extends State<EncounterSettings> {
       }
       if (mounted) setState(() {});
     }
+    if (!mounted) return;
+    final folder = AppScope.of(context).folder;
+    for (final String name in (bundled['files'] as Map? ?? {}).keys.where(
+      (v) => v.startsWith('learnsets/') || v.startsWith('items/'),
+    )) {
+      if (!mounted) return;
+      try {
+        if (download) {
+          await gameFile(folder, name);
+        } else {
+          final f = File('${folder.path}/$name');
+          if (await f.exists()) await f.delete();
+        }
+      } catch (_) {
+        failed++;
+      }
+    }
     if (mounted) {
       setState(() => busy = false);
       widget.onComplete?.call();
@@ -46,17 +63,22 @@ class _DownloadState extends State<EncounterSettings> {
   @override
   Widget build(BuildContext context) {
     final n = encounterGames.where(encounters(context).has).length;
+    final folder = AppScope.of(context).folder;
+    final other = (bundled['files'] as Map? ?? {}).keys.where(
+      (v) => v.startsWith('learnsets/') || v.startsWith('items/'),
+    );
+    final count = other.where((name) => File('${folder.path}/$name').existsSync()).length;
     return Column(
       children: [
         ListTile(
           title: Text('$n / ${encounterGames.length} games'),
-          subtitle: failed > 0 ? Text('$failed failed') : null,
+          subtitle: Text('$count / ${other.length} moves and item files${failed > 0 ? " · $failed failed" : ""}'),
         ),
         if (busy) const LinearProgressIndicator(),
         OverflowBar(
           children: [
             TextButton(onPressed: busy ? null : () => run(true), child: const Text('Download All')),
-            TextButton(onPressed: busy || n == 0 ? null : () => run(false), child: const Text('Delete')),
+            TextButton(onPressed: busy || n + count == 0 ? null : () => run(false), child: const Text('Delete')),
           ],
         ),
       ],
@@ -71,41 +93,132 @@ class DexScreen extends StatefulWidget {
 }
 
 class _DexState extends State<DexScreen> {
-  bool places = false;
+  int tab = 0;
+  String status = '', type = '', generation = '', available = '';
+  bool forms = true;
+  bool get places => tab == 1;
   String query = '';
   @override
   Widget build(BuildContext context) {
     final files = encounters(context);
+    final records = AppScope.of(context).records;
+    final owned = {for (final r in records) r.currentPokemonID},
+        shinies = {
+          for (final r in records)
+            if (r.isShiny) r.currentPokemonID,
+        };
     final list = Pokedex.shared.entries
+        .where(
+          (e) =>
+              (forms || e.id == e.dex) &&
+              (generation == '' || generation == '${e.generation}') &&
+              (type == '' || e.types.contains(type)) &&
+              (available == '' || availability[available]?.contains(e.id) == true) &&
+              (status == '' ||
+                  status == 'caught' && owned.contains(e.id) ||
+                  status == 'missing' && !owned.contains(e.id) ||
+                  status == 'shiny' && !shinies.contains(e.id)),
+        )
         .where((e) => '${e.english} ${e.displayName} ${e.dexLabel}'.toLowerCase().contains(query))
         .toList();
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'Odds Calculator',
-          icon: const Icon(Icons.calculate_outlined),
-          onPressed: () => openPage(context, const Calculator()),
+        leading: PopupMenuButton<String>(
+          tooltip: 'Tools',
+          icon: const Icon(Icons.build_outlined),
+          itemBuilder: (_) => [
+            for (final t in ['Odds Calculator', 'Type Check']) PopupMenuItem(value: t, child: Text(t)),
+          ],
+          onSelected: (v) => openPage(context, v == 'Type Check' ? typeCheck() : const Calculator()),
         ),
+        actions: [
+          if (tab == 0)
+            IconButton(
+              icon: const Icon(Icons.filter_list),
+              tooltip: 'Filters',
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (ctx) => StatefulBuilder(
+                  builder: (c, set) {
+                    void update(VoidCallback f) {
+                      setState(f);
+                      set(() {});
+                    }
+
+                    return AlertDialog(
+                      title: const Text('Dex Filters'),
+                      scrollable: true,
+                      content: SizedBox(
+                        width: 360,
+                        child: Column(
+                          children: [
+                            choice('Collection', status, {
+                              '': 'All',
+                              'caught': 'Caught',
+                              'missing': 'Not Caught',
+                              'shiny': 'No Shiny Yet',
+                            }, (v) => update(() => status = v)),
+                            choice('Generation', generation, {
+                              '': 'All',
+                              for (int i = 1; i <= 9; i++) '$i': '$i',
+                            }, (v) => update(() => generation = v)),
+                            choice('Type', type, {
+                              '': 'All',
+                              for (final t in facts['types'].keys) t: t,
+                            }, (v) => update(() => type = v)),
+                            choice('Game', available, {
+                              '': 'All',
+                              ...gameNames(encounterGames),
+                            }, (v) => update(() => available = v)),
+                            SwitchListTile(
+                              title: const Text('Forms'),
+                              value: forms,
+                              onChanged: (v) => update(() => forms = v),
+                            ),
+                          ],
+                        ),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => update(() {
+                            forms = true;
+                            status = type = generation = available = '';
+                          }),
+                          child: const Text('Reset'),
+                        ),
+                        TextButton(onPressed: () => Navigator.pop(c), child: const Text('Done')),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
+        ],
         title: const Text('Dex'),
       ),
       body: Column(
         children: [
-          SegmentedButton<bool>(
-            segments: const [
-              ButtonSegment(value: false, label: Text('Pokémon')),
-              ButtonSegment(value: true, label: Text('Places')),
-            ],
-            selected: {places},
-            onSelectionChanged: (v) => setState(() => places = v.first),
+          FittedBox(
+            child: SegmentedButton<int>(
+              showSelectedIcon: false,
+              segments: [
+                for (final (i, label) in ['Pokémon', 'Places', 'Moves', 'Items'].indexed)
+                  ButtonSegment(value: i, label: Text(label)),
+              ],
+              selected: {tab},
+              onSelectionChanged: (v) => setState(() => tab = v.first),
+            ),
           ),
-          if (!places)
+          if (tab == 0)
             TextFormField(
               initialValue: query,
               decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Name or number'),
               onChanged: (v) => setState(() => query = v.toLowerCase()),
             ),
           Expanded(
-            child: places
+            child: tab >= 2
+                ? KeyedSubtree(key: ValueKey(tab), child: referenceList(tab == 2))
+                : places
                 ? ListView(
                     children: [
                       for (final (gen, games) in Game.byGeneration)
@@ -133,6 +246,7 @@ class _DexState extends State<DexScreen> {
                         title: Text(e.displayName),
                         trailing: Text(e.dexLabel),
                         onTap: () => openPage(c, PokemonPage(e.id)),
+                        onLongPress: () => quickActions(c, e.id),
                       );
                     },
                   ),
@@ -273,6 +387,7 @@ class _LocationState extends State<LocationPage> {
           subtitle: Text(levels(r)),
           trailing: r["rate"] > 0 ? Text(Format.percent(r['rate'] / 100)) : null,
           onTap: () => openPage(context, PokemonPage(r['id'], game: g)),
+          onLongPress: () => quickActions(context, r['id'], game: g),
         ),
       if (t.random && rows.length > 1)
         ListTile(
@@ -365,7 +480,8 @@ List<(Game, HuntMethod, Odds)> ranking(Encounters files, PokemonEntry e) {
 }
 
 class PokemonPage extends StatefulWidget {
-  const PokemonPage(this.id, {super.key, this.game, this.initialShiny = false});
+  const PokemonPage(this.id, {super.key, this.game, this.profile, this.initialShiny = false});
+  final Data? profile;
   final bool initialShiny;
   final int id;
   final Game? game;
@@ -449,18 +565,8 @@ class _PokemonState extends State<PokemonPage> {
     for (final (g, m, o) in filtered) {
       (groups[(m, m.nameIn(g), o, lockApplies(m) && warning(id, g) != null)] ??= []).add(g);
     }
-    final wish = s.data.wishes.where((w) => w['pokemonID'] == id).firstOrNull;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(e.displayName),
-        actions: [
-          IconButton(
-            tooltip: 'Wishlist',
-            onPressed: () => wishEditor(context, target: id, existing: wish),
-            icon: Icon(wish == null ? Icons.star_border : Icons.star),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: Text(e.displayName)),
       body: ListView(
         children: [
           Center(
@@ -487,16 +593,20 @@ class _PokemonState extends State<PokemonPage> {
               ],
             ),
           ),
+          actionsFor(context, id, game: widget.game, profile: widget.profile),
+          factsPanel(id, widget.game),
+          if (widget.profile != null && exclusive(game, dex(id)) != null)
+            ListTile(title: const Text('Version Exclusive'), subtitle: Text(exclusive(game, dex(id))!)),
           ...helpers(context, id),
           if (locks['always']?.contains(id) == true) const Center(child: Text('Never Shiny')),
           SwitchRow(title: 'Shiny', value: shiny, onChanged: (v) => setState(() => shiny = v)),
           const SectionHeader('Your Catches'),
-          for (final mode in CollectionMode.values)
-            ListTile(
-              title: Text(mode.displayName),
-              trailing: Text('${s.records.where((r) => r.currentPokemonID == id && r.isShiny == mode.isShiny).length}'),
-              onTap: () => openPage(context, PokemonRecordsScreen(entry: e, mode: mode)),
-            ),
+          for (final r in s.records)
+            if (r.currentPokemonID == id || r.pokemonID == id)
+              ListTile(
+                title: RecordRow(record: r),
+                onTap: () => openPage(context, RecordDetailScreen(recordID: r.id)),
+              ),
           if (chain.length > 1) strip('Evolutions', chain),
           if (forms.length > 1) strip('Forms', forms),
           const SectionHeader('Where to Find'),
@@ -529,10 +639,6 @@ class _PokemonState extends State<PokemonPage> {
                   );
                 },
               ),
-          FilledButton(
-            onPressed: () => startHunt(context, NewHuntScreen(target: id, initialGame: game)),
-            child: const Text('Start Hunt'),
-          ),
           if (rows.isNotEmpty) ...[
             const SectionHeader('Best Odds'),
             if (rows.any((r) => r.$2 == HuntMethod.dynamaxAdventure))
@@ -544,8 +650,15 @@ class _PokemonState extends State<PokemonPage> {
             for (final group in groups.entries.take(all ? groups.length : 8))
               ListTile(
                 leading: gameImage(group.value.first),
-                title: Wrap(spacing: 6, children: [for (final g in group.value) gameText(g)]),
-                subtitle: Text(group.key.$2),
+                title: Wrap(
+                  spacing: 6,
+                  children: [
+                    for (final g in group.value) ...[if (g != group.value.first) const Text('·'), gameText(g)],
+                  ],
+                ),
+                subtitle: Text(
+                  [group.key.$2, bestNeed(group.value.first, group.key.$1)].where((v) => v.isNotEmpty).join(' · '),
+                ),
                 trailing: Text('${group.key.$4 ? "🔒 " : ""}${group.key.$3.label}'),
                 onTap: () async {
                   Game? g = group.value.first;
@@ -553,7 +666,7 @@ class _PokemonState extends State<PokemonPage> {
                     g = await showDialog<Game>(
                       context: context,
                       builder: (c) => SimpleDialog(
-                        title: const Text('Choose Game'),
+                        title: const Text('Which game?'),
                         children: [
                           for (final v in group.value) ListTile(title: gameText(v), onTap: () => Navigator.pop(c, v)),
                         ],
@@ -574,27 +687,13 @@ class _PokemonState extends State<PokemonPage> {
   }
 
   List<Widget> whereRows(Data data, Data loc, Data area, Data t, int id) {
-    final table = TableData(data, t);
-    final seen = <String>{};
-    final widgets = <Widget>[];
-    for (final entry in t['entries']) {
-      if (entry['p'] != id) continue;
-      final choices = <String, String>{for (final c in entry['c'] ?? []) data['conditions'][c]['group']: c};
-      final conditions = [for (final c in choices.values) data['conditions'][c]['name']].join(', ');
-      if (!seen.add(conditions)) continue;
-      final row = table.rows(choices).where((r) => r['id'] == id).firstOrNull;
-      if (row == null) continue;
-      widgets.add(
+    return [
+      for (final v in placeDetails(data, loc, area, t, id))
         ListTile(
-          title: Text([loc['name'], area['name']].where((v) => v != '').join(' · ')),
-          subtitle: Text(
-            [data['methods'][t['method']]['name'], levels(row), if (conditions != '') conditions].join(' · '),
-          ),
-          trailing: row["rate"] > 0 ? Text(Format.percent(row['rate'] / 100)) : null,
-          onTap: () => openPage(context, LocationPage(Game.fromRaw(data["game"]) ?? game, data, loc)),
+          title: Text(v['name']),
+          subtitle: Text(v['info']),
+          onTap: () => openPage(context, LocationPage(Game.fromRaw(data['game']) ?? game, data, loc)),
         ),
-      );
-    }
-    return widgets;
+    ];
   }
 }

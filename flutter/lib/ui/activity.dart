@@ -47,9 +47,7 @@ List<Medal> medals(AppStore s) {
     caught.length,
     families.values.where((v) => v.length > 1 && caught.containsAll(v)).length,
     (hunted.map(luck).whereType<double>().fold<double>(0, math.max) * 100).floor(),
-    hunted
-        .where((r) => luck(r) != null)
-        .fold<int>(0, (n, r) => math.max(n, (r.encounters / double.parse(r.oddsLabel.split('/').last)).floor())),
+    hunted.where((r) => luck(r) != null).fold<int>(0, (n, r) => math.max(n, overOdds(r).floor())),
     stats.phases,
     days.values.fold<int>(0, math.max),
     list.map((r) => r.gameRaw).toSet().length,
@@ -60,7 +58,7 @@ List<Medal> medals(AppStore s) {
     s.records.where((r) => !r.isShiny).map((r) => dex(r.currentPokemonID)).toSet().length,
     s.data.profiles.where((p) {
       if (regions[p['game']] == null) return false;
-      final progress = Progress({...p, 'newOnly': false}, s.records);
+      final progress = Progress({...p, 'newOnly': false, 'goal': 'regional'}, s.records);
       return progress.total.isNotEmpty && progress.done == progress.total.length;
     }).length,
   ];

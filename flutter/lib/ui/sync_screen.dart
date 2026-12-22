@@ -36,7 +36,7 @@ Uri? release(Map data, bool windows) {
 Future<void> notices(BuildContext context, AppStore store) async {
   if (store.seen != appVersion) {
     final text = await rootBundle.loadString('assets/CHANGELOG.md');
-    final section = whatsNew(text);
+    final section = whatsNew(text, store.seen);
     if (!context.mounted) return;
     await showDialog<void>(
       context: context,
@@ -363,14 +363,16 @@ class _SyncUpdateNoticeState extends State<SyncUpdateNotice> {
   Widget build(BuildContext context) => widget.child;
 }
 
-String whatsNew(String text) {
+String whatsNew(String text, [String previous = '0.7.1']) {
+  if (!RegExp(r'^\d+\.\d+\.\d+$').hasMatch(previous)) previous = '0.7.1';
   final sections = text.replaceAll('\r', '').split('\n## [').skip(1);
   final result = <String>[];
   for (final section in sections) {
     final version = section.split(']').first;
-    if (version == '0.6.0') break;
+    if (!newer(version, previous)) break;
     var body = section
         .substring(section.indexOf('\n') + 1)
+        .replaceFirst(RegExp(r'\s*Settings → New Layout .*?old one.'), '')
         .split('### Windows and Android')
         .first
         .replaceFirst(RegExp(r'### Test Layout[\s\S]*?### Added'), '### Added')

@@ -7,6 +7,10 @@ import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart';
 
 import '../models/stats.dart';
+import '../models/game_data.dart';
+
+import 'dart:io';
+
 import '../models/route_plan.dart' show counterparts;
 import 'export_file.dart';
 import 'sync_screen.dart';
@@ -38,6 +42,9 @@ part 'charts.dart';
 part 'tools.dart';
 part 'activity.dart';
 part 'boxes.dart';
+part 'battle.dart';
+part 'missing.dart';
+part 'unified.dart';
 
 Future<void> Function(bool, bool)? switchMode;
 
@@ -113,7 +120,7 @@ Future<String?> askText(BuildContext c, String label, [String value = '']) => sh
         onPressed: () {
           if (value.trim().isNotEmpty) Navigator.pop(ctx, value.trim());
         },
-        child: const Text('Save'),
+        child: const Text('Done'),
       ),
     ],
   ),
@@ -121,7 +128,7 @@ Future<String?> askText(BuildContext c, String label, [String value = '']) => sh
 
 Widget profileChoice(BuildContext c, Game g, Data extra, VoidCallback changed) {
   final profiles = AppScope.of(c).data.profiles.where((p) => p['game'] == g.raw);
-  if (profiles.isEmpty) return const SizedBox.shrink();
+
   return choice('Profile', extra['profileID'] ?? '', {'': 'None', for (final p in profiles) p['id']: p['name']}, (v) {
     put(extra, 'profileID', v);
     changed();

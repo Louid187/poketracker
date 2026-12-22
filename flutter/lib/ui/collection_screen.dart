@@ -8,7 +8,7 @@ import '../models/caught_record.dart';
 import '../models/collection_filter.dart';
 import '../models/pokedex.dart';
 import 'filter_sheet.dart';
-import 'pokemon_records_screen.dart';
+
 import 'record_detail_screen.dart';
 import 'scope.dart';
 import 'sprite_view.dart';
@@ -47,15 +47,14 @@ class _CollectionScreenState extends State<CollectionScreen> {
     if (store.data.profiles.any((p) => p['id'] == scope)) {
       return ProfilePage(scope, key: ValueKey(scope), embedded: true);
     }
-    final mode = store.collectionLayout == 'boxes'
-        ? (boxMode(store) == 'Normal' ? CollectionMode.normal : CollectionMode.shiny)
-        : store.collectionMode;
+    final combined = boxMode(store) == 'All';
+    final mode = boxMode(store) == 'Normal' ? CollectionMode.normal : CollectionMode.shiny;
     if (_lastMode != null && _lastMode != mode && _selecting) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _setSelecting(false));
     }
     _lastMode = mode;
     final filter = store.filter(mode);
-    final records = store.records.where((r) => r.isShiny == mode.isShiny).toList()
+    final records = store.records.where((r) => combined || r.isShiny == mode.isShiny).toList()
       ..sort((a, b) => b.date.compareTo(a.date));
     final byPokemon = <int, List<CaughtRecord>>{};
     for (final r in records) {
@@ -84,19 +83,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
           ],
         ),
         centerTitle: true,
-        title: boxes
-            ? const Text('Boxes')
-            : FittedBox(
-                fit: BoxFit.scaleDown,
-                child: SegmentedButton<CollectionMode>(
-                  segments: [
-                    for (final m in CollectionMode.values) ButtonSegment(value: m, label: Text(m.displayName)),
-                  ],
-                  selected: {mode},
-                  showSelectedIcon: false,
-                  onSelectionChanged: (s) => store.collectionMode = s.first,
-                ),
-              ),
+        title: const Text('Collection'),
         actions: _selecting
             ? [TextButton(onPressed: () => _setSelecting(false), child: const Text('Done'))]
             : [
@@ -114,7 +101,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
                     CheckedPopupMenuItem(value: 'grid', checked: !isList && !boxes, child: const Text('Grid')),
                     CheckedPopupMenuItem(value: 'boxes', checked: boxes, child: const Text('Boxes')),
                     CheckedPopupMenuItem(value: 'list', checked: isList, child: const Text('List')),
-                    if (isList) ...[
+                    if (isList && !combined) ...[
                       const PopupMenuDivider(),
                       const PopupMenuItem(
                         value: 'select',
@@ -126,7 +113,25 @@ class _CollectionScreenState extends State<CollectionScreen> {
                 IconButton(
                   tooltip: 'Add',
                   icon: const Icon(Icons.add),
-                  onPressed: () => showAddPokemon(context, isShiny: mode.isShiny),
+                  onPressed: () async {
+                    final shiny = combined
+                        ? await showDialog<bool>(
+                            context: context,
+                            builder: (ctx) => SimpleDialog(
+                              children: [
+                                for (final v in [false, true])
+                                  ListTile(
+                                    title: Text(v ? 'Add Shiny' : 'Add Catch'),
+                                    onTap: () => Navigator.pop(ctx, v),
+                                  ),
+                              ],
+                            ),
+                          )
+                        : mode.isShiny;
+                    if (shiny != null && context.mounted) {
+                      showAddPokemon(context, isShiny: shiny);
+                    }
+                  },
                 ),
               ],
         bottom: PreferredSize(
@@ -147,6 +152,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
           : CustomScrollView(
               key: ValueKey((_search, mode, active)),
               slivers: [
+                SliverToBoxAdapter(child: Center(child: modePicker(store))),
                 SliverToBoxAdapter(child: _progress(filter, byPokemon, mode)),
                 if (isList)
                   SliverList.builder(
@@ -155,7 +161,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
                       final e = entries[i];
                       final row = DexListRow(
                         entry: e,
-                        shiny: mode.isShiny,
+                        shiny: combined ? byPokemon[e.id]?.any((r) => r.isShiny) == true : mode.isShiny,
                         records: byPokemon[e.id] ?? const [],
                         onTap: _selecting ? () => _toggle(e.id) : () => _open(e, mode),
                         onQuickAdd: () => _quickAdd(e, mode),
@@ -190,7 +196,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
                         final recs = byPokemon[e.id] ?? const <CaughtRecord>[];
                         return DexCell(
                           entry: e,
-                          shiny: mode.isShiny,
+                          shiny: combined ? recs.any((r) => r.isShiny) : mode.isShiny,
                           isCaught: recs.isNotEmpty,
                           needsEvolution: recs.any((r) => r.needsEvolution),
                           onTap: () => _open(e, mode),
@@ -227,20 +233,17 @@ class _CollectionScreenState extends State<CollectionScreen> {
     if (applied == true) _setSelecting(false);
   }
 
-  void _open(PokemonEntry e, CollectionMode mode) => Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => PokemonRecordsScreen(entry: e, mode: mode),
+  void _open(PokemonEntry e, CollectionMode mode) => openPage(
+    context,
+    PokemonPage(
+      e.id,
+      initialShiny: boxMode(AppScope.of(context)) == 'All'
+          ? AppScope.of(context).records.any((r) => r.isShiny && r.currentPokemonID == e.id)
+          : mode.isShiny,
     ),
   );
-
-  /// Normal: caught in the last game. Shiny: found by chance in the last game.
-  void _quickAdd(PokemonEntry e, CollectionMode mode) {
-    final store = AppScope.of(context);
-    store.add(
-      CaughtRecord(pokemonID: e.id, isShiny: mode.isShiny, gameRaw: store.lastGame.raw, foundByChance: mode.isShiny),
-    );
-  }
-
+  void _quickAdd(PokemonEntry e, CollectionMode mode) =>
+      openPage(context, AddPokemonScreen(pokemonID: e.id, isShiny: mode.isShiny));
   Widget _progress(CollectionFilter filter, Map<int, List<CaughtRecord>> byPokemon, CollectionMode mode) {
     final (have, total) = filter.progress(Pokedex.shared.entries, byPokemon);
     return Padding(
@@ -292,6 +295,7 @@ class DexCell extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
+        onLongPress: () => quickActions(context, entry.id),
         child: Tooltip(
           message: entry.displayName,
           waitDuration: const Duration(milliseconds: 600),
@@ -348,6 +352,7 @@ class DexListRow extends StatelessWidget {
     final secondary = Theme.of(context).colorScheme.onSurfaceVariant;
     return ListTile(
       onTap: onTap,
+      onLongPress: () => quickActions(context, entry.id),
       leading: SpriteView(id: entry.id, shiny: shiny && records.isNotEmpty, dimmed: records.isEmpty, size: 44),
       title: Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,

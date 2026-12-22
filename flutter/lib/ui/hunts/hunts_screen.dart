@@ -38,6 +38,12 @@ class HuntsScreen extends StatelessWidget {
   Future<void> _addPlan(BuildContext context, PlanFile file) async {
     final store = AppScope.of(context);
     final plan = RoutePlan(file: file);
+    final links = <String>[];
+    for (final game in plan.planGames) {
+      final profiles = store.data.profiles.where((p) => p['game'] == game.raw);
+      if (profiles.length == 1) links.add(profiles.single['id']);
+    }
+    if (links.isNotEmpty) plan.profileIDs = links;
     store.plans.add(plan);
     await store.save();
     if (context.mounted) _openPlan(context, plan);

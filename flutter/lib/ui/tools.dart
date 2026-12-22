@@ -110,7 +110,7 @@ Future<void> shareCard(BuildContext c, CaughtRecord r) {
               gameText(r.game),
               if (!r.dateUnknown) Text(Format.date(r.date)),
               if (r.encounters > 0) Text('${Format.number(r.encounters)} encounters'),
-              if (r.oddsLabel.isNotEmpty) Text(r.oddsLabel),
+              if (r.oddsLabel.isNotEmpty) Text(oddsText(r)),
               if (r.knownDuration != null) Text(Format.duration(r.knownDuration!)),
               const SizedBox(height: 14),
               const Text('PokeTracker'),

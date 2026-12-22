@@ -1,4 +1,4 @@
-import '../features.dart' show gameText;
+import '../features.dart' show gameText, PlanHints, addRecord, choice;
 
 // Port of apple/PokeTracker/Features/Plans/PlanView.swift: plan checklist, plan request, paste.
 import 'package:flutter/services.dart';
@@ -82,6 +82,13 @@ class PlanScreen extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 24),
         children: [
           _header(context, file, progress, secondary),
+          for (final game in plan.planGames)
+            if (store.data.profiles.any((p) => p['game'] == game.raw))
+              choice('Profile · ${game.displayName}', linked(store, plan, game) ?? '', {
+                '': 'None',
+                for (final p in store.data.profiles)
+                  if (p['game'] == game.raw) p['id']: p['name'],
+              }, (v) => link(context, store, plan, game, v)),
           for (var i = 0; i < file.steps.length; i++) ...[
             _stepHeader(context, file.steps[i], progress.count(i)),
             if (file.steps[i].note != null)
@@ -255,6 +262,8 @@ class PlanScreen extends StatelessWidget {
       GameTarget(:final game) => game.displayName,
       UnknownTarget() => 'Other game',
     };
+    final game = item.target is GameTarget ? (item.target as GameTarget).game : plan.file.gameValue;
+    final pending = evolving(AppScope.of(context), plan, item.pokemon);
     final action = item.action;
     final details = [
       if (item.isHelper)
@@ -284,6 +293,25 @@ class PlanScreen extends StatelessWidget {
                         const Padding(padding: EdgeInsets.only(left: 6), child: UnverifiedBadge()),
                     ],
                   ),
+                  if (!done && !item.isHelper && earlier(item.pokemon).isNotEmpty)
+                    TextButton.icon(
+                      style: TextButton.styleFrom(foregroundColor: Colors.orange),
+                      icon: const Icon(Icons.sync_alt),
+                      label: Text(pending == null ? 'Caught an earlier stage?' : 'Evolve ${pending.pokemonName}'),
+                      onPressed: () => pending == null
+                          ? earlierCatch(context, plan, item, game)
+                          : _toggleItem(context, plan, item, step, stop, index, done),
+                    ),
+                  if (!done &&
+                      game != null &&
+                      item.target is! UnknownTarget &&
+                      !['evolve', 'breed', 'trade', 'transfer'].contains(action?.toLowerCase()))
+                    PlanHints(
+                      game,
+                      item.pokemon,
+                      plan.file.steps[step].stops[stop].title,
+                      key: ValueKey((game, item.pokemon, step, stop)),
+                    ),
                   if (details.isNotEmpty) Text(details.join(' · '), style: secondary.copyWith(fontSize: 12)),
                 ],
               ),
@@ -304,6 +332,19 @@ class PlanScreen extends StatelessWidget {
     bool done,
   ) async {
     final store = AppScope.of(context);
+    final pending = evolving(store, plan, item.pokemon);
+    if (!done && !item.isHelper && pending != null) {
+      if (await confirm(context, 'Mark ${pending.pokemonName} as evolved to ${Pokedex.shared.name(item.pokemon)}?', [
+            'Evolved',
+          ]) !=
+          null) {
+        pending.needsEvolution = false;
+        pending.evolvedToPokemonID = item.pokemon;
+        plan.checked.remove('e${item.pokemon}.${pending.id}');
+        await store.save();
+      }
+      return;
+    }
     if (item.isHelper) {
       plan.toggle(RoutePlan.helperKey(step, stop, index));
       await store.save();
@@ -320,18 +361,89 @@ class PlanScreen extends StatelessWidget {
     } else {
       switch (item.target) {
         case PlanGameTarget():
-          _record(store, item.pokemon, plan.file.gameValue ?? Game.scarlet);
+          _record(context, plan, item.pokemon, plan.file.gameValue ?? Game.scarlet);
         case GameTarget(:final game):
-          _record(store, item.pokemon, game);
+          _record(context, plan, item.pokemon, game);
         case UnknownTarget():
           final game = await _chooseGame(context, plan.file, item.pokemon);
-          if (game != null) _record(store, item.pokemon, game);
+          if (game != null && context.mounted) _record(context, plan, item.pokemon, game);
       }
     }
   }
 
-  void _record(AppStore store, int id, Game game) =>
-      store.add(CaughtRecord(pokemonID: id, isShiny: false, gameRaw: game.raw));
+  String? linked(AppStore store, RoutePlan plan, Game g) => store.data.profiles
+      .where((p) => p['game'] == g.raw && plan.profileIDs?.contains(p['id']) == true)
+      .firstOrNull?['id'];
+  Future<void> link(BuildContext c, AppStore store, RoutePlan plan, Game game, String id) async {
+    final ids = Set<String>.from(plan.profileIDs ?? []);
+    ids.remove(linked(store, plan, game));
+    if (id != '') ids.add(id);
+    plan.profileIDs = ids.toList()..sort();
+    final targets = {
+      for (final step in plan.file.steps)
+        for (final stop in step.stops)
+          for (final item in stop.items)
+            if (!item.isHelper) item.pokemon,
+    };
+    final list = store.records
+        .where(
+          (r) =>
+              !r.isShiny &&
+              r.game == game &&
+              r.extra['profileID'] == null &&
+              (targets.contains(r.currentPokemonID) || plan.checked.any((key) => key.endsWith('.${r.id}'))),
+        )
+        .toList();
+    if (id != '' &&
+        list.isNotEmpty &&
+        await confirm(c, 'Add ${list.length} earlier catches from this plan?', ['Add']) != null) {
+      for (final r in list) {
+        r.extra['profileID'] = id;
+      }
+    }
+    await store.save();
+  }
+
+  List<int> earlier(int id) {
+    final list = <int>[];
+    int? n = Pokedex.shared.entry(id)?.from;
+    while (n != null && !list.contains(n)) {
+      list.insert(0, n);
+      n = Pokedex.shared.entry(n)?.from;
+    }
+    return list;
+  }
+
+  CaughtRecord? evolving(AppStore s, RoutePlan p, int id) =>
+      s.records.where((r) => r.needsEvolution && p.checked.contains('e$id.${r.id}')).firstOrNull;
+  Future<void> earlierCatch(BuildContext c, RoutePlan p, PlanItem item, Game? g) async {
+    final id = await showDialog<int>(
+      context: c,
+      builder: (ctx) => SimpleDialog(
+        title: const Text('Which stage?'),
+        children: [
+          for (final n in earlier(item.pokemon))
+            ListTile(title: Text(Pokedex.shared.name(n)), onTap: () => Navigator.pop(ctx, n)),
+        ],
+      ),
+    );
+    if (id == null || !c.mounted) return;
+    if (g == null || item.target is UnknownTarget) g = await _chooseGame(c, p.file, id);
+    if (g != null && c.mounted) _record(c, p, id, g, target: item.pokemon);
+  }
+
+  void _record(BuildContext c, RoutePlan plan, int id, Game game, {int? target}) {
+    final store = AppScope.of(c);
+    final r = CaughtRecord(
+      pokemonID: id,
+      isShiny: false,
+      gameRaw: game.raw,
+      needsEvolution: target != null,
+      extra: {'profileID': ?linked(store, plan, game)},
+    );
+    if (target != null) plan.checked.add('e$target.${r.id}');
+    addRecord(c, r);
+  }
 
   /// "Where did you catch X?": the plan's games, or Other Game… with the full picker.
   Future<Game?> _chooseGame(BuildContext context, PlanFile file, int id) async {
