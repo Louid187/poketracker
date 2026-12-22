@@ -263,11 +263,18 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
     - **Automatic backups on the linked PC**: a dated backup each day it syncs.
     - **Collection filters in save files** (user, 2026-12-22): a save file only has search and All / Shiny / Normal today. Give it the Collection's
       filters, Needs Evolution above all, in Grid and Boxes.
-    - **Spare waiting to evolve** (user, 2026-12-22): with two Sunkern, one marked Needs Evolution, Sunflora shows in color with a notice that it still
-      has to be evolved. Proposed, not yet confirmed: it doesn't count as owned until then, and it works in save files and the Collection. Decided
-      (user, 2026-12-22): with several evolutions (Eevee), the user picks the target when turning on Needs Evolution; nothing lights up until then.
-      A catch made from a route plan already knows its target (`RoutePlan.evolvingKey`). The target needs an optional Record field: write
-      `shared/formats/` first.
+    - **Waiting to evolve** (decided by the user, 2026-12-22): a catch marked Needs Evolution lights up what it will become, in color with a notice.
+      - Works with a single catch too, not only a spare. The catch itself stays as it is today (owned); no "last one" mark.
+      - **Target**: Sunkern has one result and never asks. With several, the user picks: a branch (Eevee) or a later stage. One Charmander can be marked
+        for Charmeleon **and** Charizard, and lights up both; once it is Charmeleon it keeps waiting for Charizard. Nothing lights up until picked.
+        Catches marked before 0.8.0 with one result light up by themselves.
+      - **Evolve button** on the page of the lit-up Pokémon: with one waiting catch it evolves that one; with several the user chooses, and each shows
+        what tells them apart (nickname, shiny, game, save file, level, nature, gender, ball, date). Undo as everywhere.
+      - **Progress**: doesn't count as owned; shown separately ("3 to evolve").
+      - **Where**: save files and Collection (Grid, List, Boxes); What's Missing moves it from Places to the top of Evolve; route plans show catches marked
+        anywhere, not only in the plan. Shiny catches light up the shiny evolution.
+      - Data: optional Record field with the targets (list of Pokémon ids); write `shared/formats/` first. It replaces `RoutePlan.evolvingKey`, whose
+        existing keys must still be read.
   - **Events and gift codes: later, no version** (user, 2026-12-22, moved out of 0.8.0).
     - **Events are updated only when the user asks an agent to** (decided 2026-12-22: not needed that often). No schedule, no automation. Each event
       with its source, two where possible.
