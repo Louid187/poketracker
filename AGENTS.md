@@ -16,7 +16,7 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 
 - **App name:** PokeTracker
 - **Bundle ID:** `app.louid.poketracker` (never change: iOS would treat it as a new app with no data)
-- **Devices:** iPhone only, portrait. Machine-specific notes (simulator, build folders) are in
+- **Devices:** iPhone (portrait) and, since 0.8.4, Mac. Machine-specific notes (simulator, build folders) are in
   `CLAUDE.local.md`, which is git-ignored.
 - **Git:** https://github.com/Louid187/poketracker, branch `main`. Set up at 0.3.1.
   Repo is **public** (since 0.3.1). `ipas/` is **not** in git: every version gets a GitHub Release
@@ -29,8 +29,7 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   Pokédex): the PC then ports everything up to the current iOS version and attaches its zip/APK to
   that version's release. iOS patch releases (like 0.3.3) stay iOS-only; the PC folds them into the
   next major-feature release instead of releasing them on their own.
-- **Mac** builds the Apple apps (`apple/`: iOS now, macOS later as a second target sharing the
-  SwiftUI code). **Windows PC** builds Windows and Android, and later the sync server (`server/`,
+- **Mac** builds the Apple apps (`apple/`: iOS and macOS, two targets sharing the SwiftUI code). **Windows PC** builds Windows and Android, and later the sync server (`server/`,
   hosted with Docker). **Windows and Android: Flutter (Dart)**, one codebase in `flutter/`
   (chosen 2026-12-20). **Windows and Android are a 1:1 copy of the iOS app**: same screens, tabs,
   features, names and behaviour; the Swift code in `apple/` is the reference. A Windows build only
@@ -66,6 +65,8 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - Windows and Android 0.7.9 follow the unified iOS layout. The 0.7.1 layout exception ended with that version. What's New covers all skipped releases.
 - Windows and Android 0.7.1 include all changes since 0.6.0 in What's New. Include isolated Test Mode and leave Test Layout on iOS. Use offline tests and builds only for this port.
 - Windows and Android 0.6.0 must show all changes since 0.4.0 in the bundled What's New. No simulator or emulator checks for this port.
+- **Mac app** (user, 2026-12-22): sidebar, list and side page; floating counter and menu bar counter. Its build (`PokeTracker-macOS-X.Y.Z.zip`)
+  goes on every release and into the docs. No past versions in Spotlight. On the Mac, run only the debug build in Test Mode. See `docs/workflow.md`.
 - **Device linking tests** (2026-12-20): the user tests linking on their own devices. Do not link
   devices in the simulator. Keep automated sync checks offline.
 - Sprites come from https://github.com/PokeAPI/sprites and are **not bundled**: the app downloads
@@ -290,6 +291,7 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
         anywhere, not only in the plan. Shiny catches light up the shiny evolution.
       - Data: optional Record field with the target (one Pokémon id); write `shared/formats/` first. It replaces `RoutePlan.evolvingKey`, whose
         existing keys must still be read.
+  - **Mac app: shipped with 0.8.4** (2026-12-22, no version of its own; the iPhone build stayed as it was). Every later iOS version ships for the Mac too.
   - **Next iOS version: not decided yet.** Candidates are the ideas rated Now (Ideas board, round 3) and the findings of the testers' bug round for 0.8.2
     (evolving, plans, filters in save files), which is still open. Ask the user what goes in.
   - **Events and gift codes: later, no version** (user, 2026-12-22, moved out of 0.8.0).
@@ -298,7 +300,7 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
     - Proposed, not yet confirmed: events as a card on Hunts only while something runs, for games with a save file (switch for all), copyable
       code, Got It opens Add Catch, optional local reminder. They can use the data updates of 0.7.8.
   - **Future, no version** (user: planned, but not the nearer future): story features (team, story checklist, Next Battle, Nuzlocke), game
-    collection, battling and training, Winds and Waves, GO, cards, Watch, Mac, sync server.
+    collection, battling and training, Winds and Waves, GO, cards, Watch, sync server.
   - **1.0 is the "feature complete for now" release, not the final one** (user, 2026-12-22): updates go on after it. Never call it final.
     Don't plan the way there yet. After 0.9 comes 0.10.
 
@@ -318,7 +320,7 @@ ball and gender, luck, Year in Shinies, odds curve, game profiles.
 - **Later**, in no fixed order (user notes in quotes): Apple Watch app (discussed 2026-12-21, parked: the
   user's own signing certificate has no Apple Watch support, a FlareStore certificate does; switching the
   real app to another certificate may force a reinstall, so back up first and test with a separate test app;
-  counter-first design, iPhone relays sync); macOS app; sync server ("low priority"); Lock Screen counter
+  counter-first design, iPhone relays sync); sync server ("low priority"); Lock Screen counter
   ("maybe later"); Windows hotkey and mini overlay; Siri/Shortcuts/Action button ("low prio"); several hunts
   on one screen; hunt presets; completion goals; normal vs shiny viewer; HOME transfer paths; marks and
   ribbons; Pokémon GO collection; event and gift tracker; compare with a friend; automatic

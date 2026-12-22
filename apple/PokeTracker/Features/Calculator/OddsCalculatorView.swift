@@ -51,7 +51,7 @@ struct OddsCalculatorView: View {
             }
             .keyboardDismissable()
             .themed()
-            .navigationTitle("Odds Calculator")
+            .pageTitle("Odds Calculator")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
@@ -67,7 +67,7 @@ struct OddsCalculatorView: View {
                 chain = 0
             }
             .onChange(of: method) { _, _ in chain = 0 }
-            .sheet(isPresented: $showingCurve) { OddsCurveView(history: OddsHistory(stretches: OddsStretch.settled([], total: encounters ?? 0, odds: odds), odds: odds, ahead: ahead)) }
+            .appSheet(isPresented: $showingCurve) { OddsCurveView(history: OddsHistory(stretches: OddsStretch.settled([], total: encounters ?? 0, odds: odds), odds: odds, ahead: ahead)) }
         }
     }
 }

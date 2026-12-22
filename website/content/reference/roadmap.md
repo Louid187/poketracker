@@ -84,6 +84,14 @@ How every Pokémon evolves, catch rates, egg groups, held items and natures. Cat
 0.8.4 puts Best Odds first, makes places and stats tappable, shows what you own at each place, and adds a hold menu for hunts and more filters. [What's in it](changelog.md#v0.8.4)
 </div>
 
+<div class="tl done" markdown>
+<span class="tl-state">Released</span>
+
+### 0.8.4 for the Mac
+
+Everything from the iPhone app with a sidebar, plus a floating counter and a counter in the menu bar. [How it works](../more/mac.md)
+</div>
+
 <div class="tl next" markdown>
 <span class="tl-state">Next</span>
 
@@ -106,7 +114,7 @@ Planned, but not for the next versions, and in no fixed order.
 - **Battling and training**: a team builder, a damage calculator, IV and EV training, a breeding planner, and Pokémon Champions
 - **New games**: Pokémon Winds and Waves, once they're out
 - **Other ways to play**: Pokémon GO and trading cards
-- **More devices**: Apple Watch, Mac, and a server that keeps your devices in sync
+- **More devices**: Apple Watch, and a server that keeps your devices in sync
 </div>
 
 <div class="tl final" markdown>

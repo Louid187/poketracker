@@ -1,6 +1,7 @@
 import SwiftData
 import SwiftUI
 
+#if os(iOS)
 @main
 struct PokeTrackerApp: App {
     var body: some Scene {
@@ -22,42 +23,81 @@ struct PokeTrackerApp: App {
             .defaultAppStorage(mode.isOn ? AppData.testDefaults : .standard)
     }
 }
+#endif
 
 struct RootView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var phase
     private let test: Bool
     @State private var sync: SyncService
-    @State private var tab = 0
+    #if os(iOS)
+    @State private var tab = AppTab.hunts
+    #else
+    @Bindable private var sidebar = SidebarState.shared
+    #endif
     @State private var importError: String?
 
     init(test: Bool) {
         self.test = test
+        #if os(macOS)
+        _sync = State(initialValue: MacSession.sync(test: test))
+        #else
         _sync = State(initialValue: SyncService(defaults: test ? AppData.testDefaults : .standard, test: test))
+        #endif
     }
 
-    private var tabs: some View {
-        TabView(selection: $tab) {
-            Tab("Hunts", systemImage: "scope", value: 0) { HuntsView() }
-            Tab("Collection", systemImage: "sparkles", value: 1) { CollectionView() }
-            Tab("Dex", systemImage: "book.closed", value: 3) { DexView() }
-            Tab("Stats", systemImage: "chart.bar", value: 2) { StatsView() }
+    private func show(_ new: AppTab) {
+        #if os(macOS)
+        sidebar.tab = new
+        #else
+        tab = new
+        #endif
+    }
+
+    #if os(macOS)
+    @ViewBuilder private var tabs: some View {
+        switch sidebar.tab {
+        case .hunts: HuntsView()
+        case .collection: CollectionView()
+        case .dex: DexView()
+        case .stats: StatsView()
         }
     }
+    #else
+    private var tabs: some View {
+        TabView(selection: $tab) {
+            Tab(AppTab.hunts.name, systemImage: AppTab.hunts.icon, value: AppTab.hunts) { HuntsView() }
+            Tab(AppTab.collection.name, systemImage: AppTab.collection.icon, value: AppTab.collection) { CollectionView() }
+            Tab(AppTab.dex.name, systemImage: AppTab.dex.icon, value: AppTab.dex) { DexView() }
+            Tab(AppTab.stats.name, systemImage: AppTab.stats.icon, value: AppTab.stats) { StatsView() }
+        }
+    }
+    #endif
 
     var body: some View {
         Group {
             if test {
                 VStack(spacing: 0) {
+                    #if os(iOS)
                     TestModeStrip()
+                    #endif
                     tabs
+                    // At the top it would cover the Mac's toolbar.
+                    #if os(macOS)
+                    TestModeStrip()
+                    #endif
                 }
             } else {
                 tabs
             }
         }
         .environment(sync)
+        #if os(iOS)
         .onDisappear { sync.setActive(false) }
+        #else
+        // The Mac goes on syncing while its window is closed.
+        .appSheet(isPresented: $sidebar.showingSettings) { SettingsView().environment(sync) }
+        #endif
         .onChange(of: phase, initial: true) { _, value in
             if value == .active {
                 DataMigration.runIfNeeded(context, defaults: sync.defaults)
@@ -67,12 +107,15 @@ struct RootView: View {
                 sync.configure(context)
                 sync.setActive(true)
                 Task { await DataUpdater.shared.checkDaily(defaults: sync.defaults) }
-            } else if value == .background { sync.setActive(false) }
+            }
+            #if os(iOS)
+            if value == .background { sync.setActive(false) }
+            #endif
         }
         .modifier(PairPrompt(sync: sync, settings: false))
         .modifier(UndoBar())
-        .onChange(of: AppRouter.shared.requests) { tab = 0 }
-        .onChange(of: AppRouter.shared.visit?.id) { _, id in if id != nil { tab = 1 } }
+        .onChange(of: AppRouter.shared.requests) { show(.hunts) }
+        .onChange(of: AppRouter.shared.visit?.id) { _, id in if id != nil { show(.collection) } }
         .achievementPrompts(sync.defaults)
         .updatePrompts()
         .modifier(AppThemeModifier())
@@ -83,7 +126,7 @@ struct RootView: View {
                 context.insert(plan)
                 plan.linkOnlyProfiles(in: context)
                 try? context.save()
-                tab = 0
+                show(.hunts)
             } catch {
                 importError = error.localizedDescription
             }

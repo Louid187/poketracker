@@ -38,6 +38,12 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
 
 ## 2026-12-22 · Mac · Claude (Opus 5.6)
+- **Mac app released with 0.8.4** (`PokeTracker-macOS-0.8.4.zip` on `v0.8.4`; the IPA is unchanged). Second target `PokeTrackerMac`, shares all screens.
+- The shared SwiftUI screens were reworked for it (`PaneStack`, `PaneLink`, `.pageTitle`, `.appSheet`); nothing changes on the iPhone.
+- For the PC: devices can now report the sync platform **`macos`**. Protocol stays 4, no format or data changes. The floating and menu bar counters
+  are for the Mac only; nothing to port. The Mac part of the 0.8.4 changelog doesn't belong in the Windows and Android What's New.
+
+## 2026-12-22 · Mac · Claude (Opus 5.6)
 - **iOS 0.8.4 released** (iOS only): Best Odds higher and in New Hunt, tappable places and stats, owned marks on place pages, hold menu and swipes on hunts,
   more filters.
 - For the PC: port 0.8.0 to 0.8.4 in one go and attach the builds to **`v0.8.4`**, now the latest release. This replaces the note about `v0.8.3` below.

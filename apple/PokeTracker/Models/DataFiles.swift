@@ -29,7 +29,7 @@ struct DataFiles {
     let active: Manifest
 
     init(folder: URL? = nil, bundled: Manifest? = nil) {
-        let folder = folder ?? URL.applicationSupportDirectory.appending(path: "Data", directoryHint: .isDirectory)
+        let folder = folder ?? Platform.supportFolder.appending(path: "Data", directoryHint: .isDirectory)
         let own = bundled ?? Bundle.main.url(forResource: "versions", withExtension: "json").flatMap(Self.manifest)
             ?? Manifest(format: Self.format, revision: 0, date: "", files: [:])
         self.folder = folder

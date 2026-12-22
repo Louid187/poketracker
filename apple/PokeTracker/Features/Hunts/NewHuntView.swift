@@ -38,7 +38,7 @@ struct NewHuntView: View {
                         Text("Single").tag(false)
                         Text("Area").tag(true)
                     }
-                    .pickerStyle(.segmented)
+                    .segmented()
                     if isArea {
                         TextField("Area Name", text: $areaName)
                     } else {
@@ -93,7 +93,7 @@ struct NewHuntView: View {
             }
             .keyboardDismissable()
             .themed()
-            .navigationTitle("New Hunt")
+            .pageTitle("New Hunt")
             .navigationBarTitleDisplayMode(.inline)
             .interactiveDismissDisabled(changed)
             .toolbar {

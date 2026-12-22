@@ -1,22 +1,40 @@
 import SwiftData
 import SwiftUI
 
+enum StatsRoute: Hashable { case today, calendar, achievements }
+
+/// The pages opened from Stats.
+private struct StatsDestinations: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .navigationDestination(for: StatsRoute.self) { route in
+                switch route {
+                case .today: DoneTodayView()
+                case .calendar: HuntingCalendarView()
+                case .achievements: AchievementsView()
+                }
+            }
+            .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
+    }
+}
+
 struct StatsView: View {
     @Query private var records: [CaughtRecord]
     @Query private var hunts: [Hunt]
     @AppStorage(RandomShinyGames.storageKey) private var excludedRaw = ""
     @State private var showingRecap = false
+    @State private var path = NavigationPath()
 
     var body: some View {
         let s = ShinyStats(records: records.filter(\.isShiny), hunts: hunts,
                            randomShinyExcluded: RandomShinyGames.excluded(from: excludedRaw))
         let normal = Set(records.filter { !$0.isShiny }.map(\.currentPokemonID)).count
-        NavigationStack {
+        PaneStack(tab: .stats, path: $path, destinations: StatsDestinations()) {
             List {
                 Section {
-                    NavigationLink { DoneTodayView() } label: { Label("Done Today", systemImage: "checkmark.seal") }
-                    NavigationLink { HuntingCalendarView() } label: { Label("Hunting Calendar", systemImage: "calendar") }
-                    NavigationLink { AchievementsView() } label: { Label("Achievements", systemImage: "medal") }
+                    PaneLink(value: StatsRoute.today)  { Label("Done Today", systemImage: "checkmark.seal") }
+                    PaneLink(value: StatsRoute.calendar)  { Label("Hunting Calendar", systemImage: "calendar") }
+                    PaneLink(value: StatsRoute.achievements)  { Label("Achievements", systemImage: "medal") }
                 }
                 Section {
                     LabeledContent("Shinies", value: Format.number(s.totalShinies))
@@ -42,8 +60,8 @@ struct StatsView: View {
                 }
                 if let luckiest = s.luckiest, let unluckiest = s.unluckiest {
                     Section("Records") {
-                        NavigationLink(value: luckiest) { recordRow("Luckiest", luckiest) }
-                        NavigationLink(value: unluckiest) { recordRow("Longest", unluckiest) }
+                        PaneLink(value: luckiest) { recordRow("Luckiest", luckiest) }
+                        PaneLink(value: unluckiest) { recordRow("Longest", unluckiest) }
                     }
                 }
                 if !s.byGame.isEmpty {
@@ -78,14 +96,13 @@ struct StatsView: View {
                 }
             }
             .themed()
-            .navigationTitle("Stats")
-            .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
+            .pageTitle("Stats")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button { showingRecap = true } label: { Label("Year in Shinies", systemImage: "sparkles.rectangle.stack") }
                 }
             }
-            .sheet(isPresented: $showingRecap) { YearRecapView() }
+            .appSheet(isPresented: $showingRecap) { YearRecapView() }
         }
     }
 
@@ -98,6 +115,7 @@ struct StatsView: View {
             }
             .contentShape(Rectangle())
         }
+        .rowButton()
         .foregroundStyle(.primary)
     }
 

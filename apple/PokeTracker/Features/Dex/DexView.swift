@@ -17,7 +17,7 @@ struct DexView: View {
     private var mode: Mode { Mode(rawValue: modeRaw) ?? .pokemon }
 
     var body: some View {
-        NavigationStack(path: $path) {
+        PaneStack(tab: .dex, path: $path, destinations: DexDestinations()) {
             Group {
                 switch mode {
                 case .pokemon: pokemonList
@@ -26,19 +26,16 @@ struct DexView: View {
                 case .items: ItemListView()
                 }
             }
+            #if os(macOS)
+            .safeAreaInset(edge: .top, spacing: 0) { modePicker.labelsHidden().padding(10).frame(maxWidth: .infinity).background(.bar) }
+            #endif
             .themed()
-            .navigationTitle("Dex")
+            .pageTitle("Dex")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .principal) {
-                    Picker("Dex", selection: $modeRaw) {
-                        Text("Pokémon").tag(Mode.pokemon.rawValue)
-                        Text("Places").tag(Mode.places.rawValue)
-                        Text("Moves").tag(Mode.moves.rawValue)
-                        Text("Items").tag(Mode.items.rawValue)
-                    }
-                    .pickerStyle(.segmented)
-                }
+                #if os(iOS)
+                ToolbarItem(placement: .principal) { modePicker }
+                #endif
                 ToolbarItem(placement: .topBarLeading) {
                     Menu {
                         Button("Type Check", systemImage: "shield.lefthalf.filled") { showingTypes = true }
@@ -56,16 +53,21 @@ struct DexView: View {
                     }
                 }
             }
-            .sheet(isPresented: $showingFilter) { DexFilterSheet(filter: filter) }
-            .sheet(isPresented: $showingCalculator) { OddsCalculatorView() }
-            .sheet(isPresented: $showingTypes) { TypeCheckView() }
-            .sheet(isPresented: $showingNatures) { NaturesView() }
-            .factDestinations()
-            .navigationDestination(for: PokemonRoute.self) { PokemonPageView(entry: $0.entry, profileID: $0.profileID) }
-            .navigationDestination(for: PokemonEntry.self) { PokemonPageView(entry: $0, startShiny: false) }
-            .navigationDestination(for: Game.self) { PlacesListView(game: $0) }
-            .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
+            .appSheet(isPresented: $showingFilter) { DexFilterSheet(filter: filter) }
+            .appSheet(isPresented: $showingCalculator) { OddsCalculatorView() }
+            .appSheet(isPresented: $showingTypes) { TypeCheckView() }
+            .appSheet(isPresented: $showingNatures) { NaturesView() }
         }
+    }
+
+    private var modePicker: some View {
+        Picker("Dex", selection: $modeRaw) {
+            Text("Pokémon").tag(Mode.pokemon.rawValue)
+            Text("Places").tag(Mode.places.rawValue)
+            Text("Moves").tag(Mode.moves.rawValue)
+            Text("Items").tag(Mode.items.rawValue)
+        }
+        .segmented()
     }
 
     private var filter: Binding<DexFilter> {
@@ -77,7 +79,7 @@ struct DexView: View {
         let shown = filter.wrappedValue.entries(Pokedex.shared.search(search), caught: Set(records.map(\.currentPokemonID)),
                                                 shiny: Set(records.filter(\.isShiny).map(\.currentPokemonID)))
         return List(shown) { e in
-            NavigationLink(value: e) {
+            PaneLink(value: e) {
                 HStack(spacing: 12) {
                     SpriteView(id: e.id, shiny: false).frame(width: 44, height: 44)
                     VStack(alignment: .leading) {
@@ -94,7 +96,19 @@ struct DexView: View {
         .overlay {
             if shown.isEmpty { ContentUnavailableView("No Pokémon", systemImage: "line.3.horizontal.decrease.circle") }
         }
-        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Name or number")
+        .pinnedSearch(text: $search, prompt: "Name or number")
+    }
+}
+
+/// The pages opened from the Dex.
+private struct DexDestinations: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .factDestinations()
+            .navigationDestination(for: PokemonRoute.self) { PokemonPageView(entry: $0.entry, profileID: $0.profileID) }
+            .navigationDestination(for: PokemonEntry.self) { PokemonPageView(entry: $0, startShiny: false) }
+            .navigationDestination(for: Game.self) { PlacesListView(game: $0) }
+            .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
     }
 }
 
@@ -131,7 +145,7 @@ struct PokemonPageView: View {
                         Text("Normal").tag(false)
                         Text("Shiny").tag(true)
                     }
-                    .pickerStyle(.segmented)
+                    .segmented()
                     .frame(width: 200)
                     HStack(spacing: 6) {
                         Text(entry.dexLabel).monospacedDigit().foregroundStyle(.secondary)
@@ -177,10 +191,10 @@ struct PokemonPageView: View {
             }
         }
         .themed()
-        .navigationTitle(entry.displayName)
+        .pageTitle(entry.displayName)
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(item: $adding) { CatchFormView(request: $0) }
-        .sheet(item: $prefill) { NewHuntView(prefill: $0) }
+        .appSheet(item: $adding) { CatchFormView(request: $0) }
+        .appSheet(item: $prefill) { NewHuntView(prefill: $0) }
         .modifier(WishCheck(pokemonID: $wishing))
         .onAppear {
             guard !opened else { return }
@@ -263,7 +277,7 @@ struct PokemonPageView: View {
         if !mine.isEmpty {
             Section("Your Catches") {
                 ForEach(mine) { r in
-                    NavigationLink(value: r) {
+                    PaneLink(value: r) {
                         HStack(spacing: 12) {
                             SpriteView(id: r.currentPokemonID, shiny: r.isShiny).frame(width: 44, height: 44)
                             RecordRow(record: r)
@@ -296,9 +310,9 @@ struct PokemonPageView: View {
                     .opacity(e.id == entry.id ? 0.5 : 1)
                     Group {
                         if let profileID {
-                            NavigationLink(value: PokemonRoute(entry: e, profileID: profileID)) { label }
+                            PaneLink(value: PokemonRoute(entry: e, profileID: profileID)) { label }
                         } else {
-                            NavigationLink(value: e) { label }
+                            PaneLink(value: e) { label }
                         }
                     }
                     .buttonStyle(.plain)
@@ -350,7 +364,7 @@ struct PokemonPageView: View {
         })) {
             if unfolded.contains(game) {
                 ForEach(EncounterPlace.outbreaksFirst(store.file(game)?.places(of: entry.id) ?? [])) { p in
-                    NavigationLink(value: PlaceRoute(game: game, location: p.location, area: p.area, profileID: profileID)) {
+                    PaneLink(value: PlaceRoute(game: game, location: p.location, area: p.area, profileID: profileID)) {
                         VStack(alignment: .leading, spacing: 2) {
                             HStack {
                                 Text(p.title)
@@ -446,7 +460,7 @@ struct PlacesGamesView: View {
                 if !games.isEmpty {
                     Section("Generation \(group.generation)") {
                         ForEach(games) { g in
-                            NavigationLink(value: g) {
+                            PaneLink(value: g) {
                                 HStack(spacing: 12) {
                                     GameImage(game: g).frame(width: 40, height: 40)
                                     g.nameText
@@ -475,7 +489,7 @@ struct PlacesListView: View {
             if let file = store.file(game) {
                 let locs = file.locations.filter { search.isEmpty || $0.name.matchesSearch(search) }
                 List(locs, id: \.name) { loc in
-                    NavigationLink(value: PlaceRoute(game: game, location: loc.name)) { Text(loc.name) }
+                    PaneLink(value: PlaceRoute(game: game, location: loc.name)) { Text(loc.name) }
                 }
                 .searchable(text: $search, prompt: "Location")
             } else if store.failed.contains(game) {
@@ -489,7 +503,7 @@ struct PlacesListView: View {
             }
         }
         .themed()
-        .navigationTitle(game.name)
+        .pageTitle(game.name)
         .navigationBarTitleDisplayMode(.inline)
         .task { await store.load(game) }
     }
@@ -535,9 +549,9 @@ struct LocationView: View {
             }
         }
         .themed()
-        .navigationTitle(route.location)
+        .pageTitle(route.location)
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(item: $prefill) { NewHuntView(prefill: $0) }
+        .appSheet(item: $prefill) { NewHuntView(prefill: $0) }
         .onAppear {
             guard !opened else { return }
             opened = true
@@ -549,9 +563,9 @@ struct LocationView: View {
     @ViewBuilder private func link(_ id: Int, @ViewBuilder label: () -> some View) -> some View {
         let entry = Pokedex.shared.entry(id) ?? Pokedex.shared.entries[0]
         if let profileID = route.profileID {
-            NavigationLink(value: PokemonRoute(entry: entry, profileID: profileID), label: label)
+            PaneLink(value: PokemonRoute(entry: entry, profileID: profileID), label: label)
         } else {
-            NavigationLink(value: entry, label: label)
+            PaneLink(value: entry, label: label)
         }
     }
 

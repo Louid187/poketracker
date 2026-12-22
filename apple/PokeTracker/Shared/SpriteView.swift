@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 /// A sprite art style from github.com/PokeAPI/sprites.
 enum SpriteStyle: String, CaseIterable, Identifiable {
@@ -46,7 +45,7 @@ final class SpriteStore {
     }()
 
     let root: URL = {
-        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        let base = Platform.supportFolder
         return base.appendingPathComponent("Sprites", isDirectory: true)
     }()
 
@@ -108,11 +107,7 @@ final class SpriteStore {
     /// Shrinks large sprites before storing them.
     private static func prepare(_ data: Data, style: SpriteStyle) -> Data? {
         guard let size = style.storedSize, let img = UIImage(data: data), img.size.width > size else { return nil }
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        format.opaque = false
-        let renderer = UIGraphicsImageRenderer(size: CGSize(width: size, height: size), format: format)
-        return renderer.pngData { _ in img.draw(in: CGRect(x: 0, y: 0, width: size, height: size)) }
+        return Platform.resizedPNG(img, to: size)
     }
 
     /// Number of stored sprites for a style (normal + shiny).

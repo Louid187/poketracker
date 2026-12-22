@@ -360,6 +360,7 @@ Open Settings with the **gear** at the top left of the Hunts screen.
 - **Names and Pictures → Game Logos**: logos for the 11 games that have a freely licensed one (Gold, Silver,
   Ruby, Sapphire, Emerald, FireRed, LeafGreen, Colosseum, Platinum, Shining Pearl, Legends: Arceus). Off: every game shows
   its box-art Pokémon.
+- **Mac → Menu Bar Counter** (Mac only): the count of the current hunt in the menu bar.
 - **Theme → App**: the colour of the whole app. **Default**, eight colours, or **Current Hunt's Type**: the type of the hunt
   whose timer runs, else the one you counted last (not one on hold). Without an open hunt it looks like Default.
 - **Theme → Hunt Screen**: **Same as App**, **Target's Type** (the colour of the hunted Pokémon's type) or a colour of its own.
@@ -456,6 +457,17 @@ In a plan:
 - The orange ⚠ marks something the agent couldn't verify. Source links sit under each stop.
 - **… → Export for Obsidian** writes the plan as Markdown with nested checkboxes.
 - A plan moves to **Completed** once every Pokémon in it is caught.
+
+## The Mac app
+Everything works as on the iPhone. The differences:
+- **Sidebar** instead of tabs, with your save files (instead of the menu at the top of Collection) and Settings (Command-comma).
+- What you open shows in a **side page** beside the list; the list marks it. Deeper pages have a back arrow there (Command-[).
+- Right-click where you hold on the iPhone.
+- **Floating Counter** (button beside Settings): count, +1 (or the Pokémon of an area hunt) and timer in a small window over all apps. The name
+  at the top picks the hunt; by default it's the one whose timer runs, else the one counted last.
+- **Menu bar counter**: the same under the menu bar's count.
+- Closing the window keeps the app, the counters and sync running.
+- The app icon you pick shows in the Dock while the app runs.
 
 ## Hunts on hold
 

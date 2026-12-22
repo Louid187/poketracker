@@ -43,7 +43,7 @@ struct EvolveSection: View {
                 Button("Evolve", systemImage: "arrow.up.circle.fill") {
                     if waiting.count == 1 { evolve(first) } else { choosing = true }
                 }
-                .sheet(isPresented: $choosing) {
+                .appSheet(isPresented: $choosing) {
                     NavigationStack {
                         List(waiting) { r in
                             Button {
@@ -55,7 +55,7 @@ struct EvolveSection: View {
                             .buttonStyle(.plain)
                         }
                         .themed()
-                        .navigationTitle("Evolve")
+                        .pageTitle("Evolve")
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { choosing = false } } }
                     }

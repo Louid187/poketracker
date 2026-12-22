@@ -1,0 +1,22 @@
+#!/bin/zsh
+# Builds the Mac app for a release: ipas/<version>/PokeTracker-macOS-<version>.zip
+# Built inside a .noindex folder and removed afterwards, so Spotlight only ever finds the installed app.
+set -e
+cd "${0:A:h}/../apple"
+W="$HOME/Library/Caches/PokeTracker/release-mac.noindex"
+V=$(sed -n 's/.*MARKETING_VERSION: *"\{0,1\}\([0-9.]*\).*/\1/p' project.yml | head -1)
+OUT="../ipas/$V"; ZIP="$OUT/PokeTracker-macOS-$V.zip"
+[ -e "$ZIP" ] && { echo "$ZIP exists already"; exit 1; }
+mkdir -p "$W" "$OUT"
+xcodegen generate -q
+xcodebuild build -project PokeTracker.xcodeproj -scheme PokeTrackerMac -configuration Release -destination 'generic/platform=macOS' \
+  -derivedDataPath "$W/dd" ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO > "$W/build.log" 2>&1 || { grep "error:" "$W/build.log" | sort -u; exit 1; }
+APP="$W/dd/Build/Products/Release/PokeTracker.app"
+P="$APP/Contents/Info.plist"
+[ "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$P")" = app.louid.poketracker ]
+[ "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$P")" = "$V" ]
+codesign --verify --deep --strict "$APP"
+for a in arm64 x86_64; do lipo -archs "$APP/Contents/MacOS/PokeTracker" | grep -qw $a; done
+ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
+[ "$1" = "--keep" ] || rm -rf "$W/dd"
+echo "Built $V: ${ZIP:A}"

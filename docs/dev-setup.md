@@ -5,10 +5,11 @@ Up to date as of 0.8.4.
 ## Repo layout
 
 ```
-apple/          iOS app (macOS later as a second target)       Mac only
+apple/          iOS and macOS apps, two targets                Mac only
   project.yml     XcodeGen definition; run xcodegen/xcodebuild from apple/
-  PokeTracker/    app sources
-  PokeTrackerTests/
+  PokeTracker/    app sources, shared by both
+  PokeTrackerMac/ what only the Mac app has (sidebar, counters)
+  PokeTrackerTests/, PokeTrackerMacTests/
 shared/         data and file formats every app uses           both machines
   data/           pokedex.json (bundled by the iOS app)
   formats/        backup, plan request and plan file formats
@@ -25,7 +26,7 @@ Not in git: `ipas/` (builds go on GitHub Releases), `plans/` (personal route pla
 
 | machine | builds | needs |
 |---|---|---|
-| Mac | iOS (later macOS) | Xcode, XcodeGen (`brew install xcodegen`), gh |
+| Mac | iOS, macOS | Xcode, XcodeGen (`brew install xcodegen`), gh |
 | Windows PC | Windows, Android, later the sync server (Docker) | Git, gh, Python 3, Flutter SDK, Visual Studio C++ build tools (Android SDK later) |
 
 ## Working on either machine

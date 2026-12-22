@@ -67,7 +67,7 @@ struct DoneTodayView: View {
             }
         }
         .themed()
-        .navigationTitle(isToday ? "Done Today" : Format.date(day))
+        .pageTitle(isToday ? "Done Today" : Format.date(day))
         .navigationBarTitleDisplayMode(.inline)
     }
 

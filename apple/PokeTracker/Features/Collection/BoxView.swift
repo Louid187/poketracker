@@ -188,7 +188,7 @@ struct BoxesView<Header: View>: View {
                 .buttonStyle(.plain)
                 .disabled(caught)
         } else {
-            NavigationLink(value: entry) { place(entry, marked: false) }
+            PaneLink(value: entry) { place(entry, marked: false) }
                 .buttonStyle(.plain)
                 .quickMenu(entry.id)
         }
@@ -250,7 +250,7 @@ struct BoxModePicker: View {
                 Text("All").tag("all")
                 ForEach(CollectionMode.allCases) { Text($0.name).tag($0.rawValue) }
             }
-            .pickerStyle(.segmented)
+            .segmented()
             .padding(.horizontal)
             .padding(.top, 8)
     }

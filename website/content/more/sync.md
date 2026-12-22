@@ -13,7 +13,7 @@ You only do this once per device. A new device is linked to all the others in th
 
 ??? question "The device doesn't show up"
 
-    Check that both are on the same network, and that the app may use the local network (on iPhone: **Settings → Privacy & Security → Local Network**).
+    Check that both are on the same network, and that the app may use the local network (on iPhone: **Settings → Privacy & Security → Local Network**, on the Mac: **System Settings → Privacy & Security → Local Network**).
     Guest networks often keep devices apart. You can also use **Connect by IP Address**. The app uses TCP port 47652.
 
 ## What syncs
@@ -31,7 +31,7 @@ Changes arrive within about a second. If a device was offline, open the app on b
 ## Conflicts
 
 Count a hunt on one device at a time. If the same thing was changed on two devices while they were apart, the app joins the changes when it can. When it can't,
-the gear shows a badge. Open **Sync → Conflicts** and choose:
+the gear (on the Mac: Settings in the sidebar) shows a badge. Open **Sync → Conflicts** and choose:
 
 - **Keep This Device** or **Keep Other**
 - **Keep Both**, which saves the other version as a second hunt or catch

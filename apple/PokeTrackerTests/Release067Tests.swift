@@ -64,7 +64,11 @@ final class Release067Tests: XCTestCase {
     func testRealDataStaysWhereItWasAndTestDataIsElsewhere() throws {
         let real = AppData.container(test: false), test = AppData.container(test: true)
         let realURL = try XCTUnwrap(real.configurations.first?.url), testURL = try XCTUnwrap(test.configurations.first?.url)
+        #if os(macOS)
+        XCTAssertEqual(realURL.lastPathComponent, "PokeTracker.store")
+        #else
         XCTAssertEqual(realURL.lastPathComponent, "default.store")
+        #endif
         XCTAssertNotEqual(realURL.deletingLastPathComponent(), testURL.deletingLastPathComponent())
 
         let before = try real.mainContext.fetchCount(FetchDescriptor<Hunt>())

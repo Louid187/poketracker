@@ -1,5 +1,5 @@
 site_name: PokeTracker
-site_description: Documentation for PokeTracker, the shiny hunting and Pokémon collection app for iPhone, Windows and Android.
+site_description: Documentation for PokeTracker, the shiny hunting and Pokémon collection app for iPhone, Mac, Windows and Android.
 site_url: https://louid187.github.io/poketracker/
 repo_url: https://github.com/Louid187/poketracker
 repo_name: Louid187/poketracker
@@ -93,6 +93,7 @@ nav:
   - Everything else:
       - Stats and achievements: more/stats.md
       - Sync your devices: more/sync.md
+      - The Mac app: more/mac.md
       - Backup and trash: more/backup.md
       - Settings: more/settings.md
       - Troubleshooting: more/troubleshooting.md

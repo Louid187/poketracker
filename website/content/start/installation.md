@@ -11,6 +11,17 @@ Every version is on the [Releases page](https://github.com/Louid187/poketracker/
     2. Open the file in your sideloading tool and install it.
     3. If iOS doesn't trust the app yet, allow it under **Settings → General → VPN & Device Management**.
 
+=== "Mac"
+
+    You need macOS 15 or later, on Apple silicon or Intel.
+
+    1. Download `PokeTracker-macOS-X.Y.Z.zip` from the newest release that has it.
+    2. Unzip it and move **PokeTracker** to your Applications folder.
+    3. Open it. macOS says it can't check the app, because it isn't registered with Apple. Click **Done**.
+    4. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway** beside PokeTracker.
+
+    You only do this once per version. Then see [the Mac app](../more/mac.md).
+
 === "Windows"
 
     1. Download `PokeTracker-Windows-X.Y.Z.zip` from the newest release that has it.

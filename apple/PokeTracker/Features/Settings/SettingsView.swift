@@ -1,6 +1,5 @@
 import SwiftData
 import SwiftUI
-import UIKit
 
 struct SettingsView: View {
     @Environment(SyncService.self) private var sync
@@ -23,6 +22,9 @@ struct SettingsView: View {
     @Query private var trash: [TrashItem]
     @Query(filter: #Predicate<SyncMeta> { $0.pending != nil }) private var conflicts: [SyncMeta]
     @AppStorage(GameLogos.enabledKey) private var gameLogos = true
+    #if os(macOS)
+    @AppStorage(MacSettings.menuBarKey, store: .standard) private var menuBar = true
+    #endif
     @AppStorage(HuntTheme.storageKey) private var huntTheme = HuntTheme.standard.rawValue
 
     @AppStorage(AppTheme.storageKey) private var appTheme = AppTheme.standard.rawValue
@@ -65,6 +67,11 @@ struct SettingsView: View {
                 Section("Hunt Screen") {
                     Toggle("Milestones", isOn: $milestones)
                 }
+                #if os(macOS)
+                Section("Mac") {
+                    Toggle("Menu Bar Counter", isOn: $menuBar)
+                }
+                #endif
                 Section("Stats") {
                     NavigationLink {
                         RandomShinyGamesView()
@@ -101,7 +108,7 @@ struct SettingsView: View {
                 }
             }
             .themed()
-            .navigationTitle("Settings")
+            .pageTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
@@ -206,7 +213,7 @@ struct RandomShinyGamesView: View {
             }
         }
         .themed()
-        .navigationTitle("\(CaughtRecord.chanceName) Games")
+        .pageTitle("\(CaughtRecord.chanceName) Games")
     }
 }
 
@@ -312,7 +319,11 @@ struct AppIconPicker: View {
     /// The primary icon (shiny Gyarados).
     static let defaultPokemon = 130
 
+    #if os(macOS)
+    @State private var current: String? = MacIcon.current.map { "AppIcon-\($0)" }
+    #else
     @State private var current: String? = UIApplication.shared.alternateIconName
+    #endif
     @State private var error: String?
 
     private let columns = [GridItem(.adaptive(minimum: 90), spacing: 16)]
@@ -322,7 +333,7 @@ struct AppIconPicker: View {
             LazyVGrid(columns: columns, spacing: 16) {
                 ForEach(Self.iconPokemon, id: \.self) { id in
                     let name = id == Self.defaultPokemon ? nil : "AppIcon-\(id)"
-                    Button { set(name) } label: {
+                    Button { set(name, id) } label: {
                         VStack(spacing: 6) {
                             IconPreview(pokemonID: id)
                                 .frame(width: 80, height: 80)
@@ -342,20 +353,25 @@ struct AppIconPicker: View {
             .padding()
         }
         .themed()
-        .navigationTitle("App Icon")
+        .pageTitle("App Icon")
         .navigationBarTitleDisplayMode(.inline)
         .alert(error ?? "", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button("OK") { error = nil }
         }
     }
 
-    private func set(_ name: String?) {
+    private func set(_ name: String?, _ id: Int) {
         guard name != current else { return }
+        #if os(macOS)
+        MacIcon.set(name == nil ? nil : id)
+        current = name
+        #else
         UIApplication.shared.setAlternateIconName(name) { err in
             Task { @MainActor in
                 if let err { error = err.localizedDescription } else { current = name }
             }
         }
+        #endif
     }
 }
 

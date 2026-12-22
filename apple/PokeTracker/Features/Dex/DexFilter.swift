@@ -107,7 +107,7 @@ struct DexFilterSheet: View {
                 }
             }
             .themed()
-            .navigationTitle("Filter")
+            .pageTitle("Filter")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

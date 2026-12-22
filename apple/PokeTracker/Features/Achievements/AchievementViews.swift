@@ -1,6 +1,5 @@
 import SwiftData
 import SwiftUI
-import UIKit
 
 /// The metal of a tier: bronze, silver, gold, then gem colours. Grey while locked.
 enum MedalStyle {
@@ -96,7 +95,7 @@ struct AchievementsView: View {
         }
         .contentMargins(16, for: .scrollContent)
         .themed()
-        .navigationTitle("Achievements")
+        .pageTitle("Achievements")
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -158,6 +157,7 @@ struct AchievementCelebration: View {
 
     /// Three rising taps while the medal spins in, then a success thump.
     @MainActor private static func haptics() async {
+        #if os(iOS)
         let impact = UIImpactFeedbackGenerator(style: .rigid)
         impact.prepare()
         for strength in [0.4, 0.65, 0.9] {
@@ -166,6 +166,7 @@ struct AchievementCelebration: View {
             if Task.isCancelled { return }
         }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
+        #endif
     }
 }
 
@@ -236,8 +237,12 @@ struct AchievementPrompts: ViewModifier {
     }
 
     private static var isCovered: Bool {
+        #if os(macOS)
+        NSApp.windows.contains { $0.attachedSheet != nil }
+        #else
         UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
             .contains { $0.rootViewController?.presentedViewController != nil }
+        #endif
     }
 
     private func check() {

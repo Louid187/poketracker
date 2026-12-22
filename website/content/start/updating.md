@@ -7,6 +7,14 @@ again next time. You can switch the check off under **Settings → About → Che
 
     Install the new IPA over the old app, with the same sideloading tool and the same signing account. Your data stays.
 
+=== "Mac"
+
+    Quit PokeTracker, unzip the new version and move it to Applications. Choose **Replace**, so only one version is on your Mac. Allow it once under
+    **System Settings → Privacy & Security → Open Anyway**. Your data stays.
+
+    If you use sync, macOS asks once for your login password, because the new version wants to read the sync key the old one saved. Choose
+    **Always Allow**.
+
 === "Windows"
 
     Unzip the new version and run it. Your data isn't in the app folder but in `%APPDATA%\app.louid\poketracker`, so you can

@@ -1,6 +1,6 @@
 # Settings
 
-Open them with the gear at the top left of the Hunts tab.
+Open them with the gear at the top left of the Hunts tab. On the Mac they are at the bottom of the sidebar, or press Command-comma.
 
 ## Sprites and game data
 
@@ -23,6 +23,10 @@ Open them with the gear at the top left of the Hunts tab.
 ## Hunt Screen
 
 **Milestones** switches the [notices on the counter](../hunting/counter.md#milestones) on or off.
+
+## Mac
+
+**Menu Bar Counter** shows the [count in the menu bar](mac.md#menu-bar-counter). Only on the Mac.
 
 ## No Hunt Games
 

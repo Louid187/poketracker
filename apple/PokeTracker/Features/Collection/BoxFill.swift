@@ -78,7 +78,7 @@ struct BoxFillControls: ViewModifier {
                 }
             }
             .sensoryFeedback(.selection, trigger: fill.marked)
-            .sheet(isPresented: $saving) {
+            .appSheet(isPresented: $saving) {
                 BoxFillSaveView(count: fill.marked.count, isShiny: isShiny, fixedGame: game) { game, date in
                     onSave(game, date)
                     fill = BoxFill()
@@ -114,7 +114,7 @@ private struct BoxFillSaveView: View {
                 }
             }
             .themed()
-            .navigationTitle(isShiny ? "Add \(count) Shiny Pokémon" : "Add \(count) Pokémon")
+            .pageTitle(isShiny ? "Add \(count) Shiny Pokémon" : "Add \(count) Pokémon")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }

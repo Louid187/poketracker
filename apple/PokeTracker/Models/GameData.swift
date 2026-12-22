@@ -164,7 +164,7 @@ final class GameDataStore {
     private let fetch: (URL) async throws -> Data
     init(folder: URL? = nil, fetch: @escaping (URL) async throws -> Data = DataUpdater.fresh) {
         self.fetch = fetch
-        self.folder = folder ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        self.folder = folder ?? Platform.supportFolder
             .appendingPathComponent("GameData", isDirectory: true)
     }
 

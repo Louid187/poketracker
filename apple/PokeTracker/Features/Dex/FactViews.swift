@@ -11,6 +11,12 @@ enum FactRoute: Hashable {
 }
 
 extension View {
+    /// What's Missing of a save file.
+    func missingDestinations() -> some View {
+        navigationDestination(for: MissingRoute.self) { MissingView(route: $0) }
+            .navigationDestination(for: MissingPlaceRoute.self) { MissingPlaceView(route: $0) }
+    }
+
     func factDestinations() -> some View {
         navigationDestination(for: FactRoute.self) { route in
             switch route {
@@ -91,7 +97,7 @@ struct BattleSection: View {
             if !abilities.isEmpty {
                 DisclosureGroup(isExpanded: $showAbilities) {
                     ForEach(abilities) { a in
-                        NavigationLink(value: FactRoute.ability(a.id, game)) {
+                        PaneLink(value: FactRoute.ability(a.id, game)) {
                             VStack(alignment: .leading, spacing: 2) {
                                 HStack {
                                     Text(facts.ability(a.id)?.n ?? "")
@@ -108,7 +114,7 @@ struct BattleSection: View {
                 }
             }
             if !facts.learnsetGroups(entry).isEmpty {
-                NavigationLink(value: FactRoute.moves(entry, profile?.id)) { Text("Moves") }
+                PaneLink(value: FactRoute.moves(entry, profile?.id)) { Text("Moves") }
             }
         } header: {
             if let game { Text("Battle · ") + game.nameText } else { Text("Battle") }
@@ -141,7 +147,7 @@ struct DetailsSection: View {
                 if !held.isEmpty {
                     DisclosureGroup(isExpanded: $showHeld) {
                         ForEach(held) { h in
-                            NavigationLink(value: FactRoute.item(h.item, game)) {
+                            PaneLink(value: FactRoute.item(h.item, game)) {
                                 VStack(alignment: .leading, spacing: 2) {
                                     LabeledContent(Items.shared.item(h.item)?.name ?? "", value: h.percentLabel)
                                     if game == nil { h.games.namesText().font(.caption) }
@@ -178,7 +184,7 @@ struct NaturesView: View {
                 Section("Neutral") { rows(Nature.all.filter { $0.up == nil || $0.up == $0.down }) }
             }
             .themed()
-            .navigationTitle("Natures")
+            .pageTitle("Natures")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
@@ -228,7 +234,7 @@ struct AbilityView: View {
             }
         }
         .themed()
-        .navigationTitle(Facts.shared.ability(id)?.n ?? "")
+        .pageTitle(Facts.shared.ability(id)?.n ?? "")
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -237,7 +243,7 @@ struct PokemonLinkRow: View {
     let entry: PokemonEntry
     let detail: String
     var body: some View {
-        NavigationLink(value: entry) {
+        PaneLink(value: entry) {
             HStack(spacing: 12) {
                 SpriteView(id: entry.id, shiny: false).frame(width: 40, height: 40)
                 Text(entry.displayName)
@@ -324,7 +330,7 @@ struct LearnsetView: View {
                             Section(way.name) {
                                 ForEach(shown) { row in
                                     if let m = Facts.shared.move(row.move, in: group.list.first) {
-                                        NavigationLink(value: FactRoute.move(m.id, group.list.first)) { MoveRow(move: m, label: row.label) }
+                                        PaneLink(value: FactRoute.move(m.id, group.list.first)) { MoveRow(move: m, label: row.label) }
                                     }
                                 }
                             }
@@ -335,7 +341,7 @@ struct LearnsetView: View {
         }
         .searchable(text: $search, prompt: "Move")
         .themed()
-        .navigationTitle(entry.displayName)
+        .pageTitle(entry.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { GroupMenu(groups: groups, chosen: $group) }
         .onAppear {
@@ -381,11 +387,11 @@ struct MoveListView: View {
                 && (type.isEmpty || $0.type == type) && (kindRaw.isEmpty || $0.kind.rawValue == kindRaw)
         }
         List(shown) { m in
-            NavigationLink(value: FactRoute.move(m.id, nil)) { MoveRow(move: m) }.themedPlainRow()
+            PaneLink(value: FactRoute.move(m.id, nil)) { MoveRow(move: m) }.themedPlainRow()
         }
         .listStyle(.plain)
         .overlay { if shown.isEmpty { ContentUnavailableView("No Moves", systemImage: "line.3.horizontal.decrease.circle") } }
-        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Move")
+        .pinnedSearch(text: $search, prompt: "Move")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Menu {
@@ -445,7 +451,7 @@ struct MoveView: View {
             }
         }
         .themed()
-        .navigationTitle(Facts.shared.move(id)?.name ?? "")
+        .pageTitle(Facts.shared.move(id)?.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { GroupMenu(groups: groups, chosen: $group) }
         .onAppear {
@@ -500,7 +506,7 @@ struct ItemListView: View {
                 if let items = byKind[kind] {
                     Section("\(kind.name) (\(items.count))") {
                         ForEach(items) { i in
-                            NavigationLink(value: FactRoute.item(i.id, game)) {
+                            PaneLink(value: FactRoute.item(i.id, game)) {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(i.name)
                                     Text(i.text).font(.caption).foregroundStyle(.secondary).lineLimit(2)
@@ -514,7 +520,7 @@ struct ItemListView: View {
         }
         .listStyle(.plain)
         .overlay { if shown.isEmpty { ContentUnavailableView("No Items", systemImage: "bag") } }
-        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Item")
+        .pinnedSearch(text: $search, prompt: "Item")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Menu {
@@ -564,7 +570,7 @@ struct ItemView: View {
                 }
             }
             .themed()
-            .navigationTitle(item.name)
+            .pageTitle(item.name)
             .navigationBarTitleDisplayMode(.inline)
             .onAppear { if let start, item.games.contains(start) { unfolded.insert(start) } }
         }
@@ -627,7 +633,7 @@ struct MachinesView: View {
         }
         .searchable(text: $search, prompt: "TM, move or place")
         .themed()
-        .navigationTitle("TMs")
+        .pageTitle("TMs")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -661,7 +667,7 @@ struct MachinesView: View {
                 .buttonStyle(.borderless)
                 .accessibilityLabel(name)
                 .accessibilityValue(ticked ? "have it" : "missing")
-                NavigationLink(value: FactRoute.move(move.id, profile.game)) {
+                PaneLink(value: FactRoute.move(move.id, profile.game)) {
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 6) {
                             Text(name).monospacedDigit().foregroundStyle(.secondary)
@@ -750,7 +756,7 @@ struct TypeCheckView: View {
                 }
             }
             .themed()
-            .navigationTitle("Type Check")
+            .pageTitle("Type Check")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             .onChange(of: pokemonID) { _, _ in useTypes() }

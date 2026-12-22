@@ -62,7 +62,7 @@ struct MissingView: View {
             }
         }
         .themed()
-        .navigationTitle("What's Missing")
+        .pageTitle("What's Missing")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) {
@@ -71,7 +71,7 @@ struct MissingView: View {
                     Text("Evolve").tag(Kind.evolve.rawValue)
                     Text("Other").tag(Kind.other.rawValue)
                 }
-                .pickerStyle(.segmented)
+                .segmented()
                 .fixedSize()
             }
             if kindRaw == Kind.places.rawValue {
@@ -98,7 +98,7 @@ struct MissingView: View {
                 ContentUnavailableView("Nothing Missing in the Wild", systemImage: "checkmark.circle")
             } else {
                 List(rows, id: \.name) { row in
-                    NavigationLink(value: MissingPlaceRoute(missing: route, location: row.name)) {
+                    PaneLink(value: MissingPlaceRoute(missing: route, location: row.name)) {
                         VStack(alignment: .leading, spacing: 6) {
                             HStack {
                                 Text(row.name)
@@ -285,7 +285,7 @@ struct MissingPlaceView: View {
             }
         }
         .themed()
-        .navigationTitle(route.location)
+        .pageTitle(route.location)
         .navigationBarTitleDisplayMode(.inline)
         .modifier(QuickActionHost())
     }
@@ -301,7 +301,7 @@ private struct MissingLink<Label: View>: View {
 
     var body: some View {
         if let entry = Pokedex.shared.entry(dex.pokemonID(species)) {
-            NavigationLink(value: PokemonRoute(entry: entry, profileID: profileID), label: label)
+            PaneLink(value: PokemonRoute(entry: entry, profileID: profileID), label: label)
                 .quickMenu(entry.id, profile: profiles.first { $0.id == profileID }, registered: false)
         }
     }

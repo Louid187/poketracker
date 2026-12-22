@@ -32,12 +32,13 @@ struct PokemonPickerView: View {
                     }
                 }
             }
+            .rowButton()
             .themedPlainRow()
         }
         .listStyle(.plain)
-        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Name or number")
+        .pinnedSearch(text: $search, prompt: "Name or number")
         .themed()
-        .navigationTitle("Pokémon")
+        .pageTitle("Pokémon")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

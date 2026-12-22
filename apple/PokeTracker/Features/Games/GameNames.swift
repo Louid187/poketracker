@@ -55,7 +55,11 @@ extension Color {
     /// The color, lightened on dark backgrounds or darkened on light ones until text in it can be read.
     static func readable(hex: String?) -> Color {
         guard let hex, let value = UInt32(hex.dropFirst(), radix: 16) else { return .secondary }
+        #if os(macOS)
+        return Color(NSColor(name: nil) { ReadableColor.adjusted(value, dark: $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua) })
+        #else
         return Color(UIColor { ReadableColor.adjusted(value, dark: $0.userInterfaceStyle == .dark) })
+        #endif
     }
 }
 
@@ -65,7 +69,7 @@ enum ReadableColor {
 
     static func adjusted(_ hex: UInt32, dark: Bool) -> UIColor {
         let c = mixed(hex, dark: dark)
-        return UIColor(red: c[0], green: c[1], blue: c[2], alpha: 1)
+        return UIColor(red: CGFloat(c[0]), green: CGFloat(c[1]), blue: CGFloat(c[2]), alpha: 1)
     }
 
     static func mixed(_ hex: UInt32, dark: Bool) -> [Double] {

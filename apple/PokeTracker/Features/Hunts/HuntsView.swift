@@ -41,7 +41,7 @@ struct HuntsView: View {
         let planState = plans.map { ($0, PlanProgress(file: $0.file, checked: $0.checked, caught: caught).isComplete) }
         let openPlans = planState.filter { !$0.1 }.map(\.0)
         let donePlans = planState.filter { $0.1 }.map(\.0)
-        NavigationStack(path: $path) {
+        PaneStack(tab: .hunts, path: $path, destinations: HuntsDestinations(path: $path, mode: CollectionMode(rawValue: modeRaw) ?? .shiny)) {
             List {
                 if open.isEmpty && completed.isEmpty && plans.isEmpty {
                     ContentUnavailableView {
@@ -54,7 +54,7 @@ struct HuntsView: View {
                 }
                 if let p = cardProfile {
                     Section {
-                        NavigationLink(value: p) { ProfileCard(profile: p) }
+                        PaneLink(value: p) { ProfileCard(profile: p) }
                     } header: {
                         HStack {
                             Text("Playing")
@@ -67,12 +67,14 @@ struct HuntsView: View {
                             } label: {
                                 Image(systemName: "chevron.up.chevron.down")
                             }
+                            .menuIndicator(.hidden)
+                            .fixedSize()
                         }
                     }
                 }
                 if !wishes.isEmpty || !bingoCards.isEmpty {
                     Section {
-                        NavigationLink(value: WishlistRoute.list) {
+                        PaneLink(value: WishlistRoute.list) {
                             WishlistCard(wishes: wishes, cards: bingoCards, records: allRecords)
                         }
                     }
@@ -80,7 +82,7 @@ struct HuntsView: View {
                 if !active.isEmpty {
                     Section("Active") {
                         ForEach(active) { hunt in
-                            NavigationLink(value: hunt) { HuntRow(hunt: hunt) }
+                            PaneLink(value: hunt) { HuntRow(hunt: hunt) }
                                 .swipeActions(edge: .leading) { holdButton(hunt) }
                                 .swipeActions(edge: .trailing) { holdButton(hunt) }
                                 .contextMenu { huntMenu(hunt) }
@@ -90,24 +92,24 @@ struct HuntsView: View {
                 if !openPlans.isEmpty {
                     Section("Plans") {
                         ForEach(openPlans) { plan in
-                            NavigationLink(value: plan) { PlanRow(plan: plan, caught: caught) }
+                            PaneLink(value: plan) { PlanRow(plan: plan, caught: caught) }
                         }
                     }
                 }
                 if !completed.isEmpty || !donePlans.isEmpty {
                     Section("Completed") {
                         ForEach(donePlans) { plan in
-                            NavigationLink(value: plan) { PlanRow(plan: plan, caught: caught) }
+                            PaneLink(value: plan) { PlanRow(plan: plan, caught: caught) }
                         }
                         ForEach(completed) { hunt in
-                            NavigationLink(value: hunt) { HuntRow(hunt: hunt) }
+                            PaneLink(value: hunt) { HuntRow(hunt: hunt) }
                         }
                     }
                 }
                 if !onHold.isEmpty {
                     Section("On Hold") {
                         ForEach(onHold) { hunt in
-                            NavigationLink(value: hunt) { HuntRow(hunt: hunt).opacity(0.45) }
+                            PaneLink(value: hunt) { HuntRow(hunt: hunt).opacity(0.45) }
                                 .swipeActions(edge: .leading) { holdButton(hunt) }
                                 .swipeActions(edge: .trailing) { holdButton(hunt) }
                                 .contextMenu { huntMenu(hunt) }
@@ -116,38 +118,23 @@ struct HuntsView: View {
                 }
             }
             .themed()
-            .navigationTitle("Hunts")
+            .pageTitle("Hunts")
             .sensoryFeedback(.impact(weight: .light), trigger: counted)
-            .navigationDestination(for: Hunt.self) { HuntCounterView(hunt: $0) }
-            .navigationDestination(for: RoutePlan.self) { PlanView(plan: $0, path: $path) }
-            .navigationDestination(for: BoxPlaceRoute.self) { BoxPlaceView(route: $0, path: $path) }
-            .navigationDestination(for: DayRoute.self) { _ in DoneTodayView() }
-            .factDestinations()
-            .navigationDestination(for: WishlistRoute.self) { _ in WishlistView() }
-            .navigationDestination(for: GameProfile.self) { p in
-                ProfileDexView(profile: p, chosenMode: CollectionMode(rawValue: modeRaw) ?? .shiny, path: $path)
-                    .themed()
-                    .navigationTitle(p.displayName)
-                    .navigationBarTitleDisplayMode(.inline)
-            }
-            .navigationDestination(for: PokemonRoute.self) { PokemonPageView(entry: $0.entry, profileID: $0.profileID) }
-            .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
-            .navigationDestination(for: PokemonEntry.self) {
-                PokemonRecordsView(entry: $0, mode: nil)
-            }
             .toolbar {
+                #if os(iOS)
                 ToolbarItem(placement: .topBarLeading) {
                     Button { showingSettings = true } label: { Label("Settings", systemImage: "gearshape") }
                         .badge(conflicts.count)
                     .accessibilityValue(conflicts.isEmpty ? "" : "Sync conflicts")
                 }
+                #endif
                 ToolbarItem(placement: .primaryAction) {
-                    Button { path.append(DayRoute.today) } label: { Label("Done Today", systemImage: "checkmark.seal") }
+                    Button { show(DayRoute.today) } label: { Label("Done Today", systemImage: "checkmark.seal") }
                 }
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
                         Button("New Hunt", systemImage: "scope") { showingNew = true }
-                        Button("Wishlist & Bingo", systemImage: "star") { path.append(WishlistRoute.list) }
+                        Button("Wishlist & Bingo", systemImage: "star") { show(WishlistRoute.list) }
                         Divider()
                         Button("Paste Plan", systemImage: "doc.on.clipboard") { showingPaste = true }
                         Button("Import Plan File", systemImage: "square.and.arrow.down") { importingPlan = true }
@@ -157,18 +144,18 @@ struct HuntsView: View {
                     }
                 }
             }
-            .sheet(isPresented: $showingSettings) { SettingsView() }
-            .sheet(isPresented: $showingRequest) { PlanRequestView() }
-            .sheet(isPresented: $showingPaste) {
+            .appSheet(isPresented: $showingSettings) { SettingsView() }
+            .appSheet(isPresented: $showingRequest) { PlanRequestView() }
+            .appSheet(isPresented: $showingPaste) {
                 PlanPasteView { file in
                     let plan = RoutePlan(file: file)
                     context.insert(plan)
                     plan.linkOnlyProfiles(in: context)
                     try? context.save()
-                    path.append(plan)
+                    show(plan)
                 }
             }
-            .sheet(isPresented: $showingNew) {
+            .appSheet(isPresented: $showingNew) {
                 NewHuntView()
             }
             .fileImporter(isPresented: $importingPlan, allowedContentTypes: [.json, .plainText]) { result in
@@ -177,15 +164,14 @@ struct HuntsView: View {
                     context.insert(plan)
                     plan.linkOnlyProfiles(in: context)
                     try? context.save()
-                    path.append(plan)
+                    show(plan)
                 } catch {
                     importError = error.localizedDescription
                 }
             }
             .onChange(of: AppRouter.shared.requests, initial: true) {
                 guard let hunt = AppRouter.shared.take() else { return }
-                path = NavigationPath()
-                path.append(hunt)
+                show(hunt)
             }
             .alert("Can't Import", isPresented: Binding(get: { importError != nil }, set: { if !$0 { importError = nil } })) {
                 Button("OK") { importError = nil }
@@ -193,6 +179,13 @@ struct HuntsView: View {
                 Text(importError ?? "")
             }
         }
+    }
+
+    /// Opens a page from the list itself, in place of what is open.
+    private func show<V: Hashable>(_ value: V) {
+        var new = NavigationPath()
+        new.append(value)
+        path = new
     }
 
     @ViewBuilder private func huntMenu(_ hunt: Hunt) -> some View {
@@ -234,6 +227,34 @@ struct HuntsView: View {
             Label(hunt.isOnHold ? "Resume" : "Hold", systemImage: hunt.isOnHold ? "play" : "pause")
         }
         .tint(hunt.isOnHold ? .green : .gray)
+    }
+}
+
+/// The pages opened from Hunts.
+private struct HuntsDestinations: ViewModifier {
+    @Binding var path: NavigationPath
+    let mode: CollectionMode
+
+    func body(content: Content) -> some View {
+        content
+            .navigationDestination(for: Hunt.self) { HuntCounterView(hunt: $0) }
+            .navigationDestination(for: RoutePlan.self) { PlanView(plan: $0, path: $path) }
+            .navigationDestination(for: BoxPlaceRoute.self) { BoxPlaceView(route: $0, path: $path) }
+            .navigationDestination(for: DayRoute.self) { _ in DoneTodayView() }
+            .factDestinations()
+            .missingDestinations()
+            .navigationDestination(for: WishlistRoute.self) { _ in WishlistView() }
+            .navigationDestination(for: GameProfile.self) { p in
+                ProfileDexView(profile: p, chosenMode: mode, path: $path)
+                    .themed()
+                    .pageTitle(p.displayName)
+                    .navigationBarTitleDisplayMode(.inline)
+            }
+            .navigationDestination(for: PokemonRoute.self) { PokemonPageView(entry: $0.entry, profileID: $0.profileID) }
+            .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
+            .navigationDestination(for: PokemonEntry.self) {
+                PokemonRecordsView(entry: $0, mode: nil)
+            }
     }
 }
 

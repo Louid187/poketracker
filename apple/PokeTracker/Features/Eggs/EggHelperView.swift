@@ -56,7 +56,7 @@ struct EggHelperView: View {
             }
         }
         .themed()
-        .navigationTitle("Egg Helper")
+        .pageTitle("Egg Helper")
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -107,7 +107,7 @@ struct EggPill: View {
         .buttonStyle(.bordered)
         .buttonBorderShape(.capsule)
         .accessibilityLabel("Egg Helper")
-        .sheet(isPresented: $showing) {
+        .appSheet(isPresented: $showing) {
             if let entry = Pokedex.shared.entry(hunt.pokemonID) {
                 NavigationStack {
                     EggHelperView(entry: entry, hunt: hunt, onAdd: onAdd)

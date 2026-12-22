@@ -476,7 +476,7 @@ struct FilterSheet: View {
             }
             .keyboardDismissable()
             .themed()
-            .navigationTitle("Filter")
+            .pageTitle("Filter")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -558,7 +558,7 @@ struct MultiSelectLink: View {
                 }
             }
             .themed()
-            .navigationTitle(title)
+            .pageTitle(title)
             if searchable { list.searchable(text: $search, prompt: title) } else { list }
         } label: {
             LabeledContent(title) { Game.coloredName(summary) }

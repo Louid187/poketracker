@@ -65,7 +65,7 @@ struct OddsCurveView: View {
                 }
             }
             .themed()
-            .navigationTitle("Odds Curve")
+            .pageTitle("Odds Curve")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
@@ -132,7 +132,7 @@ struct YearRecapView: View {
                 }
             }
             .themed()
-            .navigationTitle("Year in Shinies")
+            .pageTitle("Year in Shinies")
             .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
@@ -140,7 +140,7 @@ struct YearRecapView: View {
     }
 
     private func highlight(_ title: String, _ r: CaughtRecord, _ detail: String) -> some View {
-        NavigationLink(value: r) {
+        PaneLink(value: r) {
             HStack(spacing: 12) {
                 SpriteView(id: r.currentPokemonID).frame(width: 44, height: 44)
                 VStack(alignment: .leading) {

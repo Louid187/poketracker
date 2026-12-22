@@ -67,6 +67,7 @@ struct BestOddsSection: View {
                     } label: {
                         row(r).contentShape(Rectangle())
                     }
+                    .rowButton()
                     .confirmationDialog("Which game?", isPresented: Binding(get: { choosingGame == r }, set: { if !$0 { choosingGame = nil } }),
                                         titleVisibility: .visible) {
                         ForEach(r.games) { g in
@@ -115,7 +116,7 @@ struct BestOddsPicker: View {
             }
         }
         .themed()
-        .navigationTitle(entry.displayName)
+        .pageTitle(entry.displayName)
         .navigationBarTitleDisplayMode(.inline)
     }
 }

@@ -339,7 +339,7 @@ final class EncounterStore {
     private let fetch: (URL) async throws -> Data
 
     init(folder: URL? = nil, fetch: @escaping (URL) async throws -> Data = DataUpdater.fresh) {
-        self.folder = folder ?? URL.applicationSupportDirectory.appending(path: "Encounters", directoryHint: .isDirectory)
+        self.folder = folder ?? Platform.supportFolder.appending(path: "Encounters", directoryHint: .isDirectory)
         self.fetch = fetch
     }
 

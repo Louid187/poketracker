@@ -81,7 +81,7 @@ struct PhaseTimelineView: View {
             .padding()
         }
         .themed()
-        .navigationTitle("Phases")
+        .pageTitle("Phases")
         .navigationBarTitleDisplayMode(.inline)
     }
 

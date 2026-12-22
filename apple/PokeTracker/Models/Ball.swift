@@ -1,6 +1,5 @@
 import Foundation
 import SwiftUI
-import UIKit
 
 /// A catch's gender (stored as its raw value on CaughtRecord).
 enum Gender: String, CaseIterable, Identifiable, Codable {

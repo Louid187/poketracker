@@ -3,7 +3,7 @@
 Up to date as of 0.8.4
 
 ## Architecture
-- SwiftUI, iOS 18+, iPhone only, portrait. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
+- SwiftUI, iOS 18+ (iPhone only, portrait) and macOS 15+. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
 - Storage: SwiftData on each device with optional local network sync:
   - `Hunt`: target, game, method, `HuntSettings` (stored as JSON data), encounters, phase start,
     chain, step, timer (`elapsedSeconds` + `timerStartedAt`), completion date, notes,
@@ -39,6 +39,19 @@ Up to date as of 0.8.4
   `slots` in 0.2.0). Backup `version` 2 (0.2.0); importing a version 1 backup splits its hunts' shiny
   times like the migration below. So 0.0.1
   backups import (as shiny).
+
+## Mac app (0.8.4)
+- Target `PokeTrackerMac` (macOS 15, universal, ad-hoc signed, not sandboxed) compiles all of `PokeTracker/` plus `PokeTrackerMac/`.
+- `Shared/PaneStack.swift`: every tab's frame. iPhone: `NavigationStack`. Mac: `NavigationSplitView` with sidebar, list and side page. Screens use
+  `PaneLink` instead of `NavigationLink(value:)`, `.pageTitle` instead of `.navigationTitle`, and keep their `navigationDestination`s in a
+  `…Destinations` modifier, since on the Mac they belong to the side page.
+- `Shared/Platform.swift`: `.appSheet` instead of `.sheet` (the Mac needs a size), `.segmented()`, `.rowButton()`, and stand-ins for iOS-only modifiers.
+- Rows need IDs that are unique in the whole list: with repeated ones (indices per section), the Mac's `List` shows rows twice.
+- Data: `~/Library/Application Support/PokeTracker/`. Debug builds and tests are `app.louid.poketracker.debug` with `PokeTracker Debug/`, so they
+  never open the real collection. Never use SwiftData's default store on the Mac: it is one file shared by all apps that aren't sandboxed.
+- Sync platform name: `macos`. Without a paid certificate every build has a new signature, so macOS asks for the login password once per update
+  before the app may read its sync key in the keychain.
+- `CounterHunt.pick`: the hunt of the floating window (`NSPanel`) and the menu bar.
 
 ## Data build
 `tools/build_pokedex.py` builds `shared/data/pokedex.json` (the only bundled data; `apple/project.yml` adds it to the app):
@@ -345,10 +358,11 @@ keeps a copy before applying a remote delete. Purged after 30 days on launch. Sa
   synced, in the backup as `huntDays`. A running timer is added when showing the day.
 
 ## Release
-Every version: a GitHub Release `vX.Y.Z` with the IPA (and later the Windows zip and APK) and that
+Every version: a GitHub Release `vX.Y.Z` with the IPA (and the Mac zip, Windows zip and APK) and that
 version's CHANGELOG section as the notes. The app's update notice depends on the asset being there.
 Unsigned IPA (Flarestore signs it): archive with `CODE_SIGNING_ALLOWED=NO`, put the `.app` in
 `Payload/`, zip to `ipas/<version>/PokeTracker-<version>.ipa`; previous IPAs go to `ipas/archive/`.
+Mac: `zsh tools/package_mac.sh`, see `docs/workflow.md`.
 
 ## Route plans (0.3.0)
 - `Models/RoutePlan.swift`: `PlanFile` (steps → stops → `items` / `tasks` / `sources` / `unverified`),

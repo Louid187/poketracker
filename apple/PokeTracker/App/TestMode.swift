@@ -5,7 +5,12 @@ import SwiftUI
 /// of its own; the real ones aren't opened while it's on.
 enum AppData {
     static let testKey = "testMode"
+    #if os(macOS)
+    /// Follows the bundle ID, so debug builds have test settings of their own.
+    static let testSuite = "\(Bundle.main.bundleIdentifier ?? "app.louid.poketracker").test"
+    #else
     static let testSuite = "app.louid.poketracker.test"
+    #endif
     static let testDefaults = UserDefaults(suiteName: testSuite)!
 
     static var isTest: Bool { UserDefaults.standard.bool(forKey: testKey) }
@@ -17,14 +22,21 @@ enum AppData {
     ]
 
     static func testStoreURL() throws -> URL {
-        let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        let folder = Platform.supportFolder
             .appending(path: "TestMode", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         return folder.appending(path: "test.store")
     }
 
     /// Opened on first use only.
-    static let mainContainer = open(ModelConfiguration())
+    static let mainContainer: ModelContainer = {
+        #if os(macOS)
+        // The default place is shared with every other app on the Mac.
+        open(ModelConfiguration(url: Platform.supportFolder.appending(path: "PokeTracker.store")))
+        #else
+        open(ModelConfiguration())
+        #endif
+    }()
     static let testContainer: ModelContainer = {
         do { return open(ModelConfiguration("Test", url: try testStoreURL())) }
         catch { fatalError("Can't create the test folder: \(error)") }

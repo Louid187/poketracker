@@ -42,6 +42,8 @@ Android only release with major features (see `AGENTS.md`).
     xcodebuild build-for-testing -project PokeTracker.xcodeproj -scheme PokeTracker -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max'
     perl -e 'alarm 300; exec @ARGV' xcodebuild test-without-building -project PokeTracker.xcodeproj -scheme PokeTracker -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max'
     ```
+  - Mac app: the same two steps with `-scheme PokeTrackerMac -destination 'platform=macOS'` and a derived data folder that ends in `.noindex`.
+    Trying the app on the Mac: only the debug build and only in **Test Mode**, never the user's real data (user's rule, 2026-12-22).
   - Flutter (from `flutter/`): `flutter test`.
   - Odds: `python3 -I tools/odds_vectors.py` (every app must also pass `shared/data/odds-vectors.json`).
 - **Simulator/emulator only when it makes sense** (new screens, layout changes) **and the user hasn't
@@ -91,8 +93,11 @@ Android only release with major features (see `AGENTS.md`).
    Copy `Products/Applications/PokeTracker.app` into `Payload/`, zip as
    `ipas/<version>/PokeTracker-<version>.ipa` (don't use `-exportArchive`). Move the previous
    `ipas/<version>` folder to `ipas/archive/`. Check bundle ID and version with `/usr/libexec/PlistBuddy`.
+   **Mac app** (user's rule, 2026-12-22: its build goes on every release and into the docs): `zsh tools/package_mac.sh` makes
+   `ipas/<version>/PokeTracker-macOS-<version>.zip`. **Only the current version may show up in Spotlight**: build only in `.noindex` folders, leave no
+   loose `.app` behind, and delete the previous version's Mac zip instead of archiving it (it stays on its GitHub Release).
 5. Git: one commit `Release x.y.z: <summary>`, tag `vx.y.z`, push with the tag.
-6. GitHub Release `vx.y.z` with the IPA attached and that version's CHANGELOG section as notes
+6. GitHub Release `vx.y.z` with the IPA and the Mac zip attached and that version's CHANGELOG section as notes
    (plus a short install line). Releases only ever happen on GitHub.
 7. Don't send the build in chat: give a short summary (path, what changed, what was checked, what
    wasn't, anything the user must do).

@@ -37,14 +37,14 @@ struct BoxPlaceView: View {
         Group {
             if let profile = profiles.first(where: { $0.id == route.profileID }) {
                 ProfileDexView(profile: profile, chosenMode: .normal, path: $path, target: Pokedex.shared.entry(route.pokemonID)?.dex)
-                    .navigationTitle(profile.displayName)
+                    .pageTitle(profile.displayName)
             } else {
-                collection.navigationTitle("Collection")
+                collection.pageTitle("Collection")
             }
         }
         .themed()
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.hidden, for: .tabBar)
+        .tabBarHidden()
     }
 
     private var collection: some View {

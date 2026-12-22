@@ -7,7 +7,13 @@ enum UpdateCheck {
     static let lastSeenVersionKey = "lastSeenVersion"
     static let latestURL = URL(string: "https://api.github.com/repos/Louid187/poketracker/releases/latest")!
     /// File this platform ships as on a release.
-    static let assetSuffix = ".ipa"
+    static func isOurs(_ name: String) -> Bool {
+        #if os(macOS)
+        name.lowercased().hasPrefix("poketracker-macos-") && name.lowercased().hasSuffix(".zip")
+        #else
+        name.lowercased().hasSuffix(".ipa")
+        #endif
+    }
 
     struct Release: Decodable, Equatable {
         struct Asset: Decodable, Equatable { let name: String }
@@ -47,7 +53,7 @@ enum UpdateCheck {
     static func announce(_ r: Release, current: String) -> Release? {
         guard r.draft != true, r.prerelease != true,
               isNewer(r.version, than: current),
-              r.assets.contains(where: { $0.name.lowercased().hasSuffix(assetSuffix) }) else { return nil }
+              r.assets.contains(where: { isOurs($0.name) }) else { return nil }
         return r
     }
 
@@ -140,7 +146,7 @@ struct UpdatePrompts: ViewModifier {
     func body(content: Content) -> some View {
         content
             .task { await start() }
-            .sheet(item: $whatsNew, onDismiss: { Task { await checkForUpdate() } }) { item in
+            .appSheet(item: $whatsNew, onDismiss: { Task { await checkForUpdate() } }) { item in
                 WhatsNewView(version: item.id, blocks: item.blocks)
             }
             .alert("Update Available", isPresented: Binding(get: { available != nil },
@@ -212,7 +218,7 @@ struct WhatsNewView: View {
                 .padding()
             }
             .themed()
-            .navigationTitle("What's New in \(version)")
+            .pageTitle("What's New in \(version)")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }

@@ -364,7 +364,7 @@ struct CatchFormView: View {
             }
             .keyboardDismissable()
             .themed()
-            .navigationTitle(draft.shiny ? "Add Shiny" : "Add Catch")
+            .pageTitle(draft.shiny ? "Add Shiny" : "Add Catch")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { CancelButton(changed: changed) { dismiss() } }
@@ -502,14 +502,14 @@ struct CatchPageView: View {
         }
         .keyboardDismissable()
         .themed()
-        .navigationTitle(record.displayName)
+        .pageTitle(record.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button { sharing = true } label: { Label("Share Card", systemImage: "square.and.arrow.up") }
             }
         }
-        .sheet(isPresented: $sharing) { ShareCardView(record: record) }
+        .appSheet(isPresented: $sharing) { ShareCardView(record: record) }
     }
 
     private func findHunt() -> Hunt? {

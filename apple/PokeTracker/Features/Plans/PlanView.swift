@@ -2,6 +2,14 @@ import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// A row of a plan with an ID that no other row of the whole list has: the Mac's lists show rows twice without it.
+private struct PlanRowID: Identifiable {
+    let id: String
+    let index: Int
+
+    static func list(_ indices: some Sequence<Int>, id: (Int) -> String) -> [PlanRowID] { indices.map { PlanRowID(id: id($0), index: $0) } }
+}
+
 /// One route plan: steps, stops, and a checkbox per Pokémon and task. Ticking a Dex Pokémon adds
 /// it to the Normal collection; ticks follow the collection, so Pokémon caught elsewhere are ticked too.
 struct PlanView: View {
@@ -41,13 +49,14 @@ struct PlanView: View {
         List {
             Section { header(file: file, progress: progress) }
             profileSection(file)
-            ForEach(rows.steps, id: \.self) { i in
+            ForEach(PlanRowID.list(rows.steps) { "step-\($0)" }) { row in
+                let i = row.index
                 let step = file.steps[i]
                 let (have, total) = progress.count(inStep: i)
                 Section {
                     if let note = step.note { Text(note).font(.subheadline) }
-                    ForEach(rows.stops(step: i), id: \.self) { j in
-                        stopRows(step.stops[j], step: i, stop: j, rows: rows, completed: false)
+                    ForEach(PlanRowID.list(rows.stops(step: i)) { "stop-\(i)-\($0)" }) { row in
+                        stopRows(step.stops[row.index], step: i, stop: row.index, rows: rows, completed: false)
                     }
                 } header: {
                     HStack {
@@ -60,7 +69,7 @@ struct PlanView: View {
             if !rows.completed.isEmpty {
                 Section {
                     DisclosureGroup(isExpanded: $showsCompleted) {
-                        ForEach(rows.completedStops, id: \.self) { s in
+                        ForEach(rows.completedStops) { s in
                             stopRows(file.steps[s.step].stops[s.stop], step: s.step, stop: s.stop, rows: rows, completed: true)
                         }
                     } label: {
@@ -105,9 +114,9 @@ struct PlanView: View {
             }
             Button("Not Now", role: .cancel) {}
         }
-        .navigationTitle(file.title)
+        .pageTitle(file.title)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.hidden, for: .tabBar)
+        .tabBarHidden()
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Menu {
@@ -133,11 +142,11 @@ struct PlanView: View {
                 choosingGame = nil
             }
         }
-        .sheet(isPresented: Binding(get: { otherGameFor != nil }, set: { if !$0 { otherGameFor = nil } })) {
+        .appSheet(isPresented: Binding(get: { otherGameFor != nil }, set: { if !$0 { otherGameFor = nil } })) {
             NavigationStack {
                 Form { GamePicker(game: $otherGame) }
                     .themed()
-                    .navigationTitle(otherGameFor.map { Pokedex.shared.name($0.pokemon) } ?? "")
+                    .pageTitle(otherGameFor.map { Pokedex.shared.name($0.pokemon) } ?? "")
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) { Button("Cancel") { otherGameFor = nil } }
@@ -269,13 +278,16 @@ struct PlanView: View {
         }
         .padding(.vertical, 2)
         .modifier(JustDone(on: !completed && stopDone && !progress.keys(step: step, stop: j).isEmpty))
-        ForEach(stop.items.indices.filter { shown(PlanProgress.itemKey(step: step, stop: j, item: $0)) }, id: \.self) { k in
+        let itemKey = { (k: Int) in PlanProgress.itemKey(step: step, stop: j, item: k) }
+        ForEach(PlanRowID.list(stop.items.indices.filter { shown(itemKey($0)) }, id: { "item-" + itemKey($0) })) { row in
+            let k = row.index
             let done = progress.isDone(stop.items[k], step: step, stop: j, index: k)
             itemRow(stop.items[k], step: step, stop: j, index: k, done: done)
                 .modifier(JustDone(on: !completed && done))
         }
-        ForEach(stop.tasks.indices.filter { shown(RoutePlan.taskKey(step: step, stop: j, task: $0)) }, id: \.self) { k in
-            let key = RoutePlan.taskKey(step: step, stop: j, task: k)
+        let taskKey = { (k: Int) in RoutePlan.taskKey(step: step, stop: j, task: k) }
+        ForEach(PlanRowID.list(stop.tasks.indices.filter { shown(taskKey($0)) }, id: { "task-" + taskKey($0) })) { row in
+            let k = row.index, key = taskKey(k)
             let done = progress.checked.contains(key)
             CheckRow(done: done) {
                 Text(stop.tasks[k])
@@ -577,7 +589,7 @@ struct PlanRequestView: View {
                         ShareLink(item: url) { Label("Share Request", systemImage: "square.and.arrow.up") }
                     }
                     Button {
-                        if let data = try? request.data() { UIPasteboard.general.string = String(decoding: data, as: UTF8.self) }
+                        if let data = try? request.data() { Platform.copy(String(decoding: data, as: UTF8.self)) }
                         copied = true
                     } label: {
                         Label(copied ? "Copied" : "Copy Request", systemImage: copied ? "checkmark" : "doc.on.doc")
@@ -586,7 +598,7 @@ struct PlanRequestView: View {
                 .disabled(generations.isEmpty)
             }
             .themed()
-            .navigationTitle("Plan Request")
+            .pageTitle("Plan Request")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
@@ -649,7 +661,7 @@ struct PlanPasteView: View {
             }
             .keyboardDismissable()
             .themed()
-            .navigationTitle("Paste Plan")
+            .pageTitle("Paste Plan")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
@@ -695,7 +707,7 @@ struct AllowedGamesView: View {
             }
         }
         .themed()
-        .navigationTitle("Also Allowed")
+        .pageTitle("Also Allowed")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

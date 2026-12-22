@@ -38,7 +38,7 @@ struct WishlistView: View {
                     Text("List").tag(Mode.list.rawValue)
                     Text("Bingo").tag(Mode.bingo.rawValue)
                 }
-                .pickerStyle(.segmented)
+                .segmented()
                 .fixedSize()
             }
             ToolbarItem(placement: .primaryAction) {
@@ -49,7 +49,7 @@ struct WishlistView: View {
                 }
             }
         }
-        .sheet(isPresented: $showingPicker, onDismiss: {
+        .appSheet(isPresented: $showingPicker, onDismiss: {
             // An alert can't open while the sheet is closing.
             wishing = unsure
             unsure = nil
@@ -65,9 +65,9 @@ struct WishlistView: View {
         .modifier(QuickActionHost())
         .modifier(WishCheck(pokemonID: $wishing))
         .navigationDestination(item: $opened) { PokemonPageView(entry: $0, startShiny: true) }
-        .sheet(item: $editing) { WishEditView(wish: $0) }
-        .sheet(item: $prefill) { NewHuntView(prefill: $0) }
-        .sheet(isPresented: $showingNewCard) {
+        .appSheet(item: $editing) { WishEditView(wish: $0) }
+        .appSheet(item: $prefill) { NewHuntView(prefill: $0) }
+        .appSheet(isPresented: $showingNewCard) {
             NewBingoCardView(wishes: wishes, records: records) { cardRaw = $0.id.uuidString }
         }
     }
@@ -192,7 +192,7 @@ struct WishEditView: View {
                     Picker("Priority", selection: $wish.priorityRaw) {
                         ForEach(Wish.Priority.allCases) { Text($0.name).tag($0.rawValue) }
                     }
-                    .pickerStyle(.segmented)
+                    .segmented()
                     OptionalGamePicker(raw: $wish.gameRaw)
                     TextField("Notes", text: $wish.notes, axis: .vertical)
                 }
@@ -205,7 +205,7 @@ struct WishEditView: View {
             }
             .keyboardDismissable()
             .themed()
-            .navigationTitle("Wish")
+            .pageTitle("Wish")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -261,7 +261,7 @@ struct BingoCardView: View {
             .padding()
         }
         .sensoryFeedback(.success, trigger: lines)
-        .sheet(isPresented: Binding(get: { changing != nil }, set: { if !$0 { changing = nil } })) {
+        .appSheet(isPresented: Binding(get: { changing != nil }, set: { if !$0 { changing = nil } })) {
             NavigationStack { PokemonPickerView(selection: $picked) }
         }
         .onChange(of: picked) { _, id in
@@ -273,7 +273,7 @@ struct BingoCardView: View {
             picked = nil
             changing = nil
         }
-        .sheet(isPresented: $showingSettings) { BingoSettingsView(card: card) }
+        .appSheet(isPresented: $showingSettings) { BingoSettingsView(card: card) }
     }
 
     @ViewBuilder
@@ -342,7 +342,7 @@ struct BingoSettingsView: View {
             }
             .keyboardDismissable()
             .themed()
-            .navigationTitle("Card Settings")
+            .pageTitle("Card Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -387,7 +387,7 @@ struct NewBingoCardView: View {
                         Text("4 × 4").tag(4)
                         Text("5 × 5").tag(5)
                     }
-                    .pickerStyle(.segmented)
+                    .segmented()
                     if size % 2 == 1 { Toggle("Free Centre", isOn: $freeCentre) }
                 }
                 Section {
@@ -395,7 +395,7 @@ struct NewBingoCardView: View {
                         Text("Random").tag(true)
                         Text("Choose Myself").tag(false)
                     }
-                    .pickerStyle(.segmented)
+                    .segmented()
                     if random {
                         Picker("From", selection: $pool) {
                             ForEach(pools) { Text($0.name).tag($0) }
@@ -410,7 +410,7 @@ struct NewBingoCardView: View {
             }
             .keyboardDismissable()
             .themed()
-            .navigationTitle("New Card")
+            .pageTitle("New Card")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }

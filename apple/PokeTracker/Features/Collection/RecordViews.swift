@@ -87,7 +87,7 @@ struct FoundByPicker: View {
             Text("Hunt").tag(false)
             Text(CaughtRecord.chanceName).tag(true)
         }
-        .pickerStyle(.segmented)
+        .segmented()
     }
 }
 
@@ -231,7 +231,7 @@ struct MassEditView: View {
                             Text("Caught").tag(true)
                             Text("Not Caught").tag(false)
                         }
-                        .pickerStyle(.segmented)
+                        .segmented()
                         if caught { GamePicker(game: $game) }
                     case .game:
                         GamePicker(game: $game)
@@ -269,7 +269,7 @@ struct MassEditView: View {
                 }
             }
             .themed()
-            .navigationTitle("Edit \(pokemonIDs.count) Pokémon")
+            .pageTitle("Edit \(pokemonIDs.count) Pokémon")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
@@ -401,7 +401,7 @@ struct TagEditor: View {
             }
         }
         .themed()
-        .navigationTitle("Tags")
+        .pageTitle("Tags")
         .keyboardDismissable()
     }
 

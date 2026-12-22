@@ -91,7 +91,7 @@ struct CatchDetailsView: View {
         }
         .keyboardDismissable()
         .themed()
-        .navigationTitle("Battle Details")
+        .pageTitle("Battle Details")
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -134,9 +134,9 @@ private struct HeldItemPicker: View {
                 }
             }
         }
-        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Item")
+        .pinnedSearch(text: $search, prompt: "Item")
         .themed()
-        .navigationTitle("Held Item")
+        .pageTitle("Held Item")
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -166,9 +166,9 @@ private struct CatchMovePicker: View {
             section(pokemonID.map { Pokedex.shared.name($0) } ?? "", shown.filter { own.contains($0.id) })
             section(own.isEmpty ? "Moves" : "Other Moves", shown.filter { !own.contains($0.id) })
         }
-        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Move")
+        .pinnedSearch(text: $search, prompt: "Move")
         .themed()
-        .navigationTitle("Move")
+        .pageTitle("Move")
         .navigationBarTitleDisplayMode(.inline)
         .task { if let group { await store.load(group) } }
     }
@@ -224,7 +224,7 @@ struct TransferView: View {
             if targets.isEmpty { ContentUnavailableView("Stays Where It Is", systemImage: "lock") }
         }
         .themed()
-        .navigationTitle("Where Can It Go?")
+        .pageTitle("Where Can It Go?")
         .navigationBarTitleDisplayMode(.inline)
     }
 

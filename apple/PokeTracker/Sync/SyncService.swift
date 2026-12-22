@@ -1,7 +1,6 @@
 import Foundation
 import Network
 import SwiftData
-import UIKit
 
 @MainActor @Observable
 final class SyncService {
@@ -47,7 +46,7 @@ final class SyncService {
     var nearby: [String: NWEndpoint] = [:]
     var active = false
     var store: SyncStore?
-    var name: String { UIDevice.current.name + (test ? " (Test)" : "") }
+    var name: String { Platform.deviceName + (test ? " (Test)" : "") }
     var others: [SyncMember] {
         group?.members.filter { $0.id != identity?.id && $0.removed == nil } ?? []
     }
@@ -112,7 +111,7 @@ final class SyncService {
             store = SyncStore(context: context, device: me.id, defaults: defaults)
             if let group, group.active(me.id)?.identityKey != me.publicKey {
                 try persist(nil)
-                problem = "The device key changed. Link this iPhone again."
+                problem = "The device key changed. Link \(Platform.thisDevice) again."
                 if !finding { return }
             }
             try listen(port)
@@ -145,7 +144,7 @@ final class SyncService {
         if finding {
             txt["pair"] = "1"
             txt["name"] = name
-            txt["platform"] = "ios"
+            txt["platform"] = Platform.sync
         }
         registeredName = finding ? name : "PokeTracker-" + UUID().uuidString.prefix(4)
         server.service = .init(name: registeredName, type: service, txtRecord: NWTXTRecord(txt))
@@ -192,7 +191,7 @@ final class SyncService {
             Task { @MainActor in
                 guard let self, let search, self.browser === search else { return }
                 switch state {
-                case .failed, .waiting: self.problem = "Check Local Network access in iPhone Settings."
+                case .failed, .waiting: self.problem = "Check Local Network access in \(Platform.settings)."
                 default: break
                 }
             }

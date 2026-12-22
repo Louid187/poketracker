@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 /// Game logos from Wikimedia Commons, where a freely licensed file exists (shared/data/game-logos.json).
 /// Downloaded on demand like the sprites; the other games show their box-art Pokémon.

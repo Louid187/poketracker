@@ -100,7 +100,8 @@ struct CollectionView: View {
         let records = combined ? allRecords : allRecords.filter { $0.isShiny == mode.isShiny }
         let byPokemon = Dictionary(grouping: records, by: \.currentPokemonID)
         let entries = filter.wrappedValue.entries(Pokedex.shared.search(search), byPokemon: byPokemon, shiny: mode.isShiny)
-        NavigationStack(path: $path) {
+        PaneStack(tab: .collection, path: $path,
+                  destinations: CollectionDestinations(mode: profile != nil || combined ? nil : mode)) {
             if let profile {
                 profileScreen(profile)
             } else {
@@ -124,16 +125,14 @@ struct CollectionView: View {
     private func profileScreen(_ profile: GameProfile) -> some View {
         ProfileDexView(profile: profile, chosenMode: CollectionMode(rawValue: modeRaw) ?? .shiny, path: $path)
             .themed()
-            .navigationTitle(profile.displayName)
+            .pageTitle(profile.displayName)
             .navigationBarTitleDisplayMode(.inline)
-            .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
-            .navigationDestination(for: PokemonEntry.self) { PokemonRecordsView(entry: $0, mode: nil) }
-            .factDestinations()
-            .navigationDestination(for: PokemonRoute.self) { PokemonPageView(entry: $0.entry, profileID: $0.profileID) }
             .toolbar {
+                #if os(iOS)
                 ToolbarItem(placement: .topBarLeading) {
                     ScopeMenu(scopeRaw: scope, profiles: profiles, creating: $creatingProfile)
                 }
+                #endif
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
                         Toggle("Missing Only", systemImage: "circle.dashed", isOn: $missingOnly)
@@ -143,8 +142,8 @@ struct CollectionView: View {
                     }
                 }
             }
-            .sheet(isPresented: $creatingProfile) { NewProfileView { scope.wrappedValue = $0.id.uuidString } }
-            .sheet(isPresented: $editingProfile) {
+            .appSheet(isPresented: $creatingProfile) { NewProfileView { scope.wrappedValue = $0.id.uuidString } }
+            .appSheet(isPresented: $editingProfile) {
                 ProfileEditView(profile: profile) { scopeRaw = "" }
             }
     }
@@ -158,22 +157,18 @@ struct CollectionView: View {
                 }
             }
             .themed()
-            .navigationTitle("Collection")
+            .pageTitle("Collection")
             .navigationBarTitleDisplayMode(.inline)
-            .navigationDestination(for: PokemonEntry.self) { PokemonRecordsView(entry: $0, mode: combined ? nil : mode) }
-            .navigationDestination(for: PokemonRoute.self) { PokemonPageView(entry: $0.entry, profileID: $0.profileID) }
-            .factDestinations()
-            .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
             .searchable(text: $search, prompt: "Name or number")
             .toolbar { toolbar }
-            .toolbar(editMode.isEditing || fill.active ? .hidden : .visible, for: .tabBar)
+            .tabBarHidden(editMode.isEditing || fill.active, otherwise: .visible)
             .environment(\.editMode, $editMode)
             .modifier(QuickActionHost())
-            .sheet(item: $adding) {
+            .appSheet(item: $adding) {
                 CatchFormView(request: CatchRequest(pokemonID: $0.pokemonID, shiny: $0.shiny))
             }
-            .sheet(isPresented: $showingFilter) { FilterSheet(filter: filter, mode: mode) }
-            .sheet(isPresented: $showingMassEdit) {
+            .appSheet(isPresented: $showingFilter) { FilterSheet(filter: filter, mode: mode) }
+            .appSheet(isPresented: $showingMassEdit) {
                 MassEditView(pokemonIDs: selection, isShiny: mode.isShiny, both: combined) {
                     selection = []
                     editMode = .inactive
@@ -183,17 +178,19 @@ struct CollectionView: View {
                 selection = []
                 editMode = .inactive
             }
-            .sheet(isPresented: $creatingProfile) { NewProfileView { scope.wrappedValue = $0.id.uuidString } }
+            .appSheet(isPresented: $creatingProfile) { NewProfileView { scope.wrappedValue = $0.id.uuidString } }
     }
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
+        #if os(iOS)
         ToolbarItem(placement: .principal) {
             Text("Collection").font(.headline)
         }
         ToolbarItem(placement: .topBarLeading) {
             ScopeMenu(scopeRaw: scope, profiles: profiles, creating: $creatingProfile)
         }
+        #endif
         ToolbarItem(placement: .topBarLeading) { filterMenu }
         if editMode.isEditing {
             ToolbarItem(placement: .primaryAction) {
@@ -257,7 +254,7 @@ struct CollectionView: View {
             LazyVGrid(columns: columns, spacing: 8) {
                 ForEach(entries) { entry in
                     let recs = byPokemon[entry.id] ?? []
-                    NavigationLink(value: entry) {
+                    PaneLink(value: entry) {
                         let waiting = recs.isEmpty ? to.byPokemon[entry.id] ?? [] : []
                         DexCell(entry: entry, shiny: mode.isShiny || (recs + waiting).contains(where: \.isShiny), isCaught: !recs.isEmpty,
                                 needsEvolution: recs.contains(where: \.isWaitingToEvolve), waiting: !waiting.isEmpty)
@@ -303,7 +300,7 @@ struct CollectionView: View {
 
     private func listView(entries: [PokemonEntry], byPokemon: [Int: [CaughtRecord]]) -> some View {
         let to = WaitingToEvolve(byPokemon.values.flatMap { $0 })
-        return List(selection: $selection) {
+        return List(selection: listSelection) {
             Section {
                 VStack(spacing: 0) {
                     modeHeader.disabled(editMode.isEditing)
@@ -314,12 +311,21 @@ struct CollectionView: View {
             }
             ForEach(entries) { entry in
                 let recs = byPokemon[entry.id] ?? []
-                NavigationLink(value: entry) {
-                    let waiting = recs.isEmpty ? to.byPokemon[entry.id] ?? [] : []
-                    DexListRow(entry: entry, shiny: mode.isShiny || (recs + waiting).contains(where: \.isShiny), records: recs,
-                               waiting: waiting) {
-                        adding = AddKind(shiny: mode.isShiny, pokemonID: entry.id)
+                let waiting = recs.isEmpty ? to.byPokemon[entry.id] ?? [] : []
+                let row = DexListRow(entry: entry, shiny: mode.isShiny || (recs + waiting).contains(where: \.isShiny), records: recs,
+                                     waiting: waiting) {
+                    adding = AddKind(shiny: mode.isShiny, pokemonID: entry.id)
+                }
+                Group {
+                    #if os(macOS)
+                    if editMode.isEditing {
+                        selectable(entry.id, row)
+                    } else {
+                        PaneLink(value: entry) { row }
                     }
+                    #else
+                    PaneLink(value: entry) { row }
+                    #endif
                 }
                 .quickMenu(entry.id, on: !editMode.isEditing)
                 .tag(entry.id)
@@ -328,6 +334,28 @@ struct CollectionView: View {
         }
         .listStyle(.plain)
     }
+
+    #if os(macOS)
+    /// The Mac's own selection replaces the row before; here every click adds or removes one.
+    private var listSelection: Binding<Set<Int>> { .constant([]) }
+
+    private func selectable(_ id: Int, _ row: some View) -> some View {
+        let on = selection.contains(id)
+        return Button {
+            if on { selection.remove(id) } else { selection.insert(id) }
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title3).foregroundStyle(on ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                row.allowsHitTesting(false)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+    #else
+    private var listSelection: Binding<Set<Int>> { $selection }
+    #endif
 
     private func add(shiny: Bool) {
         adding = AddKind(shiny: shiny)
@@ -377,6 +405,21 @@ struct CollectionView: View {
 
     private var filterMenu: some View {
         FilterButton(active: filter.wrappedValue.activeCount) { showingFilter = true }
+    }
+}
+
+/// The pages opened from the Collection and its save files.
+private struct CollectionDestinations: ViewModifier {
+    /// Shiny or normal catches only; nil = both.
+    let mode: CollectionMode?
+
+    func body(content: Content) -> some View {
+        content
+            .navigationDestination(for: PokemonEntry.self) { PokemonRecordsView(entry: $0, mode: mode) }
+            .navigationDestination(for: PokemonRoute.self) { PokemonPageView(entry: $0.entry, profileID: $0.profileID) }
+            .factDestinations()
+            .missingDestinations()
+            .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
     }
 }
 

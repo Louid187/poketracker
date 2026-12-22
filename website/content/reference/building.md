@@ -2,7 +2,7 @@
 
 The code is on [GitHub](https://github.com/Louid187/poketracker).
 
-=== "iPhone"
+=== "iPhone and Mac"
 
     You need a Mac with Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
@@ -12,6 +12,8 @@ The code is on [GitHub](https://github.com/Louid187/poketracker).
     xcodegen generate
     open PokeTracker.xcodeproj
     ```
+
+    The scheme `PokeTracker` is the iPhone app, `PokeTrackerMac` the Mac app. A debug build of the Mac app keeps its data apart from the released app.
 
 === "Windows"
 
@@ -41,7 +43,7 @@ The code is on [GitHub](https://github.com/Louid187/poketracker).
 
 | Folder | What's in it |
 |---|---|
-| `apple/` | The iPhone app, in Swift |
+| `apple/` | The iPhone and Mac apps, in Swift |
 | `flutter/` | The Windows and Android app, in Dart |
 | `shared/` | Data and file formats all apps use |
 | `tools/` | Scripts that build the shared data |

@@ -19,6 +19,7 @@ A [route plan](../dex/route-plans.md) request contains the Pokémon you have and
 ## Where the data is
 
 - **iPhone**: inside the app. Deleting the app deletes the data.
+- **Mac**: in `~/Library/Application Support/PokeTracker`. The sync key is in your keychain.
 - **Windows**: in `%APPDATA%\app.louid\poketracker`.
 - **Android**: inside the app. Uninstalling it deletes the data.
 

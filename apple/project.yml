@@ -3,6 +3,7 @@ options:
   bundleIdPrefix: app.louid
   deploymentTarget:
     iOS: "18.0"
+    macOS: "15.0"
   createIntermediateGroups: true
 settings:
   base:
@@ -79,6 +80,97 @@ targets:
         ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         CODE_SIGN_STYLE: Automatic
+  PokeTrackerMac:
+    type: application
+    platform: macOS
+    sources:
+      - path: PokeTracker
+        excludes: [Info.plist, Resources/Assets.xcassets]
+      - path: PokeTrackerMac
+        excludes: [Info.plist]
+      - path: ../shared/data/pokedex.json
+        buildPhase: resources
+      - path: ../shared/data/odds.json
+        buildPhase: resources
+      - path: ../shared/data/regional-dexes.json
+        buildPhase: resources
+      - path: ../shared/data/shiny-locks.json
+        buildPhase: resources
+      - path: ../shared/data/dex-goals.json
+        buildPhase: resources
+      - path: ../shared/data/evolutions.json
+        buildPhase: resources
+      - path: ../shared/data/availability.json
+        buildPhase: resources
+      - path: ../shared/data/balls.json
+        buildPhase: resources
+      - path: ../shared/data/facts.json
+        buildPhase: resources
+      - path: ../shared/data/items.json
+        buildPhase: resources
+      - path: ../shared/data/names.json
+        buildPhase: resources
+      - path: ../shared/data/eggs.json
+        buildPhase: resources
+      - path: ../shared/data/sandwiches.json
+        buildPhase: resources
+      - path: ../shared/data/game-logos.json
+        buildPhase: resources
+      - path: ../shared/data/natures.json
+        buildPhase: resources
+      - path: ../shared/data/transfers.json
+        buildPhase: resources
+      - path: ../shared/data/versions.json
+        buildPhase: resources
+      - path: ../CHANGELOG.md
+        buildPhase: resources
+    info:
+      path: PokeTrackerMac/Info.plist
+      properties:
+        CFBundleDisplayName: PokeTracker
+        NSLocalNetworkUsageDescription: Find and sync with your linked PokeTracker devices on this network.
+        NSBonjourServices: ["_poketracker._tcp", "_poketest._tcp"]
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        LSApplicationCategoryType: public.app-category.utilities
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Route Plan
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: None
+            LSItemContentTypes:
+              - public.json
+    settings:
+      base:
+        PRODUCT_NAME: PokeTracker
+        PRODUCT_MODULE_NAME: PokeTracker
+        PRODUCT_BUNDLE_IDENTIFIER: app.louid.poketracker
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+      configs:
+        Debug:
+          # Debug builds and tests never open the real collection.
+          PRODUCT_BUNDLE_IDENTIFIER: app.louid.poketracker.debug
+  PokeTrackerMacTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: PokeTrackerTests
+      - path: PokeTrackerMacTests
+      - path: ../shared/formats/sync-v2.json
+        buildPhase: resources
+    dependencies:
+      - target: PokeTrackerMac
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.louid.poketracker.mactests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/PokeTracker.app/Contents/MacOS/PokeTracker
+        BUNDLE_LOADER: $(TEST_HOST)
   PokeTrackerTests:
     type: bundle.unit-test
     platform: iOS
@@ -121,3 +213,11 @@ schemes:
     test:
       targets:
         - PokeTrackerTests
+  PokeTrackerMac:
+    build:
+      targets:
+        PokeTrackerMac: all
+        PokeTrackerMacTests: [test]
+    test:
+      targets:
+        - PokeTrackerMacTests

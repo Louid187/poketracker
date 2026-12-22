@@ -17,6 +17,12 @@
 - **Best Odds is right under the four buttons** of a Pokémon page, with the best three first and Show All for the rest.
 - **Swipe a hunt either way** to put it on hold or resume it. Before, only a swipe to the right worked.
 
+### Mac
+- **PokeTracker for the Mac**, with everything the iPhone app has. It syncs with your other devices and reads the same backups.
+- **Sidebar** with Hunts, Collection, Dex, Stats and your save files. What you open shows beside the list.
+- **Floating counter**: a small window with the count, +1 and the timer of a hunt, on top of your other apps.
+- **Menu bar counter**: the count in the menu bar. Click it for +1 and the timer.
+
 ## [0.8.3] – 2026-12-22
 
 ### Added

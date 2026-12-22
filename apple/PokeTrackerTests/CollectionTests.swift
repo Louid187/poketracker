@@ -537,11 +537,20 @@ final class UpdateTests: XCTestCase {
         XCTAssertEqual(UpdateCheck.version(fromTag: "v0.4.0"), "0.4.0")
     }
 
+    /// The file this platform's build has on a release.
+    private static func ownFile(_ version: String) -> String {
+        #if os(macOS)
+        "PokeTracker-macOS-\(version).zip"
+        #else
+        "PokeTracker-\(version).ipa"
+        #endif
+    }
+
     func testAnnouncesOnlyNewerFullReleasesWithAnIPA() {
-        XCTAssertNotNil(UpdateCheck.announce(release("v0.4.0", assets: ["PokeTracker-0.4.0.ipa"]), current: "0.3.3"))
-        XCTAssertNil(UpdateCheck.announce(release("v0.3.3", assets: ["PokeTracker-0.3.3.ipa"]), current: "0.3.3"))
+        XCTAssertNotNil(UpdateCheck.announce(release("v0.4.0", assets: [Self.ownFile("0.4.0")]), current: "0.3.3"))
+        XCTAssertNil(UpdateCheck.announce(release("v0.3.3", assets: [Self.ownFile("0.3.3")]), current: "0.3.3"))
         XCTAssertNil(UpdateCheck.announce(release("v0.4.0", assets: ["PokeTracker-Windows-0.4.0.zip"]), current: "0.3.3"))
-        XCTAssertNil(UpdateCheck.announce(release("v0.4.0", assets: ["PokeTracker-0.4.0.ipa"], pre: true), current: "0.3.3"))
+        XCTAssertNil(UpdateCheck.announce(release("v0.4.0", assets: [Self.ownFile("0.4.0")], pre: true), current: "0.3.3"))
     }
 
     func testDecodesGitHubRelease() throws {

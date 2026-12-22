@@ -65,7 +65,7 @@ struct SandwichView: View {
             }
         }
         .themed()
-        .navigationTitle("Sandwich")
+        .pageTitle("Sandwich")
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -129,7 +129,7 @@ struct SandwichPill: View {
             }
         }
         .sensoryFeedback(.warning, trigger: ended)
-        .sheet(isPresented: $showing, onDismiss: {
+        .appSheet(isPresented: $showing, onDismiss: {
             let end = AppData.defaults.double(forKey: SandwichBook.endKey)
             endsAt = end < Date().timeIntervalSince1970 ? 0 : end
         }) {

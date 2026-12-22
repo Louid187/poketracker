@@ -58,8 +58,8 @@ struct QuickActionHost: ViewModifier {
         content
             .environment(actions)
             .onChange(of: Set(wishes.map(\.pokemonID)), initial: true) { _, ids in actions.wished = ids }
-            .sheet(item: $actions.adding) { CatchFormView(request: $0) }
-            .sheet(item: $actions.hunting) { NewHuntView(prefill: $0) }
+            .appSheet(item: $actions.adding) { CatchFormView(request: $0) }
+            .appSheet(item: $actions.hunting) { NewHuntView(prefill: $0) }
             .modifier(WishCheck(pokemonID: $actions.wishing))
     }
 }

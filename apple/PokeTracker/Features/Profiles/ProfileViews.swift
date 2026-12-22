@@ -26,6 +26,7 @@ struct ProfileDexView: View {
     @State private var showingFilter = false
     @State private var search = ""
     @State private var fill = BoxFill()
+    @Environment(\.paneOpener) private var opener
 
     private let columns = [GridItem(.adaptive(minimum: 76), spacing: 8)]
 
@@ -94,6 +95,7 @@ struct ProfileDexView: View {
                 .opacity(visible(s, progress, bySpecies, dex) ? 1 : 0.2)
                 .quickMenu(dex.pokemonID(s), on: !fill.active, profile: profile, registered: mark(s, progress))
                 .targetBorder(s == target)
+                .paneSelected(route(s, dex))
             }
         }
         .modifier(BoxFillControls(fill: $fill, isShiny: mode.isShiny, game: profile.game) { game, date in
@@ -101,7 +103,7 @@ struct ProfileDexView: View {
                 .map { dex.pokemonID($0) }
             BoxFill.add(ids, isShiny: mode.isShiny, game: game, date: date, profile: profile, existing: [], in: context)
         })
-        .toolbar(fill.active ? .hidden : .automatic, for: .tabBar)
+        .tabBarHidden(fill.active)
         .navigationBarBackButtonHidden(fill.active)
         .onChange(of: profile.id) { _, _ in fill = BoxFill() }
     }
@@ -135,9 +137,7 @@ struct ProfileDexView: View {
             }
             }
         }
-        .sheet(isPresented: $showingFilter) { FilterSheet(filter: filter, mode: mode, inSaveFile: true) }
-        .navigationDestination(for: MissingRoute.self) { MissingView(route: $0) }
-        .navigationDestination(for: MissingPlaceRoute.self) { MissingPlaceView(route: $0) }
+        .appSheet(isPresented: $showingFilter) { FilterSheet(filter: filter, mode: mode, inSaveFile: true) }
         .searchable(text: $search, prompt: "Name or number")
         .modifier(QuickActionHost())
     }
@@ -168,6 +168,7 @@ struct ProfileDexView: View {
                                 }
                                 .buttonStyle(.plain)
                                 .quickMenu(dex.pokemonID(s), profile: profile, registered: mark(s, progress))
+                                .paneSelected(route(s, dex))
                             }
                         } header: {
                             if dex.sections.count > 1 {
@@ -213,11 +214,11 @@ struct ProfileDexView: View {
                 // Missing shinies are for hunts, not for this list.
                 if only != .shiny && p.done < p.total {
                     Button("What's Missing", systemImage: "map") {
-                        path.append(MissingRoute(profileID: profile.id, normalOnly: only == .normal))
+                        show(MissingRoute(profileID: profile.id, normalOnly: only == .normal))
                     }
                 }
                 if profile.game != .legendsArceus {
-                    Button("TMs", systemImage: "opticaldisc") { path.append(FactRoute.machines(profile.id)) }
+                    Button("TMs", systemImage: "opticaldisc") { show(FactRoute.machines(profile.id)) }
                 }
             }
             .buttonStyle(.bordered)
@@ -249,7 +250,15 @@ struct ProfileDexView: View {
 
     private func open(_ species: Int, _ dex: RegionalDex) {
         guard let entry = Pokedex.shared.entry(dex.pokemonID(species)) else { return }
-        path.append(PokemonRoute(entry: entry, profileID: profile.id))
+        show(PokemonRoute(entry: entry, profileID: profile.id))
+    }
+
+    private func show<V: Hashable>(_ value: V) {
+        if let opener { opener(value) } else { path.append(value) }
+    }
+
+    private func route(_ species: Int, _ dex: RegionalDex) -> PokemonRoute? {
+        Pokedex.shared.entry(dex.pokemonID(species)).map { PokemonRoute(entry: $0, profileID: profile.id) }
     }
 
     /// The state of the Registered mark; nil where it can't be set.
@@ -377,7 +386,7 @@ struct NewProfileView: View {
                 if !DexGoal.choices(for: new).contains(goal) { goal = .regional }
             }
             .themed()
-            .navigationTitle("New Profile")
+            .pageTitle("New Profile")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
@@ -472,7 +481,7 @@ struct ProfileEditView: View {
             }
             .keyboardDismissable()
             .themed()
-            .navigationTitle("Edit Profile")
+            .pageTitle("Edit Profile")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }

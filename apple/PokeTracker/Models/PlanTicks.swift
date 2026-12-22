@@ -88,5 +88,8 @@ struct PlanRows {
         }
     }
 
-    struct Stop: Hashable { let step: Int, stop: Int }
+    struct Stop: Hashable, Identifiable {
+        let step: Int, stop: Int
+        var id: String { "completed-\(step)-\(stop)" }
+    }
 }

@@ -53,7 +53,7 @@ struct HuntingCalendarView: View {
             .padding()
         }
         .themed()
-        .navigationTitle("Hunting Calendar")
+        .pageTitle("Hunting Calendar")
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $opened) { DoneTodayView(day: $0) }
     }

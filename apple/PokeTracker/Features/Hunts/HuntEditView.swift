@@ -99,7 +99,7 @@ struct HuntEditView: View {
             }
             .keyboardDismissable()
             .themed()
-            .navigationTitle("Edit Hunt")
+            .pageTitle("Edit Hunt")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }

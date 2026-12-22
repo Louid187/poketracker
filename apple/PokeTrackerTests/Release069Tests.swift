@@ -45,18 +45,25 @@ final class ConflictScreenTests: XCTestCase {
 
         let sync = SyncService(defaults: UserDefaults(suiteName: "conflict-screen")!)
         sync.store = b
+        let screen = NavigationStack { SyncConflicts() }.environment(sync).modelContainer(right.container)
+        #if os(macOS)
+        let window = NSWindow(contentViewController: NSHostingController(rootView: screen))
+        window.isReleasedWhenClosed = false
+        window.orderFront(nil)
+        defer { window.close() }
+        #else
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let window = UIWindow(windowScene: scene)
         window.windowLevel = .alert
-        window.rootViewController = UIHostingController(rootView: NavigationStack { SyncConflicts() }
-            .environment(sync).modelContainer(right.container))
+        window.rootViewController = UIHostingController(rootView: screen)
         window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        #endif
         // The main thread has to stay free: 40 short sleeps take about a second, not many.
         let start = Date()
         for _ in 0..<40 { try await Task.sleep(for: .milliseconds(25)) }
         XCTAssertLessThan(Date().timeIntervalSince(start), 4)
         XCTAssertEqual(try right.fetch(FetchDescriptor<SyncMeta>()).filter { $0.pending != nil }.count, 2)
-        window.isHidden = true
 
         for row in rows { try b.resolve(row.remote, choice: .other) }
         XCTAssertTrue(try SyncConflictRow.load(b, right).isEmpty)

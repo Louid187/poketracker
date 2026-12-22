@@ -94,7 +94,7 @@ extension SyncService {
                 if roster != group {
                     if roster.active(me.id) == nil {
                         try resetIdentity()
-                        problem = "This iPhone was removed from the sync group."
+                        problem = "T\(Platform.thisDevice.dropFirst()) was removed from the sync group."
                         return
                     }
                     try persist(roster)

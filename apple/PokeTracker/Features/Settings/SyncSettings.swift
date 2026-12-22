@@ -97,7 +97,7 @@ struct SyncSettings: View {
             }
         }
         .themed()
-        .navigationTitle("Sync")
+        .pageTitle("Sync")
         .alert("Connect by IP Address", isPresented: $showAddress) {
             TextField("IP address", text: $address)
                 .textInputAutocapitalization(.never).autocorrectionDisabled()
@@ -246,7 +246,7 @@ struct SyncConflicts: View {
             if rows?.isEmpty == true { ContentUnavailableView("No Conflicts", systemImage: "checkmark.circle") }
         }
         .themed()
-        .navigationTitle("Conflicts")
+        .pageTitle("Conflicts")
         .task { reload() }
         // Changes that arrive from another device while this is open.
         .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave, object: context)

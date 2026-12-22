@@ -7,7 +7,7 @@ off the device, such as iCloud Drive.
 
 **Import Backup** adds what isn't in the app yet. It never overwrites anything, so importing the same file twice does no harm.
 
-A backup works on iPhone, Windows and Android, so it's also how you move without [sync](sync.md).
+A backup works on iPhone, Mac, Windows and Android, so it's also how you move without [sync](sync.md).
 
 Not included: sprites, game data, themes and the trash.
 

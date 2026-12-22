@@ -3,7 +3,7 @@ import Network
 
 extension SyncService {
     private func introduction(_ type: String, _ me: SyncIdentity) -> SyncMessage {
-        SyncMessage(type: type, deviceId: me.id, name: name, platform: "ios",
+        SyncMessage(type: type, deviceId: me.id, name: name, platform: Platform.sync,
                     appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
                     identityKey: me.publicKey)
     }
@@ -45,7 +45,7 @@ extension SyncService {
         else { throw LinkError.invalid }
         var roster = group ?? SyncGroup()
         if roster.members.isEmpty {
-            try roster.add(me.id, name: self.name, platform: "ios", key: me.publicKey, by: me)
+            try roster.add(me.id, name: self.name, platform: Platform.sync, key: me.publicKey, by: me)
         }
         try roster.add(id, name: name, platform: platform, key: key, by: me)
         peer.proposed = roster

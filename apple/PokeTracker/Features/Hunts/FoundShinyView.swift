@@ -27,7 +27,7 @@ struct FoundShinyView: View {
                         Text(hunt.pokemonName).tag(true)
                         Text("Phase").tag(false)
                     }
-                    .pickerStyle(.segmented)
+                    .segmented()
                     if !isTarget {
                         NavigationLink {
                             PokemonPickerView(selection: $phasePokemonID)
@@ -62,7 +62,7 @@ struct FoundShinyView: View {
             }
             .keyboardDismissable()
             .themed()
-            .navigationTitle("Found a Shiny!")
+            .pageTitle("Found a Shiny!")
             .navigationBarTitleDisplayMode(.inline)
             .interactiveDismissDisabled(changed)
             .toolbar {
@@ -148,7 +148,7 @@ struct AreaFoundShinyView: View {
                             Text(isTarget(pokemonID) || !hunt.hasTargets ? "Keep Hunting" : "Phase").tag(false)
                             Text("Complete Hunt").tag(true)
                         }
-                        .pickerStyle(.segmented)
+                        .segmented()
                     }
                     Section {
                         BallPicker(ballID: $ballID)
@@ -161,7 +161,7 @@ struct AreaFoundShinyView: View {
             }
             .keyboardDismissable()
             .themed()
-            .navigationTitle("Found a Shiny!")
+            .pageTitle("Found a Shiny!")
             .navigationBarTitleDisplayMode(.inline)
             .interactiveDismissDisabled(changed)
             .toolbar {

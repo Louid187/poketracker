@@ -1,12 +1,16 @@
 # PokeTracker
 
-An iPhone, Windows and Android app for shiny hunting and for completing your Pokémon collection, shiny and normal.
+An iPhone, Mac, Windows and Android app for shiny hunting and for completing your Pokémon collection, shiny and normal.
 It counts your encounters, works out your real odds for every game and method, keeps track of
 everything you've caught, and turns a living-Dex route plan into a checklist.
 
 **Download:** grab the latest `.ipa` from the [Releases page](https://github.com/Louid187/poketracker/releases).
 The IPA is unsigned: install it with a sideloading tool such as AltStore, SideStore or Flarestore.
 iPhone only, iOS 18 or later.
+
+**Mac** (since 0.8.4). Download `PokeTracker-macOS-X.Y.Z.zip` from the same release, unzip it and move PokeTracker to
+Applications. The app isn't notarized by Apple: open it once, then allow it under System Settings → Privacy & Security →
+Open Anyway. macOS 15 or later, Apple silicon and Intel.
 
 **Windows** (since 0.3.2). Download `PokeTracker-Windows-X.Y.Z.zip`
 from the same release, unzip it anywhere and run `poketracker.exe` (no installer, no admin rights;
@@ -21,6 +25,10 @@ keep your data.
 Windows and Android 0.7.9 include the unified Pokémon page and all feature updates since 0.7.1.
 
 ## Features
+
+### On the Mac (0.8.4)
+- Everything from the iPhone app, with a **sidebar** and what you open beside the list.
+- **Floating counter** on top of other apps, and a **menu bar counter**, both with +1 and the timer.
 
 ### Local sync
 Open **Settings → Sync** on both devices, turn on **Find Devices** and compare the six-digit
@@ -149,6 +157,8 @@ cd apple
 xcodegen generate
 open PokeTracker.xcodeproj
 ```
+
+The Mac app is the scheme `PokeTrackerMac` in the same project.
 
 Windows and Android are one Flutter app in `flutter/`: see [flutter/README.md](flutter/README.md).
 

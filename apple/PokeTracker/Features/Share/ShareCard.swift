@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 /// The picture of a catch: sprite, encounters, odds, time and game.
 struct ShareCard: View {
@@ -81,7 +80,12 @@ struct ShareCard: View {
         let renderer = ImageRenderer(content: ShareCard(record: record, sprite: sprite, pixel: pixel))
         renderer.scale = 3
         renderer.isOpaque = true
+        #if os(macOS)
+        // The NSImage of a renderer can lose the scale; the CGImage has all pixels.
+        guard let data = renderer.cgImage.flatMap({ NSBitmapImageRep(cgImage: $0).representation(using: .png, properties: [:]) }) else { return nil }
+        #else
         guard let data = renderer.uiImage?.pngData() else { return nil }
+        #endif
         let name = record.pokemonName.components(separatedBy: CharacterSet(charactersIn: "/\\:?%*|\"<>")).joined(separator: "-")
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(name).png")
         do { try data.write(to: url, options: .atomic); return url } catch { return nil }
@@ -115,7 +119,7 @@ struct ShareCardView: View {
             }
             .frame(maxHeight: .infinity)
             .themed()
-            .navigationTitle("Share Card")
+            .pageTitle("Share Card")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             .task {

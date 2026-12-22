@@ -6,7 +6,7 @@ enum LinkError: LocalizedError {
     case keychain, invalid, version(String), linked, declined, timeout, unavailable
     var errorDescription: String? {
         switch self {
-        case .keychain: "Couldn’t access the device key. Unlock your iPhone and try again."
+        case .keychain: "Couldn’t access the device key. Unlock \(Platform.thisDevice) and try again."
         case .invalid: "Couldn’t verify this device."
         case .version(let name): "Update PokeTracker on \(name)."
         case .linked: "Unlink the other device from its group first."

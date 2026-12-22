@@ -30,12 +30,14 @@ enum Format {
 }
 
 import SwiftUI
-import UIKit
 
 extension View {
     /// Adds a Done button above the keyboard and lets a downward scroll close it.
     func keyboardDismissable() -> some View {
-        self
+        #if os(macOS)
+        return self
+        #else
+        return self
             .scrollDismissesKeyboard(.interactively)
             .toolbar {
                 ToolbarItemGroup(placement: .keyboard) {
@@ -47,5 +49,6 @@ extension View {
                     .fontWeight(.semibold)
                 }
             }
+        #endif
     }
 }

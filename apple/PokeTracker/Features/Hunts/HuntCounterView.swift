@@ -70,9 +70,9 @@ struct HuntCounterView: View {
             if !Task.isCancelled { withAnimation { milestone = nil } }
         }
         .sensoryFeedback(.success, trigger: milestoneCount)
-        .navigationTitle(hunt.title)
+        .pageTitle(hunt.title)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.hidden, for: .tabBar)
+        .tabBarHidden()
         .toolbar {
             if hunt.isActive {
                 ToolbarItem(placement: .primaryAction) {
@@ -97,10 +97,10 @@ struct HuntCounterView: View {
                 Button { showingEdit = true } label: { Label("Edit", systemImage: "slider.horizontal.3") }
             }
         }
-        .sheet(isPresented: $showingFound) {
+        .appSheet(isPresented: $showingFound) {
             if hunt.isArea { AreaFoundShinyView(hunt: hunt, preselected: taps.last(hunt)?.pokemonID) } else { FoundShinyView(hunt: hunt) }
         }
-        .sheet(isPresented: $showingAddSlot) {
+        .appSheet(isPresented: $showingAddSlot) {
             NavigationStack { PokemonPickerView(selection: $addingSlot) }
         }
         .onChange(of: addingSlot) { _, id in
@@ -108,24 +108,24 @@ struct HuntCounterView: View {
             addingSlot = nil
             showingAddSlot = false
         }
-        .sheet(isPresented: $showingCurve) {
+        .appSheet(isPresented: $showingCurve) {
             OddsCurveView(history: hunt.history, hunt: hunt,
                           luck: Luck.average(allRecords.filter { $0.huntID == hunt.id }))
         }
-        .sheet(isPresented: $showingPhases) {
+        .appSheet(isPresented: $showingPhases) {
             NavigationStack {
                 PhaseTimelineView(huntID: hunt.id)
                     .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showingPhases = false } } }
             }
         }
-        .sheet(isPresented: $showingConflicts) {
+        .appSheet(isPresented: $showingConflicts) {
             NavigationStack {
                 SyncConflicts()
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showingConflicts = false } } }
             }
         }
-        .sheet(isPresented: $showingEdit) { HuntEditView(hunt: hunt, onDelete: { dismiss() }) }
+        .appSheet(isPresented: $showingEdit) { HuntEditView(hunt: hunt, onDelete: { dismiss() }) }
         .sensoryFeedback(.impact(weight: .light), trigger: tapCount)
         .onDisappear {
             TrashUndo.shared.isOverHunt = false
