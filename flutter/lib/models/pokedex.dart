@@ -98,10 +98,33 @@ class Pokedex {
     final n = int.tryParse(q.replaceAll('#', ''));
     if (n != null) return entries.where((e) => e.dex == n).toList();
     final lower = q.toLowerCase();
-    return entries
-        .where((e) => e.name.toLowerCase().contains(lower) || e.displayName.toLowerCase().contains(lower))
-        .toList();
+    return entries.where((e) => e.name.matchesSearch(lower) || e.displayName.matchesSearch(lower)).toList();
   }
 
   static const generations = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+}
+
+extension SearchText on String {
+  bool matchesSearch(String q) {
+    if (toLowerCase().contains(q.toLowerCase())) return true;
+    String plain(String s) {
+      var v = s.toLowerCase();
+      for (final group in ['aáàâäãå', 'eéèêë', 'iíìîï', 'oóòôöõ', 'uúùûü', 'nñ', 'cç', 'yýÿ']) {
+        v = v.replaceAll(RegExp('[$group]'), group[0]);
+      }
+      return v.replaceAll(RegExp(r'[^\p{L}\p{N}♀♂]', unicode: true), '');
+    }
+
+    final parts = q.split(RegExp(r'\s+')).map(plain).where((w) => w.isNotEmpty);
+    if (parts.isEmpty) return q.trim().isEmpty;
+    final words = replaceAll(
+      RegExp("['’ʼ‘]"),
+      '',
+    ).split(RegExp(r'[^\p{L}\p{N}♀♂]+', unicode: true)).map(plain).where((w) => w.isNotEmpty).toList();
+    return parts.every(
+      (p) => words.asMap().entries.any(
+        (e) => e.value.contains(p) || p.startsWith(e.value) && words.skip(e.key).join().startsWith(p),
+      ),
+    );
+  }
 }

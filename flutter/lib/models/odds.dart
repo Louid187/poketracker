@@ -127,6 +127,17 @@ class OddsCalculator {
     if (charmApplies(g, m)) SettingOption.shinyCharm,
     for (final b in entry(g, m)?['bonuses'] ?? []) SettingOption.values.byName(b),
   };
+  static List<int> points(Game g, HuntMethod m, int now) {
+    final rule = entry(g, m)?['rule'];
+    final List<int> changes = switch (rule?['type']) {
+      'radar' => List.generate((oddsTable['radarCurves'][rule['curve']] as List).length, (i) => i),
+      'chainLinear' => List.generate((rule['cap'] as int) + 1, (i) => i),
+      'chainSteps' => [for (final row in rule['steps']) row[0] as int]..sort(),
+      _ => [],
+    };
+    return [now, ...changes.where((n) => n > now)];
+  }
+
   static Odds odds(Game g, HuntMethod m, HuntSettings s, int chain) {
     final e = entry(g, m);
     if (e == null) {

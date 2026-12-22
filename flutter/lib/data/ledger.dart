@@ -100,21 +100,27 @@ Json? joinItems(Json local, Json other, Json Function(Json item) canonical) {
   final Json? a = local['payload'], b = other['payload'];
   if (a == null || b == null) return null;
   final merged = Json.of(a);
+  final record = local['kind'] == 'record';
+  final clear = {...?a['cleared'] as List?, ...?b['cleared'] as List?};
+
   for (final key in {...a.keys, ...b.keys}) {
-    if (b[key] == null &&
-        [
-          'newOnly',
-          'goal',
-          'machines',
-          'profileIDs',
-          'level',
-          'nature',
-          'ability',
-          'heldItem',
-          'moves',
-          'ivs',
-        ].contains(key)) {
+    if (record && key == 'cleared') {
+      merged[key] = clear.toList()..sort();
       continue;
+    }
+    if (record && battleKeys.contains(key)) {
+      if (b[key] == null && !(b['cleared'] ?? []).contains(key)) continue;
+      if (a[key] == null && !(a['cleared'] ?? []).contains(key)) {
+        if (b[key] != null) merged[key] = b[key];
+        continue;
+      }
+    }
+    if (['trainer', 'collector', 'evolvesTo', 'newOnly', 'goal', 'machines', 'profileIDs', 'oddsSoFar'].contains(key) ||
+        local['kind'] == 'wish' && key == 'ball') {
+      if (a[key] == null || b[key] == null) {
+        merged[key] = a[key] ?? b[key];
+        continue;
+      }
     }
     if (key == 'timerStartedAtMS' || _fieldEqual(a, b, key)) continue;
     final Map left = fields[key] ?? (fields.isEmpty ? local['version'] : {});
@@ -289,11 +295,27 @@ class Ledger {
     if (p != null) {
       final Map? oldPayload = current[k]?['payload'];
       final keep = switch (item['kind']) {
-        'profile' => ['goal', 'machines', 'newOnly'],
-        'record' => ['level', 'nature', 'ability', 'heldItem', 'moves', 'ivs', 'oddsSoFar'],
+        'profile' => ['goal', 'machines', 'newOnly', 'trainer'],
+        'wish' => ['ball'],
+        'record' => ['collector', 'evolvesTo', 'oddsSoFar'],
         'plan' => ['profileIDs'],
         _ => const <String>[],
       };
+      if (item['kind'] == 'record') {
+        final cleared = {...?oldPayload?['cleared'] as List?, ...?p['cleared'] as List?};
+        for (final key in battleKeys) {
+          if (p[key] != null) {
+            cleared.remove(key);
+          } else if (!cleared.contains(key) && oldPayload?[key] != null) {
+            p[key] = oldPayload![key];
+          }
+        }
+        if (cleared.isNotEmpty) {
+          p['cleared'] = cleared.toList()..sort();
+        } else {
+          p.remove('cleared');
+        }
+      }
       for (final field in keep) {
         if (!p.containsKey(field) && oldPayload?[field] != null) p[field] = oldPayload![field];
       }

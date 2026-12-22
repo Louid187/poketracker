@@ -53,6 +53,60 @@ enum FilterFlag {
 
 class CollectionFilter {
   CollectionFilter();
+  final advanced = <String, dynamic>{};
+  static const keys = [
+    'eggGroups',
+    'profiles',
+    'natures',
+    'abilities',
+    'heldItems',
+    'moves',
+    'minLevel',
+    'maxLevel',
+    'perfectIVs',
+    'minMinutes',
+    'maxMinutes',
+    'hasNotes',
+    'marks',
+    'ribbons',
+    'teraTypes',
+    'sizes',
+    'isAlpha',
+  ];
+  bool matchesAdvanced(CaughtRecord r) {
+    final a = advanced, d = r.extra, c = d['collector'] ?? {};
+    if (a['hasNotes'] == true && r.notes.trim().isEmpty || a['isAlpha'] == true && c['alpha'] != true) return false;
+    for (final (key, value) in [
+      ('profiles', d['profileID']),
+      ('natures', d['nature']),
+      ('abilities', d['ability']),
+      ('heldItems', d['heldItem']),
+      ('moves', d['moves']),
+      ('marks', c['marks']),
+      ('ribbons', c['ribbons']),
+      ('teraTypes', c['teraType']),
+      ('sizes', c['size']),
+    ]) {
+      final List? options = a[key];
+      if (options == null) continue;
+      final List values = value is List ? value : [?value];
+      if (values.isEmpty ? !options.contains('none') : !values.any((x) => options.contains(x.toString()))) return false;
+    }
+    for (final (suffix, v) in [
+      ('Level', d['level']),
+      ('Minutes', r.knownDuration == null ? null : r.knownDuration! / 60),
+    ]) {
+      if (a['min$suffix'] != null && (v == null || v < a['min$suffix']) ||
+          a['max$suffix'] != null && (v == null || v > a['max$suffix'])) {
+        return false;
+      }
+    }
+    if (a['perfectIVs'] != null &&
+        (d['ivs'] as List? ?? []).where((n) => n == (r.game.generation <= 2 ? 15 : 31)).length < a['perfectIVs']) {
+      return false;
+    }
+    return true;
+  }
 
   /// Method value for shinies without a method.
   static const noMethod = 'none';
@@ -77,6 +131,7 @@ class CollectionFilter {
   CollectionFilter copy() => CollectionFilter.fromJson(toJson());
 
   bool get hasRecordFilters =>
+      advanced.keys.any((k) => k != "eggGroups") ||
       caughtIn.isNotEmpty ||
       currentlyIn.isNotEmpty ||
       foundBy != FoundBy.any ||
@@ -91,26 +146,31 @@ class CollectionFilter {
       maxEncounters != null;
 
   /// How many sections are set (for the filter button).
-  int get activeCount => [
-    status != FilterStatus.all,
-    generations.isNotEmpty,
-    !includeForms,
-    types.isNotEmpty,
-    caughtIn.isNotEmpty,
-    currentlyIn.isNotEmpty,
-    foundBy != FoundBy.any,
-    balls.isNotEmpty,
-    genders.isNotEmpty,
-    tags.isNotEmpty,
-    methods.isNotEmpty,
-    flags.isNotEmpty,
-    dateFrom != null || dateTo != null,
-    minEncounters != null || maxEncounters != null,
-  ].where((x) => x).length;
+  int get activeCount =>
+      advanced.length +
+      [
+        status != FilterStatus.all,
+        generations.isNotEmpty,
+        !includeForms,
+        types.isNotEmpty,
+        caughtIn.isNotEmpty,
+        currentlyIn.isNotEmpty,
+        foundBy != FoundBy.any,
+        balls.isNotEmpty,
+        genders.isNotEmpty,
+        tags.isNotEmpty,
+        methods.isNotEmpty,
+        flags.isNotEmpty,
+        dateFrom != null || dateTo != null,
+        minEncounters != null || maxEncounters != null,
+      ].where((x) => x).length;
 
   bool get isEmpty => activeCount == 0;
 
   bool matchesEntry(PokemonEntry e) {
+    if (advanced['eggGroups'] case final List groups) {
+      if (!(facts['pokemon']?['${e.id}']?['e'] as List? ?? []).any(groups.contains)) return false;
+    }
     if (generations.isNotEmpty && !generations.contains(e.generation)) return false;
     if (!includeForms && e.form != null) return false;
     if (types.isNotEmpty && !e.types.any(types.contains)) return false;
@@ -120,6 +180,7 @@ class CollectionFilter {
   static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
   bool matchesRecord(CaughtRecord r) {
+    if (advanced.isNotEmpty && !matchesAdvanced(r)) return false;
     if (balls.isNotEmpty && !balls.contains(r.extra['ball'] ?? 'none')) return false;
     if (genders.isNotEmpty && !genders.contains(effectiveGender(r) ?? 'none')) return false;
     final labels = r.extra['tags'] as List? ?? [];
@@ -154,6 +215,12 @@ class CollectionFilter {
     return true;
   }
 
+  bool matchesProfile(PokemonEntry entry, List<CaughtRecord> owned, {required bool registered}) {
+    if (status == FilterStatus.missing && registered) return false;
+    final f = includeForms ? this : (copy()..includeForms = true);
+    return f.entries([entry], {entry.id: owned}).isNotEmpty;
+  }
+
   /// The Pokémon to show. [byPokemon] holds every record of the current collection by listed form.
   List<PokemonEntry> entries(List<PokemonEntry> candidates, Map<int, List<CaughtRecord>> byPokemon) {
     return candidates.where((e) {
@@ -164,7 +231,7 @@ class CollectionFilter {
       return switch (status) {
         FilterStatus.all => !hasRecordFilters || matched.isNotEmpty,
         FilterStatus.caught => matched.isNotEmpty,
-        FilterStatus.needsEvolution => matched.any((r) => r.needsEvolution),
+        FilterStatus.needsEvolution => matched.any((r) => r.waiting),
         FilterStatus.evolved => matched.any((r) => r.evolvedToPokemonID != null),
         FilterStatus.missing => false,
       };
@@ -187,6 +254,10 @@ class CollectionFilter {
         values.where((v) => v.name == raw).firstOrNull ?? fallback;
     DateTime? date(Object? s) => s == null ? null : parseDate(s as String);
     return CollectionFilter()
+      ..advanced.addAll({
+        for (final k in keys)
+          if (j[k] != null) k: j[k],
+      })
       ..status = byName(FilterStatus.values, j['status'], FilterStatus.all)
       ..generations = {for (final g in j['generations'] as List? ?? const []) (g as num).toInt()}
       ..includeForms = j['includeForms'] as bool? ?? true
@@ -210,6 +281,7 @@ class CollectionFilter {
   Map<String, dynamic> toJson() => {
     'status': status.name,
     'generations': generations.toList()..sort(),
+    ...advanced,
     'includeForms': includeForms,
     'types': types.toList()..sort(),
     'caughtIn': caughtIn.toList()..sort(),

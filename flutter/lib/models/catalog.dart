@@ -10,6 +10,7 @@ import 'caught_record.dart';
 import 'odds.dart';
 import 'route_plan.dart';
 
+Map ribbons = {};
 Map facts = {}, goals = {}, itemBook = {}, transfers = {};
 List evolutions = [], natures = [];
 Map regions = {}, availability = {}, locks = {}, species = {};
@@ -20,6 +21,7 @@ List balls = [];
 Set<int> mythical = {};
 Future<void> loadCatalog([Directory? folder]) async {
   Future<dynamic> file(String name) async => jsonDecode(await catalogText(folder, '$name.json'));
+  ribbons = await file('ribbons');
   facts = await file('facts');
   goals = await file('dex-goals');
   itemBook = await file('items');
@@ -143,6 +145,7 @@ class Progress {
       }
       if (v == original) registered.addAll(path);
     }
+    if (only == 'Shiny') total.removeWhere((n) => neverShiny(n) && !owned.contains(n));
     registered.removeAll(owned);
   }
 }
@@ -167,8 +170,12 @@ Set<int> shinyIDs(Iterable<CaughtRecord> records, {String? game, String? since, 
   };
 }
 
-bool fulfilled(Payload w, List<CaughtRecord> records) =>
-    shinyIDs(records, game: w['game'], since: w['createdAt'], strict: true).contains(w['pokemonID']);
+bool fulfilled(Payload w, List<CaughtRecord> records) => shinyIDs(
+  records.where((r) => (w['ball'] ?? '') == '' || r.extra['ball'] == w['ball']),
+  game: w['game'],
+  since: w['createdAt'],
+  strict: true,
+).contains(w['pokemonID']);
 int lines(List<bool> hits, int size) {
   bool full(int start, int step) => List.generate(size, (i) => hits[start + i * step]).every((v) => v);
   return [
@@ -385,3 +392,62 @@ bool supports(String method, String m, bool random, List conditions) => switch (
   'friendSafari' => conditions.any((c) => c.startsWith('friend-safari')),
   _ => false,
 };
+
+List<int> targets(int? id, String? gender, [String? game]) {
+  if (id == null) return [];
+  final d = Pokedex.shared, result = <int>[], queue = [id];
+  while (queue.isNotEmpty) {
+    final source = d.entry(queue.removeAt(0));
+    if (source == null) continue;
+    final children = d.entries.where((e) => e.from == source.dex).map((e) => e.dex).toSet();
+    for (final n in children) {
+      final rules = evolutions.where((v) => v['to'] == n);
+      if (rules.isNotEmpty &&
+          !rules.any(
+            (v) =>
+                v['from'].contains(source.id) &&
+                (game == null || v['games']?.contains(game) != false) &&
+                (gender == null || v['gender'] == null || (v['gender'] == 'f') == (gender == 'female')),
+          )) {
+        continue;
+      }
+      var forms = d.entries.where((e) => e.dex == n && e.id != 10272).toList();
+      final same = forms.where((e) => e.form == source.form).toList();
+      if (source.form != null && same.isNotEmpty) {
+        forms = same;
+      } else {
+        final own = d.entries.where((e) => e.dex == source.dex).map((e) => e.form).whereType<String>().toSet();
+        forms.removeWhere((e) => own.contains(e.form));
+        if (gender != null && forms.any((e) => e.form == 'Female')) {
+          forms.removeWhere((e) => (e.form == 'Female') != (gender == 'female'));
+        }
+        final regional = forms
+            .where((e) => e.form == null || ['Alolan', 'Galarian', 'Hisuian', 'Paldean'].any(e.form!.startsWith))
+            .toList();
+        final there = regional.where((e) => availability[game]?.contains(e.id) == true).toList();
+        if (there.isNotEmpty) forms.removeWhere((e) => regional.contains(e) && !there.contains(e));
+      }
+      for (final e in forms) {
+        if (!result.contains(e.id)) {
+          result.add(e.id);
+          queue.add(e.id);
+        }
+      }
+    }
+  }
+  return result;
+}
+
+extension Waiting on CaughtRecord {
+  bool get canEvolve => targets(currentPokemonID, effectiveGender(this)).isNotEmpty;
+  bool get waiting => needsEvolution && canEvolve;
+  int? get targetID {
+    if (!needsEvolution) return null;
+    final all = targets(currentPokemonID, effectiveGender(this));
+    if (all.contains(extra['evolvesTo'])) return extra['evolvesTo'];
+    final here = targets(currentPokemonID, effectiveGender(this), location.raw);
+    return (here.isEmpty ? all : here).singleOrNull;
+  }
+}
+
+bool neverShiny(int id) => locks['always']?.contains(id) == true;

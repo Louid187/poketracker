@@ -302,6 +302,23 @@ class Hunt {
     }
   }
 
+  // The last segment continues indefinitely after the chain reaches its cap.
+  (double, double) forecast(int n, {double share = 1}) {
+    final points = OddsCalculator.points(game, method, chain);
+    double miss = 1, expected = 0, open = 1;
+    for (final (i, start) in points.indexed) {
+      final p = OddsCalculator.odds(game, method, settings, start).probability * share;
+      final count = i + 1 < points.length ? points[i + 1] - start : null;
+      final used = math.min(n, count ?? n);
+      miss *= math.pow(1 - p, used);
+      n -= used;
+      final tail = count == null ? 0.0 : math.pow(1 - p, count).toDouble();
+      expected += open * (1 - tail) / p;
+      open *= tail;
+    }
+    return (1 - miss, expected);
+  }
+
   double chance(int n, {bool targets = false}) {
     final share = targets && targetOdds != null ? targetShare : 1.0;
     double miss = 1;
@@ -311,7 +328,7 @@ class Hunt {
       miss *= math.pow(1 - v['odds'] * share, used);
       n -= used;
     }
-    return 1 - miss * math.pow(1 - odds.probability * share, math.max(0, n));
+    return 1 - miss * (1 - forecast(math.max(0, n), share: share).$1);
   }
 
   int threshold(double level, {bool targets = false}) {

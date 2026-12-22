@@ -5,6 +5,8 @@ import 'dart:math';
 import 'game.dart';
 import 'pokedex.dart';
 
+const battleKeys = {'level', 'nature', 'ability', 'heldItem', 'moves', 'ivs'};
+
 /// A Pokémon in your collection: a shiny (from a hunt, a phase, or found at random) or a normal one.
 class CaughtRecord {
   CaughtRecord({

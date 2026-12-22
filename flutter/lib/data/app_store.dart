@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 // The app's data: records, hunts and plans in the backup format (data.json), plus settings
 // (settings.json, the iOS app's UserDefaults/AppStorage values), in the app support folder.
 import 'dart:convert';
@@ -111,6 +112,14 @@ class AppStore extends ChangeNotifier {
   AppStore(this.folder, {Backup? data, Map<String, dynamic>? settings})
     : data = data ?? Backup(),
       _settings = settings ?? {} {
+    for (final plan in plans) {
+      for (final k in plan.checked) {
+        final match = RegExp(r'^e([0-9]+)\.(.+)$').firstMatch(k);
+        if (match == null) continue;
+        final r = records.where((r) => r.id == match[2]!.toUpperCase() && r.needsEvolution).firstOrNull;
+        r?.extra.putIfAbsent('evolvesTo', () => int.parse(match[1]!));
+      }
+    }
     previous = snapshot();
   }
 
@@ -124,6 +133,7 @@ class AppStore extends ChangeNotifier {
         ? jsonDecode(await settingsFile.readAsString()) as Map<String, dynamic>
         : null;
     return AppStore(folder, data: data, settings: settings)
+      ..tapHistory = Map<String, dynamic>.from(raw?['areaTaps'] ?? {})
       ..trash = List<Payload>.from(raw?['trash'] ?? [])
       ..prune()
       ..sync = raw?['sync'] ?? <String, dynamic>{};
@@ -181,6 +191,7 @@ class AppStore extends ChangeNotifier {
       'data.json',
       jsonEncode({
         ...data.toJson(store: true),
+        if (tapHistory.isNotEmpty) 'areaTaps': tapHistory,
         if (trash.isNotEmpty) 'trash': trash,
         if (sync.isNotEmpty) 'sync': sync,
       }),
@@ -217,6 +228,42 @@ class AppStore extends ChangeNotifier {
     final added = data.restore(incoming);
     await save();
     return added;
+  }
+
+  Map<String, dynamic> tapHistory = {};
+  List areaTaps(Hunt h) {
+    final row = tapHistory[h.id];
+    return row?['phase'] == h.phaseStartEncounters ? List.of(row['taps']) : [];
+  }
+
+  void areaTap(Hunt h, int? id) {
+    final taps = areaTaps(h);
+    if (id == null) {
+      if (taps.isEmpty) return;
+      final tap = taps.removeLast();
+      final slot = h.slots.where((v) => v.pokemonID == tap[0]).firstOrNull;
+      if (slot != null) h.tap(tap[0], -(tap[1] as int));
+    } else {
+      taps.add([id, h.increment]);
+      h.tap(id, h.increment);
+    }
+    final old = Map<String, dynamic>.from(tapHistory)..remove(h.id);
+    tapHistory = {
+      h.id: {'phase': h.phaseStartEncounters, 'taps': taps.skip(math.max(0, taps.length - 200)).toList()},
+      ...Map.fromEntries(old.entries.take(9)),
+    };
+  }
+
+  String get backupFolder => '${folder.path}/Backups';
+  Future<void> dailyBackup(DateTime now) async {
+    if (testing) return;
+    final date = now.toLocal().toIso8601String().substring(0, 10);
+    final file = File('$backupFolder/PokeTracker-$date.json');
+    if (await file.exists()) return;
+    await file.parent.create(recursive: true);
+    final temp = File('${file.path}.tmp');
+    await temp.writeAsString(exportBackup(), flush: true);
+    await temp.rename(file.path);
   }
 
   /// A backup of everything now.

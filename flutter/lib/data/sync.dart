@@ -13,7 +13,7 @@ import 'app_store.dart';
 import 'channel.dart';
 import 'ledger.dart';
 
-const appVersion = '0.7.9';
+const appVersion = '0.8.6';
 
 const versions = {'protocol': 4, 'dataVersion': 4};
 bool compatible(Map m) => m['protocol'] == 4 && m['dataVersion'] == 4;
@@ -21,6 +21,20 @@ String updateMessage(String name) => 'Update PokeTracker on $name';
 
 class Sync extends ChangeNotifier {
   Sync(this.store);
+  Timer? _backupDelay;
+  void scheduleBackup() {
+    if (!Platform.isWindows || store.testing) return;
+    _backupDelay ??= Timer(const Duration(seconds: 5), () async {
+      _backupDelay = null;
+      try {
+        await store.dailyBackup(DateTime.now());
+      } on FileSystemException catch (e) {
+        error = 'Automatic backup failed: ${e.message}';
+        notifyListeners();
+      }
+    });
+  }
+
   int get defaultPort => store.testing ? 47653 : 47652;
   String get serviceType => store.testing ? '_poketest._tcp' : '_poketracker._tcp';
   Timer? clock;
@@ -488,6 +502,7 @@ class Sync extends ChangeNotifier {
         check(member(who) != null);
         known[c] = <String, dynamic>{...frame['items'], ...frame['tombstones']};
         error = null;
+        scheduleBackup();
         notifyListeners();
       } else {
         final inventory = known[c]!;
@@ -500,6 +515,7 @@ class Sync extends ChangeNotifier {
           inventory[keyOf(item)] = join(inventory[keyOf(item)] ?? {}, item['version']);
         }
         await store.save();
+        scheduleBackup();
         notifyListeners();
       }
     }
