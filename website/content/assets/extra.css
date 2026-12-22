@@ -1,0 +1,2 @@
+.md-typeset table:not([class]) { font-size: .7rem; }
+.md-typeset table:not([class]) th { min-width: 4rem; }

@@ -68,6 +68,11 @@ Android only release with major features (see `AGENTS.md`).
   `docs/technical.md` (architecture, data, testing, release). Every page has an "Up to date as of
   x.y.z" line: bump it on every release. Keep the feature list in `README.md` current.
 
+- **Docs site** (`website/`, MkDocs Material, https://louid187.github.io/poketracker/): how to use the app, for its users. Not a
+  Pokémon reference (user's rule, 2026-12-22): no odds tables, recipes or game facts. Describes the new layout. When a release changes
+  something it covers, update the page and run `zsh tools/publish_docs.sh`; run it on every release anyway, since the version and
+  changelog are filled in from the project. It publishes to the `gh-pages` branch, without GitHub Actions.
+
 ## Release (iOS, on the Mac)
 1. Fold in all pending requests; run the tests.
 2. Bump the version in `apple/project.yml`, `xcodegen generate`.

@@ -37,6 +37,12 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
 
 ## 2026-12-22 · Mac · Claude (Opus 5.6)
+- **Docs site** for the app's users: https://louid187.github.io/poketracker/, source in `website/`, published with
+  `zsh tools/publish_docs.sh` to the `gh-pages` branch (no GitHub Actions). Rules in `docs/workflow.md` → Changelog and docs.
+- For the PC: when a Windows or Android release changes something the pages say (installation, differences to iOS), edit the page in
+  `website/content/`. The Mac publishes; the script is for macOS.
+
+## 2026-12-22 · Mac · Claude (Opus 5.6)
 - **iOS 0.7.3 released** (iOS only): Mythicals count in a save file's total, parts and boxes. Checked the Dex of all 34 games.
 - No data or protocol change, but the counting rule in `shared/formats/README.md` changed. Until the port, Windows and Android
   show a lower total for the same save file. Port notes: `docs/port-0.5.0.md` section 3.13.

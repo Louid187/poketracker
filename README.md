@@ -113,6 +113,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
   sheet after each update.
 
 ## Docs
+- **[PokeTracker docs](https://louid187.github.io/poketracker/)**: how to install and use the app (source: `website/`).
 - [User guide](docs/user-guide.md): every screen and setting.
 - [Technical notes](docs/technical.md): architecture, odds sources, data and release steps.
 - [Changelog](CHANGELOG.md)

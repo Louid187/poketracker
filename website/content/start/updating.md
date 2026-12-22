@@ -1,0 +1,25 @@
+# Updating
+
+When a new version is out for your device, the app tells you at launch. **Open Release** takes you to the download, **Later** asks
+again next time. You can switch the check off under **Settings → About → Check for Updates**.
+
+=== "iPhone"
+
+    Install the new IPA over the old app, with the same sideloading tool and the same signing account. Your data stays.
+
+=== "Windows"
+
+    Unzip the new version and run it. Your data isn't in the app folder but in `%APPDATA%\app.louid\poketracker`, so you can
+    delete the old folder.
+
+=== "Android"
+
+    Open the new APK. It installs over the old app and keeps your data.
+
+After an update, **What's New** shows the changes of every version since your last one.
+
+!!! warning "Don't delete the app first"
+
+    Deleting it deletes your data too. If you have to, [export a backup](../more/backup.md) before.
+
+If you [sync](../more/sync.md) several devices, update all of them.

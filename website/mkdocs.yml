@@ -1,0 +1,103 @@
+site_name: PokeTracker
+site_description: Documentation for PokeTracker, the shiny hunting and Pokémon collection app for iPhone, Windows and Android.
+site_url: https://louid187.github.io/poketracker/
+repo_url: https://github.com/Louid187/poketracker
+repo_name: Louid187/poketracker
+edit_uri: edit/main/website/content/
+docs_dir: content
+site_dir: build
+copyright: >-
+  Unofficial fan project, not affiliated with Nintendo, Game Freak or The Pokémon Company.
+
+hooks: [hooks.py]
+
+theme:
+  name: material
+  # System fonts: nothing is loaded from other servers.
+  font: false
+  icon:
+    logo: material/pokeball
+    repo: fontawesome/brands/github
+    edit: material/pencil
+  favicon: assets/favicon.svg
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: white
+      accent: amber
+      toggle: {icon: material/weather-night, name: Dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: black
+      accent: amber
+      toggle: {icon: material/weather-sunny, name: Light mode}
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.tracking
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.action.edit
+    - content.code.copy
+    - content.tabs.link
+
+plugins:
+  - search
+
+extra:
+  generator: false
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/Louid187/poketracker
+
+extra_css: [assets/extra.css]
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc: {permalink: true}
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed: {alternate_style: true}
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+validation:
+  links: {anchors: warn, unrecognized_links: warn}
+
+nav:
+  - Getting started:
+      - Introduction: index.md
+      - Installation: start/installation.md
+      - Quick start: start/quick-start.md
+      - Updating: start/updating.md
+  - Hunting:
+      - Start a hunt: hunting/start.md
+      - The counter: hunting/counter.md
+      - Area hunts: hunting/area-hunts.md
+      - Hunting tools: hunting/tools.md
+  - Collection:
+      - Add your catches: collection/catches.md
+      - Grid, list and boxes: collection/views.md
+      - Filters and tags: collection/filters.md
+      - Save files: collection/save-files.md
+  - Dex and planning:
+      - The Dex: dex/dex.md
+      - Wishlist and bingo: dex/wishlist-bingo.md
+      - Route plans: dex/route-plans.md
+  - Everything else:
+      - Stats and achievements: more/stats.md
+      - Sync your devices: more/sync.md
+      - Backup and trash: more/backup.md
+      - Settings: more/settings.md
+      - Troubleshooting: more/troubleshooting.md
+  - Reference:
+      - Data and privacy: reference/privacy.md
+      - Build from source: reference/building.md
+      - Changelog: reference/changelog.md
+      - Credits: reference/credits.md
