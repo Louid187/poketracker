@@ -254,11 +254,13 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   (Needs Evolution). Optional Plan field `profileIDs`; sync protocol unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.17.
 - **Plan of the next updates** (agreed with the user, 2026-12-22; public at `website/content/reference/roadmap.md`: update that page with
   every release and every change of plan, without dates for what's coming):
-  - **0.8.0**: events and gift codes; automatic backups on the linked PC.
-    - **Events are updated only when the user asks an agent to** (decided 2026-12-22: not needed that often). No schedule, no automation. Each event
-      with its source, two where possible.
-    - Proposed, not yet confirmed: events as a card on Hunts only while something runs, for games with a save file (switch for all), copyable
-      code, Got It opens Add Catch, optional local reminder. They can use the data updates of 0.7.8.
+  - **0.8.0: Finish the Pokédex** (user, 2026-12-22; replaces "Stay up to date"). Windows and Android are at 0.7.9, so they only port 0.8.0 itself.
+    iOS can come out first; the PC adds its builds and the backup part to the same release.
+    - **Pokédex**: how each Pokémon evolves on its page (`evolutions.json`, already used in What's Missing); catch rate, gender ratio, egg groups, height
+      and weight, EV yield, items held in the wild; Dex filters for egg group and ability; a list of natures; places for Colosseum and XD
+      items and the TMs without one, as far as a source has them. Not included: wild rates for Scarlet/Violet and the Legends games (no source), Dex entry
+      texts (Nintendo's own writing, public repo), Red, Blue and Yellow (not in the app).
+    - **Automatic backups on the linked PC**: a dated backup each day it syncs.
     - **Collection filters in save files** (user, 2026-12-22): a save file only has search and All / Shiny / Normal today. Give it the Collection's
       filters, Needs Evolution above all, in Grid and Boxes.
     - **Spare waiting to evolve** (user, 2026-12-22): with two Sunkern, one marked Needs Evolution, Sunflora shows in color with a notice that it still
@@ -266,6 +268,11 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
       (user, 2026-12-22): with several evolutions (Eevee), the user picks the target when turning on Needs Evolution; nothing lights up until then.
       A catch made from a route plan already knows its target (`RoutePlan.evolvingKey`). The target needs an optional Record field: write
       `shared/formats/` first.
+  - **Events and gift codes: later, no version** (user, 2026-12-22, moved out of 0.8.0).
+    - **Events are updated only when the user asks an agent to** (decided 2026-12-22: not needed that often). No schedule, no automation. Each event
+      with its source, two where possible.
+    - Proposed, not yet confirmed: events as a card on Hunts only while something runs, for games with a save file (switch for all), copyable
+      code, Got It opens Add Catch, optional local reminder. They can use the data updates of 0.7.8.
   - **Future, no version** (user: planned, but not the nearer future): story features (team, story checklist, Next Battle, Nuzlocke), game
     collection, battling and training, Winds and Waves, GO, cards, Watch, Mac, sync server.
   - **1.0 is the "feature complete for now" release, not the final one** (user, 2026-12-22): updates go on after it. Never call it final.

@@ -71,12 +71,14 @@ Windows and Android now include the updates since 0.7.1. Plans add to your save 
 <div class="tl next" markdown>
 <span class="tl-state">Next</span>
 
-### 0.8.0 · Stay up to date
+### 0.8.0 · Finish the Pokédex
 
-- Events and gift codes with their end dates
-- Automatic backups on your PC
+- How every Pokémon evolves, right on its page
+- Catch rate, gender ratio, egg groups, size, EVs and held items
+- Filters for egg group and ability, and a list of natures
 - Collection filters in save files, such as Needs Evolution
 - A spare that still needs to evolve lights up its evolution, with a reminder
+- Automatic backups on your PC
 </div>
 
 <div class="tl future" markdown>
@@ -86,6 +88,7 @@ Windows and Android now include the updates since 0.7.1. Plans add to your save 
 
 Planned, but not for the next versions, and in no fixed order.
 
+- **Events and gift codes**, with their end dates
 - **Playing a story**: your team, a story checklist, the next battle, and a Nuzlocke mode
 - **Your games**: a shelf of the games you own, linked to your save files
 - **Battling and training**: a team builder, a damage calculator, IV and EV training, a breeding planner, and Pokémon Champions

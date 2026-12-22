@@ -36,6 +36,11 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [ ] Physical device linking and LAN sync checks by the user.
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
 
+## 2026-12-22 · Mac · Claude (Opus 5.6)
+- **0.8.0 is now "Finish the Pokédex"** (user): the missing facts on the Pokémon page, Collection filters in save files, spares waiting to evolve, automatic
+  backups on the linked PC. Events and gift codes move to later. Details in `AGENTS.md`.
+- For the PC: backups stay yours in 0.8.0; the rest is ported from iOS once it's there.
+
 ## 2026-12-22 · PC · Codex (GPT-6)
 - Published Windows and Android 0.7.9 on the existing GitHub release. Verified both upload hashes, bundled data and signing continuity. What's New covers 0.7.2 through 0.7.9.
 - Unified layout, profile goals, missing entries, Dex and battle tools, transfers, data updates and linked route plans. Sync stays on protocol 4.
