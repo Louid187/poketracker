@@ -48,7 +48,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 - **Shiny-lock warning** when a hunt can't give a shiny (list sourced from Serebii).
 
 ### Wishlist, bingo and more (0.6.0)
-- **Wishlist** of the shinies you want next, by priority, with one tap to start a hunt.
+- **Wishlist** of the shinies you want next, by priority, with a game and a ball if you like, and one tap to start a hunt.
 - **Shiny Bingo**: 3×3 to 5×5 cards, random (wishlist, all, a generation or a game) or chosen,
   filling as you catch, with lines and a full-card win.
 - **Odds calculator** for any game, method and bonuses, without a hunt.
@@ -57,6 +57,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 - **TM checklist** in game profiles, and a **Type Check** for any opponent and generation.
 - **What's Missing** in game profiles: the places with Pokémon you still need, what you can get by evolving, and what you only get once, from eggs or by trading.
 - **Battle Details** per catch: level, nature, ability, held item, moves and IVs, all optional.
+- **Collector Details** per catch (0.8.5): marks, ribbons, Tera type, size, alpha, place, OT, ID and language, with filters.
 - **Where Can It Go?**: the games a Pokémon can move to, how, and whether it can come back.
 - **Fresh game data** without an app update.
 - **Filters in the Dex tab**: caught or not, generation, type, egg group, ability, games and forms.
@@ -77,7 +78,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 - **Time left** until 50 % and 90 % chance at your own pace, and a **phase timeline** for each hunt.
 - **Hunting calendar**: a year of hunting at a glance.
 - **Trash with undo**: anything deleted can be restored for 30 days.
-- **Share card**: a picture of a catch to send around.
+- **Share card**: a picture of a catch, with its ball, to send around.
 - **Pokémon names** in eight more languages.
 - **Sandwich helper** for Scarlet/Violet with recipes, odds and a 30-minute timer.
 

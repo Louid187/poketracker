@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.8.4
+Up to date as of 0.8.5
 
 ## Hunts
 
@@ -89,6 +89,7 @@ Horde Encounters step by 5: odds are per Pokémon and a horde shows five.
     in the Collection, **Save File**. None or Not Set finds the catches without one.
   - **Battle Details**: Nature, Ability, Held Item, Moves, Level and **Perfect IVs** (how many are at the highest value). Ability, Held Item and Moves
     list what your catches have.
+  - **Collector Details**: Marks, Ribbons, Tera Type, Size and Alpha.
   - **Date** from / to, and in Shiny **Encounters** and **Hunt Time in Minutes** at least / at most.
   - Several values in one section match any of them; different sections must all match. A Pokémon
     shows when at least one of its records matches. Missing ignores the record sections.
@@ -106,6 +107,9 @@ Horde Encounters step by 5: odds are per Pokémon and a horde shows five.
   A **Hunt** with 0 encounters means you hunted but didn't count: it's left out of the encounter
   averages and Luckiest/Longest.
 - **Battle Details** (under More): level, nature, ability, held item, up to four moves and IVs. All optional. Swipe a move to remove it.
+- **Collector Details** (under More): marks, Tera type, size, alpha and place; ribbons, OT, ID No. and language under its own **More**. Only what
+  the catch's game has shows, and what the game it is in now adds. OT, ID No. and language come from the save file (**Edit Profile → Trainer**) and show
+  in grey; fill them in only when the catch differs, for example after a trade.
 - **Where Can It Go?** on a catch lists the games it can move to from where it is now, what you need for it, and whether it can come back.
   An orange date is the last day a way works.
 - **Evolved To**: pick what it has evolved into (only its own evolutions are offered; hidden for
@@ -288,8 +292,8 @@ fine). If you already logged catches from that game, it offers to add them.
 Open it from the Hunts **+** menu (**Wishlist & Bingo**) or the Wishlist card on the Hunts screen.
 
 - **List**: tap **+** to add a Pokémon, or use the **star** on a Pokémon page in the Dex. Wishes are
-  grouped by priority (High, Medium, Low); tap one to set its priority, a game (only shinies from
-  that game count) and notes. The **scope** button starts a hunt for it. Once you catch that shiny
+  grouped by priority (High, Medium, Low); hold one and choose Edit Wish to set its priority, a game, a ball (only shinies from
+  that game and in that ball count) and notes. Found Shiny fills in the ball of an open wish. The **scope** button starts a hunt for it. Once you catch that shiny
   (after adding the wish), it moves to **Caught**. Swipe to delete.
 - **Bingo**: **⋯ → New Card**: name, size (3×3, 4×4, 5×5), Free Centre, then **Random** (from your
   wishlist, all Pokémon, a generation or what a game can get; optionally only Pokémon without a
@@ -385,7 +389,7 @@ device deleted land in this device's trash as well. Swipe to delete one for good
 in backups.
 
 ## Share card
-The share button on a catch makes a picture of it: sprite, name, game, date, encounters, odds and time (what's
+The share button on a catch makes a picture of it: sprite, name, ball, game, date, encounters, odds and time (what's
 known). **Share** sends or saves it.
 
 ## Local sync

@@ -109,7 +109,10 @@ struct WishlistView: View {
         HStack(spacing: 12) {
             SpriteView(id: w.pokemonID).frame(width: 52, height: 52)
             VStack(alignment: .leading, spacing: 2) {
-                Text(Pokedex.shared.name(w.pokemonID)).font(.headline)
+                HStack(spacing: 6) {
+                    Text(Pokedex.shared.name(w.pokemonID)).font(.headline)
+                    if let b = Ball.named(w.ball) { BallImage(ball: b).frame(width: 22, height: 22) }
+                }
                 let detail = [w.game?.nameText, caught.map { Text("Caught \(Format.date($0.date))") },
                               w.notes.isEmpty ? nil : Text(w.notes)].compactMap { $0 }
                 if let first = detail.first {
@@ -194,6 +197,7 @@ struct WishEditView: View {
                     }
                     .segmented()
                     OptionalGamePicker(raw: $wish.gameRaw)
+                    BallPicker(ballID: $wish.ball)
                     TextField("Notes", text: $wish.notes, axis: .vertical)
                 }
                 Section {

@@ -73,6 +73,12 @@ extension CaughtRecord {
     var details: CatchDetails {
         get { CatchDetails(level: level, nature: natureRaw, ability: abilityID, heldItem: heldItemID, moves: moveIDs, ivs: ivs) }
         set {
+            let old = details
+            for (key, had, has) in [("level", old.level != nil, newValue.level != nil), ("nature", old.nature != nil, newValue.nature != nil),
+                                    ("ability", old.ability != nil, newValue.ability != nil), ("heldItem", old.heldItem != nil, newValue.heldItem != nil),
+                                    ("moves", !old.moves.isEmpty, !newValue.moves.isEmpty), ("ivs", !old.ivs.isEmpty, !newValue.ivs.isEmpty)] {
+                if has { clearedDetails.removeAll { $0 == key } } else if had { clearedDetails = (clearedDetails + [key]).sorted() }
+            }
             level = newValue.level
             natureRaw = newValue.nature
             abilityID = newValue.ability

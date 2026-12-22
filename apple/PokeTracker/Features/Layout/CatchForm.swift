@@ -27,6 +27,7 @@ struct CatchDraft: Equatable {
     var nickname = ""
     var notes = ""
     var details = CatchDetails()
+    var collector = CollectorDetails()
 
     init(pokemonID: Int?, shiny: Bool, game: Game, profileID: UUID?) {
         self.pokemonID = pokemonID
@@ -42,7 +43,7 @@ struct CatchDraft: Equatable {
         isPhase = r.isPhase; phaseOf = r.phaseOfPokemonID; needsEvolution = r.needsEvolution
         evolvesTo = r.evolutionTargetID
         evolvedTo = r.evolvedToPokemonID; charm = r.shinyCharm; ball = r.ballRaw; gender = r.genderRaw
-        tags = r.tags; nickname = r.nickname; notes = r.notes; details = r.details
+        tags = r.tags; nickname = r.nickname; notes = r.notes; details = r.details; collector = r.collector
     }
 
     /// Writes what differs, so an untouched catch stays untouched (sync).
@@ -74,6 +75,7 @@ struct CatchDraft: Equatable {
         if nickname != old.nickname { r.nickname = nickname }
         if notes != old.notes { r.notes = notes }
         if details != old.details { r.details = details }
+        if collector != old.collector { r.collector = collector }
     }
 
     /// A new record. Finds without a hunt have no encounters or hunt time.
@@ -100,6 +102,7 @@ struct CatchDraft: Equatable {
         r.genderRaw = gender
         r.tags = Tags.normalize(tags)
         r.details = details
+        r.collector = collector
         if shiny, let method {
             r.oddsLabel = OddsCalculator.odds(game: game, method: method, settings: HuntSettings(shinyCharm: r.shinyCharm), chain: 0).label
         }
@@ -110,7 +113,7 @@ struct CatchDraft: Equatable {
 
     /// The fields under More, in order.
     enum Field: CaseIterable {
-        case profile, currentlyIn, time, ball, gender, details, evolvedTo, tags, nickname, notes, noDate, phase, needsEvolution, charm
+        case profile, currentlyIn, time, ball, gender, details, collector, evolvedTo, tags, nickname, notes, noDate, phase, needsEvolution, charm
     }
 
     func applies(_ field: Field) -> Bool {
@@ -133,6 +136,7 @@ struct CatchDraft: Equatable {
         case .gender: gender != nil
         case .evolvedTo: evolvedTo != nil
         case .details: !details.isEmpty
+        case .collector: !collector.isEmpty
         case .tags: !tags.isEmpty
         case .nickname: !nickname.isEmpty
         case .notes: !notes.isEmpty
@@ -187,7 +191,7 @@ struct CatchDraft: Equatable {
     // MARK: What it is waiting to become
 
     private var current: Int { evolvedTo ?? pokemonID ?? 0 }
-    private var location: Location { currentlyIn.flatMap(Location.init(raw:)) ?? .game(game) }
+    var location: Location { currentlyIn.flatMap(Location.init(raw:)) ?? .game(game) }
     private var knownGender: Gender? {
         if let g = gender.flatMap(Gender.init(rawValue:)) { return g }
         let options = pokemonID.flatMap { Pokedex.shared.entry($0)?.genders } ?? []
@@ -272,6 +276,8 @@ struct CatchFields: View {
         case .gender: GenderPicker(pokemonID: draft.pokemonID, genderRaw: $draft.gender)
         case .details:
             CatchDetailsLink(details: $draft.details, pokemonID: draft.evolvedTo ?? draft.pokemonID, game: draft.game)
+        case .collector:
+            CollectorLink(details: $draft.collector, scope: CollectorScope(game: draft.game, location: draft.location), profileID: draft.profileID)
         case .evolvedTo:
             OptionalPokemonPicker(title: "Evolved To", pokemonID: Binding(get: { draft.evolvedTo }, set: { draft.change(evolvedTo: $0) }),
                                   choices: Pokedex.shared.evolutions(of: draft.pokemonID ?? 0))

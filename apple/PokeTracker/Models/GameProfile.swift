@@ -17,6 +17,8 @@ final class GameProfile {
     var goalRaw: String?
     /// TMs ticked off in this save file ("TM01"…, 0.7.5); nil = never used.
     var machinesRaw: [String]?
+    /// JSON of `TrainerInfo` (0.8.5); read it through `trainer`.
+    var trainerData: Data = Data()
 
     init(game: Game, name: String) {
         self.id = UUID()

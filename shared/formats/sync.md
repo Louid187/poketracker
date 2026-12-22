@@ -257,6 +257,14 @@ Peers on protocol 3 get the update prompt and exchange nothing.
 Hunt payloads may carry `oddsSoFar` (see README.md), one field. Never a conflict: concurrent changes take the list of the side
 with more `encounters`. A payload without it comes from an app before 0.7.0: keep the local list and make it add up again.
 
+### Added in 0.8.5 (protocol 4 stays)
+Record payloads may carry `collector` and `cleared`, profile payloads `trainer`, wish payloads `ball` (see README.md), each a normal field. Missing = keep the
+local value; in a merge, one that only one side has is kept and is never a conflict. Saved filters may carry `marks`, `ribbons`, `teraTypes`, `sizes`
+(sorted string arrays, `"none"` = not set) and `isAlpha` (`true`), omitted when not set.
+
+The Apple apps before 0.8.5 did not take over `level`, `nature`, `ability`, `heldItem`, `moves` and `ivs` from a payload, and sent the record back without
+them. A missing battle detail therefore never empties the field; only `cleared` does.
+
 ### Added in 0.8.4 (protocol 4 stays)
 Saved filters may carry `eggGroups` (numbers), `profiles`, `natures`, `abilities`, `heldItems`, `moves` (sorted string arrays; ids as text, `"none"` = not
 set), `minLevel`, `maxLevel`, `perfectIVs`, `minMinutes`, `maxMinutes` (numbers) and `hasNotes` (`true`). All are omitted when not set. Apps before 0.8.4

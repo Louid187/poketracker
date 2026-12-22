@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.8.4
+Up to date as of 0.8.5
 
 ## Architecture
 - SwiftUI, iOS 18+ (iPhone only, portrait) and macOS 15+. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -186,6 +186,10 @@ records, Random Shiny and sprite URLs.
 ## Wishlist, bingo, exclusives (0.6.0)
 - Models `Wish` and `BingoCard` (SwiftData) in `Models/Wishlist.swift`; formats in
   `shared/formats/README.md` → Wishlist and bingo. Caught / filled states are derived, never stored.
+- **Collector details** (0.8.5): stored as JSON in one property each (`CaughtRecord.collectorData`, `GameProfile.trainerData`); empty data = never used, `{}` =
+  cleared, which is how clearing reaches other devices. `CollectorScope` decides what a game offers. Sizes: Serebii (Scarlet/Violet nine steps, Legends: Z-A five).
+- `shared/data/ribbons.json` (bundled) by `tools/build_ribbons.py`: 53 marks and 109 ribbons, compared with Serebii's lists.
+- `CaughtRecord.clearedDetails` (0.8.5) remembers battle details that were taken out, see `cleared` in the format.
 - Sync protocol 4 adds kinds `wish` and `bingo` and the record field `tags`
   (`shared/formats/sync.md`). `SyncVersion` holds the protocol and data version in one place (0.5.0
   had a stale protocol-2 check in Bonjour discovery, so linked devices never reconnected on their own).

@@ -14,8 +14,8 @@ Written and read by Settings → Backup. Source: `Backup.swift`.
 | `hunts` | [Hunt] | id, pokemonID, game, method, settings, encounters, phaseStartEncounters, chain, increment, startedAt, lastEncounterAt?, elapsedSeconds, completedAt?, notes, lastShinyElapsed?, areaName?, slots?, onHoldSince?, profileID? |
 | `shinies` | [Record] | every caught Pokémon, shiny or not (`isShiny`); id, pokemonID, game, method?, encounters, totalHuntEncounters, oddsLabel, date, elapsedSeconds, huntID?, isPhase, nickname, notes, needsEvolution?, dateUnknown?, durationUnknown?, phaseOfPokemonID?, shinyCharm?, evolvedToPokemonID?, currentlyIn?, foundByChance?, speciesEncounters?, profileID?, ball?, gender?, tags?, oddsSoFar?, level?, nature?, ability?, heldItem?, moves?, ivs?, evolvesTo? |
 | `plans` | [Plan]? | id, file (a plan file, below), importedAt, checked (tick keys), profileIDs? ([UUID], 0.7.9) |
-| `profiles` | [Profile]? | game profiles (0.5.0): id, game, name, createdAt, registered ([Int], species ids), newOnly?, goal?, machines? ([String]) |
-| `wishes` | [Wish]? | wishlist (0.6.0): id, pokemonID, game?, priority, notes, createdAt |
+| `profiles` | [Profile]? | game profiles (0.5.0): id, game, name, createdAt, registered ([Int], species ids), newOnly?, goal?, machines? ([String]), trainer? |
+| `wishes` | [Wish]? | wishlist (0.6.0): id, pokemonID, game?, priority, notes, createdAt, ball? |
 | `bingoCards` | [BingoCard]? | bingo cards (0.6.0): id, name, size, cells, game?, countFrom?, createdAt |
 | `huntDays` | [HuntDay]? | day log for Done Today (0.6.1): `day` ("YYYY-MM-DD", device calendar), `huntID`, `pokemonID`, `encounters`, `seconds`; at most one per day and hunt |
 
@@ -61,6 +61,17 @@ Added in 0.7.8 (optional, omitted when not known): battle details of a Record. `
 `heldItem` and `moves` (up to 4, in order) ids from `facts.json` and `items.json`; `ivs` six numbers in the order HP, Attack, Defense,
 Sp. Atk, Sp. Def, Speed (0–31, 0–15 in Generation 1 and 2), −1 = not known, omitted when none is known. Missing in a synced payload
 from an older app = keep the local value.
+
+Added in 0.8.5 (optional, omitted until used; each one a single field in sync, missing in a payload = keep the local value):
+- Record `collector`: an object, `{}` once everything was taken out again. Its keys, all optional: `marks` and `ribbons` (sorted ids from `ribbons.json`),
+  `size` (`XXXS`, `XXS`, `XS`, `S`, `M`, `L`, `XL`, `XXL`, `XXXL`), `teraType` (a type or `stellar`), `alpha` (only `true`), `place` (text), and
+  `trainer`, `trainerID`, `language` where they differ from the save file's. IDs are digits as text (up to 6), because they can start with 0.
+- Record `cleared`: battle details that were taken out again, as sorted payload keys (`level`, `nature`, `ability`, `heldItem`, `moves`, `ivs`).
+  Reading a payload: a value it has wins; without a value, a key in `cleared` empties the field; otherwise keep the local value. Take a key out of
+  the list when the field gets a value.
+- Profile `trainer`: `{name?, id?, language?}`, `{}` once cleared. Its catches show these; they are never copied onto a catch.
+- Wish `ball`: a ball id, `""` once taken out. Only shinies in that ball grant the wish.
+- Languages: `en`, `ja`, `fr`, `it`, `de`, `es`, `es-419`, `ko`, `zh-Hans`, `zh-Hant`.
 
 Added in 0.8.0 (optional): Record `evolvesTo`, the Pokémon id a catch with `needsEvolution` is meant to become. Omitted until chosen; ignore it when
 `needsEvolution` is off or it isn't a later stage. A Pokémon with only one possible result needs no value: readers work it out (see Evolutions). Missing in a
@@ -187,6 +198,11 @@ The file per game (downloaded): `items`: item id → `{l, s}`, `machines`: name 
 
 ## Balls (`shared/data/balls.json`)
 `balls[]`: `id`, `name`, `sprite` (path in github.com/PokeAPI/sprites, downloaded with the sprites), in picker order. Ids are stored on records; unknown ids show as the raw id.
+
+## Marks and ribbons (`shared/data/ribbons.json`, 0.8.5)
+`marks[]`: `{id, name, games}`, `games` = the games that give it. `ribbons[]`: `{id, name, generation}`, `generation` = the one it came with. Built by
+`tools/build_ribbons.py`. A catch is offered the marks of the game it was caught in and the one it is in now (all in Pokémon HOME), and the ribbons up to the
+newest generation it has been in; none in Generation 2 and Let's Go. Unknown ids show as they are.
 
 ## Encounters (`shared/data/encounters/<game>.json`, 0.5.0)
 Where each Pokémon appears, per game. Built by `tools/build_encounters.py` from PokeAPI's CSVs

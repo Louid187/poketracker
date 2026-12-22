@@ -62,5 +62,18 @@ extension Backup.ShinyDTO {
         r.tags = Tags.normalize(tags ?? [])
         // An app before 0.7.2 leaves it out: keep what this device knows.
         if let oddsSoFar { r.oddsSoFar = oddsSoFar }
+        // Battle details weren't taken over before 0.8.5. Apps from before leave them out, so only `cleared` takes one out.
+        let gone = Set(cleared ?? r.clearedDetails)
+        func value<T>(_ key: String, _ new: T?, _ old: T?) -> T? { new ?? (gone.contains(key) ? nil : old) }
+        r.level = value("level", level, r.level)
+        r.natureRaw = value("nature", nature, r.natureRaw)
+        r.abilityID = value("ability", ability, r.abilityID)
+        r.heldItemID = value("heldItem", heldItem, r.heldItemID)
+        r.moveIDs = value("moves", moves, r.moveIDs) ?? []
+        r.ivs = value("ivs", ivs, r.ivs) ?? []
+        let known = [("level", r.level != nil), ("nature", r.natureRaw != nil), ("ability", r.abilityID != nil),
+                     ("heldItem", r.heldItemID != nil), ("moves", !r.moveIDs.isEmpty), ("ivs", !r.ivs.isEmpty)].filter(\.1).map(\.0)
+        r.clearedDetails = gone.subtracting(known).sorted()
+        if let collector { r.savedCollector = collector }
     }
 }

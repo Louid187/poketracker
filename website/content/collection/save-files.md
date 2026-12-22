@@ -18,6 +18,11 @@ The same menu switches between your save files and **Global**, your whole collec
 
 Progress counts both, Mythical Pokémon included. Boxes count only what you own.
 
+## Trainer
+
+Enter your **OT**, **ID No.** and **Language** when you create the profile, or later in **⋯ → Edit Profile**. All catches of the save file show them in
+their [collector details](catches.md#collector-details).
+
 ## Choose a goal
 
 **Goal** decides what the save file shows and counts. Set it when you create the profile, or later in **⋯ → Edit Profile**. Your other

@@ -34,6 +34,8 @@ final class Wish {
     /// Only shinies from this game count, when set.
     var gameRaw: String?
     var priorityRaw: String = Priority.medium.rawValue
+    /// Only shinies in this ball count, when set (0.8.5). nil = never chosen, "" = taken out again.
+    var ballRaw: String?
     var notes: String = ""
     var createdAt: Date = Date()
 
@@ -50,17 +52,28 @@ final class Wish {
         set { gameRaw = newValue?.rawValue }
     }
 
+    var ball: String? {
+        get { ballRaw.flatMap { $0.isEmpty ? nil : $0 } }
+        set { if newValue != ball { ballRaw = newValue ?? "" } }
+    }
+
     var priority: Priority {
         get { Priority(rawValue: priorityRaw) ?? .medium }
         set { priorityRaw = newValue.rawValue }
     }
 
-    /// The shiny that fulfilled this wish: caught after the wish was made (and in its game, if set).
+    /// The ball wished for a Pokémon that is about to be caught, if an open wish names one.
+    static func ball(for pokemonID: Int, in game: Game, wishes: [Wish], records: [CaughtRecord]) -> String? {
+        wishes.filter { $0.pokemonID == pokemonID && $0.ball != nil && ($0.game == nil || $0.game == game) && $0.fulfilment(in: records) == nil }
+            .min { ($0.priority.rank, $0.createdAt) < ($1.priority.rank, $1.createdAt) }?.ball
+    }
+
+    /// The shiny that fulfilled this wish: caught after the wish was made (and in its game and ball, if set).
     func fulfilment(in records: [CaughtRecord]) -> CaughtRecord? {
         records.filter { r in
             r.isShiny && !r.dateUnknown && r.date > createdAt
                 && (r.pokemonID == pokemonID || r.evolvedToPokemonID == pokemonID)
-                && (gameRaw == nil || r.gameRaw == gameRaw)
+                && (gameRaw == nil || r.gameRaw == gameRaw) && (ball == nil || r.ballRaw == ball)
         }.min { $0.date < $1.date }
     }
 }

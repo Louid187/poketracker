@@ -14,9 +14,14 @@ struct FoundShinyView: View {
     @State private var ballID: String?
     @State private var genderRaw: String?
     @State private var details = CatchDetails()
+    @State private var collector = CollectorDetails()
+    @Query private var wishes: [Wish]
+    @Query private var records: [CaughtRecord]
+    /// The ball of a wish, filled in until another one is chosen.
+    @State private var wished: String?
 
     private var changed: Bool {
-        !nickname.isEmpty || !notes.isEmpty || ballID != nil || genderRaw != nil || !details.isEmpty || phasePokemonID != nil
+        !nickname.isEmpty || !notes.isEmpty || ballID != wished || genderRaw != nil || !details.isEmpty || !collector.isEmpty || phasePokemonID != nil
     }
 
     var body: some View {
@@ -56,6 +61,7 @@ struct FoundShinyView: View {
                     BallPicker(ballID: $ballID)
                     GenderPicker(pokemonID: shownID, genderRaw: $genderRaw)
                     CatchDetailsLink(details: $details, pokemonID: shownID, game: hunt.game)
+                    CollectorLink(details: $collector, scope: CollectorScope(game: hunt.game, location: .game(hunt.game)), profileID: hunt.profileID)
                     TextField("Nickname", text: $nickname)
                     TextField("Notes", text: $notes, axis: .vertical)
                 }
@@ -72,10 +78,17 @@ struct FoundShinyView: View {
                 }
             }
             .sensoryFeedback(.success, trigger: isTarget)
+            .onChange(of: shownID, initial: true) { _, id in fillBall(id) }
         }
     }
 
     private var shownID: Int { isTarget ? hunt.pokemonID : (phasePokemonID ?? hunt.pokemonID) }
+
+    private func fillBall(_ id: Int) {
+        guard ballID == wished else { return }
+        wished = Wish.ball(for: id, in: hunt.game, wishes: wishes, records: records)
+        ballID = wished
+    }
 
     private func save() {
         let undo = hunt.shinyUndo(for: shownID)
@@ -85,6 +98,7 @@ struct FoundShinyView: View {
         record.ballRaw = ballID
         record.genderRaw = genderRaw
         record.details = details
+        record.collector = collector
         context.insert(record)
         try? context.save()
         CatchActions.offerUndo([record], in: context, also: undo)
@@ -107,10 +121,15 @@ struct AreaFoundShinyView: View {
     @State private var ballID: String?
     @State private var genderRaw: String?
     @State private var details = CatchDetails()
+    @State private var collector = CollectorDetails()
+    @Query private var wishes: [Wish]
+    @Query private var records: [CaughtRecord]
+    /// The ball of a wish, filled in until another one is chosen.
+    @State private var wished: String?
     @State private var picking: Int?
 
     private var changed: Bool {
-        !nickname.isEmpty || !notes.isEmpty || ballID != nil || genderRaw != nil || !details.isEmpty
+        !nickname.isEmpty || !notes.isEmpty || ballID != wished || genderRaw != nil || !details.isEmpty || !collector.isEmpty
     }
 
     var body: some View {
@@ -154,6 +173,7 @@ struct AreaFoundShinyView: View {
                         BallPicker(ballID: $ballID)
                         GenderPicker(pokemonID: pokemonID, genderRaw: $genderRaw)
                         CatchDetailsLink(details: $details, pokemonID: pokemonID, game: hunt.game)
+                        CollectorLink(details: $collector, scope: CollectorScope(game: hunt.game, location: .game(hunt.game)), profileID: hunt.profileID)
                         TextField("Nickname", text: $nickname)
                         TextField("Notes", text: $notes, axis: .vertical)
                     }
@@ -172,6 +192,7 @@ struct AreaFoundShinyView: View {
             }
             .onAppear { if pokemonID == nil, let preselected { select(preselected) } }
             .onChange(of: picking) { _, id in if let id { select(id) } }
+            .onChange(of: pokemonID, initial: true) { _, id in if let id { fillBall(id) } }
         }
     }
 
@@ -186,6 +207,12 @@ struct AreaFoundShinyView: View {
         complete = isTarget(id) && open.count <= 1 && open.contains(where: { $0.pokemonID == id })
     }
 
+    private func fillBall(_ id: Int) {
+        guard ballID == wished else { return }
+        wished = Wish.ball(for: id, in: hunt.game, wishes: wishes, records: records)
+        ballID = wished
+    }
+
     private func save() {
         guard let pokemonID else { return }
         let undo = hunt.shinyUndo(for: pokemonID)
@@ -196,6 +223,7 @@ struct AreaFoundShinyView: View {
         record.ballRaw = ballID
         record.genderRaw = genderRaw
         record.details = details
+        record.collector = collector
         context.insert(record)
         try? context.save()
         CatchActions.offerUndo([record], in: context, also: undo)

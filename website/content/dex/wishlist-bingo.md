@@ -7,8 +7,8 @@ Open both with **+ → Wishlist & Bingo** on the Hunts tab.
 The shinies you want next, grouped by priority. Add one with **+**, or with **Wishlist** on a Pokémon's page. The app asks first
 if the Pokémon can never be shiny.
 
-- Hold a wish and choose **Edit Wish** for its priority, notes, or a game. With a game, only a shiny from that game counts.
-- The scope button starts a hunt.
+- Hold a wish and choose **Edit Wish** for its priority, notes, a game or a ball. With a game or a ball, only a shiny from that game or in that ball counts.
+- The scope button starts a hunt. When you find the shiny, the ball you wished for is filled in.
 - Once you catch the shiny, the wish moves to **Caught**.
 
 ## Bingo

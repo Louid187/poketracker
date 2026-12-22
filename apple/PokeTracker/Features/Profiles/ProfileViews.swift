@@ -364,6 +364,7 @@ struct NewProfileView: View {
     @State private var name = ""
     @State private var loaded = false
     @State private var goal = DexGoal.regional
+    @State private var trainer = TrainerInfo()
     @State private var created: GameProfile?
 
     var body: some View {
@@ -381,7 +382,9 @@ struct NewProfileView: View {
                 .id(game) // The closed picker keeps its first color otherwise.
                 TextField(game.name, text: $name)
                 GoalPicker(game: game, goal: $goal)
+                TrainerSection(trainer: $trainer)
             }
+            .keyboardDismissable()
             .onChange(of: game) { _, new in
                 if !DexGoal.choices(for: new).contains(goal) { goal = .regional }
             }
@@ -394,6 +397,7 @@ struct NewProfileView: View {
                     Button("Done") {
                         let p = GameProfile(game: game, name: name.trimmingCharacters(in: .whitespaces))
                         p.goal = goal
+                        p.trainer = trainer
                         context.insert(p)
                         try? context.save()
                         if importable.isEmpty { finish(p) } else { created = p }
@@ -450,6 +454,7 @@ struct ProfileEditView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var name: String
     @State private var goal: DexGoal
+    @State private var trainer: TrainerInfo
     @State private var confirming = false
 
     init(profile: GameProfile, onDelete: @escaping () -> Void) {
@@ -457,6 +462,7 @@ struct ProfileEditView: View {
         self.onDelete = onDelete
         _name = State(initialValue: profile.name)
         _goal = State(initialValue: profile.goal)
+        _trainer = State(initialValue: profile.trainer)
     }
 
     var body: some View {
@@ -467,6 +473,7 @@ struct ProfileEditView: View {
                     TextField(profile.game.name, text: $name)
                     GoalPicker(game: profile.game, goal: $goal)
                 }
+                TrainerSection(trainer: $trainer)
                 Section {
                     Button("Delete", role: .destructive) { confirming = true }
                         .confirmationDialog("Delete \(profile.displayName)? Its Pokémon stay in your collection.",
@@ -489,6 +496,7 @@ struct ProfileEditView: View {
                     Button("Done") {
                         profile.name = name.trimmingCharacters(in: .whitespaces)
                         profile.goal = goal
+                        profile.trainer = trainer
                         try? context.save()
                         dismiss()
                     }

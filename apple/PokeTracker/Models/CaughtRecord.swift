@@ -58,6 +58,10 @@ final class CaughtRecord {
     var heldItemID: Int?
     var moveIDs: [Int] = []
     var ivs: [Int] = []
+    /// Battle details that were taken out again (payload keys), so other devices take them out too (0.8.5).
+    var clearedDetails: [String] = []
+    /// JSON of `CollectorDetails` (0.8.5); read it through `collector`.
+    var collectorData: Data = Data()
 
     init(pokemonID: Int, isShiny: Bool = true, game: Game, method: HuntMethod?, encounters: Int = 0,
          totalHuntEncounters: Int = 0, oddsLabel: String = "", date: Date = Date(), elapsedSeconds: Double = 0,

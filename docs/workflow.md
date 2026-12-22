@@ -1,6 +1,6 @@
 # Workflow
 
-Up to date as of 0.8.4. How work on PokeTracker is done, for any coding agent or person.
+Up to date as of 0.8.5. How work on PokeTracker is done, for any coding agent or person.
 Project facts, decisions and preferences are in `AGENTS.md`; the platform split is in
 `docs/dev-setup.md`. If something here and `AGENTS.md` disagree, `AGENTS.md` wins.
 
@@ -44,6 +44,7 @@ Android only release with major features (see `AGENTS.md`).
     ```
   - Mac app: the same two steps with `-scheme PokeTrackerMac -destination 'platform=macOS'` and a derived data folder that ends in `.noindex`.
     Trying the app on the Mac: only the debug build and only in **Test Mode**, never the user's real data (user's rule, 2026-12-22).
+    Not needed for every release (user, 2026-12-22: "dont always test mac, just install"): run the Mac tests, build it and install it.
   - Flutter (from `flutter/`): `flutter test`.
   - Odds: `python3 -I tools/odds_vectors.py` (every app must also pass `shared/data/odds-vectors.json`).
 - **Simulator/emulator only when it makes sense** (new screens, layout changes) **and the user hasn't

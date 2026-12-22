@@ -69,7 +69,7 @@ Windows and Android now include the updates since 0.7.1. Plans add to your save 
 </div>
 
 <div class="tl done" markdown>
-<span class="tl-state">Released on iPhone</span>
+<span class="tl-state">Released on iPhone and Mac</span>
 
 ### 0.8.0 · A finished Pokédex
 
@@ -82,12 +82,14 @@ How every Pokémon evolves, catch rates, egg groups, held items and natures. Cat
 0.8.3 shows where a Pokémon of a route plan goes in your boxes, and fixes shiny totals, the odds of chains and more. [What's in it](changelog.md#v0.8.3)
 
 0.8.4 puts Best Odds first, makes places and stats tappable, shows what you own at each place, and adds a hold menu for hunts and more filters. [What's in it](changelog.md#v0.8.4)
+
+0.8.5 adds collector details such as marks, ribbons and Tera types, balls on wishes and share cards, and fixes battle details in sync. [What's in it](changelog.md#v0.8.5)
 </div>
 
 <div class="tl done" markdown>
 <span class="tl-state">Released</span>
 
-### 0.8.4 for the Mac
+### The Mac app
 
 Everything from the iPhone app with a sidebar, plus a floating counter and a counter in the menu bar. [How it works](../more/mac.md)
 </div>
@@ -95,9 +97,9 @@ Everything from the iPhone app with a sidebar, plus a floating counter and a cou
 <div class="tl next" markdown>
 <span class="tl-state">Next</span>
 
-### 0.8.4 on Windows and Android
+### 0.8.5 on Windows and Android
 
-- Everything from the iPhone version
+- Everything from the iPhone version since 0.8.0
 - Automatic backups on your PC
 </div>
 

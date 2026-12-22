@@ -267,12 +267,15 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   Port notes: `docs/port-0.5.0.md` section 3.21.
 - **0.8.4: shipped on iOS (2026-12-22)**: six of the ideas rated Now: Best Odds under the four buttons and in New Hunt, tappable places, what you own on
   place pages, tappable stats (the Collection with a filter that leaves the user's own alone), hold menu and swipes on hunts, more filters. New optional
-  keys in saved filters; sync protocol unchanged (4). The PC ports 0.8.0 to 0.8.4 together and attaches its builds to `v0.8.4`. Port notes:
+  keys in saved filters; sync protocol unchanged (4). Port notes:
   `docs/port-0.5.0.md` section 3.22.
+- **0.8.5: shipped on iOS and Mac (2026-12-22)**: three ideas rated Now: collector details on a catch (advanced ones under More), ball on the share card, ball on
+  a wish. Battle details now arrive in live sync (they never did between Apple devices). Optional fields `collector`, `cleared` (Record), `trainer` (Profile),
+  `ball` (Wish); sync protocol unchanged (4). The PC ports 0.8.0 to 0.8.5 together and attaches its builds to `v0.8.5`. Port notes: `docs/port-0.5.0.md` section 3.23.
 - **Plan of the next updates** (agreed with the user, 2026-12-22; public at `website/content/reference/roadmap.md`: update that page with
   every release and every change of plan, without dates for what's coming):
   - **0.8.0: Finish the Pokédex** (user, 2026-12-22; replaces "Stay up to date"). Windows and Android are at 0.7.9, so they only port 0.8.0 itself.
-    iOS came out first; the PC adds its builds and the backup part to `v0.8.4`.
+    iOS came out first; the PC adds its builds and the backup part to `v0.8.5`.
     - **Pokédex**: how each Pokémon evolves on its page (`evolutions.json`, already used in What's Missing); catch rate, gender ratio, egg groups, height
       and weight, EV yield, items held in the wild; Dex filters for egg group and ability; a list of natures; places for Colosseum and XD
       items and the TMs without one, as far as a source has them. Not included: wild rates for Scarlet/Violet and the Legends games (no source), Dex entry
@@ -311,9 +314,9 @@ https://claude.ai/artifact/Swkj6N9wf1gouPAvPxMjfS (read it with the artifacts to
 `before` holds the round-1 choice). Shipped in 0.5.0: Pokédex, shiny-lock warning, best method,
 ball and gender, luck, Year in Shinies, odds curve, game profiles.
 - **Round 3** (rated by the user 2026-12-22, from the testers' feature list for 0.8.2; user notes in quotes). Shipped in 0.8.4: Best Odds higher,
-  tappable places, what you own on place pages, hold menu and swipe on a hunt, more collection filters, tappable stats. The rest has no version yet:
-  - **Now**: collector details on a catch ("fold advances stuff under "more""); where to get Herba Mystica; catch chance per ball;
-    event switch on a catch ("yes, get an event list and i can searcj for the events to link"); ball on the share card; ball on a wish.
+  tappable places, what you own on place pages, hold menu and swipe on a hunt, more collection filters, tappable stats. Shipped in 0.8.5: collector details,
+  ball on the share card, ball on a wish. The rest has no version yet:
+  - **Now**: where to get Herba Mystica; catch chance per ball; event switch on a catch ("yes, get an event list and i can searcj for the events to link").
   - **Next**: stat and IV check; wild rates for Scarlet/Violet.
   - **Later**: egg move parents; Unown letters, Vivillon patterns, genders; What's Missing for shinies; a running timer in the hunt list.
   - **No**: ball goals, which box a catch is in, duplicates and a trade list.

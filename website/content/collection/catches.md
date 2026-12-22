@@ -27,7 +27,16 @@ Tap **More** for the rest. What you fill in stays visible.
 | **Shiny Charm** | You had the charm when you found it |
 | **No Date**, **No Duration** | You don't remember |
 | **Battle Details** | Level, nature, ability, held item, moves and IVs. Fill in as much as you like |
+| **Collector Details** | Marks, Tera type, size, alpha and place. See [Collector details](#collector-details) |
 | **Ball**, **Gender**, **Tags**, **Nickname**, **Notes** | Whatever you'd like to keep |
+
+## Collector details
+
+You only see what the catch's game has: marks in Sword, Shield, Scarlet and Violet, for example. If you moved it, set **Currently In** to get what
+the other game adds.
+
+**More** has ribbons, OT, ID No. and language. The last three come from the [save file](save-files.md#trainer) and show in grey. Fill them in
+only if this catch differs, for example after a trade.
 
 ## Waiting to evolve
 
@@ -55,4 +64,4 @@ back. An orange date is the last day a way works. It uses **Currently In** if yo
 
 ## Share card
 
-The share button on a catch makes a picture with the Pokémon, the game, the date, the encounters and the odds, ready to send or save.
+The share button on a catch makes a picture with the Pokémon, its ball, the game, the date, the encounters and the odds, ready to send or save.

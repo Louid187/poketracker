@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.8.5] – 2026-12-22
+
+### Added
+- **Collector Details** on a catch, under Battle Details: marks, Tera type, size, alpha and place. Ribbons, OT, ID No. and language are under More.
+  Only what the game has is offered.
+- **Trainer in a save file**: enter OT, ID No. and language once. Its catches show them, and you only fill them in on a catch that differs.
+- **Filters** for marks, ribbons, Tera type, size and alpha, in the Collection and in save files.
+- **A ball on a wish**: only a shiny in that ball grants it, and Found Shiny fills the ball in for you.
+- **The ball on the share card**, next to the name.
+
+### Fixed
+- Battle Details now arrive on your other devices through live sync. Before, they stayed on the device you entered them on.
+- Taking out a held item, a move or another battle detail now takes it out on your other devices too.
+- The lists in the filters no longer show every choice in the accent color.
+
 ## [0.8.4] – 2026-12-22
 
 ### Added

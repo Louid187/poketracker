@@ -5,6 +5,7 @@ struct ShareCard: View {
     let record: CaughtRecord
     let sprite: UIImage?
     let pixel: Bool
+    var ball: UIImage?
 
     static let size = CGSize(width: 360, height: 450)
 
@@ -43,6 +44,7 @@ struct ShareCard: View {
                 HStack(spacing: 8) {
                     if record.isShiny { Image(systemName: "sparkles").foregroundStyle(.yellow) }
                     Text(record.displayName).font(.title.bold()).lineLimit(1).minimumScaleFactor(0.6)
+                    if let ball { Image(uiImage: ball).resizable().interpolation(.none).scaledToFit().frame(width: 34, height: 34) }
                 }
                 let detail = [record.nickname.isEmpty ? nil : record.pokemonName, record.methodName].compactMap { $0 }
                 if !detail.isEmpty { Text(detail.joined(separator: " · ")).font(.subheadline).opacity(0.85).lineLimit(1) }
@@ -76,8 +78,8 @@ struct ShareCard: View {
 
     /// Renders the card as a PNG file named after the Pokémon.
     @MainActor
-    static func render(_ record: CaughtRecord, sprite: UIImage?, pixel: Bool) -> URL? {
-        let renderer = ImageRenderer(content: ShareCard(record: record, sprite: sprite, pixel: pixel))
+    static func render(_ record: CaughtRecord, sprite: UIImage?, pixel: Bool, ball: UIImage? = nil) -> URL? {
+        let renderer = ImageRenderer(content: ShareCard(record: record, sprite: sprite, pixel: pixel, ball: ball))
         renderer.scale = 3
         renderer.isOpaque = true
         #if os(macOS)
@@ -98,13 +100,14 @@ struct ShareCardView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(SpriteStyle.storageKey) private var styleRaw = SpriteStyle.home.rawValue
     @State private var sprite: UIImage?
+    @State private var ball: UIImage?
     @State private var file: URL?
 
     var body: some View {
         let style = SpriteStyle(rawValue: styleRaw) ?? .home
         NavigationStack {
             VStack(spacing: 24) {
-                ShareCard(record: record, sprite: sprite, pixel: style == .pixel)
+                ShareCard(record: record, sprite: sprite, pixel: style == .pixel, ball: ball)
                     .clipShape(RoundedRectangle(cornerRadius: 24))
                 if let file {
                     ShareLink(item: file) {
@@ -124,7 +127,8 @@ struct ShareCardView: View {
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             .task {
                 sprite = await SpriteStore.shared.image(id: record.pokemonID, shiny: record.isShiny, style: style)
-                file = ShareCard.render(record, sprite: sprite, pixel: style == .pixel)
+                if let b = Ball.named(record.ballRaw) { ball = await BallImages.shared.image(b) }
+                file = ShareCard.render(record, sprite: sprite, pixel: style == .pixel, ball: ball)
             }
         }
     }

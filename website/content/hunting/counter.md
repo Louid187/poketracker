@@ -28,7 +28,7 @@ Tap **Found Shiny** and choose:
 - **Phase**: another Pokémon was shiny. Pick which one, and the hunt goes on. Counting starts again for the next phase, and
   the total keeps going.
 
-Ball, gender, nickname and notes are optional. After saving, **Undo** shows for a few seconds and puts the hunt back as it was.
+Ball, gender, battle and collector details, nickname and notes are optional. After saving, **Undo** shows for a few seconds and puts the hunt back as it was.
 
 The **Phases** button at the top lists every shiny of the hunt with its encounters and time.
 

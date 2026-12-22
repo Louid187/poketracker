@@ -1,6 +1,6 @@
 # Porting 0.5.0 and 0.6.0 to Windows and Android (on the PC)
 
-Up to date as of 0.8.4. For the coding agent on the Windows PC, and for you.
+Up to date as of 0.8.5. For the coding agent on the Windows PC, and for you.
 
 iOS 0.5.0 is released (`v0.5.0`, IPA attached). 0.5.0 is a major feature release, so Windows and
 Android get it too: port everything to the Flutter app in `flutter/`, then attach the Windows zip
@@ -230,7 +230,7 @@ No change to sync or the backup.
 - **Places in plans**: `Models/PlanPlaces.swift`; `EncounterFile.places` with conditions, rate and `best`; the Safari Zone block fix in `rows`.
 - **Earlier stages**: `PlanCatch` in `Features/Plans/PlanView.swift` and the `e<pokemon>.<record id>` tick keys. Expected values: `Release079Tests.swift`.
 
-### 3.18 iOS 0.8.0 (Windows and Android join with 0.8.4)
+### 3.18 iOS 0.8.0 (Windows and Android join with 0.8.5)
 - **Waiting to evolve**: `Models/EvolutionTargets.swift` (which targets a catch has, by game and gender; regional forms; `WaitingToEvolve`; `PlanTargets.adopt`
   moves old plan keys to the catch) and `Features/Collection/WaitingViews.swift`. Optional Record field `evolvesTo`; protocol stays 4 (missing = keep the local value).
 - **Where it shows**: Collection (Grid, List, Boxes), save files, What's Missing (out of Places, on top of Evolve), route plans (catches marked anywhere).
@@ -240,18 +240,18 @@ No change to sync or the backup.
 - **Only on the PC**: automatic backups, a dated backup each day it syncs (`AGENTS.md` → 0.8.0).
 - Expected values: `Release080Tests.swift`.
 
-### 3.19 iOS 0.8.1 (port together with 0.8.0 to 0.8.4)
+### 3.19 iOS 0.8.1 (port together with 0.8.0 to 0.8.5)
 - **Needs Evolution** only counts while the Pokémon can still evolve: `CaughtRecord.isWaitingToEvolve`, `Evolutions.canEvolve`. The switch is hidden at a last
   stage, Evolved To clears it there, and mass edit skips those catches. The stored mark isn't rewritten.
 - **Search**: `Models/SearchText.swift`, used by every search field.
 - Expected values: `testNothingLeftToEvolve` and `testSearchForgivesSpelling` in `Release080Tests.swift`.
 
-### 3.20 iOS 0.8.2 (port together with 0.8.0 to 0.8.4)
+### 3.20 iOS 0.8.2 (port together with 0.8.0 to 0.8.5)
 - **Plans**: ticked rows go grey, then to a folded Completed section after 10 seconds: `Models/PlanTicks.swift` (`PlanTicks`, `PlanRows`), `PlanView`.
   A second tap on a grey Pokémon undoes its catch or evolution without asking (`TrashUndo.Added`). What is done when the plan opens is in Completed
   at once. Nothing is saved or synced. Expected values: `PlanTicksTests.swift`.
 
-### 3.21 iOS 0.8.3 (port together with 0.8.0 to 0.8.4)
+### 3.21 iOS 0.8.3 (port together with 0.8.0 to 0.8.5)
 - **Plan → box**: a tap on a Pokémon's row opens its box (`Features/Plans/BoxPlace.swift`); only the checkbox ticks. Save file of the item's game if
   the plan links one and its Dex has the species, else the Collection's boxes. Yellow outline, opens scrolled to the box. Expected values: `BoxPlaceTests.swift`.
 - **Chains**: `OddsCalculator.ahead` gives the odds of the next encounters while the chain grows; `OddsHistory` (`chance(next:)`, `expected`,
@@ -262,13 +262,22 @@ No change to sync or the backup.
 - **Search**: `SearchText.contains`, a match may only run into the next word from the start of a word.
 - Expected values: `Release083Tests.swift`.
 
-### 3.22 iOS 0.8.4 (port together with 0.8.0 to 0.8.3, builds go on `v0.8.4`)
+### 3.22 iOS 0.8.4 (port together with 0.8.0 to 0.8.5)
 - **Best Odds** directly under the four buttons, three rows and Show All; the same list from New Hunt under Method (`Features/Dex/BestOdds.swift`).
 - **Places**: rows in Where to Find open the place at its area, outbreaks first. Marks on place pages: `Features/Dex/PlaceOwned.swift`.
 - **Stats rows** open the shiny Collection with a filter kept in memory only (`AppRouter.Visit`); the user's own filter, view and save file must not change.
 - **Hunt list**: hold menu (`HuntsView.huntMenu`, `Models/HuntCounting.swift`), Hold / Resume on swipes to both sides.
 - **Filters**: new optional keys in saved filters, see `shared/formats/sync.md` ("Added in 0.8.4"). Leave them out when not set.
 - Expected values: `Release084Tests.swift`.
+
+### 3.23 iOS 0.8.5 (port together with 0.8.0 to 0.8.4, builds go on `v0.8.5`)
+- **Collector Details** (`Models/CollectorDetails.swift`, `Features/Collection/CollectorViews.swift`): row under Battle Details in every catch form; what each
+  game offers is in `CollectorScope`. Ribbons, OT, ID No. and language sit behind More until filled.
+- **Trainer** section in New Profile and Edit Profile; a catch shows the save file's values as placeholders, never as its own.
+- **Wish ball**: `Wish.fulfilment` needs the ball, `Wish.ball(for:)` fills it in in Found Shiny. **Share card**: the ball right of the name.
+- **Battle details in sync**: check that the app takes them over from a payload, and handles `cleared` (`shared/formats/README.md`, "Added in 0.8.5").
+- **Filters**: marks, ribbons, Tera type, size, alpha. New bundled data file `ribbons.json`.
+- Expected values: `Release085Tests.swift`.
 
 ## 4. Tests (offline only)
 Mirror the Swift tests in `apple/PokeTrackerTests/ProfileTests.swift` and the updated
