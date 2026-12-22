@@ -226,6 +226,13 @@ final class Availability {
     /// Whether any form of the species can be got in the game.
     func hasSpecies(_ dex: Int, in game: Game) -> Bool { species[game.rawValue]?.contains(dex) ?? false }
 
+    /// For a hunt of a Pokémon that isn't in the game. Eggs are left out: a parent can be brought in from elsewhere.
+    func huntWarning(_ pokemonID: Int, in game: Game, method: HuntMethod) -> String? {
+        guard method != .breeding, method != .masuda, hasData(game),
+              let dex = Pokedex.shared.entry(pokemonID)?.dex, !hasSpecies(dex, in: game) else { return nil }
+        return "\(Pokedex.shared.name(pokemonID)) isn't found in \(game.name)."
+    }
+
     /// For a species the game can't get: the counterpart games that can. Empty when the game can
     /// get it, or there's no data.
     func exclusiveTo(species: Int, missingFrom game: Game) -> [Game] {

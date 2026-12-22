@@ -56,8 +56,7 @@ struct NewHuntView: View {
                 } else {
                     Section("So Far") {
                         LabeledContent("Encounters") {
-                            TextField("0", value: $startEncounters, format: .number)
-                                .keyboardType(.numberPad)
+                            CountField(value: $startEncounters)
                                 .multilineTextAlignment(.trailing)
                         }
                         DurationField(title: "Time", seconds: $startSeconds)
@@ -92,7 +91,7 @@ struct NewHuntView: View {
                 }
             }
             .onAppear(perform: loadDefaults)
-            .alert("Shiny Locked", isPresented: Binding(get: { lockWarning != nil }, set: { if !$0 { lockWarning = nil } })) {
+            .alert("Check This Hunt", isPresented: Binding(get: { lockWarning != nil }, set: { if !$0 { lockWarning = nil } })) {
                 Button("Start Anyway") { create() }
                 Button("Cancel", role: .cancel) {}
             } message: {
@@ -139,7 +138,10 @@ struct NewHuntView: View {
     /// Warns first when the Pokémon is shiny locked in this game.
     private func start() {
         let ids = isArea ? slots.filter(\.isTarget).map(\.pokemonID) : [pokemonID].compactMap { $0 }
-        let warnings = ids.compactMap { ShinyLocks.shared.warning($0, in: game) }
+        let warnings = ids.compactMap {
+            ShinyLocks.shared.warning($0, in: game, method: method)
+                ?? Availability.shared.huntWarning($0, in: game, method: method)
+        }
         if warnings.isEmpty { create() } else { lockWarning = warnings.joined(separator: "\n") }
     }
 
@@ -202,8 +204,7 @@ struct AreaSlotsEditor: View {
                 }
                 if showProgress || showCounts {
                     LabeledContent("Encounters") {
-                        TextField("0", value: $slot.count, format: .number)
-                            .keyboardType(.numberPad)
+                        CountField(value: $slot.count)
                             .multilineTextAlignment(.trailing)
                     }
                     .font(.subheadline)

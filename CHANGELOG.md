@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.6.9] – 2026-12-22
+
+### Fixed
+- **Settings → Sync → Conflicts** no longer freezes the app. When one side was deleted, only what matters is listed.
+- **Shiny-lock warnings** only appear for the encounters they mean: a Masuda hunt for Grookey or Fuecoco isn't locked.
+- **+** on the Shiny tab and on a shiny's page opens the form with Shiny on, also the first time.
+- **Number fields** start empty, so typing 50 no longer gives 500.
+- **Game profiles** use the region's own forms: Paldean Wooper and Tauros in Scarlet and Violet, and the Alolan, Galarian and
+  Hisuian forms in their games.
+- The collection grid no longer goes blank when you filter or search after scrolling down.
+- **Select** starts with nothing ticked, not with the Pokémon you opened last.
+- Stats keep counting the encounters and time of shinies whose hunt you deleted.
+- A backup made just after midnight is named after today, not yesterday.
+
+### Added
+- **Open sync conflicts are visible**: a badge on the gear and on Sync, and a **Sync Conflict** button on the hunt itself.
+- Starting a hunt for a Pokémon that isn't in that game asks first.
+- **Mark as Completed** in Edit Hunt, for a resumed hunt that already has its shiny.
+
+### Changed
+- **Resume Hunt** on a completed hunt asks first.
+- Clearer names: Year in Shinies shows **Encounters for Shinies** and **Time for Shinies**, the Hunting Calendar shows
+  **Logged** encounters.
+- The Test Mode strip says that your data is safe.
+- Sync is unchanged: 0.6.9 syncs with 0.6.0 to 0.6.8.
+
 ## [0.6.8] – 2026-12-21
 
 ### Fixed

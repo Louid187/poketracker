@@ -95,6 +95,13 @@ final class Hunt {
     }
 
     var isActive: Bool { completedAt == nil }
+
+    /// Back to Completed after resuming, on the day of its last shiny.
+    func complete(at date: Date) {
+        pauseTimer()
+        onHoldSince = nil
+        completedAt = date
+    }
     var isOnHold: Bool { onHoldSince != nil }
 
     /// Puts the hunt on hold (stopping its timer) or takes it off hold.

@@ -269,7 +269,7 @@ struct PokemonPageView: View {
                             Text(r.game.name).font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer()
-                        if !ShinyLocks.shared.locks(entry.id, in: r.game).isEmpty {
+                        if ShinyLocks.applies(to: r.method), !ShinyLocks.shared.locks(entry.id, in: r.game).isEmpty {
                             Image(systemName: "lock.fill").foregroundStyle(.orange)
                         }
                         Text(r.odds.label).monospacedDigit()

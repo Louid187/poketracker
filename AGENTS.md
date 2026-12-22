@@ -207,6 +207,15 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   test features and sync on real devices without touching the real collection. **New features must respect Test Mode**: no
   direct `UserDefaults.standard` or real database access.
 - **0.6.8: shipped on iOS (2026-12-21)**: All / Shiny / Normal works in game profiles, in Grid and Boxes.
+- **0.6.9: shipped on iOS (2026-12-22)**: fixes from a three-tester report on 0.6.8 (Conflicts freeze, lock warnings, number
+  fields, regional forms, visible conflicts). Sync protocol unchanged (4).
+- **0.7.0: one way to do each thing** (approved 2026-12-22, from the same report). The app is for the user, **not for
+  first-time users**: no onboarding or explanations. The goal is **less clutter** and no action that works differently by screen.
+  - One Pokémon page that opens from everywhere, with the same four actions: Add Catch, Add Shiny, Start Hunt, Wishlist.
+  - Every add shows the same "Added · Undo" message. Same button words for finishing a form, same place for Delete.
+  - Odds stored per stretch of encounters, so "Chance by now" stays right when bonuses change; with it, the sandwich timer
+    switches Sparkling Power on and off. Changes the backup and sync formats: write `shared/formats/` first.
+  - Not wanted: adding up counts from two devices (hunting is on one device at a time), syncing the day log.
 
 ### Ideas board (round 2, rated by the user 2026-12-20, after 0.5.0)
 Ratings, priorities and feedback live in the user's page

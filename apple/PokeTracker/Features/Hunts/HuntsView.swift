@@ -3,6 +3,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct HuntsView: View {
+    @Query(filter: #Predicate<SyncMeta> { $0.pending != nil }) private var conflicts: [SyncMeta]
     @Query(filter: #Predicate<Hunt> { $0.completedAt == nil }, sort: \Hunt.startedAt, order: .reverse)
     private var open: [Hunt]
     @Query(filter: #Predicate<Hunt> { $0.completedAt != nil }, sort: \Hunt.completedAt, order: .reverse)
@@ -127,6 +128,8 @@ struct HuntsView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button { showingSettings = true } label: { Label("Settings", systemImage: "gearshape") }
+                        .badge(conflicts.count)
+                    .accessibilityValue(conflicts.isEmpty ? "" : "Sync conflicts")
                 }
                 ToolbarItem(placement: .primaryAction) {
                     Button { path.append(DayRoute.today) } label: { Label("Done Today", systemImage: "checkmark.seal") }

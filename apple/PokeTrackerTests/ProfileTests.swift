@@ -194,8 +194,8 @@ final class EncounterTests: XCTestCase {
         XCTAssertTrue(locks.neverShiny(891))
         XCTAssertEqual(locks.locks(810, in: .sword), ["Starter, Postwick"])
         XCTAssertTrue(locks.locks(810, in: .shield).isEmpty)
-        XCTAssertNotNil(locks.warning(810, in: .sword))
-        XCTAssertNil(locks.warning(25, in: .sword))
+        XCTAssertNotNil(locks.warning(810, in: .sword, method: .softReset))
+        XCTAssertNil(locks.warning(25, in: .sword, method: .softReset))
         // Bundled list resolves.
         XCTAssertFalse(ShinyLocks.shared.locks(643, in: .black).isEmpty)       // Reshiram
         // Masuda + charm in Gen 6+ is 1/512.

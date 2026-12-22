@@ -21,6 +21,7 @@ struct SettingsView: View {
     @AppStorage(HuntMilestone.enabledKey) private var milestones = true
     @Query private var huntDays: [HuntDay]
     @Query private var trash: [TrashItem]
+    @Query(filter: #Predicate<SyncMeta> { $0.pending != nil }) private var conflicts: [SyncMeta]
     @AppStorage(GameLogos.enabledKey) private var gameLogos = true
     @AppStorage(HuntTheme.storageKey) private var huntTheme = HuntTheme.standard.rawValue
 
@@ -79,7 +80,7 @@ struct SettingsView: View {
                 }
                 Section {
                     NavigationLink { SyncSettings() } label: {
-                        Label("Sync", systemImage: "arrow.triangle.2.circlepath")
+                        Label("Sync", systemImage: "arrow.triangle.2.circlepath").badge(conflicts.count)
                     }
                 }
                 Section {
@@ -105,7 +106,7 @@ struct SettingsView: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
             .fileExporter(isPresented: $showingExport, document: exportDoc, contentType: .json,
-                          defaultFilename: "PokeTracker-\(TestMode.shared.isOn ? "Test-" : "")\(Date().formatted(.iso8601.year().month().day()))") { result in
+                          defaultFilename: "PokeTracker-\(TestMode.shared.isOn ? "Test-" : "")\(Self.fileDay(Date()))") { result in
                 if case .failure(let error) = result { message = error.localizedDescription }
             }
             .fileImporter(isPresented: $showingImport, allowedContentTypes: [.json]) { result in
@@ -118,6 +119,11 @@ struct SettingsView: View {
         .onAppear { sync.settingsVisible = true }
         .onDisappear { sync.settingsVisible = false }
         .modifier(PairPrompt(sync: sync, settings: true))
+    }
+
+    /// The day in the device's time zone (the plain ISO style uses UTC, which is yesterday just after midnight).
+    static func fileDay(_ date: Date, timeZone: TimeZone = .current) -> String {
+        date.formatted(Date.ISO8601FormatStyle(timeZone: timeZone).year().month().day())
     }
 
     static var version: String {

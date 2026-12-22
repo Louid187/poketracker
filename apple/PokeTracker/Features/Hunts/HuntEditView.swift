@@ -10,6 +10,7 @@ struct HuntEditView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var confirmingDelete = false
     @State private var confirmingReset = false
+    @Query private var records: [CaughtRecord]
 
     var body: some View {
         NavigationStack {
@@ -57,6 +58,14 @@ struct HuntEditView: View {
                     TextField("Notes", text: $hunt.notes, axis: .vertical)
                 }
                 Section {
+                    // A resumed hunt goes back to Completed without logging its shiny again.
+                    if let last = records.filter({ $0.huntID == hunt.id && $0.isShiny }).map(\.date).max(), hunt.isActive {
+                        Button("Mark as Completed") {
+                            hunt.complete(at: last)
+                            try? context.save()
+                            dismiss()
+                        }
+                    }
                     Button("Reset Counter") { confirmingReset = true }
                     Button("Delete Hunt", role: .destructive) { confirmingDelete = true }
                 }
@@ -95,8 +104,7 @@ struct HuntEditView: View {
 
     private func numberField(_ title: String, value: Binding<Int>) -> some View {
         LabeledContent(title) {
-            TextField(title, value: value, format: .number)
-                .keyboardType(.numberPad)
+            CountField(title: title, value: value)
                 .multilineTextAlignment(.trailing)
                 .monospacedDigit()
         }

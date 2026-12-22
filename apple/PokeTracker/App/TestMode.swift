@@ -86,7 +86,7 @@ final class TestMode {
 /// The strip that shows test mode is on.
 struct TestModeStrip: View {
     var body: some View {
-        Label("Test Mode", systemImage: "flask.fill")
+        Label("Test Mode · Your Data Is Safe", systemImage: "flask.fill")
             .font(.caption.bold())
             .foregroundStyle(.black)
             .frame(maxWidth: .infinity)

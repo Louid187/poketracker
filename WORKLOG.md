@@ -22,7 +22,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Port 0.5.0 and 0.6.0 to Flutter together using protocol 4.
 - [x] Publish Windows and Android builds on v0.6.0 and update the release notes.
 - [ ] Port iOS 0.6.1 together with the next major feature (`docs/port-0.5.0.md` section 3.8). No release on its own.
-- [ ] Port iOS 0.6.2 to 0.6.8 in the same go (sections 3.9 and 3.10).
+- [ ] Port iOS 0.6.2 to 0.6.9 in the same go (sections 3.9 and 3.10).
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -33,6 +33,12 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.4.0: device identity, signed membership, discovery, live sessions, Settings and conflict UI.
 - [ ] Physical device linking and LAN sync checks by the user.
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
+
+## 2026-12-22 · Mac · Claude (Opus 5.6)
+- **iOS 0.6.9 released** (iOS only): fixes from a test report on 0.6.8. Sync protocol unchanged (4).
+- Shared: `regional-dexes.json` sections can have `forms` (regional forms); older apps ignore it. `flutter/assets/` not touched,
+  copy it with the port. Notes for each fix: section 3.10 of `docs/port-0.5.0.md`.
+- **0.7.0 is planned** (AGENTS.md → Roadmap): one way to do each thing, less clutter. It will change the backup and sync formats.
 
 ## 2026-12-21 · Mac · Claude (Opus 5.6)
 - **iOS 0.6.8 released** (iOS only): All / Shiny / Normal now works in game profiles (Grid and Boxes). Sync protocol

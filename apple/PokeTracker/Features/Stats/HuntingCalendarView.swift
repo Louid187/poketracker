@@ -28,7 +28,7 @@ struct HuntingCalendarView: View {
                         .accessibilityLabel("Next Year")
                 }
                 HStack {
-                    stat("Encounters", data.encounters.values.reduce(0, +))
+                    stat("Logged", data.encounters.values.reduce(0, +))
                     Divider()
                     stat("Days Hunted", data.encounters.count)
                     Divider()

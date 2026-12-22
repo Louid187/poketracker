@@ -351,10 +351,16 @@ final class ShinyLocks {
         (games[game.rawValue] ?? []).filter { $0.id == pokemonID }.map(\.where)
     }
 
+    /// The locks are gifts, starters and set encounters. Eggs, raids, outbreaks and the like are never one of them.
+    static func applies(to method: HuntMethod) -> Bool {
+        [.randomEncounter, .softReset, .runAway, .hyperspace].contains(method)
+    }
+
     /// The warning for starting a hunt, or nil if nothing is locked.
-    func warning(_ pokemonID: Int, in game: Game) -> String? {
+    func warning(_ pokemonID: Int, in game: Game, method: HuntMethod) -> String? {
         let name = Pokedex.shared.name(pokemonID)
         if neverShiny(pokemonID) { return "\(name) can never be shiny." }
+        guard Self.applies(to: method) else { return nil }
         let where_ = locks(pokemonID, in: game)
         guard !where_.isEmpty else { return nil }
         return "\(name) is shiny locked in \(game.name): \(where_.joined(separator: "; "))."

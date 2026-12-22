@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.6.8
+Up to date as of 0.6.9
 
 ## Hunts
 
@@ -65,7 +65,7 @@ The list shows **Active** and **Completed** hunts. Tap **+** to start one.
   log it and keep hunting (the phase counter starts again; the total keeps going).
 - **Edit** (sliders icon): change the method, encounters, chain, step, bonuses, notes; reset the
   counter; delete the hunt (its shinies stay in the collection; see [Trash](#trash)).
-- A completed hunt can be resumed with **Resume Hunt**.
+- A completed hunt can be resumed with **Resume Hunt**. **Edit → Mark as Completed** puts it back without logging the shiny again.
 
 ### Hordes
 Horde Encounters step by 5: odds are per Pokémon and a horde shows five.
@@ -198,6 +198,8 @@ in the wild (add your own in the Area Hunt); Tera Raids do have rates. In Scarle
 the Border** lists Pokémon that only wander in from a neighbouring area. **Mass Outbreaks** (Paldea, Kitakami,
 Terarium) list which Pokémon can have an outbreak in which biome, without levels. **Weather** is what a
 place can have; it doesn't decide which Pokémon appear.
+
+**Not in this game**: starting a hunt for a Pokémon the game doesn't have asks first (eggs excepted).
 
 **Shiny-lock warning**: starting a hunt for a Pokémon that is shiny locked in that game (or can
 never be shiny) asks first. **Start Anyway** if you're hunting a different encounter of it.
@@ -344,6 +346,7 @@ collection mode, layout, active filters, sprites, icon, updates and discovery st
 Count on one device at a time. Independent edits merge automatically. Concurrent increases
 use the higher count. A newer reset or decrease applies exactly. A reset on one device and
 an independent increase on another require a choice.
+A badge on the gear shows open conflicts, and a hunt with one has a **Sync Conflict** button.
 For other simultaneous edits, go to **Sync → Conflicts**. **Keep This Device** and **Keep Other**
 choose one version, including a deletion. **Keep Both** saves the other version as a new hunt or
 catch when neither version was deleted. Your current version stays in use until you choose.

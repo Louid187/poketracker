@@ -17,6 +17,9 @@ struct HuntCounterView: View {
     @State private var showingCurve = false
     @State private var showingPhases = false
     @Query private var allRecords: [CaughtRecord]
+    @Query(filter: #Predicate<SyncMeta> { $0.pending != nil }) private var conflicts: [SyncMeta]
+    @State private var showingConflicts = false
+    @State private var confirmingResume = false
     @AppStorage(HuntMilestone.enabledKey) private var milestonesOn = true
     /// Milestones already announced in this phase.
     @State private var announced: Set<HuntMilestone> = []
@@ -29,6 +32,11 @@ struct HuntCounterView: View {
     var body: some View {
         let odds = hunt.odds
         VStack(spacing: 16) {
+            if conflicts.contains(where: { $0.itemID == hunt.id }) {
+                Button("Sync Conflict", systemImage: "arrow.triangle.branch") { showingConflicts = true }
+                    .buttonStyle(.bordered)
+                    .tint(.orange)
+            }
             if hunt.isArea {
                 areaStatsRow(odds: odds)
                 paceAndSandwich
@@ -106,6 +114,13 @@ struct HuntCounterView: View {
             NavigationStack {
                 PhaseTimelineView(huntID: hunt.id)
                     .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showingPhases = false } } }
+            }
+        }
+        .sheet(isPresented: $showingConflicts) {
+            NavigationStack {
+                SyncConflicts()
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showingConflicts = false } } }
             }
         }
         .sheet(isPresented: $showingEdit) { HuntEditView(hunt: hunt, onDelete: { dismiss() }) }
@@ -339,10 +354,15 @@ struct HuntCounterView: View {
             if let date = hunt.completedAt {
                 Text(Format.date(date)).foregroundStyle(.secondary)
             }
-            Button("Resume Hunt") {
-                hunt.completedAt = nil
-            }
-            .buttonStyle(.bordered)
+            Button("Resume Hunt") { confirmingResume = true }
+                .buttonStyle(.bordered)
+                .confirmationDialog("Resume this hunt? It moves back to Active.", isPresented: $confirmingResume,
+                                    titleVisibility: .visible) {
+                    Button("Resume Hunt") {
+                        hunt.completedAt = nil
+                        try? context.save()
+                    }
+                }
         }
     }
 }

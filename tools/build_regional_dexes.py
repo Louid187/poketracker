@@ -51,7 +51,27 @@ def read(d, name):
         return list(csv.DictReader(f))
 
 
+# Dexes of a region with its own forms. Paldea's DLC Dexes and Z-A list the usual forms (Kitakami has Johto's
+# Wooper, Blueberry Kanto's Tauros), so they aren't here.
+REGION_FORMS = {"original-alola": "Alolan", "updated-alola": "Alolan", "galar": "Galarian",
+                "isle-of-armor": "Galarian", "crown-tundra": "Galarian", "hisui": "Hisuian", "paldea": "Paldean"}
+
+
+def region_forms(out_dir):
+    """Region → {national dex number: id of its first regional form}, from pokedex.json."""
+    with open(os.path.join(out_dir, "pokedex.json"), encoding="utf-8") as f:
+        data = json.load(f)
+    out = {}
+    for e in data if isinstance(data, list) else data.get("pokemon") or data["entries"]:
+        region = (e.get("form") or "").split(" ")[0]
+        if region in REGION_FORMS.values():
+            forms = out.setdefault(region, {})
+            forms[e["dex"]] = min(e["id"], forms.get(e["dex"], e["id"]))
+    return out
+
+
 def main(csv_dir, out_dir):
+    regional = region_forms(out_dir)
     dex_ident = {r["id"]: r["identifier"] for r in read(csv_dir, "pokedexes.csv")}
     groups = {r["id"]: r["identifier"] for r in read(csv_dir, "version_groups.csv")}
     numbers = {}
@@ -65,6 +85,10 @@ def main(csv_dir, out_dir):
         species = [s for _, s in sorted(numbers.get(r["pokedex_id"], []))]
         section = {"id": ident, "name": DEX_NAMES.get(ident, ident.replace("-", " ").title()),
                    "species": species}
+        forms = regional.get(REGION_FORMS.get(ident), {})
+        forms = {str(d): forms[d] for d in species if d in forms}
+        if forms:
+            section["forms"] = forms
         for game in GROUP_GAMES[group]:
             entry = out.setdefault(game, {"sections": []})
             if all(s["id"] != ident for s in entry["sections"]):

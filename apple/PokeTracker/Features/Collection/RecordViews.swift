@@ -6,8 +6,7 @@ struct PokemonRecordsView: View {
     let entry: PokemonEntry
     let mode: CollectionMode?
     @Query(sort: \CaughtRecord.date, order: .reverse) private var allRecords: [CaughtRecord]
-    @State private var showingAdd = false
-    @State private var addingShiny = false
+    @State private var adding: AddKind?
 
     var body: some View {
         // Listed under the current (evolved) form.
@@ -41,7 +40,7 @@ struct PokemonRecordsView: View {
                 }
             }
         }
-        .sheet(isPresented: $showingAdd) { AddPokemonView(pokemonID: entry.id, isShiny: addingShiny) }
+        .sheet(item: $adding) { AddPokemonView(pokemonID: entry.id, isShiny: $0.shiny) }
     }
 
     @ViewBuilder
@@ -56,8 +55,7 @@ struct PokemonRecordsView: View {
     }
 
     private func add(shiny: Bool) {
-        addingShiny = shiny
-        showingAdd = true
+        adding = AddKind(shiny: shiny)
     }
 }
 
@@ -149,8 +147,7 @@ struct RecordDetailView: View {
                     }
                     if !record.isChance && (record.encounters > 0 || record.huntID == nil) {
                         LabeledContent("Encounters") {
-                            TextField("Encounters", value: $record.encounters, format: .number)
-                                .keyboardType(.numberPad)
+                            CountField(title: "Encounters", value: $record.encounters)
                                 .multilineTextAlignment(.trailing)
                         }
                     }
@@ -331,8 +328,7 @@ struct AddPokemonView: View {
                         MethodPicker(game: game, method: $method, allowNone: chance)
                         if !chance {
                             LabeledContent("Encounters") {
-                                TextField("Encounters", value: $encounters, format: .number)
-                                    .keyboardType(.numberPad)
+                                CountField(title: "Encounters", value: $encounters)
                                     .multilineTextAlignment(.trailing)
                             }
                             Toggle("No Duration", isOn: $noDuration)
@@ -477,6 +473,21 @@ enum MassEdit {
 }
 
 /// Hours and minutes input.
+/// A whole number that starts empty instead of with a 0 to type behind.
+struct CountField: View {
+    var title = "Encounters"
+    @Binding var value: Int
+
+    var body: some View {
+        TextField(title, value: Self.optional($value), format: .number, prompt: Text("0"))
+            .keyboardType(.numberPad)
+    }
+
+    static func optional(_ value: Binding<Int>) -> Binding<Int?> {
+        Binding(get: { value.wrappedValue == 0 ? nil : value.wrappedValue }, set: { value.wrappedValue = $0 ?? 0 })
+    }
+}
+
 struct DurationField: View {
     let title: String
     @Binding var seconds: Double
@@ -488,13 +499,11 @@ struct DurationField: View {
                                    set: { seconds = Double((Int(seconds) / 3600) * 3600 + min(max($0, 0), 59) * 60) })
         LabeledContent(title) {
             HStack(spacing: 4) {
-                TextField("0", value: hours, format: .number)
-                    .keyboardType(.numberPad)
+                CountField(title: "Hours", value: hours)
                     .multilineTextAlignment(.trailing)
                     .frame(width: 56)
                 Text("h").foregroundStyle(.secondary)
-                TextField("0", value: minutes, format: .number)
-                    .keyboardType(.numberPad)
+                CountField(title: "Minutes", value: minutes)
                     .multilineTextAlignment(.trailing)
                     .frame(width: 40)
                 Text("min").foregroundStyle(.secondary)

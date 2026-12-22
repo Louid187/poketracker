@@ -102,8 +102,8 @@ struct YearRecapView: View {
                     Section {
                         LabeledContent("Unique Pokémon", value: Format.number(r.uniquePokemon))
                         LabeledContent("Phases", value: Format.number(r.phases))
-                        LabeledContent("Encounters", value: Format.number(r.encounters))
-                        if r.seconds > 0 { LabeledContent("Time Hunted", value: Format.duration(r.seconds)) }
+                        LabeledContent("Encounters for Shinies", value: Format.number(r.encounters))
+                        if r.seconds > 0 { LabeledContent("Time for Shinies", value: Format.duration(r.seconds)) }
                         if let luck = r.luck { LabeledContent("Luck", value: Luck.label(luck)) }
                     }
                     Section {

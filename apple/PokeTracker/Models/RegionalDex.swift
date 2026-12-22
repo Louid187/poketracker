@@ -6,9 +6,17 @@ struct RegionalDex: Decodable {
         let id: String
         let name: String
         let species: [Int]
+        /// National dex number → Pokémon id, where the game means a regional form (Paldean Wooper).
+        var forms: [String: Int]?
     }
     let name: String
     let sections: [Section]
+
+    /// The form this Dex means: the section a species first appears in decides.
+    func pokemonID(_ species: Int) -> Int {
+        sections.first { $0.species.contains(species) }?.forms?[String(species)]
+            ?? Pokedex.shared.base(of: species)?.id ?? species
+    }
 
     /// Every species once, in regional order (first section wins).
     var species: [Int] {

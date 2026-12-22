@@ -69,7 +69,7 @@ struct ProfileDexView: View {
                 Button {
                     if !fill.active { picked = s } else if !taken.contains(s) { fill.toggle(s) }
                 } label: {
-                    ProfileBoxSlot(species: s, state: marked ? .owned : state,
+                    ProfileBoxSlot(species: s, pokemonID: dex.pokemonID(s), state: marked ? .owned : state,
                                    shiny: marked ? mode.isShiny
                                        // Only a shiny that is still in the save.
                                        : bySpecies[s]?.contains { $0.isShiny && $0.currentlyIn == nil } ?? false,
@@ -88,7 +88,7 @@ struct ProfileDexView: View {
         }
         .modifier(BoxFillControls(fill: $fill, isShiny: mode.isShiny, game: profile.game) { game, date in
             let ids = dex.species.filter { fill.marked.contains($0) && !taken.contains($0) }
-                .compactMap { Pokedex.shared.base(of: $0)?.id }
+                .map { dex.pokemonID($0) }
             BoxFill.add(ids, isShiny: mode.isShiny, game: game, date: date, profile: profile, existing: [], in: context)
         })
         .toolbar(fill.active ? .hidden : .automatic, for: .tabBar)
@@ -120,7 +120,7 @@ struct ProfileDexView: View {
             }
         }
         .searchable(text: $search, prompt: "Name or number")
-        .confirmationDialog(picked.map { Pokedex.shared.base(of: $0)?.displayName ?? "#\($0)" } ?? "",
+        .confirmationDialog(picked.map { Pokedex.shared.name(dex.pokemonID($0)) } ?? "",
                             isPresented: Binding(get: { picked != nil }, set: { if !$0 { picked = nil } }),
                             titleVisibility: .visible, presenting: picked) { s in
             actions(species: s, progress: progress, records: bySpecies[s] ?? [])
@@ -146,7 +146,7 @@ struct ProfileDexView: View {
                         Section {
                             ForEach(species, id: \.self) { s in
                                 Button { picked = s } label: {
-                                    ProfileDexCell(species: s, number: dex.number(of: s, in: section),
+                                    ProfileDexCell(species: s, pokemonID: dex.pokemonID(s), number: dex.number(of: s, in: section),
                                                    state: progress.state(s),
                                                    shiny: bySpecies[s]?.contains { $0.isShiny && $0.currentlyIn == nil } ?? false,
                                                    mythical: progress.mythical.contains(s),
@@ -173,6 +173,7 @@ struct ProfileDexView: View {
             }
             .padding(.horizontal)
         }
+        .id("\(profile.id)\(missingOnly)\(search)\(only?.rawValue ?? "")")
     }
 
     private func header(_ p: ProfileProgress) -> some View {
@@ -220,8 +221,8 @@ struct ProfileDexView: View {
     }
 
     private func add(_ species: Int, shiny: Bool) {
-        guard let entry = Pokedex.shared.base(of: species) else { return }
-        let record = CaughtRecord(pokemonID: entry.id, isShiny: shiny, game: profile.game, method: nil)
+        guard let dex = RegionalDexes.shared.dex(for: profile.game) else { return }
+        let record = CaughtRecord(pokemonID: dex.pokemonID(species), isShiny: shiny, game: profile.game, method: nil)
         record.foundByChance = shiny
         record.profileID = profile.id
         context.insert(record)
@@ -246,6 +247,7 @@ private extension RegionalDex {
 
 struct ProfileDexCell: View {
     let species: Int
+    let pokemonID: Int
     let number: Int
     let state: ProfileProgress.State
     let shiny: Bool
@@ -254,9 +256,8 @@ struct ProfileDexCell: View {
     var exclusiveTo: [Game] = []
 
     var body: some View {
-        let id = Pokedex.shared.base(of: species)?.id ?? species
         VStack(spacing: 2) {
-            SpriteView(id: id, shiny: shiny && state == .owned, dimmed: state == .missing)
+            SpriteView(id: pokemonID, shiny: shiny && state == .owned, dimmed: state == .missing)
                 .frame(width: 64, height: 64)
                 .overlay(alignment: .bottom) {
                     if state == .missing, let first = exclusiveTo.first {

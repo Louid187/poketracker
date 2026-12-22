@@ -119,8 +119,9 @@ struct ShinyStats {
         uniquePokemon = Set(records.map(\.currentPokemonID)).count
         activeHunts = hunts.filter(\.isActive).count
 
-        // Encounters: every hunt's count, plus shinies added by hand.
-        let manual = records.filter { $0.huntID == nil }
+        // Encounters: every hunt's count, plus shinies added by hand or left from a deleted hunt.
+        let known = Set(hunts.map(\.id))
+        let manual = records.filter { r in !(r.huntID.map(known.contains) ?? false) }
         totalEncounters = hunts.reduce(0) { $0 + $1.encounters } + manual.filter { !$0.isChance }.reduce(0) { $0 + $1.encounters }
         totalSeconds = hunts.reduce(0) { $0 + $1.elapsed() } + manual.reduce(0) { $0 + ($1.knownDuration ?? 0) }
 

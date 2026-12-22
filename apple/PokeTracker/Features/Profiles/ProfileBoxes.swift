@@ -54,6 +54,7 @@ enum ProfileLayout {
 /// One place in a profile's box.
 struct ProfileBoxSlot: View {
     let species: Int
+    let pokemonID: Int
     let state: ProfileProgress.State
     let shiny: Bool
     var mythical = false
@@ -61,8 +62,8 @@ struct ProfileBoxSlot: View {
     var exclusiveTo: [Game] = []
 
     var body: some View {
-        let entry = Pokedex.shared.base(of: species)
-        SpriteView(id: entry?.id ?? species, shiny: shiny && state == .owned, dimmed: state != .owned)
+        let entry = Pokedex.shared.entry(pokemonID)
+        SpriteView(id: pokemonID, shiny: shiny && state == .owned, dimmed: state != .owned)
             .opacity(state == .owned ? 1 : 0.5)
             .aspectRatio(1, contentMode: .fit)
             .frame(maxWidth: .infinity)

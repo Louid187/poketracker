@@ -28,6 +28,12 @@ enum CollectionLayout: String, CaseIterable {
 }
 
 /// The dex: every Pokémon, caught ones in colour. Shiny and normal collections are separate.
+/// Which kind the add form starts with; the sheet gets it with its item, never an earlier value.
+struct AddKind: Identifiable {
+    let shiny: Bool
+    let id = UUID()
+}
+
 struct CollectionView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \CaughtRecord.date, order: .reverse) private var allRecords: [CaughtRecord]
@@ -39,7 +45,6 @@ struct CollectionView: View {
     @AppStorage(FilterStore.key(.normal)) private var normalFilterRaw = ""
     @State private var showingFilter = false
     @State private var search = ""
-    @State private var showingAdd = false
     @State private var selection = Set<Int>()
     @State private var editMode: EditMode = .inactive
     @State private var showingMassEdit = false
@@ -56,7 +61,7 @@ struct CollectionView: View {
     @State private var fill = BoxFill()
     /// Boxes show shiny and normal catches together, like the Dex in the games.
     @AppStorage("boxesCombined") private var boxesCombined = true
-    @State private var addingShiny = false
+    @State private var adding: AddKind?
 
     /// The chosen game profile, or nil for the global collection.
     private var profile: GameProfile? { profiles.first { $0.id.uuidString == scopeRaw } }
@@ -165,7 +170,7 @@ struct CollectionView: View {
             .toolbar { toolbar }
             .toolbar(editMode.isEditing || fill.active ? .hidden : .visible, for: .tabBar)
             .environment(\.editMode, $editMode)
-            .sheet(isPresented: $showingAdd) { AddPokemonView(isShiny: addingShiny) }
+            .sheet(item: $adding) { AddPokemonView(isShiny: $0.shiny) }
             .sheet(isPresented: $showingFilter) { FilterSheet(filter: filter, mode: mode) }
             .sheet(isPresented: $showingMassEdit) {
                 MassEditView(pokemonIDs: selection, isShiny: mode.isShiny) {
@@ -209,7 +214,11 @@ struct CollectionView: View {
                         }
                     }
                     if layout == .list {
-                        Button("Select", systemImage: "checkmark.circle") { editMode = .active }
+                        Button("Select", systemImage: "checkmark.circle") {
+                            // Opening a Pokémon leaves it selected; start with none.
+                            selection = []
+                            editMode = .active
+                        }
                     }
                     if layout == .boxes {
                         Section("Boxes") {
@@ -254,6 +263,8 @@ struct CollectionView: View {
             }
             .padding(.horizontal)
         }
+        // Back to the top when the list changes: scrolled past a shorter list, the grid stayed blank.
+        .id([mode.rawValue, search, shinyFilterRaw, normalFilterRaw])
     }
 
     // MARK: Boxes
@@ -313,8 +324,7 @@ struct CollectionView: View {
     }
 
     private func add(shiny: Bool) {
-        addingShiny = shiny
-        showingAdd = true
+        adding = AddKind(shiny: shiny)
     }
 
     // MARK: Shared
