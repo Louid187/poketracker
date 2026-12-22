@@ -72,6 +72,7 @@ struct RootView: View {
         .modifier(PairPrompt(sync: sync, settings: false))
         .modifier(UndoBar())
         .onChange(of: AppRouter.shared.requests) { tab = 0 }
+        .onChange(of: AppRouter.shared.visit?.id) { _, id in if id != nil { tab = 1 } }
         .achievementPrompts(sync.defaults)
         .updatePrompts()
         .modifier(AppThemeModifier())

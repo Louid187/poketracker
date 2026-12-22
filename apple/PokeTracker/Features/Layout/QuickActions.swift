@@ -17,6 +17,14 @@ final class AppRouter {
         defer { hunt = nil }
         return hunt
     }
+
+    /// The shiny collection opened with a filter from Stats. Your own filter, view and save file stay as they are behind it.
+    struct Visit: Identifiable {
+        let id = UUID()
+        let title: String
+        var filter: CollectionFilter
+    }
+    var visit: Visit?
 }
 
 /// A Pokémon's page opened from a save file.

@@ -67,6 +67,14 @@ struct NewHuntView: View {
                             Text(m.name(in: game)).tag(m)
                         }
                     }
+                    if !isArea, let entry = pokemonID.flatMap(Pokedex.shared.entry), !ShinyLocks.shared.neverShiny(entry.id) {
+                        NavigationLink("Best Odds") {
+                            BestOddsPicker(entry: entry, game: game) {
+                                game = $0
+                                method = $1
+                            }
+                        }
+                    }
                     Toggle("Carry Over", isOn: $carryOver)
                     if carryOver && !isArea {
                         LabeledContent("Encounters") {

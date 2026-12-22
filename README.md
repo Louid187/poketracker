@@ -55,6 +55,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 - **Waiting to evolve** (0.8.0): mark a catch and its evolution lights up everywhere, with an **Evolve** button.
 - **Pokémon details** (0.8.0): how it evolves, catch rate, gender ratio, egg groups, size, EVs and the items it holds in the wild. **Natures** in the Dex tools.
 - **Collection filters in game profiles** (0.8.0).
+- **Places that know what you own** (0.8.4): caught and shiny marks on every place page, opened from Where to Find with a tap.
 - **See where it goes** (0.8.3): tap a Pokémon in a route plan to see its place in your boxes.
 - **Version exclusive hints** in game profiles: what your version can't get and who has it.
 - **Tags** on catches, with a filter. **Themes** for the whole app and the hunt screen: the hunt's type colour or your pick.
@@ -86,6 +87,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
   star your targets, enter encounter rates and see your odds of hitting a target. One timer for the
   whole hunt, and you can carry over encounters and time from another counter app.
 - **On hold**: pause hunts you're not working on; they move to a greyed-out section.
+- **Hold a hunt** in the list to count, run the timer or put it on hold without opening it.
 - **Odds curve**: chance by each encounter count, where you are now and the chance within the next
   500 and 1,000 encounters.
 
@@ -101,7 +103,8 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
   encounters, time, Shiny Charm, phase, nickname, date (or no date), **evolved to**, and a
   **needs evolution** reminder.
 - **Filters for almost anything**: status, generation, type, forms, caught in, currently in,
-  found by, method, ball, gender, flags, date and encounter ranges. Save filters you use often.
+  found by, method, ball, gender, flags, date, encounter and time ranges, save file, egg group, nature, ability,
+  held item, moves, level and IVs. Save filters you use often.
 - **Ball and gender** per catch, with ball pictures.
 - **Game profiles**: one per save file, with that game's regional Dex, Owned and Registered progress, and a goal: the
   regional Dex, the Shiny Charm, one part of it, only the generation's new Pokémon, or the National Dex.

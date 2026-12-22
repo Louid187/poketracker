@@ -80,12 +80,14 @@ How every Pokémon evolves, catch rates, egg groups, held items and natures. Cat
 0.8.2 moves what you've ticked in a route plan out of the way. [What's in it](changelog.md#v0.8.2)
 
 0.8.3 shows where a Pokémon of a route plan goes in your boxes, and fixes shiny totals, the odds of chains and more. [What's in it](changelog.md#v0.8.3)
+
+0.8.4 puts Best Odds first, makes places and stats tappable, shows what you own at each place, and adds a hold menu for hunts and more filters. [What's in it](changelog.md#v0.8.4)
 </div>
 
 <div class="tl next" markdown>
 <span class="tl-state">Next</span>
 
-### 0.8.3 on Windows and Android
+### 0.8.4 on Windows and Android
 
 - Everything from the iPhone version
 - Automatic backups on your PC

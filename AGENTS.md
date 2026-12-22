@@ -261,12 +261,16 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   at the end (user's idea). Port notes: `docs/port-0.5.0.md` section 3.20.
 - **0.8.3: shipped on iOS (2026-12-22)**: tapping a plan's Pokémon shows its place in the boxes with a yellow outline (user's idea; only the checkbox
   ticks), odds forecasts along a growing chain, never-shiny Pokémon out of shiny totals, area hunt Undo that survives leaving, stricter search. Sync
-  protocol unchanged (4). The PC ports 0.8.0 to 0.8.3 together and attaches its builds to `v0.8.3` (the update notice only looks at the latest release).
+  protocol unchanged (4). The PC ports it with 0.8.4 (the update notice only looks at the latest release).
   Port notes: `docs/port-0.5.0.md` section 3.21.
+- **0.8.4: shipped on iOS (2026-12-22)**: six of the ideas rated Now: Best Odds under the four buttons and in New Hunt, tappable places, what you own on
+  place pages, tappable stats (the Collection with a filter that leaves the user's own alone), hold menu and swipes on hunts, more filters. New optional
+  keys in saved filters; sync protocol unchanged (4). The PC ports 0.8.0 to 0.8.4 together and attaches its builds to `v0.8.4`. Port notes:
+  `docs/port-0.5.0.md` section 3.22.
 - **Plan of the next updates** (agreed with the user, 2026-12-22; public at `website/content/reference/roadmap.md`: update that page with
   every release and every change of plan, without dates for what's coming):
   - **0.8.0: Finish the Pokédex** (user, 2026-12-22; replaces "Stay up to date"). Windows and Android are at 0.7.9, so they only port 0.8.0 itself.
-    iOS came out first; the PC adds its builds and the backup part to `v0.8.3`.
+    iOS came out first; the PC adds its builds and the backup part to `v0.8.4`.
     - **Pokédex**: how each Pokémon evolves on its page (`evolutions.json`, already used in What's Missing); catch rate, gender ratio, egg groups, height
       and weight, EV yield, items held in the wild; Dex filters for egg group and ability; a list of natures; places for Colosseum and XD
       items and the TMs without one, as far as a source has them. Not included: wild rates for Scarlet/Violet and the Legends games (no source), Dex entry
@@ -303,11 +307,10 @@ Ratings, priorities and feedback live in the user's page
 https://claude.ai/artifact/Swkj6N9wf1gouPAvPxMjfS (read it with the artifacts tools, collection `ideas`;
 `before` holds the round-1 choice). Shipped in 0.5.0: Pokédex, shiny-lock warning, best method,
 ball and gender, luck, Year in Shinies, odds curve, game profiles.
-- **Round 3** (rated by the user 2026-12-22, from the testers' feature list for 0.8.2; user notes in quotes). No version yet:
-  - **Now**: Best Odds higher on the Pokémon page; tappable places; what you own on place pages ("I want to see if I caught the pokemon, and if i did if
-    it was shiny"); collector details on a catch ("fold advances stuff under "more""); where to get Herba Mystica; catch chance per ball; hold menu on a
-    hunt ("yes but also add swipe to put on hold"); more collection filters ("not only ball, check that all filters are available that one could want");
-    tappable stats; event switch on a catch ("yes, get an event list and i can searcj for the events to link"); ball on the share card; ball on a wish.
+- **Round 3** (rated by the user 2026-12-22, from the testers' feature list for 0.8.2; user notes in quotes). Shipped in 0.8.4: Best Odds higher,
+  tappable places, what you own on place pages, hold menu and swipe on a hunt, more collection filters, tappable stats. The rest has no version yet:
+  - **Now**: collector details on a catch ("fold advances stuff under "more""); where to get Herba Mystica; catch chance per ball;
+    event switch on a catch ("yes, get an event list and i can searcj for the events to link"); ball on the share card; ball on a wish.
   - **Next**: stat and IV check; wild rates for Scarlet/Violet.
   - **Later**: egg move parents; Unown letters, Vivillon patterns, genders; What's Missing for shinies; a running timer in the hunt list.
   - **No**: ball goals, which box a catch is in, duplicates and a trade list.

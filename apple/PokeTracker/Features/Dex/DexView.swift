@@ -64,7 +64,6 @@ struct DexView: View {
             .navigationDestination(for: PokemonRoute.self) { PokemonPageView(entry: $0.entry, profileID: $0.profileID) }
             .navigationDestination(for: PokemonEntry.self) { PokemonPageView(entry: $0, startShiny: false) }
             .navigationDestination(for: Game.self) { PlacesListView(game: $0) }
-            .navigationDestination(for: PlaceRoute.self) { LocationView(route: $0) }
             .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
         }
     }
@@ -117,10 +116,6 @@ struct PokemonPageView: View {
     @Query private var wishes: [Wish]
     @Environment(\.modelContext) private var context
     @State private var shiny = false
-    /// A Best Odds row shared by several games was tapped.
-    @State private var choosingGame: OddsRow?
-    @State private var showAllOdds = false
-    @AppStorage("bestOddsHideDynamax") private var hideDynamax = false
     /// The game unfolded last, for Start Hunt.
     @State private var placesGame: Game?
     @State private var unfolded: Set<Game> = []
@@ -152,6 +147,7 @@ struct PokemonPageView: View {
                     Label("Can never be shiny", systemImage: "lock.fill").foregroundStyle(.orange)
                 }
             }
+            BestOddsSection(entry: entry, preferred: profile?.game) { prefill = HuntPrefill(pokemonID: entry.id, game: $0, method: $1) }
             EvolveSection(waiting: waiting)
             saveFileSection
             catchesSection
@@ -169,7 +165,6 @@ struct PokemonPageView: View {
             BattleSection(entry: entry, profile: profile)
             DetailsSection(entry: entry, game: profile?.game)
             whereSection
-            oddsSection
             if !EggData.shared.games(for: entry).isEmpty {
                 Section("Breeding") {
                     NavigationLink { EggHelperView(entry: entry) } label: { Label("Egg Helper", systemImage: "oval.portrait") }
@@ -354,17 +349,19 @@ struct PokemonPageView: View {
             if $0 { unfolded.insert(game); placesGame = game } else { unfolded.remove(game) }
         })) {
             if unfolded.contains(game) {
-                ForEach(store.file(game)?.places(of: entry.id) ?? []) { p in
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack {
-                            Text(p.title)
-                            Spacer()
-                            if let r = p.rate { Text(Self.rateText(r)).monospacedDigit() }
+                ForEach(EncounterPlace.outbreaksFirst(store.file(game)?.places(of: entry.id) ?? [])) { p in
+                    NavigationLink(value: PlaceRoute(game: game, location: p.location, area: p.area, profileID: profileID)) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack {
+                                Text(p.title)
+                                Spacer()
+                                if let r = p.rate { Text(Self.rateText(r)).monospacedDigit() }
+                            }
+                            Text(([p.method, p.levels] + p.conditions).filter { !$0.isEmpty }.joined(separator: " · "))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            BestRateLine(place: p)
                         }
-                        Text(([p.method, p.levels] + p.conditions).filter { !$0.isEmpty }.joined(separator: " · "))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        BestRateLine(place: p)
                     }
                 }
                 let locks = ShinyLocks.shared.locks(entry.id, in: game)
@@ -387,55 +384,6 @@ struct PokemonPageView: View {
 
     static func rateText(_ r: Double) -> String {
         r >= 10 || r == r.rounded() ? "\(Int(r.rounded())) %" : String(format: "%.1f %%", r)
-    }
-
-    /// Every game and method it can be hunted with, best odds first.
-    @ViewBuilder private var oddsSection: some View {
-        let all = bestOdds
-        let hasDynamax = all.contains { $0.method == .dynamaxAdventure }
-        let rows = hideDynamax ? all.filter { $0.method != .dynamaxAdventure } : all
-        if !all.isEmpty {
-            Section("Best Odds") {
-                if hasDynamax {
-                    Toggle("Hide Dynamax Adventures", isOn: $hideDynamax)
-                }
-                ForEach(showAllOdds ? rows : Array(rows.prefix(8)), id: \.self) { r in
-                    let row = HStack(spacing: 10) {
-                        GameImage(game: r.game).frame(width: 32, height: 32)
-                        VStack(alignment: .leading) {
-                            Text(r.method.name(in: r.game))
-                            r.games.namesText().font(.caption).foregroundStyle(.secondary)
-                            let need = OddsCalculator.bestOddsNeed(game: r.game, method: r.method)
-                            if !need.isEmpty { Text(need).font(.caption).foregroundStyle(.secondary) }
-                        }
-                        Spacer()
-                        if isLocked(r) {
-                            Image(systemName: "lock.fill").foregroundStyle(.orange)
-                        }
-                        Text(r.odds.label).monospacedDigit()
-                    }
-                    Button {
-                        if let game = r.games.count == 1 ? r.game : profile.map(\.game).flatMap({ r.games.contains($0) ? $0 : nil }) {
-                            prefill = HuntPrefill(pokemonID: entry.id, game: game, method: r.method)
-                        } else {
-                            choosingGame = r
-                        }
-                    } label: {
-                        row.contentShape(Rectangle())
-                    }
-                    .confirmationDialog("Which game?", isPresented: Binding(get: { choosingGame == r }, set: { if !$0 { choosingGame = nil } }),
-                                        titleVisibility: .visible) {
-                        ForEach(r.games) { g in
-                            Button(g.name) { prefill = HuntPrefill(pokemonID: entry.id, game: g, method: r.method) }
-                        }
-                    }
-                    .foregroundStyle(.primary)
-                }
-                if rows.count > 8 {
-                    Button(showAllOdds ? "Show Less" : "Show All \(rows.count)") { showAllOdds.toggle() }
-                }
-            }
-        }
     }
 
     struct OddsRow: Hashable {
@@ -466,36 +414,6 @@ struct PokemonPageView: View {
             return out
         }
     }
-
-    private func isLocked(_ r: OddsRow) -> Bool {
-        ShinyLocks.applies(to: r.method) && !ShinyLocks.shared.locks(entry.id, in: r.game).isEmpty
-    }
-
-    /// Games where it can be found (regional Dex or encounter data) × the methods that fit, best first.
-    /// With encounter data, methods tied to a place (SOS, raids, fishing…) need the data to show it there.
-    private var bestOdds: [OddsRow] {
-        guard !ShinyLocks.shared.neverShiny(entry.id) else { return [] }
-        let unbreedable = entry.eggs == false
-        let rows = Game.allCases.flatMap { g -> [OddsRow] in
-            let inDex = RegionalDexes.shared.dex(for: g)?.species.contains(entry.dex) ?? false
-            let file = store.file(g)
-            let inData = file?.contains(entry.id) ?? false
-            guard inDex || inData else { return [] }
-            let methods = g.methods.filter { m in
-                if unbreedable && (m == .breeding || m == .masuda) { return false }
-                if let file {
-                    return file.supports(m, pokemonID: entry.id) ?? true
-                }
-                // No (downloaded) data: only methods that don't depend on a place.
-                return ![.softReset, .runAway, .fossil, .friendSafari, .horde, .sosChain, .islandScan,
-                         .dynamaxAdventure, .maxRaid, .pokeRadar, .chainFishing, .ultraWormhole].contains(m)
-            }
-            return methods.map { OddsRow(games: [g], method: $0, odds: OddsCalculator.bestOdds(game: g, method: $0)) }
-        }
-        .sorted { $0.odds.probability != $1.odds.probability ? $0.odds.probability > $1.odds.probability
-                  : $0.game.generation > $1.game.generation }
-        return OddsRow.merged(rows, isLocked: isLocked)
-    }
 }
 
 // MARK: - Places
@@ -504,6 +422,17 @@ struct PokemonPageView: View {
 struct PlaceRoute: Hashable {
     let game: Game
     let location: String
+    /// The area to start with; nil = the first.
+    var area: String?
+    /// The save file it was opened from.
+    var profileID: UUID?
+}
+
+extension EncounterPlace {
+    static func outbreaksFirst(_ places: [EncounterPlace]) -> [EncounterPlace] {
+        places.filter(\.isOutbreak) + places.filter { !$0.isOutbreak }
+    }
+    private var isOutbreak: Bool { method.localizedCaseInsensitiveContains("outbreak") }
 }
 
 /// Games with encounter data.
@@ -572,9 +501,13 @@ struct LocationView: View {
     @State private var areaIndex = 0
     @State private var chosen: [String: [String: String?]] = [:]
     @State private var prefill: HuntPrefill?
+    @State private var opened = false
+    @Query private var records: [CaughtRecord]
+    @Query private var profiles: [GameProfile]
     private let store = EncounterStore.shared
 
     var body: some View {
+        let owned = PlaceOwned(records: records, profile: profiles.first { $0.id == route.profileID })
         let file = store.file(route.game)
         let loc = file?.locations.first { $0.name == route.location }
         List {
@@ -588,7 +521,7 @@ struct LocationView: View {
                 }
                 let area = loc.areas[min(areaIndex, loc.areas.count - 1)]
                 ForEach(area.tables.indices, id: \.self) { i in
-                    tableSection(file: file, loc: loc, area: area, table: area.tables[i], key: "\(areaIndex)-\(i)")
+                    tableSection(owned: owned, file: file, loc: loc, area: area, table: area.tables[i], key: "\(areaIndex)-\(i)")
                 }
                 if let weather = loc.weather {
                     Section("Weather") { Text(weather.joined(separator: " · ")) }
@@ -605,10 +538,25 @@ struct LocationView: View {
         .navigationTitle(route.location)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $prefill) { NewHuntView(prefill: $0) }
+        .onAppear {
+            guard !opened else { return }
+            opened = true
+            let areas = store.file(route.game)?.locations.first { $0.name == route.location }?.areas ?? []
+            areaIndex = areas.firstIndex { $0.name == route.area } ?? 0
+        }
+    }
+
+    @ViewBuilder private func link(_ id: Int, @ViewBuilder label: () -> some View) -> some View {
+        let entry = Pokedex.shared.entry(id) ?? Pokedex.shared.entries[0]
+        if let profileID = route.profileID {
+            NavigationLink(value: PokemonRoute(entry: entry, profileID: profileID), label: label)
+        } else {
+            NavigationLink(value: entry, label: label)
+        }
     }
 
     @ViewBuilder
-    private func tableSection(file: EncounterFile, loc: EncounterFile.Location, area: EncounterFile.Area,
+    private func tableSection(owned: PlaceOwned, file: EncounterFile, loc: EncounterFile.Location, area: EncounterFile.Area,
                               table: EncounterFile.Table, key: String) -> some View {
         let choices = file.choices(for: table)
         let current = chosen[key] ?? file.defaultChoice(for: table)
@@ -625,7 +573,7 @@ struct LocationView: View {
                 }
             }
             ForEach(rows) { r in
-                NavigationLink(value: Pokedex.shared.entry(r.pokemonID) ?? Pokedex.shared.entries[0]) {
+                link(r.pokemonID) {
                     HStack(spacing: 10) {
                         SpriteView(id: r.pokemonID, shiny: false).frame(width: 40, height: 40)
                         VStack(alignment: .leading) {
@@ -633,6 +581,7 @@ struct LocationView: View {
                             if !r.levels.isEmpty { Text(r.levels).font(.caption).foregroundStyle(.secondary) }
                         }
                         Spacer()
+                        OwnedMarks(mark: owned.mark(r.pokemonID))
                         if let rate = r.rate { Text(PokemonPageView.rateText(rate)).monospacedDigit() }
                     }
                 }

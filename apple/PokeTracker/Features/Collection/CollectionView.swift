@@ -62,23 +62,35 @@ struct CollectionView: View {
     @State private var editingProfile = false
 
     /// The chosen game profile, or nil for the global collection.
-    private var profile: GameProfile? { profiles.first { $0.id.uuidString == scopeRaw } }
+    private var profile: GameProfile? { visit == nil ? profiles.first { $0.id.uuidString == scopeRaw } : nil }
+    private var visit: AppRouter.Visit? { AppRouter.shared.visit }
+    /// Choosing a save file or the collection leaves the visit.
+    private var scope: Binding<String> {
+        Binding(get: { visit == nil ? scopeRaw : "" }, set: {
+            AppRouter.shared.visit = nil
+            scopeRaw = $0
+        })
+    }
 
     private let columns = [GridItem(.adaptive(minimum: 76), spacing: 8)]
 
-    private var combined: Bool { boxesCombined && profile == nil }
+    private var combined: Bool { boxesCombined && profile == nil && visit == nil }
     /// Together, the boxes use the normal collection's filter, and filling adds normal catches.
-    private var mode: CollectionMode { combined ? .normal : CollectionMode(rawValue: modeRaw) ?? .shiny }
+    private var mode: CollectionMode { visit != nil ? .shiny : combined ? .normal : CollectionMode(rawValue: modeRaw) ?? .shiny }
     private var layout: CollectionLayout { CollectionLayout(rawValue: layoutRaw) ?? .grid }
 
     /// The current collection's filter, kept per collection.
     private var filter: Binding<CollectionFilter> {
         Binding(
             get: {
-                FilterStore.decode(mode.isShiny ? shinyFilterRaw : normalFilterRaw, as: CollectionFilter.self)
+                visit?.filter ?? FilterStore.decode(mode.isShiny ? shinyFilterRaw : normalFilterRaw, as: CollectionFilter.self)
                     ?? CollectionFilter()
             },
             set: {
+                if visit != nil {
+                    AppRouter.shared.visit?.filter = $0
+                    return
+                }
                 let raw = $0.isEmpty ? "" : FilterStore.encode($0)
                 if mode.isShiny { shinyFilterRaw = raw } else { normalFilterRaw = raw }
             })
@@ -99,6 +111,14 @@ struct CollectionView: View {
             path = NavigationPath()
             fill = BoxFill()
         }
+        .onChange(of: visit?.id) { _, id in
+            fill = BoxFill()
+            selection = []
+            editMode = .inactive
+            guard id != nil else { return }
+            path = NavigationPath()
+            search = ""
+        }
     }
 
     private func profileScreen(_ profile: GameProfile) -> some View {
@@ -112,7 +132,7 @@ struct CollectionView: View {
             .navigationDestination(for: PokemonRoute.self) { PokemonPageView(entry: $0.entry, profileID: $0.profileID) }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    ScopeMenu(scopeRaw: $scopeRaw, profiles: profiles, creating: $creatingProfile)
+                    ScopeMenu(scopeRaw: scope, profiles: profiles, creating: $creatingProfile)
                 }
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
@@ -123,7 +143,7 @@ struct CollectionView: View {
                     }
                 }
             }
-            .sheet(isPresented: $creatingProfile) { NewProfileView { scopeRaw = $0.id.uuidString } }
+            .sheet(isPresented: $creatingProfile) { NewProfileView { scope.wrappedValue = $0.id.uuidString } }
             .sheet(isPresented: $editingProfile) {
                 ProfileEditView(profile: profile) { scopeRaw = "" }
             }
@@ -163,7 +183,7 @@ struct CollectionView: View {
                 selection = []
                 editMode = .inactive
             }
-            .sheet(isPresented: $creatingProfile) { NewProfileView { scopeRaw = $0.id.uuidString } }
+            .sheet(isPresented: $creatingProfile) { NewProfileView { scope.wrappedValue = $0.id.uuidString } }
     }
 
     @ToolbarContentBuilder
@@ -172,7 +192,7 @@ struct CollectionView: View {
             Text("Collection").font(.headline)
         }
         ToolbarItem(placement: .topBarLeading) {
-            ScopeMenu(scopeRaw: $scopeRaw, profiles: profiles, creating: $creatingProfile)
+            ScopeMenu(scopeRaw: scope, profiles: profiles, creating: $creatingProfile)
         }
         ToolbarItem(placement: .topBarLeading) { filterMenu }
         if editMode.isEditing {
@@ -232,7 +252,7 @@ struct CollectionView: View {
     private func gridView(entries: [PokemonEntry], byPokemon: [Int: [CaughtRecord]]) -> some View {
         let to = WaitingToEvolve(byPokemon.values.flatMap { $0 })
         return ScrollView {
-            BoxModePicker()
+            modeHeader
             progress(byPokemon: byPokemon)
             LazyVGrid(columns: columns, spacing: 8) {
                 ForEach(entries) { entry in
@@ -249,7 +269,7 @@ struct CollectionView: View {
             .padding(.horizontal)
         }
         // Back to the top when the list changes: scrolled past a shorter list, the grid stayed blank.
-        .id([combined ? "all" : mode.rawValue, search, shinyFilterRaw, normalFilterRaw])
+        .id([combined ? "all" : mode.rawValue, search, shinyFilterRaw, normalFilterRaw, visit.map { FilterStore.encode($0.filter) } ?? ""])
     }
 
     // MARK: Boxes
@@ -268,7 +288,7 @@ struct CollectionView: View {
             highlighted: searching || f.status != .all || f.hasRecordFilters ? shown : nil,
             isFilled: { f.isFilled($0, byPokemon: byPokemon) },
             fill: $fill) {
-                BoxModePicker().disabled(fill.active)
+                modeHeader.disabled(fill.active)
                 progress(byPokemon: byPokemon)
             }
             .modifier(BoxFillControls(fill: $fill, isShiny: mode.isShiny) { game, date in
@@ -286,7 +306,7 @@ struct CollectionView: View {
         return List(selection: $selection) {
             Section {
                 VStack(spacing: 0) {
-                    BoxModePicker().disabled(editMode.isEditing)
+                    modeHeader.disabled(editMode.isEditing)
                     progress(byPokemon: byPokemon)
                 }
                     .listRowBackground(Color.clear)
@@ -314,6 +334,26 @@ struct CollectionView: View {
     }
 
     // MARK: Shared
+
+    /// All / Shiny / Normal, or what Stats opened, with a way back to your own view.
+    @ViewBuilder private var modeHeader: some View {
+        if let visit {
+            Button { AppRouter.shared.visit = nil } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "sparkles").foregroundStyle(.yellow)
+                    Game.coloredName(visit.title)
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                }
+                .font(.headline)
+            }
+            .buttonStyle(.bordered)
+            .buttonBorderShape(.capsule)
+            .accessibilityLabel("Close \(visit.title)")
+            .padding(.top, 8)
+        } else {
+            BoxModePicker()
+        }
+    }
 
     private func progress(byPokemon: [Int: [CaughtRecord]]) -> some View {
         let (have, total) = filter.wrappedValue.progress(byPokemon: byPokemon, shiny: mode.isShiny)

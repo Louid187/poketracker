@@ -12,12 +12,12 @@ Each page has:
 
 - the sprite, with a **Normal / Shiny** switch, and the types
 - **Add Catch**, **Add Shiny**, **Start Hunt** and **Wishlist**
+- **Best Odds**: every way to hunt it, best odds first
 - **Your Catches**
 - **Evolutions**, with how each step works, and **Forms**
 - **Battle**: stats, weaknesses, abilities and moves
 - **Details**: catch rate, gender, egg groups, size and EV yield, and the items it holds in the wild
-- **Where to Find**: every game it appears in. Tap a game for the places, methods, levels and rates
-- **Best Odds**: every way to hunt it, best odds first
+- **Where to Find**: every game it appears in. Tap a game for the places, methods, levels and rates, outbreaks first. Tap a place to open it
 
 ### Battle
 
@@ -34,6 +34,9 @@ start that hunt. A lock means that an encounter of this Pokémon is shiny locked
 
 Pick a game, then a location. You see a table for each method, with rates and levels. Choose the time of day, season or swarm where they matter.
 **Start Area Hunt** turns the place into an [area hunt](../hunting/area-hunts.md).
+
+A green check marks what you've caught, yellow sparkles what you have as a shiny. Open the place from a [save file](../collection/save-files.md) and
+the marks show what that save file has, with a blue book for registered.
 
 ## Moves
 

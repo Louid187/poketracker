@@ -257,6 +257,11 @@ Peers on protocol 3 get the update prompt and exchange nothing.
 Hunt payloads may carry `oddsSoFar` (see README.md), one field. Never a conflict: concurrent changes take the list of the side
 with more `encounters`. A payload without it comes from an app before 0.7.0: keep the local list and make it add up again.
 
+### Added in 0.8.4 (protocol 4 stays)
+Saved filters may carry `eggGroups` (numbers), `profiles`, `natures`, `abilities`, `heldItems`, `moves` (sorted string arrays; ids as text, `"none"` = not
+set), `minLevel`, `maxLevel`, `perfectIVs`, `minMinutes`, `maxMinutes` (numbers) and `hasNotes` (`true`). All are omitted when not set. Apps before 0.8.4
+ignore them. Never add a value to `flags`: older apps can't read a filter with a flag they don't know.
+
 ### Added in 0.7.5 (protocol 4 stays)
 Profile payloads may carry `machines` (see README.md), a normal field. Missing = keep the local value; in a merge, `machines` that only
 one side has is kept and is never a conflict.

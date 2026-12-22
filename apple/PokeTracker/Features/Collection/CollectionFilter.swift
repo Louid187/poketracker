@@ -79,6 +79,24 @@ struct CollectionFilter: Codable, Equatable {
     /// The user's tags; "none" = no tags (0.6.0).
     var tags: Set<String> = []
 
+    // Since 0.8.4. Sets with "none" stand for "not set" there.
+    var eggGroups: Set<Int> = []
+    /// Save file ids; "none" = in no save file.
+    var profiles: Set<String> = []
+    var natures: Set<String> = []
+    /// Ability, item and move ids as text.
+    var abilities: Set<String> = []
+    var heldItems: Set<String> = []
+    var moves: Set<String> = []
+    var minLevel: Int?
+    var maxLevel: Int?
+    /// At least this many IVs at the highest value.
+    var perfectIVs: Int?
+    var minMinutes: Int?
+    var maxMinutes: Int?
+    /// Not a `Flag`: apps before 0.8.4 can't read a saved filter with a flag they don't know.
+    var hasNotes = false
+
     /// Stands for "not set" in `balls` and `genders`, and "no tags" in `tags`.
     static let notSet = "none"
 
@@ -87,6 +105,7 @@ struct CollectionFilter: Codable, Equatable {
     private enum CodingKeys: String, CodingKey {
         case status, generations, includeForms, types, caughtIn, currentlyIn, foundBy, methods, flags
         case dateFrom, dateTo, minEncounters, maxEncounters, balls, genders, tags
+        case eggGroups, profiles, natures, abilities, heldItems, moves, minLevel, maxLevel, perfectIVs, minMinutes, maxMinutes, hasNotes
     }
 
     // Set iteration order differs between installations. Keep saved filters stable for sync.
@@ -108,6 +127,18 @@ struct CollectionFilter: Codable, Equatable {
         if !balls.isEmpty { try c.encode(balls.sorted(), forKey: .balls) }
         if !genders.isEmpty { try c.encode(genders.sorted(), forKey: .genders) }
         if !tags.isEmpty { try c.encode(tags.sorted(), forKey: .tags) }
+        if !eggGroups.isEmpty { try c.encode(eggGroups.sorted(), forKey: .eggGroups) }
+        if !profiles.isEmpty { try c.encode(profiles.sorted(), forKey: .profiles) }
+        if !natures.isEmpty { try c.encode(natures.sorted(), forKey: .natures) }
+        if !abilities.isEmpty { try c.encode(abilities.sorted(), forKey: .abilities) }
+        if !heldItems.isEmpty { try c.encode(heldItems.sorted(), forKey: .heldItems) }
+        if !moves.isEmpty { try c.encode(moves.sorted(), forKey: .moves) }
+        try c.encodeIfPresent(minLevel, forKey: .minLevel)
+        try c.encodeIfPresent(maxLevel, forKey: .maxLevel)
+        try c.encodeIfPresent(perfectIVs, forKey: .perfectIVs)
+        try c.encodeIfPresent(minMinutes, forKey: .minMinutes)
+        try c.encodeIfPresent(maxMinutes, forKey: .maxMinutes)
+        if hasNotes { try c.encode(true, forKey: .hasNotes) }
     }
 
     // Missing keys fall back to defaults, so saved filters survive new sections.
@@ -129,12 +160,30 @@ struct CollectionFilter: Codable, Equatable {
         balls = try c.decodeIfPresent(Set<String>.self, forKey: .balls) ?? []
         genders = try c.decodeIfPresent(Set<String>.self, forKey: .genders) ?? []
         tags = try c.decodeIfPresent(Set<String>.self, forKey: .tags) ?? []
+        eggGroups = try c.decodeIfPresent(Set<Int>.self, forKey: .eggGroups) ?? []
+        profiles = try c.decodeIfPresent(Set<String>.self, forKey: .profiles) ?? []
+        natures = try c.decodeIfPresent(Set<String>.self, forKey: .natures) ?? []
+        abilities = try c.decodeIfPresent(Set<String>.self, forKey: .abilities) ?? []
+        heldItems = try c.decodeIfPresent(Set<String>.self, forKey: .heldItems) ?? []
+        moves = try c.decodeIfPresent(Set<String>.self, forKey: .moves) ?? []
+        minLevel = try c.decodeIfPresent(Int.self, forKey: .minLevel)
+        maxLevel = try c.decodeIfPresent(Int.self, forKey: .maxLevel)
+        perfectIVs = try c.decodeIfPresent(Int.self, forKey: .perfectIVs)
+        minMinutes = try c.decodeIfPresent(Int.self, forKey: .minMinutes)
+        maxMinutes = try c.decodeIfPresent(Int.self, forKey: .maxMinutes)
+        hasNotes = try c.decodeIfPresent(Bool.self, forKey: .hasNotes) ?? false
     }
 
     var hasRecordFilters: Bool {
         !caughtIn.isEmpty || !currentlyIn.isEmpty || foundBy != .any || !methods.isEmpty || !flags.isEmpty
             || dateFrom != nil || dateTo != nil || minEncounters != nil || maxEncounters != nil
-            || !balls.isEmpty || !genders.isEmpty || !tags.isEmpty
+            || !balls.isEmpty || !genders.isEmpty || !tags.isEmpty || !profiles.isEmpty || hasNotes || hasDetailFilters
+            || minMinutes != nil || maxMinutes != nil
+    }
+
+    /// The Battle Details of a catch.
+    private var hasDetailFilters: Bool {
+        !natures.isEmpty || !abilities.isEmpty || !heldItems.isEmpty || !moves.isEmpty || minLevel != nil || maxLevel != nil || perfectIVs != nil
     }
 
     /// How many sections are set (for the filter button).
@@ -142,7 +191,9 @@ struct CollectionFilter: Codable, Equatable {
         [status != .all, !generations.isEmpty, !includeForms, !types.isEmpty, !caughtIn.isEmpty,
          !currentlyIn.isEmpty, foundBy != .any, !methods.isEmpty, !flags.isEmpty,
          dateFrom != nil || dateTo != nil, minEncounters != nil || maxEncounters != nil,
-         !balls.isEmpty, !genders.isEmpty, !tags.isEmpty]
+         !balls.isEmpty, !genders.isEmpty, !tags.isEmpty, !eggGroups.isEmpty, !profiles.isEmpty, !natures.isEmpty,
+         !abilities.isEmpty, !heldItems.isEmpty, !moves.isEmpty, minLevel != nil || maxLevel != nil, perfectIVs != nil,
+         minMinutes != nil || maxMinutes != nil, hasNotes]
             .filter { $0 }.count
     }
 
@@ -152,6 +203,7 @@ struct CollectionFilter: Codable, Equatable {
         if !generations.isEmpty && !generations.contains(e.generation) { return false }
         if !includeForms && e.form != nil { return false }
         if !types.isEmpty && types.isDisjoint(with: e.types) { return false }
+        if !eggGroups.isEmpty && eggGroups.isDisjoint(with: Facts.shared.details(e.id)?.eggGroups ?? []) { return false }
         return true
     }
 
@@ -182,6 +234,30 @@ struct CollectionFilter: Codable, Equatable {
         }
         if let min = minEncounters, r.encounters < min { return false }
         if let max = maxEncounters, r.encounters > max { return false }
+        if minMinutes != nil || maxMinutes != nil {
+            guard let seconds = r.knownDuration else { return false }
+            if let min = minMinutes, seconds < Double(min) * 60 { return false }
+            if let max = maxMinutes, seconds > Double(max) * 60 { return false }
+        }
+        if !profiles.isEmpty && !profiles.contains(r.profileID?.uuidString ?? Self.notSet) { return false }
+        if hasNotes && r.notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return false }
+        return !hasDetailFilters || matchesDetails(r)
+    }
+
+    private func matchesDetails(_ r: CaughtRecord) -> Bool {
+        if !natures.isEmpty && !natures.contains(r.natureRaw ?? Self.notSet) { return false }
+        if !abilities.isEmpty && !abilities.contains(r.abilityID.map(String.init) ?? Self.notSet) { return false }
+        if !heldItems.isEmpty && !heldItems.contains(r.heldItemID.map(String.init) ?? Self.notSet) { return false }
+        if !moves.isEmpty && moves.isDisjoint(with: r.moveIDs.map(String.init)) { return false }
+        if minLevel != nil || maxLevel != nil {
+            guard let level = r.level else { return false }
+            if let min = minLevel, level < min { return false }
+            if let max = maxLevel, level > max { return false }
+        }
+        if let least = perfectIVs {
+            let best = CatchDetails.maxIV(r.game)
+            if r.ivs.count(where: { $0 >= best }) < least { return false }
+        }
         return true
     }
 
@@ -277,6 +353,7 @@ struct FilterSheet: View {
     }
     @AppStorage(FilterStore.savedKey) private var savedRaw = ""
     @Query private var allRecords: [CaughtRecord]
+    @Query(sort: \GameProfile.createdAt) private var profiles: [GameProfile]
     @Environment(\.dismiss) private var dismiss
     @State private var naming = false
     @State private var newName = ""
@@ -325,12 +402,20 @@ struct FilterSheet: View {
                         groups: [("", Pokedex.generations.map { (String($0), "Generation \($0)") })])
                     MultiSelectLink(title: "Type", selection: $filter.types,
                                     groups: [("", PokemonType.all.map { ($0, PokemonType.name($0)) })])
+                    MultiSelectLink(title: "Egg Group", selection: Binding(
+                        get: { Set(filter.eggGroups.map(String.init)) },
+                        set: { filter.eggGroups = Set($0.compactMap(Int.init)) }),
+                        groups: [("", Facts.shared.eggGroups.map { (String($0.id), $0.name) })])
                     if !inSaveFile { Toggle("Include Forms", isOn: $filter.includeForms) }
                 }
                 Section("Caught") {
                     MultiSelectLink(title: "Caught In", selection: $filter.caughtIn, groups: Self.gameGroups)
                     MultiSelectLink(title: "Currently In", selection: $filter.currentlyIn,
                                     groups: [("", [(Location.homeRaw, Location.home.name)])] + Self.gameGroups)
+                    if !inSaveFile && !(profiles.isEmpty && filter.profiles.isEmpty) {
+                        MultiSelectLink(title: "Save File", selection: $filter.profiles,
+                                        groups: [("", [(CollectionFilter.notSet, "None")] + profiles.map { ($0.id.uuidString, $0.displayName) })])
+                    }
                     if mode.isShiny {
                         Picker("Found By", selection: $filter.foundBy) {
                             ForEach(CollectionFilter.FoundBy.allCases) { Text($0.name).tag($0) }
@@ -353,6 +438,26 @@ struct FilterSheet: View {
                     let tags = Tags.normalize(Tags.all(in: allRecords) + filter.tags.filter { $0 != CollectionFilter.notSet })
                     MultiSelectLink(title: "Tags", selection: $filter.tags,
                                     groups: [("", [(CollectionFilter.notSet, "No Tags")] + tags.map { ($0, $0) })])
+                    Toggle("Has Notes", isOn: $filter.hasNotes)
+                }
+                Section("Battle Details") {
+                    MultiSelectLink(title: "Nature", selection: $filter.natures,
+                                    groups: [("", [(CollectionFilter.notSet, "Not Set")] + Nature.all.map { ($0.id, $0.name) })])
+                    MultiSelectLink(title: "Ability", selection: $filter.abilities,
+                                    groups: Self.used(allRecords.compactMap(\.abilityID), filter.abilities, none: "Not Set") { Facts.shared.ability($0)?.n },
+                                    searchable: true)
+                    MultiSelectLink(title: "Held Item", selection: $filter.heldItems,
+                                    groups: Self.used(allRecords.compactMap(\.heldItemID), filter.heldItems, none: "None") { Items.shared.item($0)?.name },
+                                    searchable: true)
+                    MultiSelectLink(title: "Moves", selection: $filter.moves,
+                                    groups: Self.used(allRecords.flatMap(\.moveIDs), filter.moves) { Facts.shared.move($0)?.name },
+                                    searchable: true)
+                    OptionalNumberRow(title: "Level at Least", value: $filter.minLevel)
+                    OptionalNumberRow(title: "Level at Most", value: $filter.maxLevel)
+                    Picker("Perfect IVs", selection: $filter.perfectIVs) {
+                        Text("Any").tag(Int?.none)
+                        ForEach(1..<7) { Text($0 == 6 ? "6" : "\($0) or More").tag(Optional($0)) }
+                    }
                 }
                 Section("Date") {
                     OptionalDateRow(title: "From", date: $filter.dateFrom)
@@ -362,6 +467,10 @@ struct FilterSheet: View {
                     Section("Encounters") {
                         OptionalNumberRow(title: "At Least", value: $filter.minEncounters)
                         OptionalNumberRow(title: "At Most", value: $filter.maxEncounters)
+                    }
+                    Section("Hunt Time in Minutes") {
+                        OptionalNumberRow(title: "At Least", value: $filter.minMinutes)
+                        OptionalNumberRow(title: "At Most", value: $filter.maxMinutes)
                     }
                 }
             }
@@ -385,6 +494,13 @@ struct FilterSheet: View {
                 Button("Cancel", role: .cancel) {}
             }
         }
+    }
+
+    /// The abilities, items or moves your catches have, by name, with the chosen ones.
+    private static func used(_ ids: [Int], _ chosen: Set<String>, none: String? = nil, name: (Int) -> String?) -> [(String, [(String, String)])] {
+        let all = Set(ids).union(chosen.compactMap { Int($0) })
+        let rows = all.map { (String($0), name($0) ?? "#\($0)") }.sorted { $0.1 < $1.1 }
+        return [("", (none.map { [(CollectionFilter.notSet, $0)] } ?? []) + rows)]
     }
 
     static var gameGroups: [(String, [(String, String)])] {

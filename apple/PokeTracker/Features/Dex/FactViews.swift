@@ -21,6 +21,7 @@ extension View {
             case .machines(let id): MachinesView(profileID: id)
             }
         }
+        .navigationDestination(for: PlaceRoute.self) { LocationView(route: $0) }
     }
 }
 

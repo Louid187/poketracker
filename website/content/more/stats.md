@@ -4,6 +4,8 @@
 
 Your totals, averages, luckiest and longest hunts, and your shinies by game and by method. Tap a hunt to open it.
 
+Tap a game, a place or a method to see those shinies in the collection. Close the name at the top to get back to your own filter and view.
+
 - **Averages** leave out shinies found without a hunt, and hunts with 0 encounters.
 - **Luck** compares you with other hunters at the same odds. *Luckier than 72 %* means 72 % of them would still have been hunting.
 - **Hunting Calendar** shades every day of a year by its encounters. A yellow frame marks a day with a shiny. Tap a day to open it.

@@ -224,11 +224,8 @@ struct HuntCounterView: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 10)], spacing: 10) {
                 ForEach(ordered) { slot in
                     Button {
-                        guard hunt.isActive else { return }
-                        SandwichTimer.expire(context)
-                        withAnimation(.snappy) { hunt.tap(slot.pokemonID, by: hunt.increment) }
-                        changeTaps { $0.add(slot.pokemonID, count: hunt.increment, in: hunt) }
-                        hunt.startTimer()
+                        guard hunt.isActive, !hunt.isOnHold else { return }
+                        withAnimation(.snappy) { HuntCounting.add(to: hunt, pokemonID: slot.pokemonID, in: context) }
                         tapCount += 1
                         checkMilestones()
                     } label: {
@@ -313,9 +310,7 @@ struct HuntCounterView: View {
                 .disabled(hunt.phaseEncounters == 0)
 
                 Button {
-                    SandwichTimer.expire(context)
-                    withAnimation(.snappy) { hunt.addEncounters(hunt.increment) }
-                    hunt.startTimer()
+                    withAnimation(.snappy) { HuntCounting.add(to: hunt, in: context) }
                     tapCount += 1
                     checkMilestones()
                 } label: {

@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.8.3
+Up to date as of 0.8.4
 
 ## Architecture
 - SwiftUI, iOS 18+, iPhone only, portrait. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -264,6 +264,10 @@ records, Random Shiny and sprite URLs.
   from their version on, the others only in their own version. The tool fixes gaps in the source (Wurmple, Feebas, Nosepass in
   Legends: Arceus). `Release074Tests` lists the evolutions that really don't exist in a game.
 - `Features/Profiles/MissingViews.swift`: What's Missing; its destinations sit on `ProfileDexView`, which opens from Collection and Hunts.
+- **Place links** (0.8.4): `PlaceRoute` carries the area and save file; its destination is part of `factDestinations()`. `PlaceOwned` works out the marks.
+- **Stats → Collection** (0.8.4): `AppRouter.visit` holds a title and a filter in memory. While it is set, `CollectionView` shows the shiny collection with
+  it and writes none of the user's own settings. `ShinyStats.filter(…)` builds the filter so that it finds exactly the counted catches.
+- `Features/Dex/BestOdds.swift` (0.8.4): the rows and the section, used by the Pokémon page and New Hunt.
 - `Features/Dex/DexFilter.swift`: the Dex tab's filter, kept per device (`dexFilter`).
 
 ## Odds so far and the layout (0.7.0)
@@ -274,6 +278,7 @@ records, Random Shiny and sprite URLs.
   (`stretchesData`, `oddsSoFar` in backups and sync). Chance = 1 − ∏(1 − pᵢ)^nᵢ. The hunt settles the list **before** anything
   changes its odds; everything that shows a chance goes through `Hunt.history`.
 - A found shiny keeps only the odds at the moment of the find, so its luck uses those for all encounters.
+- `HuntCounting.add` (0.8.4) is the one way to count a tap, from the hunt screen and the hold menu of the list. Milestone banners only show in the hunt.
 - `SandwichTimer` remembers the hunt and its old Sparkling Power in the defaults and restores it when the time is over, also
   after a restart of the app.
 - **Layout**: `Features/Layout/QuickActions.swift` has the shared actions and menus; `CatchDraft` and `CatchFields` are the one form for adding and

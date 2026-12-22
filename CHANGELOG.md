@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.8.4] – 2026-12-22
+
+### Added
+- **Tap a place** in Where to Find to open it, at the right area. Outbreaks are at the top of the list.
+- **What you own on place pages**: a check for caught, sparkles for shiny. Opened from a save file, they show what that save file has, and a book
+  for registered.
+- **Tap a game, a place or a method in Stats** to open the shiny Collection with that filter. Your own filter, view and save file stay as they
+  were: tap the name at the top to go back to them.
+- **Hold a hunt** in the list for +1, Start or Pause Timer and Put on Hold, without opening it. In an area hunt you choose the Pokémon you met.
+- **More filters**: egg group, save file, nature, ability, held item, moves, level, perfect IVs, hunt time and Has Notes, in the Collection and in
+  save files.
+- **Best Odds in New Hunt**, under Method: tap a row to fill in its game and method.
+
+### Changed
+- **Best Odds is right under the four buttons** of a Pokémon page, with the best three first and Show All for the rest.
+- **Swipe a hunt either way** to put it on hold or resume it. Before, only a swipe to the right worked.
+
 ## [0.8.3] – 2026-12-22
 
 ### Added

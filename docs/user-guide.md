@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.8.3
+Up to date as of 0.8.4
 
 ## Hunts
 
@@ -83,10 +83,13 @@ Horde Encounters step by 5: odds are per Pokémon and a horde shows five.
 - Open the lit-up Pokémon and tap **Evolve** once it has evolved. With several catches waiting, choose which one.
 - **Filter** (top left) opens the filter sheet. The button shows how many sections are set.
   - **Show**: All, Caught, Missing, Needs Evolution or Evolved.
-  - **Pokémon**: generations, types, Include Forms.
+  - **Pokémon**: generations, types, egg groups, Include Forms.
   - **Caught**: Caught In, Currently In, and in Shiny also Found By and Method; **Flags** (Phase,
-    Shiny Charm, Has Nickname, No Date, No Duration; all ticked flags must match).
-  - **Date** from / to, and in Shiny **Encounters** at least / at most.
+    Shiny Charm, Has Nickname, No Date, No Duration; all ticked flags must match), **Ball**, **Gender**, **Tags**, **Has Notes** and,
+    in the Collection, **Save File**. None or Not Set finds the catches without one.
+  - **Battle Details**: Nature, Ability, Held Item, Moves, Level and **Perfect IVs** (how many are at the highest value). Ability, Held Item and Moves
+    list what your catches have.
+  - **Date** from / to, and in Shiny **Encounters** and **Hunt Time in Minutes** at least / at most.
   - Several values in one section match any of them; different sections must all match. A Pokémon
     shows when at least one of its records matches. Missing ignores the record sections.
   - **Save Current Filter** names it; tap a saved filter to use it, swipe to delete. **Reset All**
@@ -208,16 +211,18 @@ caught or has no shiny yet, and filters by generation, type, egg group, ability,
     game, otherwise today's. Tap an ability to see who else has it. Moves opens the list per game: by level, TM, egg, tutor and so on;
     the controller button switches the game.
   - **Details**: catch rate, gender, egg groups, height, weight and EV yield. **Held in the Wild** lists the items it can hold, with the chance.
-  - **Where to Find**: every game it appears in; tap one to unfold its locations, methods, levels and rates. Needs the
+  - **Where to Find**: every game it appears in; tap one to unfold its locations, methods, levels and rates,
+    outbreaks first. Tap a location to open its page. Needs the
     game's encounter data (downloaded on first use, or all at once in Settings).
-  - **Best Odds**: every game and method it can be hunted with, best odds first (Shiny Charm and
+  - **Best Odds**, under the four buttons: every game and method it can be hunted with, best odds first; **Show All** opens the whole list (Shiny Charm and
     every bonus on, longest chain). Versions with the same method, odds and lock share a row (X · Y). A lock marks games where an encounter of it is shiny locked.
-    **Hide Dynamax Adventures** leaves those out.
+    **Hide Dynamax Adventures** leaves those out. New Hunt has the same list under Method; a tap there fills in the game and method.
   - **Start Hunt** (top right) opens New Hunt with this Pokémon.
 - **Places**: pick a game (Gold/Silver to Legends: Z-A), then a location. Each method (walking,
   fishing, surfing…) has its table with rates and levels; choose time of day, season, swarm and
   the like where they change the table. **Start Area Hunt** opens New Hunt as an Area Hunt with
-  every Pokémon and its rate filled in. Locked Pokémon of that place are listed under Shiny Locked.
+  every Pokémon and its rate filled in. A green check means caught, yellow sparkles mean you have it shiny. Opened from a save file,
+  only its own catches count, and a blue book means registered. Locked Pokémon of that place are listed under Shiny Locked.
 
 - **Moves**: every move, by name, type and kind (physical, special, status). A move's page shows its type, power, accuracy, PP and
   effect in the chosen game, where its TM is, and who learns it.
@@ -312,6 +317,9 @@ the expected encounters, when you reach 50 / 90 / 99 %, the chance within 500 an
 by your own encounter count, and the odds curve. For a chain, they count on it growing with every encounter from the length you set.
 
 ## Stats
+
+Tap a row in **By Game**, **Where They Are Now** or **By Method** to open the shiny Collection with that filter. The name at the top closes it and
+brings back your own filter, view and save file.
 Totals, phases, unique Pokémon, total encounters and time (all hunts plus shinies added by hand),
 average encounters per shiny (chance finds and 0-encounter hunts left out), average hunt time
 (time since the previous shiny of the hunt; chance finds and No Duration left out), luckiest and longest finds (tap one to
@@ -451,5 +459,10 @@ In a plan:
 
 ## Hunts on hold
 
-Swipe right on a hunt and tap **Hold**, or tap the pause button on its counter. The timer stops and the
+Swipe a hunt to either side and tap **Hold**, hold it and choose **Put on Hold**, or tap the pause button on its counter. The timer stops and the
 hunt moves to the greyed-out **On Hold** section at the bottom. Resume the same way.
+
+## Counting from the list
+
+Hold an active hunt for **+1** (its step), **Start Timer** or **Pause Timer**, and **Put on Hold**. In an area hunt, +1 asks which Pokémon you met.
+Counting starts the timer, as in the hunt.

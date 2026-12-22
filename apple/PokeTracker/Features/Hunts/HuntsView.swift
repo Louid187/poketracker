@@ -12,6 +12,8 @@ struct HuntsView: View {
     @Query private var allRecords: [CaughtRecord]
     @Environment(\.modelContext) private var context
     @State private var showingNew = false
+    /// Encounters counted from the hold menu, for the haptics.
+    @State private var counted = 0
     @State private var showingSettings = false
     @State private var showingRequest = false
     @State private var importingPlan = false
@@ -80,6 +82,8 @@ struct HuntsView: View {
                         ForEach(active) { hunt in
                             NavigationLink(value: hunt) { HuntRow(hunt: hunt) }
                                 .swipeActions(edge: .leading) { holdButton(hunt) }
+                                .swipeActions(edge: .trailing) { holdButton(hunt) }
+                                .contextMenu { huntMenu(hunt) }
                         }
                     }
                 }
@@ -105,12 +109,15 @@ struct HuntsView: View {
                         ForEach(onHold) { hunt in
                             NavigationLink(value: hunt) { HuntRow(hunt: hunt).opacity(0.45) }
                                 .swipeActions(edge: .leading) { holdButton(hunt) }
+                                .swipeActions(edge: .trailing) { holdButton(hunt) }
+                                .contextMenu { huntMenu(hunt) }
                         }
                     }
                 }
             }
             .themed()
             .navigationTitle("Hunts")
+            .sensoryFeedback(.impact(weight: .light), trigger: counted)
             .navigationDestination(for: Hunt.self) { HuntCounterView(hunt: $0) }
             .navigationDestination(for: RoutePlan.self) { PlanView(plan: $0, path: $path) }
             .navigationDestination(for: BoxPlaceRoute.self) { BoxPlaceView(route: $0, path: $path) }
@@ -186,6 +193,37 @@ struct HuntsView: View {
                 Text(importError ?? "")
             }
         }
+    }
+
+    @ViewBuilder private func huntMenu(_ hunt: Hunt) -> some View {
+        Section(hunt.title) {
+            if !hunt.isOnHold {
+                if hunt.isArea {
+                    Menu("+\(hunt.increment)", systemImage: "plus") {
+                        ForEach(hunt.slots.filter(\.isTarget) + hunt.slots.filter { !$0.isTarget }) { slot in
+                            Button(Pokedex.shared.name(slot.pokemonID)) { count(hunt, slot.pokemonID) }
+                        }
+                    }
+                } else {
+                    Button("+\(hunt.increment)", systemImage: "plus") { count(hunt) }
+                }
+                Button(hunt.isTimerRunning ? "Pause Timer" : "Start Timer", systemImage: hunt.isTimerRunning ? "pause" : "play") {
+                    if hunt.isTimerRunning { hunt.pauseTimer() } else { hunt.startTimer() }
+                    try? context.save()
+                }
+            }
+            Button(hunt.isOnHold ? "Resume" : "Put on Hold", systemImage: hunt.isOnHold ? "play.circle" : "pause.circle") {
+                hunt.setOnHold(!hunt.isOnHold)
+                try? context.save()
+            }
+        }
+    }
+
+    private func count(_ hunt: Hunt, _ pokemonID: Int? = nil) {
+        withAnimation(.snappy) { HuntCounting.add(to: hunt, pokemonID: pokemonID, in: context) }
+        counted += 1
+        try? context.save()
+        NotificationCenter.default.post(name: Achievements.checkNotification, object: nil)
     }
 
     private func holdButton(_ hunt: Hunt) -> some View {

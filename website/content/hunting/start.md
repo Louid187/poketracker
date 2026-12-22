@@ -11,6 +11,7 @@ Hunts are for shinies. Tap **+ → New Hunt** on the Hunts tab, or **Start Hunt*
 | **Game** | Starts with the game you used last |
 | **Profile** | The [save file](../collection/save-files.md) the shiny goes into. Filled in when the game has only one |
 | **Method** | Only the methods that exist in that game |
+| **Best Odds** | Every way to hunt the Pokémon, best first. Tap one to fill in its game and method |
 | **Carry Over** | Encounters and time you already have on another counter |
 | **Bonuses** | Only the ones that work for this game and method. The app remembers the Shiny Charm per game |
 | **Odds** | The odds with your choices, before you start |
@@ -30,7 +31,9 @@ Choose **Start Anyway** if you know better, for example because you hunt a diffe
 
 The Hunts tab groups them into **Active**, **Plans**, **Completed** and **On Hold**.
 
-- **Put on hold**: swipe right on a hunt, or tap the pause button at the top of its counter. The timer stops and the hunt moves to
+- **Count without opening it**: hold a hunt for **+1**, the timer and **Put on Hold**. Handy when you hunt on two consoles. In an area hunt,
+  choose the Pokémon you met.
+- **Put on hold**: swipe a hunt to either side, or tap the pause button at the top of its counter. The timer stops and the hunt moves to
   the bottom. Resume it the same way.
 - **Resume a finished hunt**: open it and tap **Resume Hunt**.
 - **Done Today**, the seal beside the **+**, shows the encounters, time and shinies of any day. Each device keeps its own.

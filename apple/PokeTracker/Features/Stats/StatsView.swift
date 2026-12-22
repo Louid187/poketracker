@@ -49,10 +49,12 @@ struct StatsView: View {
                 if !s.byGame.isEmpty {
                     Section("By Game") {
                         ForEach(s.byGame, id: \.0) { g in
-                            LabeledContent { Text(Format.number(g.1)) } label: {
-                                HStack(spacing: 10) {
-                                    GameImage(game: g.0).frame(width: 32, height: 32)
-                                    g.0.nameText
+                            link(g.0.name, ShinyStats.filter(game: g.0)) {
+                                LabeledContent { Text(Format.number(g.1)).foregroundStyle(.secondary) } label: {
+                                    HStack(spacing: 10) {
+                                        GameImage(game: g.0).frame(width: 32, height: 32)
+                                        g.0.nameText
+                                    }
                                 }
                             }
                         }
@@ -61,13 +63,17 @@ struct StatsView: View {
                 if !s.byLocation.isEmpty {
                     Section("Where They Are Now") {
                         ForEach(s.byLocation, id: \.0) { place in
-                            LabeledContent { Text(Format.number(place.1)) } label: { Game.coloredName(place.0) }
+                            link(place.0, s.filter(location: place.0)) {
+                                LabeledContent { Text(Format.number(place.1)).foregroundStyle(.secondary) } label: { Game.coloredName(place.0) }
+                            }
                         }
                     }
                 }
                 if !s.byMethod.isEmpty {
                     Section("By Method") {
-                        ForEach(s.byMethod, id: \.0) { LabeledContent($0.0, value: Format.number($0.1)) }
+                        ForEach(s.byMethod, id: \.0) { m in
+                            link(m.0, s.filter(method: m.0)) { LabeledContent(m.0) { Text(Format.number(m.1)).foregroundStyle(.secondary) } }
+                        }
                     }
                 }
             }
@@ -81,6 +87,18 @@ struct StatsView: View {
             }
             .sheet(isPresented: $showingRecap) { YearRecapView() }
         }
+    }
+
+    /// Opens the shiny collection with the filter.
+    private func link(_ title: String, _ filter: CollectionFilter, @ViewBuilder label: () -> some View) -> some View {
+        Button { AppRouter.shared.visit = AppRouter.Visit(title: title, filter: filter) } label: {
+            HStack(spacing: 12) {
+                label()
+                Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+            }
+            .contentShape(Rectangle())
+        }
+        .foregroundStyle(.primary)
     }
 
     private func recordRow(_ title: String, _ r: CaughtRecord) -> some View {
@@ -113,9 +131,13 @@ struct ShinyStats {
     let byMethod: [(String, Int)]
     /// Shinies per current place; empty while none has been moved.
     let byLocation: [(String, Int)]
+    private let records: [CaughtRecord]
+    /// The shinies By Method counts.
+    private let methodRecords: [CaughtRecord]
 
     /// `randomShinyExcluded`: games whose chance finds are left out of By Method.
     init(records: [CaughtRecord], hunts: [Hunt], randomShinyExcluded: Set<Game> = []) {
+        self.records = records
         totalShinies = records.count
         phases = records.filter(\.isPhase).count
         uniquePokemon = Set(records.map(\.currentPokemonID)).count
@@ -141,9 +163,32 @@ struct ShinyStats {
             Dictionary(grouping: records, by: { $0.location.name })
             .map { ($0.key, $0.value.count) }
             .sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0 < $1.0 }
-        let methodRecords = records.filter { !($0.isChance && randomShinyExcluded.contains($0.game)) }
+        methodRecords = records.filter { !($0.isChance && randomShinyExcluded.contains($0.game)) }
         byMethod = Dictionary(grouping: methodRecords.compactMap(\.methodName), by: { $0 })
             .map { ($0.key, $0.value.count) }
             .sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0 < $1.0 }
+    }
+    // MARK: The collection filter of a row
+
+    static func filter(game: Game) -> CollectionFilter {
+        var f = CollectionFilter()
+        f.caughtIn = [game.rawValue]
+        return f
+    }
+
+    func filter(location name: String) -> CollectionFilter {
+        var f = CollectionFilter()
+        f.currentlyIn = Set(records.map(\.location).filter { $0.name == name }.map(\.raw))
+        return f
+    }
+
+    func filter(method name: String) -> CollectionFilter {
+        let mine = methodRecords.filter { $0.methodName == name }
+        var f = CollectionFilter()
+        f.methods = Set(mine.map { $0.methodRaw ?? CollectionFilter.noMethod })
+        f.foundBy = mine.allSatisfy(\.isChance) ? .chance : .hunt
+        // Some methods have another name in other games, and some games are left out here.
+        if records.filter(f.matches).count != mine.count { f.caughtIn = Set(mine.map(\.gameRaw)) }
+        return f
     }
 }
