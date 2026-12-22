@@ -76,12 +76,14 @@ Windows and Android now include the updates since 0.7.1. Plans add to your save 
 How every Pokémon evolves, catch rates, egg groups, held items and natures. Catches that still need to evolve light up their evolution, and save files have filters. [What's in it](changelog.md#v0.8.0)
 
 0.8.1 fixed Needs Evolution on Pokémon that can't evolve further, and made search more forgiving. [What's in it](changelog.md#v0.8.1)
+
+0.8.2 moves what you've ticked in a route plan out of the way. [What's in it](changelog.md#v0.8.2)
 </div>
 
 <div class="tl next" markdown>
 <span class="tl-state">Next</span>
 
-### 0.8.1 on Windows and Android
+### 0.8.2 on Windows and Android
 
 - Everything from the iPhone version
 - Automatic backups on your PC

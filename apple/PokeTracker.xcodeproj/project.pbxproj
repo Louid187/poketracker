@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		06F81CEBAA8F3E5126D6624C /* PlanTicks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 140DDAA2A5098239FCAD0BA9 /* PlanTicks.swift */; };
 		0B4607DC2E2F6456622EC5D0 /* ProfileTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7341C6FABF7456FCC5D5BD97 /* ProfileTests.swift */; };
 		0B8F637F71751CB7C05A1470 /* availability.json in Resources */ = {isa = PBXBuildFile; fileRef = 90813F55CCEA588B9844E037 /* availability.json */; };
 		0BEC467E22F83B85E83681EF /* HuntTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79ED2F476E189C7A9AFA0D96 /* HuntTheme.swift */; };
@@ -65,6 +66,7 @@
 		7459B95540EF2B188102E3BA /* odds.json in Resources */ = {isa = PBXBuildFile; fileRef = 12EB79F72BA93D7EFA2CAC43 /* odds.json */; };
 		774F628F851F65304D679BE8 /* CatchDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = E27A51CBEA6A9DF586AE6108 /* CatchDetails.swift */; };
 		78115E2CFB5DAD453D7176EC /* SyncPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87EC3CFA43B609FC58147217 /* SyncPreferences.swift */; };
+		78C675E15E72E1FFE9E811D6 /* PlanTicksTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B99F5637BF13A98A6F1E6A6 /* PlanTicksTests.swift */; };
 		7A51BF808D676D6226FDBE47 /* SyncPeer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13C5A1F38A6AED44041D4026 /* SyncPeer.swift */; };
 		7FC253A084FCE09450092648 /* Release080Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E48B79BF460D3FD27C034A5B /* Release080Tests.swift */; };
 		8096A4115E133415642352D9 /* Encounters.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F6563E27A4BB675E79581B3 /* Encounters.swift */; };
@@ -179,6 +181,7 @@
 		10D3BAF11319EEF7342998D2 /* MissingViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MissingViews.swift; sourceTree = "<group>"; };
 		12EB79F72BA93D7EFA2CAC43 /* odds.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = odds.json; sourceTree = "<group>"; };
 		13C5A1F38A6AED44041D4026 /* SyncPeer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncPeer.swift; sourceTree = "<group>"; };
+		140DDAA2A5098239FCAD0BA9 /* PlanTicks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanTicks.swift; sourceTree = "<group>"; };
 		16002F16D549C23B3793C1C8 /* DataMigration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataMigration.swift; sourceTree = "<group>"; };
 		179DEA57BB886DD3BEF3542B /* Updates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updates.swift; sourceTree = "<group>"; };
 		18FB96DAC3D78997342185EE /* dex-goals.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "dex-goals.json"; sourceTree = "<group>"; };
@@ -218,6 +221,7 @@
 		545E9CD1BCBF87C9D52DDB3C /* game-logos.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "game-logos.json"; sourceTree = "<group>"; };
 		54E9EFE7BCBF802EBD39C842 /* HuntDay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HuntDay.swift; sourceTree = "<group>"; };
 		56CBC90107F1003A63DD94CD /* SyncSessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncSessionTests.swift; sourceTree = "<group>"; };
+		5B99F5637BF13A98A6F1E6A6 /* PlanTicksTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanTicksTests.swift; sourceTree = "<group>"; };
 		5F6563E27A4BB675E79581B3 /* Encounters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Encounters.swift; sourceTree = "<group>"; };
 		60E7F3CF68A6811E6B803C8E /* eggs.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = eggs.json; sourceTree = "<group>"; };
 		61971C9407C1CE6FB1311EBD /* NewHuntView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewHuntView.swift; sourceTree = "<group>"; };
@@ -419,6 +423,7 @@
 				4909AB1C66D4B85789FEB863 /* OddsStretches.swift */,
 				01B31FBF8B56968CDD2A6236 /* OddsTable.swift */,
 				2B49B85E8704AEC80CF3641A /* PlanPlaces.swift */,
+				140DDAA2A5098239FCAD0BA9 /* PlanTicks.swift */,
 				374AE45CB5CBA86900AF0F44 /* Pokedex.swift */,
 				7255939D18AEB6A3ABDD9EE0 /* PokemonNames.swift */,
 				7FD878146C26F1B5B6A8892C /* RegionalDex.swift */,
@@ -542,6 +547,7 @@
 				F4FC98EFA6DBC38FE621D331 /* LiveSyncTests.swift */,
 				D7ED98BEF66DCCCE036B0345 /* NewOnlyDexTests.swift */,
 				21F12D01F2ED1F4CD8CA2AF6 /* OddsTests.swift */,
+				5B99F5637BF13A98A6F1E6A6 /* PlanTicksTests.swift */,
 				7341C6FABF7456FCC5D5BD97 /* ProfileTests.swift */,
 				B8D0ADEF95E2498DBB01326B /* Release061Tests.swift */,
 				8B2518B5F8D04B0D6889B0DB /* Release062Tests.swift */,
@@ -931,6 +937,7 @@
 				315C4F0839C9308604C8C126 /* OddsTable.swift in Sources */,
 				F8C7504511376BFAC5040BA4 /* PaceAndPhases.swift in Sources */,
 				9E56114D7FFF9406B2860F3D /* PlanPlaces.swift in Sources */,
+				06F81CEBAA8F3E5126D6624C /* PlanTicks.swift in Sources */,
 				B62D7B7F740D199E24913007 /* PlanView.swift in Sources */,
 				EEA61E21DE785DA600F27012 /* PokeTrackerApp.swift in Sources */,
 				DC2B9FC5FB88C0EA5520BB40 /* Pokedex.swift in Sources */,
@@ -982,6 +989,7 @@
 				D2C1BEC92468976849ABD4CC /* LiveSyncTests.swift in Sources */,
 				4F92B236E954E3ABE10334EA /* NewOnlyDexTests.swift in Sources */,
 				4569354E4E2D496874B96367 /* OddsTests.swift in Sources */,
+				78C675E15E72E1FFE9E811D6 /* PlanTicksTests.swift in Sources */,
 				0B4607DC2E2F6456622EC5D0 /* ProfileTests.swift in Sources */,
 				EFBD876EAFF295189AB0548F /* Release061Tests.swift in Sources */,
 				F667EEF038BDD68A761CAB79 /* Release062Tests.swift in Sources */,
@@ -1128,7 +1136,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MARKETING_VERSION = 0.8.1;
+				MARKETING_VERSION = 0.8.2;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -1205,7 +1213,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MARKETING_VERSION = 0.8.1;
+				MARKETING_VERSION = 0.8.2;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

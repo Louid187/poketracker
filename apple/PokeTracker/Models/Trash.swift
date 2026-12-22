@@ -119,7 +119,14 @@ final class TrashUndo {
     private(set) var count = 0
 
     /// Undo for something just added (0.7.0); replaces the deleted items, and they it.
-    private var added: (title: String, undo: () -> Void)?
+    private(set) var added: Added?
+
+    struct Added {
+        let id: Int
+        let title: String
+        let undo: () -> Void
+    }
+
     var isShowing: Bool { !items.isEmpty || added != nil }
 
     var title: String { added?.title ?? deletedTitle }
@@ -135,8 +142,14 @@ final class TrashUndo {
     /// "… added · Undo".
     func offerAdded(_ title: String, undo: @escaping () -> Void) {
         items = []
-        added = (title, undo)
         count += 1
+        added = Added(id: count, title: title, undo: undo)
+    }
+
+    /// Undoes one thing, also when the message is gone or shows something newer.
+    func perform(_ one: Added) {
+        if added?.id == one.id { clear() }
+        one.undo()
     }
 
     func perform(in context: ModelContext) {

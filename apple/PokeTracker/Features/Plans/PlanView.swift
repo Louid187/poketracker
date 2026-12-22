@@ -20,6 +20,10 @@ struct PlanView: View {
     @State private var linked: GameProfile?
     /// Where each item is found, by its place in the plan.
     @State private var places: [PlanPlaces.Key: [EncounterPlace]] = [:]
+    @State private var ticks = PlanTicks()
+    @State private var showsCompleted = false
+    /// How to take back what was just ticked here, by Pokémon.
+    @State private var undos: [Int: TrashUndo.Added] = [:]
     private let store = EncounterStore.shared
 
     private var normalRecords: [CaughtRecord] { allRecords.filter { !$0.isShiny } }
@@ -30,22 +34,35 @@ struct PlanView: View {
     var body: some View {
         let file = plan.file
         let progress = progress
+        let done = progress.doneKeys
+        let rows = PlanRows(progress: progress, done: done, ticks: ticks)
         List {
             Section { header(file: file, progress: progress) }
             profileSection(file)
-            ForEach(file.steps.indices, id: \.self) { i in
+            ForEach(rows.steps, id: \.self) { i in
                 let step = file.steps[i]
                 let (have, total) = progress.count(inStep: i)
                 Section {
                     if let note = step.note { Text(note).font(.subheadline) }
-                    ForEach(step.stops.indices, id: \.self) { j in
-                        stopRows(step.stops[j], step: i, stop: j, progress: progress)
+                    ForEach(rows.stops(step: i), id: \.self) { j in
+                        stopRows(step.stops[j], step: i, stop: j, rows: rows, completed: false)
                     }
                 } header: {
                     HStack {
                         Text(step.title)
                         Spacer()
                         if total > 0 { Text("\(have) / \(total)").monospacedDigit() }
+                    }
+                }
+            }
+            if !rows.completed.isEmpty {
+                Section {
+                    DisclosureGroup(isExpanded: $showsCompleted) {
+                        ForEach(rows.completedStops, id: \.self) { s in
+                            stopRows(file.steps[s.step].stops[s.stop], step: s.step, stop: s.stop, rows: rows, completed: true)
+                        }
+                    } label: {
+                        LabeledContent("Completed", value: "\(rows.completed.count)")
                     }
                 }
             }
@@ -60,6 +77,16 @@ struct PlanView: View {
             }
         }
         .themed()
+        .onChange(of: done, initial: true) { _, done in
+            withAnimation { ticks.update(done: done) }
+            undos = undos.filter { progress.caught.contains($0.key) }
+        }
+        .task(id: ticks.next) {
+            guard let next = ticks.next else { return }
+            try? await Task.sleep(for: .seconds(max(0, next.timeIntervalSinceNow)))
+            guard !Task.isCancelled else { return }
+            withAnimation { ticks.settle(now: max(next, Date())) }
+        }
         .task(id: plan.fileData) {
             // Shows what is there at once, then the rest as it downloads.
             let games = PlanPlaces.games(file)
@@ -216,11 +243,14 @@ struct PlanView: View {
     // MARK: Stops
 
     @ViewBuilder
-    private func stopRows(_ stop: PlanStop, step: Int, stop j: Int, progress: PlanProgress) -> some View {
+    private func stopRows(_ stop: PlanStop, step: Int, stop j: Int, rows: PlanRows, completed: Bool) -> some View {
+        let progress = rows.progress
+        let shown = { (key: String) in rows.completed.contains(key) == completed }
+        let stopDone = progress.isDone(step: step, stop: j)
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
-                Image(systemName: progress.isDone(step: step, stop: j) ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(progress.isDone(step: step, stop: j) ? .green : .secondary)
+                Image(systemName: stopDone ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(stopDone ? .green : .secondary)
                 Text(stop.title).font(.headline)
                 if stop.unverified { UnverifiedBadge() }
             }
@@ -236,16 +266,21 @@ struct PlanView: View {
             }
         }
         .padding(.vertical, 2)
-        ForEach(stop.items.indices, id: \.self) { k in
-            itemRow(stop.items[k], step: step, stop: j, index: k, done: progress.isDone(stop.items[k], step: step, stop: j, index: k))
+        .modifier(JustDone(on: !completed && stopDone && !progress.keys(step: step, stop: j).isEmpty))
+        ForEach(stop.items.indices.filter { shown(PlanProgress.itemKey(step: step, stop: j, item: $0)) }, id: \.self) { k in
+            let done = progress.isDone(stop.items[k], step: step, stop: j, index: k)
+            itemRow(stop.items[k], step: step, stop: j, index: k, done: done)
+                .modifier(JustDone(on: !completed && done))
         }
-        ForEach(stop.tasks.indices, id: \.self) { k in
+        ForEach(stop.tasks.indices.filter { shown(RoutePlan.taskKey(step: step, stop: j, task: $0)) }, id: \.self) { k in
             let key = RoutePlan.taskKey(step: step, stop: j, task: k)
-            CheckRow(done: plan.checked.contains(key)) {
+            let done = progress.checked.contains(key)
+            CheckRow(done: done) {
                 Text(stop.tasks[k])
             } toggle: {
                 plan.toggle(key)
             }
+            .modifier(JustDone(on: !completed && done))
         }
     }
 
@@ -297,7 +332,7 @@ struct PlanView: View {
                     }
                     if let waiting {
                         Badge(text: "\(Pokedex.shared.name(waiting.currentPokemonID)) · Needs Evolution", color: .orange)
-                    } else if !done {
+                    } else if !done || !ticks.isSettled(PlanProgress.itemKey(step: step, stop: stop, item: index)) {
                         ForEach(places[.init(step: step, stop: stop, item: index)] ?? []) { p in
                             EncounterLine(place: p, showsLocation: true)
                         }
@@ -308,7 +343,12 @@ struct PlanView: View {
             if item.isHelper {
                 plan.toggle(RoutePlan.helperKey(step: step, stop: stop, item: index))
             } else if done {
-                removing = item.pokemon
+                if ticks.due[PlanProgress.itemKey(step: step, stop: stop, item: index)] != nil,
+                   let undo = undos.removeValue(forKey: item.pokemon) {
+                    TrashUndo.shared.perform(undo)
+                } else {
+                    removing = item.pokemon
+                }
             } else if let waiting {
                 evolving = (item, waiting)
             } else {
@@ -331,10 +371,12 @@ struct PlanView: View {
 
     private func record(_ new: PlanCatch, in game: Game) {
         new.add(to: plan, game: game, profiles: profiles, in: context)
+        if new.becoming == nil { undos[new.pokemon] = TrashUndo.shared.added }
     }
 
     private func evolve(_ record: CaughtRecord, to target: Int) {
         CatchActions.evolve(record, to: target, in: context)
+        undos[target] = TrashUndo.shared.added
     }
 
     /// Removes the newest Normal record listed as this Pokémon, one from the plan's save files first.
@@ -370,6 +412,14 @@ struct PlanCatch {
         if let becoming { plan.checked.insert(RoutePlan.evolvingKey(becoming, record: record.id)) }
         CatchActions.add([record], in: context)
         return record
+    }
+}
+
+/// A row that was just ticked: grey until it moves to Completed.
+private struct JustDone: ViewModifier {
+    let on: Bool
+    func body(content: Content) -> some View {
+        content.grayscale(on ? 1 : 0).opacity(on ? 0.4 : 1)
     }
 }
 

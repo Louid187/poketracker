@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.8.1
+Up to date as of 0.8.2
 
 ## Hunts
 
@@ -436,6 +436,8 @@ In a plan:
 - The orange arrows add an earlier stage you caught, marked **Needs Evolution**. The Pokémon is ticked once it has evolved: tap its
   box and choose **Mark as Evolved**, or use **Evolve** on its page. Catches you marked outside the plan show up too.
 - Pokémon you already have, or catch another way, are ticked automatically.
+- A ticked Pokémon or task turns grey and moves to **Completed** at the end of the plan after 10 seconds. Tap it again before that
+  to take it back. Later, untick it in Completed. Stops and steps with nothing left move too.
 - A Pokémon from an allowed game is recorded in that game. If its game isn't one the app knows
   (Pokémon GO, an event), ticking it asks which game to record.
 - **Helper** Pokémon (a Day Care Ditto, a Scyther for Scizor) and plain tasks are ticked by hand and never

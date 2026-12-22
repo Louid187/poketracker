@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.8.1
+Up to date as of 0.8.2
 
 ## Architecture
 - SwiftUI, iOS 18+, iPhone only, portrait. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -225,6 +225,7 @@ records, Random Shiny and sprite URLs.
   each Pokémon from the encounter files. Evolve, breed and trade items are skipped.
 - `EncounterFile.places` starts from the usual conditions and changes as few as possible; `best` is the highest rate. Safari Zone blocks swap single
   slots, the others keep their usual Pokémon.
+- `Models/PlanTicks.swift` (0.8.2): a fresh tick stays in place for 10 seconds, then its row moves to Completed. View state only, not saved.
 - `RoutePlan.profileIDsRaw`: linked save files. `RoutePlan.evolvingKey`: an earlier stage caught for a Pokémon.
 
 ## Fresh data, details per catch, transfers (0.7.8)

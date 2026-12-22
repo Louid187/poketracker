@@ -445,7 +445,7 @@ enum CatchActions {
     static func offerUndo(_ records: [CaughtRecord], in context: ModelContext, also: @escaping () -> Void = {}) {
         guard let first = records.first else { return }
         TrashUndo.shared.offerAdded(records.count == 1 ? "\(first.displayName) added" : "\(records.count) Pokémon added") {
-            records.forEach { context.delete($0) }
+            records.filter { $0.modelContext != nil }.forEach { context.delete($0) }
             also()
             try? context.save()
         }

@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.8.2] – 2026-12-22
+
+### Changed
+- **Route plans clear up as you go**: a ticked Pokémon or task turns grey and moves to **Completed** at the end of the plan after 10 seconds.
+  Until then, tap it again to take it back, without a question. Stops and steps with nothing left move too.
+
 ## [0.8.1] – 2026-12-22
 
 ### Fixed

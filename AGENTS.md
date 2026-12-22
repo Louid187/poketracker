@@ -255,12 +255,15 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - **0.8.0: shipped on iOS (2026-12-22)**: catches waiting to evolve with one target each and an Evolve button, Collection filters in save files, evolution steps,
   details, held items, natures, egg group and ability filters, places for every TM. Optional Record field `evolvesTo`; sync protocol unchanged (4). Port notes:
   `docs/port-0.5.0.md` section 3.18. Still open for the PC: its port and the automatic backups.
-- **0.8.1: shipped on iOS (2026-12-22)**: fixes for Needs Evolution on fully evolved catches and for search spelling. The PC ports 0.8.0 and 0.8.1 together and
-  attaches its builds to `v0.8.1` (the update notice only looks at the latest release). Port notes: `docs/port-0.5.0.md` section 3.19.
+- **0.8.1: shipped on iOS (2026-12-22)**: fixes for Needs Evolution on fully evolved catches and for search spelling. Port notes:
+  `docs/port-0.5.0.md` section 3.19.
+- **0.8.2: shipped on iOS (2026-12-22)**: ticked rows of a route plan go grey for 10 seconds (tap again to undo), then move to a folded Completed section
+  at the end (user's idea). The PC ports 0.8.0 to 0.8.2 together and attaches its builds to `v0.8.2` (the update notice only looks at the latest
+  release). Port notes: `docs/port-0.5.0.md` section 3.20.
 - **Plan of the next updates** (agreed with the user, 2026-12-22; public at `website/content/reference/roadmap.md`: update that page with
   every release and every change of plan, without dates for what's coming):
   - **0.8.0: Finish the Pokédex** (user, 2026-12-22; replaces "Stay up to date"). Windows and Android are at 0.7.9, so they only port 0.8.0 itself.
-    iOS came out first; the PC adds its builds and the backup part to `v0.8.1`.
+    iOS came out first; the PC adds its builds and the backup part to `v0.8.2`.
     - **Pokédex**: how each Pokémon evolves on its page (`evolutions.json`, already used in What's Missing); catch rate, gender ratio, egg groups, height
       and weight, EV yield, items held in the wild; Dex filters for egg group and ability; a list of natures; places for Colosseum and XD
       items and the TMs without one, as far as a source has them. Not included: wild rates for Scarlet/Violet and the Legends games (no source), Dex entry

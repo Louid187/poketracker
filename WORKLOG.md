@@ -25,7 +25,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Port iOS 0.6.2 to 0.7.0 in the same go (sections 3.9 and 3.10), without the Test Layout.
 - [x] Port iOS 0.7.1 in the same go (section 3.11).
 - [x] Ported 0.7.2 through 0.7.9 and the unified layout to Windows and Android.
-- [ ] Port 0.8.0 and 0.8.1 (`docs/port-0.5.0.md` sections 3.18 and 3.19) and add automatic backups on the PC. Attach both builds to `v0.8.1` and add their part to its notes.
+- [ ] Port 0.8.0 to 0.8.2 (`docs/port-0.5.0.md` sections 3.18 to 3.20) and add automatic backups on the PC. Attach both builds to `v0.8.2` and add their part to its notes.
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -36,6 +36,11 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.4.0: device identity, signed membership, discovery, live sessions, Settings and conflict UI.
 - [ ] Physical device linking and LAN sync checks by the user.
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
+
+## 2026-12-22 · Mac · Claude (Opus 5.6)
+- **iOS 0.8.2 released** (iOS only): ticked rows of a route plan go grey, then move to a folded Completed section after 10 seconds. A second tap before that undoes it.
+- For the PC: port 0.8.0 to 0.8.2 in one go and attach the builds to **`v0.8.2`**, now the latest release. This replaces the note about `v0.8.1` below.
+- No format, data or protocol changes.
 
 ## 2026-12-22 · Mac · Claude (Opus 5.6)
 - **iOS 0.8.1 released** (iOS only): Needs Evolution no longer applies to Pokémon that can't evolve further, and search ignores accents, punctuation and word order.
