@@ -11,6 +11,10 @@ A backup works on iPhone, Mac, Windows and Android, so it's also how you move wi
 
 Not included: sprites, game data, themes and the trash.
 
+## Daily Windows backups
+
+On each day the Windows app syncs with a linked device, it saves one dated JSON file. **Settings → Backup** shows the folder. Test Mode skips these backups. Copy important files to a separate drive to keep them safe if you lose the PC.
+
 ## Trash
 
 Deleted hunts, catches, plans, save files, wishes and bingo cards go to **Settings → Trash** for 30 days. Right after deleting, you can also tap **Undo**.

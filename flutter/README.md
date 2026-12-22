@@ -4,6 +4,12 @@ Flutter app, one codebase for Windows and Android. Feature spec: `../docs/user-g
 rules and build order: `../docs/windows-start.md`. File formats it must read and write exactly:
 `../shared/formats/README.md`.
 
+## 0.8.6
+
+The bundled What's New covers the upgrade from 0.7.9. Protocol 4 carries evolution targets, battle clears, collector details, trainer information and wish balls. The bundled catalog uses revision 6.
+
+Windows writes one JSON backup per local calendar day after sync, in the app data folder under Backups. Settings shows the full path. The file stays local and is never replaced by a later sync that day. Test Mode skips automatic backups. Area hunt undo stays on this device.
+
 ## 0.7.9
 
 The unified Pokémon page is now the only layout. Hold a Pokémon to open quick actions.

@@ -96,13 +96,12 @@ How every Pokémon evolves, catch rates, egg groups, held items and natures. Cat
 Everything from the iPhone app with a sidebar, plus a floating counter and a counter in the menu bar. [How it works](../more/mac.md)
 </div>
 
-<div class="tl next" markdown>
-<span class="tl-state">Next</span>
+<div class="tl done" markdown>
+<span class="tl-state">Released</span>
 
 ### 0.8.6 on Windows and Android
 
-- Everything from the iPhone version since 0.8.0
-- Automatic backups on your PC
+Both apps include the updates since 0.7.9. Windows saves a dated backup each day it syncs. Find the folder in Settings → Backup. [What's in it](changelog.md#v0.8.6)
 </div>
 
 <div class="tl future" markdown>

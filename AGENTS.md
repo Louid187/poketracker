@@ -62,6 +62,7 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 
 ## User preferences
 - Publish verified Windows and Android release builds to the matching GitHub Release as part of the build task by default. Update the notes and verify uploads. Skip publication only when explicitly requested. Skipping simulators does not skip publication.
+- Windows and Android 0.8.6 include all applicable changes since 0.7.9 in What's New. Offline tests and builds only.
 - Windows and Android 0.7.9 follow the unified iOS layout. The 0.7.1 layout exception ended with that version. What's New covers all skipped releases.
 - Windows and Android 0.7.1 include all changes since 0.6.0 in What's New. Include isolated Test Mode and leave Test Layout on iOS. Use offline tests and builds only for this port.
 - Windows and Android 0.6.0 must show all changes since 0.4.0 in the bundled What's New. No simulator or emulator checks for this port.
@@ -128,7 +129,7 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
     so the higher count wins automatically. Protocol: `shared/formats/sync.md`.
   - Protocol, pairing and merge rules get written in `shared/formats/` first; iOS and Flutter build
     against it; tested Mac ↔ PC on the home network.
-- **Windows and Android apps: ported through iOS 0.7.9 with the unified layout** (Flutter, `flutter/`; zip and APK on `v0.7.9`). Next on the PC: porting each new iOS version. Hand-over notes: `docs/windows-start.md`.
+- **Windows and Android apps: ported through iOS 0.8.6 with automatic Windows backups** (Flutter, `flutter/`; zip and APK on `v0.8.6`). Next on the PC: porting each new iOS version. Hand-over notes: `docs/windows-start.md`.
 - **Route plans: shipped in 0.3.0.** Design kept for reference:
   - The app exports a **plan request**: game + the missing Pokémon (ids, names) only. **No encounter
     data in it**: locations, methods, times, items are the agent's own research (with sources).
@@ -256,7 +257,7 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   (Needs Evolution). Optional Plan field `profileIDs`; sync protocol unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.17.
 - **0.8.0: shipped on iOS (2026-12-22)**: catches waiting to evolve with one target each and an Evolve button, Collection filters in save files, evolution steps,
   details, held items, natures, egg group and ability filters, places for every TM. Optional Record field `evolvesTo`; sync protocol unchanged (4). Port notes:
-  `docs/port-0.5.0.md` section 3.18. Still open for the PC: its port and the automatic backups.
+  `docs/port-0.5.0.md` section 3.18. Ported with daily Windows backups in 0.8.6.
 - **0.8.1: shipped on iOS (2026-12-22)**: fixes for Needs Evolution on fully evolved catches and for search spelling. Port notes:
   `docs/port-0.5.0.md` section 3.19.
 - **0.8.2: shipped on iOS (2026-12-22)**: ticked rows of a route plan go grey for 10 seconds (tap again to undo), then move to a folded Completed section
@@ -277,7 +278,7 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   to `v0.8.6`.
 - **Plan of the next updates** (agreed with the user, 2026-12-22; public at `website/content/reference/roadmap.md`: update that page with
   every release and every change of plan, without dates for what's coming):
-  - **0.8.0: Finish the Pokédex** (user, 2026-12-22; replaces "Stay up to date"). Windows and Android are at 0.7.9, so they only port 0.8.0 itself.
+  - **0.8.0: Finish the Pokédex** (user, 2026-12-22; replaces "Stay up to date"). Windows and Android include this in 0.8.6.
     iOS came out first; the PC adds its builds and the backup part to `v0.8.6`.
     - **Pokédex**: how each Pokémon evolves on its page (`evolutions.json`, already used in What's Missing); catch rate, gender ratio, egg groups, height
       and weight, EV yield, items held in the wild; Dex filters for egg group and ability; a list of natures; places for Colosseum and XD

@@ -3,7 +3,7 @@
 PokeTracker keeps track of your Pokémon collection, shiny and normal, and counts your shiny hunts with the real odds
 of every game and method. It runs on iPhone, Mac, Windows and Android, and your devices can sync over your own network.
 
-The current iPhone and Mac version is **{{ version }}**. Windows and Android are at **0.7.9**.
+The current version on iPhone, Mac, Windows and Android is **{{ version }}**.
 
 [Install PokeTracker](start/installation.md){ .md-button .md-button--primary }
 [Quick start](start/quick-start.md){ .md-button }

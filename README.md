@@ -22,7 +22,7 @@ Import Backup.
 release on the phone, open it and allow installing from that source. Newer APKs install over it and
 keep your data.
 
-Windows and Android 0.7.9 include the unified Pokémon page and all feature updates since 0.7.1.
+Windows and Android 0.8.6 include the updates since 0.7.9. Windows saves a dated backup each day it syncs. Settings → Backup shows the folder.
 
 ## Features
 
