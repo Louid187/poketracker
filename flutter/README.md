@@ -4,6 +4,14 @@ Flutter app, one codebase for Windows and Android. Feature spec: `../docs/user-g
 rules and build order: `../docs/windows-start.md`. File formats it must read and write exactly:
 `../shared/formats/README.md`.
 
+## 0.7.9
+
+The unified Pokémon page is now the only layout. Hold a Pokémon to open quick actions.
+Profiles support goals, What's Missing and TM checklists. Route plans can link to profiles.
+Game data updates use the shared revision manifest. Bundled updates take effect on restart.
+The app fetches encounter tables, learnsets and item locations on demand or through Settings.
+Sync protocol 4 and backup version 2 retain the new optional fields.
+
 ## 0.7.1
 
 Windows and Android include updates since 0.6.0 except the iOS Test Layout.

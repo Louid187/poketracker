@@ -24,7 +24,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Port iOS 0.6.1 together with the next major feature (`docs/port-0.5.0.md` section 3.8). No release on its own.
 - [x] Port iOS 0.6.2 to 0.7.0 in the same go (sections 3.9 and 3.10), without the Test Layout.
 - [x] Port iOS 0.7.1 in the same go (section 3.11).
-- [ ] Port iOS 0.7.2 to 0.7.9 with the next major feature (sections 3.12 to 3.17), including the layout of 0.7.0. No release on their own.
+- [x] Ported 0.7.2 through 0.7.9 and the unified layout to Windows and Android.
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -35,6 +35,12 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.4.0: device identity, signed membership, discovery, live sessions, Settings and conflict UI.
 - [ ] Physical device linking and LAN sync checks by the user.
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
+
+## 2026-12-22 · PC · Codex (GPT-6)
+- Published Windows and Android 0.7.9 on the existing GitHub release. Verified both upload hashes, bundled data and signing continuity. What's New covers 0.7.2 through 0.7.9.
+- Unified layout, profile goals, missing entries, Dex and battle tools, transfers, data updates and linked route plans. Sync stays on protocol 4.
+- Analysis clean, 166 offline tests passed, 2,890 odds vectors checked, data revision 4 current. No simulator or linking. User handles real-device sync checks.
+- Next planned feature is automatic backups in 0.8.0.
 
 ## 2026-12-22 · Mac · Claude (Opus 5.6)
 - Two additions to the **0.8.0** plan: Collection filters in save files, and spares marked Needs Evolution lighting up their evolution. Details in `AGENTS.md`.

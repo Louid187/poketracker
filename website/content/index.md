@@ -3,7 +3,7 @@
 PokeTracker keeps track of your Pokémon collection, shiny and normal, and counts your shiny hunts with the real odds
 of every game and method. It runs on iPhone, Windows and Android, and your devices can sync over your own network.
 
-The current version is **{{ version }}** on iPhone. Windows and Android follow with each major feature.
+The current iPhone version is **{{ version }}**. Windows and Android are at **0.7.9**.
 
 [Install PokeTracker](start/installation.md){ .md-button .md-button--primary }
 [Quick start](start/quick-start.md){ .md-button }
@@ -29,6 +29,5 @@ devices you linked yourself, over your local network.
 
 ## About these pages
 
-They describe the iPhone app with its current layout. Windows and Android work the same way, but some screens still look
-like the older iPhone layout and the newest features can be missing. The [changelog](reference/changelog.md) lists what
+These guides cover iPhone, Windows and Android. All three use the same Pokémon page and quick actions. The [changelog](reference/changelog.md) lists what
 each version added, and the [roadmap](reference/roadmap.md) what comes next.

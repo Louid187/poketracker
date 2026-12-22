@@ -65,7 +65,7 @@ Level, nature, moves and more per catch, where a Pokémon can go, the rest of Wh
 
 ### 0.7.9 · Route plans that know your save files
 
-Plans add to your save files, show rates and conditions, and take an earlier stage as caught. [What's in it](changelog.md#v0.7.9)
+Windows and Android now include the updates since 0.7.1. Plans add to your save files, show rates and conditions, and take an earlier stage as caught. [What's in it](changelog.md#v0.7.9)
 </div>
 
 <div class="tl next" markdown>
@@ -77,7 +77,6 @@ Plans add to your save files, show rates and conditions, and take an earlier sta
 - Automatic backups on your PC
 - Collection filters in save files, such as Needs Evolution
 - A spare that still needs to evolve lights up its evolution, with a reminder
-- Windows and Android catch up with the iPhone
 </div>
 
 <div class="tl future" markdown>
