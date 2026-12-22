@@ -61,17 +61,22 @@ struct ProfileBoxSlot: View {
     /// The game doesn't have it at all.
     var outside = false
     var marked = false
+    /// Catches waiting to become it, while it isn't owned.
+    var waiting: [CaughtRecord] = []
     var exclusiveTo: [Game] = []
 
     var body: some View {
         let entry = Pokedex.shared.entry(pokemonID)
-        SpriteView(id: pokemonID, shiny: shiny && state == .owned, dimmed: state != .owned)
-            .opacity(state == .owned ? 1 : 0.5)
+        let coming = state != .owned && !waiting.isEmpty
+        SpriteView(id: pokemonID, shiny: state == .owned ? shiny : waiting.contains(where: \.isShiny), dimmed: state != .owned && !coming)
+            .opacity(state == .owned || coming ? 1 : 0.5)
             .aspectRatio(1, contentMode: .fit)
             .frame(maxWidth: .infinity)
             .background(background, in: RoundedRectangle(cornerRadius: 8))
+            .waitingBorder(coming)
             .overlay(alignment: .topTrailing) {
-                if state == .registered {
+                if coming {
+                } else if state == .registered {
                     Image(systemName: "book.closed.fill").font(.caption2).foregroundStyle(.blue).padding(3)
                 } else if outside {
                     Image(systemName: "nosign").font(.caption2).foregroundStyle(.secondary).padding(3)
@@ -80,7 +85,7 @@ struct ProfileBoxSlot: View {
                 }
             }
             .overlay(alignment: .bottom) {
-                if state == .missing, let first = exclusiveTo.first {
+                if state == .missing, !coming, let first = exclusiveTo.first {
                     Text(first.name)
                         .font(.system(size: 9, weight: .semibold))
                         .lineLimit(1)
@@ -99,7 +104,8 @@ struct ProfileBoxSlot: View {
     }
 
     private var stateName: String {
-        switch state {
+        if state != .owned && !waiting.isEmpty { return "waiting to evolve" }
+        return switch state {
         case .owned: shiny ? "shiny" : "owned"
         case .registered: "registered"
         case .missing: outside ? "missing, not in this game" : "missing"

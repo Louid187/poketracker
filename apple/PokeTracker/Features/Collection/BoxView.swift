@@ -142,6 +142,8 @@ struct BoxesView<Header: View>: View {
     /// Shiny and normal catches together; a shiny one wins.
     var combined = false
     let byPokemon: [Int: [CaughtRecord]]
+    /// Catches waiting to become a Pokémon.
+    var waiting: [Int: [CaughtRecord]] = [:]
     /// Pokémon that match the search and filter; the others are faded. nil = all.
     let highlighted: Set<Int>?
     let isFilled: (PokemonEntry) -> Bool
@@ -179,8 +181,9 @@ struct BoxesView<Header: View>: View {
     private func place(_ entry: PokemonEntry, marked: Bool) -> some View {
         let filled = isFilled(entry) || marked
         let shiny = filled && (mode.isShiny || (byPokemon[entry.id] ?? []).contains(where: \.isShiny))
-        return SpriteView(id: entry.id, shiny: shiny, dimmed: !filled)
-            .opacity(filled ? 1 : 0.5)
+        let coming = marked || isCaught(entry) ? [] : waiting[entry.id] ?? []
+        return SpriteView(id: entry.id, shiny: shiny || coming.contains(where: \.isShiny), dimmed: !filled && coming.isEmpty)
+            .opacity(filled || !coming.isEmpty ? 1 : 0.5)
             .aspectRatio(1, contentMode: .fit)
             .frame(maxWidth: .infinity)
             .background(filled ? AnyShapeStyle((shiny ? Color.yellow : .green).opacity(0.15))
@@ -191,13 +194,14 @@ struct BoxesView<Header: View>: View {
                     Image(systemName: "arrow.up.circle.fill").font(.caption2).foregroundStyle(.orange).padding(2)
                 }
             }
+            .waitingBorder(!coming.isEmpty)
             .shinyBorder(shiny && !marked)
             .boxMark(marked)
             .opacity(highlighted?.contains(entry.id) ?? true ? 1 : 0.2)
             .contentShape(Rectangle())
             .accessibilityElement()
             .accessibilityAddTraits(.isButton)
-            .accessibilityLabel("\(entry.displayName), \(marked ? "marked" : shiny ? "shiny" : filled ? "caught" : "missing")")
+            .accessibilityLabel("\(entry.displayName), \(marked ? "marked" : shiny ? "shiny" : filled ? "caught" : coming.isEmpty ? "missing" : "waiting to evolve")")
     }
 }
 

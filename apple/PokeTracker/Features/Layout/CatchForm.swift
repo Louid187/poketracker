@@ -18,6 +18,7 @@ struct CatchDraft: Equatable {
     var isPhase = false
     var phaseOf: Int?
     var needsEvolution = false
+    var evolvesTo: Int?
     var evolvedTo: Int?
     var charm = false
     var ball: String?
@@ -39,6 +40,7 @@ struct CatchDraft: Equatable {
         profileID = r.profileID; chance = r.isChance; method = r.method; encounters = r.encounters
         seconds = r.elapsedSeconds; noDuration = r.durationUnknown; date = r.date; noDate = r.dateUnknown
         isPhase = r.isPhase; phaseOf = r.phaseOfPokemonID; needsEvolution = r.needsEvolution
+        evolvesTo = r.evolutionTargetID
         evolvedTo = r.evolvedToPokemonID; charm = r.shinyCharm; ball = r.ballRaw; gender = r.genderRaw
         tags = r.tags; nickname = r.nickname; notes = r.notes; details = r.details
     }
@@ -63,6 +65,7 @@ struct CatchDraft: Equatable {
         if isPhase != old.isPhase { r.isPhase = isPhase }
         if phaseOf != old.phaseOf { r.phaseOfPokemonID = phaseOf }
         if needsEvolution != old.needsEvolution { r.needsEvolution = needsEvolution }
+        if evolvesTo != old.evolvesTo { r.evolutionTargetID = evolvesTo }
         if evolvedTo != old.evolvedTo { r.evolvedToPokemonID = evolvedTo }
         if charm != old.charm { r.shinyCharm = charm }
         if ball != old.ball { r.ballRaw = ball }
@@ -90,6 +93,7 @@ struct CatchDraft: Equatable {
         r.phaseOfPokemonID = shiny && isPhase ? phaseOf : nil
         r.shinyCharm = shiny && charm && game.hasShinyCharm
         r.evolvedToPokemonID = evolvedTo
+        r.evolutionTargetID = needsEvolution ? evolvesTo : nil
         r.currentlyInRaw = currentlyIn == game.rawValue ? nil : currentlyIn
         r.profileID = profileID
         r.ballRaw = ball
@@ -161,7 +165,39 @@ struct CatchDraft: Equatable {
 
     mutating func change(pokemonID new: Int?) {
         pokemonID = new
-        if let e = evolvedTo, !Pokedex.shared.evolutions(of: new ?? 0).contains(where: { $0.id == e }) { evolvedTo = nil }
+        let later = Pokedex.shared.evolutions(of: new ?? 0)
+        if let e = evolvedTo, !later.contains(where: { $0.id == e }) { evolvedTo = nil }
+        if let e = evolvesTo, !later.contains(where: { $0.id == e }) { evolvesTo = nil }
+    }
+
+    mutating func change(needsEvolution new: Bool) {
+        needsEvolution = new
+        if !new { evolvesTo = nil }
+    }
+
+    /// Once it has become what it was meant to, it no longer waits.
+    mutating func change(evolvedTo new: Int?) {
+        if new != nil, new == target { change(needsEvolution: false) }
+        evolvedTo = new
+    }
+
+    // MARK: What it is waiting to become
+
+    private var current: Int { evolvedTo ?? pokemonID ?? 0 }
+    private var location: Location { currentlyIn.flatMap(Location.init(raw:)) ?? .game(game) }
+    private var knownGender: Gender? {
+        if let g = gender.flatMap(Gender.init(rawValue:)) { return g }
+        let options = pokemonID.flatMap { Pokedex.shared.entry($0)?.genders } ?? []
+        return options.count == 1 ? options[0] : nil
+    }
+    var target: Int? {
+        needsEvolution ? Evolutions.shared.target(chosen: evolvesTo, of: current, gender: knownGender, at: location) : nil
+    }
+    var targetChoices: (here: [PokemonEntry], elsewhere: [PokemonEntry]) {
+        var c = Evolutions.shared.choices(of: current, gender: knownGender, at: location)
+        // A target chosen before the gender or game changed stays in sight.
+        if let t = target, !(c.here + c.elsewhere).contains(where: { $0.id == t }), let e = Pokedex.shared.entry(t) { c.elsewhere.append(e) }
+        return c
     }
 }
 
@@ -233,7 +269,7 @@ struct CatchFields: View {
         case .details:
             CatchDetailsLink(details: $draft.details, pokemonID: draft.evolvedTo ?? draft.pokemonID, game: draft.game)
         case .evolvedTo:
-            OptionalPokemonPicker(title: "Evolved To", pokemonID: $draft.evolvedTo,
+            OptionalPokemonPicker(title: "Evolved To", pokemonID: Binding(get: { draft.evolvedTo }, set: { draft.change(evolvedTo: $0) }),
                                   choices: Pokedex.shared.evolutions(of: draft.pokemonID ?? 0))
         case .tags: TagsLink(tags: $draft.tags)
         case .nickname: TextField("Nickname", text: $draft.nickname)
@@ -242,8 +278,26 @@ struct CatchFields: View {
         case .phase:
             Toggle("Phase", isOn: $draft.isPhase)
             if draft.isPhase { PhaseOfPicker(pokemonID: $draft.phaseOf) }
-        case .needsEvolution: Toggle("Needs Evolution", isOn: $draft.needsEvolution)
+        case .needsEvolution:
+            Toggle("Needs Evolution", isOn: Binding(get: { draft.needsEvolution }, set: { draft.change(needsEvolution: $0) }))
+            if draft.needsEvolution { targetPicker }
         case .charm: Toggle("Shiny Charm", isOn: $draft.charm)
+        }
+    }
+}
+
+extension CatchFields {
+    /// Only when there is something to choose.
+    @ViewBuilder private var targetPicker: some View {
+        let (here, elsewhere) = draft.targetChoices
+        if here.count + elsewhere.count > 1 {
+            Picker("Evolves To", selection: Binding(get: { draft.target }, set: { draft.evolvesTo = $0 })) {
+                if draft.target == nil { Text("Choose").tag(Int?.none) }
+                ForEach(here) { Text($0.displayName).tag(Optional($0.id)) }
+                if !elsewhere.isEmpty {
+                    Section("Other Games") { ForEach(elsewhere) { Text($0.displayName).tag(Optional($0.id)) } }
+                }
+            }
         }
     }
 }
@@ -361,6 +415,26 @@ enum CatchActions {
         }
         try? context.save()
         offerUndo(records, in: context) { before.forEach { $0.0.registered = $0.1 } }
+    }
+
+    /// A catch became what it was waiting for. Offers Undo.
+    static func evolve(_ record: CaughtRecord, to target: Int, in context: ModelContext) {
+        let before = (record.evolvedToPokemonID, record.needsEvolution, record.evolutionTargetID)
+        let plans = ((try? context.fetch(FetchDescriptor<RoutePlan>())) ?? []).compactMap { plan in
+            let keys = plan.checked.filter { PlanTargets.parse($0)?.record == record.id }
+            return keys.isEmpty ? nil : (plan, keys)
+        }
+        let title = "\(Pokedex.shared.name(record.currentPokemonID)) evolved to \(Pokedex.shared.name(target))"
+        record.evolvedToPokemonID = target
+        record.needsEvolution = false
+        record.evolutionTargetID = nil
+        plans.forEach { $0.0.checked.subtract($0.1) }
+        try? context.save()
+        TrashUndo.shared.offerAdded(title) {
+            (record.evolvedToPokemonID, record.needsEvolution, record.evolutionTargetID) = before
+            plans.forEach { $0.0.checked.formUnion($0.1) }
+            try? context.save()
+        }
     }
 
     /// Offers Undo for catches that are already saved.

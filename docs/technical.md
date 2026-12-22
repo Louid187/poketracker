@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.7.9
+Up to date as of 0.8.0
 
 ## Architecture
 - SwiftUI, iOS 18+, iPhone only, portrait. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -207,6 +207,15 @@ records, Random Shiny and sprite URLs.
   numbers. `Game.dexGeneration` is the region's generation (2 for SoulSilver). Achievements use the full Dex.
 - `OddsRow.merged` joins versions of one group in Best Odds.
 
+## Waiting to evolve, details (0.8.0)
+- `CaughtRecord.evolutionTargetID` is what the user chose, `evolvesTo` what counts: the choice if it's still possible, or the only target there is.
+  `Evolutions.targets` takes the later stages the game and gender allow, regional forms by their own line.
+- `WaitingToEvolve` groups the marked catches by target; every screen draws it with `.waitingBorder`. They never count as owned.
+- `PlanTargets.adopt` runs when the app becomes active and gives catches marked in a plan before 0.8.0 their target.
+- Catch rate, gender, egg groups, size, EVs: PokeAPI. Items held in the wild: PokeAPI for Generation 3 to 7, `tools/held_items.json` for Generation 2, 8 and 9
+  (Serebii's Pokémon pages, read 2026-12-22). Old berries are listed under today's names. Let's Go and the Legends games have none.
+- Item and TM places in Colosseum and XD: `tools/orre_places.json`, from Serebii.
+
 ## Route plans: places and save files (0.7.9)
 - `Models/PlanPlaces.swift` matches stop titles to location names (whole words, route lists and ranges, Safari Zone areas) and takes the ways to find
   each Pokémon from the encounter files. Evolve, breed and trade items are skipped.
@@ -235,8 +244,7 @@ records, Random Shiny and sprite URLs.
 - **Sources**: PokeAPI for stats, abilities, moves, learnsets, item names and effects. 89 newer moves and some items have no text there:
   `tools/move_texts.json`, `tools/item_texts.json` (written by hand). Item and TM places are facts read from Serebii's item pages and TM lists
   (`tools/item_places.py`), gaps in `tools/tm_places.json`. The move of every TM is checked against PokeAPI while building.
-- **Known gaps**: Colosseum and XD have no places; TMs without one: TM59 and TM100 (Sun/Moon), four in Ultra Sun/Ultra Moon, TM24 in Let's Go, TM100 in Brilliant
-  Diamond/Shining Pearl. The Mega Stones of the Mega Dimension DLC have no places.
+- **Known gaps**: every TM has a place since 0.8.0. The Mega Stones of the Mega Dimension DLC have no places.
 - `Models/Facts.swift` (values per generation or game group), `Models/GameData.swift` (`GameDataStore` downloads to Application Support/GameData and keeps the content, which updates
   waiting screens),
   `Features/Dex/FactViews.swift` (all screens; `FactRoute` and `.factDestinations()` on each stack). Physical or special goes by type before Generation 4.

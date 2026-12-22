@@ -1,20 +1,21 @@
 # The Dex
 
 Four views, picked at the top of the tab: **Pokémon**, **Places**, **Moves** and **Items**. The tools button at the top left has the
-[Type Check](#type-check) and the [odds calculator](../hunting/tools.md#odds-calculator).
+[Type Check](#type-check), the list of **Natures** and the [odds calculator](../hunting/tools.md#odds-calculator).
 
 ## Pokémon
 
 Search by name or number. The filter button at the top right narrows the list down: caught, not caught or no shiny yet, generation, type,
-the games that have it, and forms.
+egg group, ability, the games that have it, and forms.
 
 Each page has:
 
 - the sprite, with a **Normal / Shiny** switch, and the types
 - **Add Catch**, **Add Shiny**, **Start Hunt** and **Wishlist**
 - **Your Catches**
-- **Evolutions** and **Forms**
+- **Evolutions**, with how each step works, and **Forms**
 - **Battle**: stats, weaknesses, abilities and moves
+- **Details**: catch rate, gender, egg groups, size and EV yield, and the items it holds in the wild
 - **Where to Find**: every game it appears in. Tap a game for the places, methods, levels and rates
 - **Best Odds**: every way to hunt it, best odds first
 
@@ -41,7 +42,8 @@ game at the top right.
 
 ## Items
 
-What each item does and where to get it. Tap a game to unfold its places. The filter at the top right shows only one game's items.
+What each item does and where to get it. Tap a game to unfold its places. The page also lists the wild Pokémon that can hold it. The filter at
+the top right shows only one game's items.
 
 ## Type Check
 

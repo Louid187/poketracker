@@ -22,7 +22,9 @@ struct RecordRow: View {
                     Badge(text: record.phaseOfPokemonID.map { "Phase of \(Pokedex.shared.name($0))" } ?? "Phase",
                           color: .orange)
                 }
-                if record.needsEvolution { Badge(text: "Needs Evolution", color: .orange) }
+                if record.needsEvolution {
+                    Badge(text: record.evolvesTo.map { "Evolves to \(Pokedex.shared.name($0))" } ?? "Needs Evolution", color: .orange)
+                }
                 if record.shinyCharm { Badge(text: "Charm", color: .yellow) }
                 if let g = record.gender, g != .genderless {
                     Text(g.symbol).font(.headline).foregroundStyle(g.color)
@@ -328,7 +330,10 @@ struct MassEditView: View {
         case .currentlyIn:
             selected.forEach { $0.currentlyInRaw = location == $0.game.rawValue ? nil : location }
         case .needsEvolution:
-            selected.forEach { $0.needsEvolution = needsEvolution }
+            selected.forEach {
+                $0.needsEvolution = needsEvolution
+                if !needsEvolution { $0.evolutionTargetID = nil }
+            }
         case .date:
             selected.forEach {
                 $0.dateUnknown = noDate

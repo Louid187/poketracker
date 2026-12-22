@@ -68,16 +68,20 @@ Level, nature, moves and more per catch, where a Pokémon can go, the rest of Wh
 Windows and Android now include the updates since 0.7.1. Plans add to your save files, show rates and conditions, and take an earlier stage as caught. [What's in it](changelog.md#v0.7.9)
 </div>
 
+<div class="tl done" markdown>
+<span class="tl-state">Released on iPhone</span>
+
+### 0.8.0 · A finished Pokédex
+
+How every Pokémon evolves, catch rates, egg groups, held items and natures. Catches that still need to evolve light up their evolution, and save files have filters. [What's in it](changelog.md#v0.8.0)
+</div>
+
 <div class="tl next" markdown>
 <span class="tl-state">Next</span>
 
-### 0.8.0 · Finish the Pokédex
+### 0.8.0 on Windows and Android
 
-- How every Pokémon evolves, right on its page
-- Catch rate, gender ratio, egg groups, size, EVs and held items
-- Filters for egg group and ability, and a list of natures
-- Collection filters in save files, such as Needs Evolution
-- A spare that still needs to evolve lights up its evolution, with a reminder
+- Everything from the iPhone version
 - Automatic backups on your PC
 </div>
 

@@ -107,7 +107,7 @@ final class Release079Tests: XCTestCase {
         XCTAssertNil(plan.evolving(to: 135, in: [eevee]))
         func have() -> Int { PlanProgress(file: plan.file, checked: plan.checked, caught: [eevee.currentPokemonID]).count().have }
         XCTAssertEqual(have(), 0)
-        PlanCatch.evolve(eevee, to: 134, plan: plan, in: context)
+        CatchActions.evolve(eevee, to: 134, in: context)
         XCTAssertEqual(have(), 1)
         XCTAssertFalse(eevee.needsEvolution)
         XCTAssertNil(plan.evolving(to: 134, in: [eevee]))

@@ -6,7 +6,8 @@ Usage:
     python3 -I tools/build_facts.py <pokeapi-csv-dir>
 
 Formats: shared/formats/README.md → Facts, Learnsets. Moves that PokeAPI has no English effect for are
-described in tools/move_texts.json (written by hand).
+described in tools/move_texts.json (written by hand). Items held in the wild come from PokeAPI (Generation 3 to 7) and
+tools/held_items.json (Generation 2, 8 and 9, from the Pokémon pages on Serebii).
 """
 import csv
 import json
@@ -39,6 +40,13 @@ CLASSES = {"1": "status", "2": "physical", "3": "special"}
 STATS = ["1", "2", "3", "4", "5", "6"]  # HP, Attack, Defense, Sp. Atk, Sp. Def, Speed
 
 
+# Games whose wild Pokémon hold the same items, by the key in tools/held_items.json.
+HELD = {"gold": ["gold", "silver", "crystal"], "sword": ["sword", "shield"], "brilliantDiamond": ["brilliantDiamond", "shiningPearl"],
+        "scarlet": ["scarlet", "violet"]}
+VERSIONS = {"firered": "fireRed", "leafgreen": "leafGreen", "heartgold": "heartGold", "soulsilver": "soulSilver", "black-2": "black2",
+            "white-2": "white2", "omega-ruby": "omegaRuby", "alpha-sapphire": "alphaSapphire", "ultra-sun": "ultraSun", "ultra-moon": "ultraMoon"}
+
+
 def main(folder):
     def rows(name):
         with open(os.path.join(folder, name + ".csv"), encoding="utf-8") as f:
@@ -53,7 +61,8 @@ def main(folder):
             f.write("\n")
 
     with open(os.path.join(DATA, "pokedex.json"), encoding="utf-8") as f:
-        ids = [e["id"] for e in json.load(f)]
+        dex = {e["id"]: e["dex"] for e in json.load(f)}
+    ids = list(dex)
     known = {str(i) for i in ids}
     with open(os.path.join(ROOT, "tools", "move_texts.json"), encoding="utf-8") as f:
         own_texts = json.load(f)
@@ -91,6 +100,34 @@ def main(folder):
         if past[i]:
             p["past"] = [dict(g=g, **v) for g, v in sorted(past[i].items())]
         pokemon[i] = p
+
+    # Catching, breeding and training.
+    species = {r["id"]: r for r in rows("pokemon_species")}
+    size = {r["id"]: r for r in rows("pokemon")}
+    egg_groups, effort = defaultdict(list), defaultdict(dict)
+    for r in rows("pokemon_egg_groups"):
+        egg_groups[r["species_id"]].append(int(r["egg_group_id"]))
+    for r in rows("pokemon_stats"):
+        if r["stat_id"] in STATS and int(r["effort"]):
+            effort[r["pokemon_id"]][str(STATS.index(r["stat_id"]))] = int(r["effort"])
+    all_games = [g for _, games, _ in GROUPS for g in games]
+    held = defaultdict(lambda: defaultdict(set))  # Pokémon → (item, percent) → games
+    version = {r["id"]: VERSIONS.get(r["identifier"], r["identifier"]) for r in rows("versions")}
+    for r in rows("pokemon_items"):
+        held[r["pokemon_id"]][int(r["item_id"]), int(r["rarity"])].add(all_games.index(version[r["version_id"]]))
+    with open(os.path.join(DATA, "items.json"), encoding="utf-8") as f:
+        item_ids = {i["n"]: i["id"] for i in json.load(f)["items"]}
+    with open(os.path.join(ROOT, "tools", "held_items.json"), encoding="utf-8") as f:
+        for key, found in json.load(f).items():
+            for i, list_ in found.items():
+                for name, percent in list_:
+                    held[i][item_ids[name], percent].update(all_games.index(g) for g in HELD[key])
+    for i, p in pokemon.items():
+        s = species[str(dex[int(i)])]
+        p.update({"c": int(s["capture_rate"]), "f": int(s["gender_rate"]), "e": sorted(egg_groups[s["id"]]),
+                  "h": int(size[i]["height"]), "w": int(size[i]["weight"]), "y": effort[i]})
+        if held[i]:
+            p["i"] = [[item, percent, sorted(games)] for (item, percent), games in sorted(held[i].items(), key=lambda x: (min(x[1]), -x[0][1]))]
 
     used = {a for p in pokemon.values() for a in list(p["a"].values()) + [x for q in p.get("past", []) for x in q.get("a", {}).values()]}
     names, texts = english("ability_names", "ability_id", "name"), english("ability_prose", "ability_id", "short_effect")
@@ -160,6 +197,7 @@ def main(folder):
     write(os.path.join(DATA, "facts.json"), {
         "groups": [{"id": g, "games": games, "generation": GENERATION[g]} for g, games, _ in GROUPS],
         "types": type_generation, "chart": chart, "chartPast": chart_past,
+        "eggGroups": english("egg_group_prose", "egg_group_id", "name"), "games": all_games,
         "pokemon": pokemon, "abilities": ability, "moves": moves,
     })
     out = os.path.join(DATA, "learnsets")

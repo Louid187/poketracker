@@ -17,6 +17,7 @@ researches the route, and the app turns the answer into a checklist.
 - Pokémon you catch another way are ticked for you.
 - Every Pokémon you still need shows how to find it: method, level, conditions such as "At night", and its rate. **Best** is a higher rate and what it needs.
 - Caught an earlier stage? Tap the orange arrows. It's added with **Needs Evolution**. Once it has evolved, tap the box and choose **Mark as Evolved**.
+  Catches you marked anywhere else in the app show up in the plan too.
 - **Helpers**, such as a Ditto for the Day Care, and plain tasks are ticked by hand. They don't count for the collection.
 - An orange **⚠** marks something the AI couldn't verify. Sources are listed under each stop.
 

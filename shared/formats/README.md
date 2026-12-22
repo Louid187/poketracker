@@ -1,6 +1,6 @@
 # File formats
 
-Up to date as of 0.7.9. The Swift code in `apple/PokeTracker/Models/` is the reference
+Up to date as of 0.8.0. The Swift code in `apple/PokeTracker/Models/` is the reference
 implementation; any other app must stay compatible with it. All JSON is UTF-8, dates are ISO 8601,
 games and methods are the raw names used in the Swift enums (`alphaSapphire`, `masuda`, …).
 
@@ -12,7 +12,7 @@ Written and read by Settings → Backup. Source: `Backup.swift`.
 | `version` | int | currently 2 |
 | `exportedAt` | date | |
 | `hunts` | [Hunt] | id, pokemonID, game, method, settings, encounters, phaseStartEncounters, chain, increment, startedAt, lastEncounterAt?, elapsedSeconds, completedAt?, notes, lastShinyElapsed?, areaName?, slots?, onHoldSince?, profileID? |
-| `shinies` | [Record] | every caught Pokémon, shiny or not (`isShiny`); id, pokemonID, game, method?, encounters, totalHuntEncounters, oddsLabel, date, elapsedSeconds, huntID?, isPhase, nickname, notes, needsEvolution?, dateUnknown?, durationUnknown?, phaseOfPokemonID?, shinyCharm?, evolvedToPokemonID?, currentlyIn?, foundByChance?, speciesEncounters?, profileID?, ball?, gender?, tags?, oddsSoFar?, level?, nature?, ability?, heldItem?, moves?, ivs? |
+| `shinies` | [Record] | every caught Pokémon, shiny or not (`isShiny`); id, pokemonID, game, method?, encounters, totalHuntEncounters, oddsLabel, date, elapsedSeconds, huntID?, isPhase, nickname, notes, needsEvolution?, dateUnknown?, durationUnknown?, phaseOfPokemonID?, shinyCharm?, evolvedToPokemonID?, currentlyIn?, foundByChance?, speciesEncounters?, profileID?, ball?, gender?, tags?, oddsSoFar?, level?, nature?, ability?, heldItem?, moves?, ivs?, evolvesTo? |
 | `plans` | [Plan]? | id, file (a plan file, below), importedAt, checked (tick keys), profileIDs? ([UUID], 0.7.9) |
 | `profiles` | [Profile]? | game profiles (0.5.0): id, game, name, createdAt, registered ([Int], species ids), newOnly?, goal?, machines? ([String]) |
 | `wishes` | [Wish]? | wishlist (0.6.0): id, pokemonID, game?, priority, notes, createdAt |
@@ -61,6 +61,11 @@ Added in 0.7.8 (optional, omitted when not known): battle details of a Record. `
 `heldItem` and `moves` (up to 4, in order) ids from `facts.json` and `items.json`; `ivs` six numbers in the order HP, Attack, Defense,
 Sp. Atk, Sp. Def, Speed (0–31, 0–15 in Generation 1 and 2), −1 = not known, omitted when none is known. Missing in a synced payload
 from an older app = keep the local value.
+
+Added in 0.8.0 (optional): Record `evolvesTo`, the Pokémon id a catch with `needsEvolution` is meant to become. Omitted until chosen; ignore it when
+`needsEvolution` is off or it isn't a later stage. A Pokémon with only one possible result needs no value: readers work it out (see Evolutions). Missing in a
+synced payload from an older app = keep the local value. It replaces the plan keys `e<pokemon>.<record id>`: read those for catches without a
+target, and keep writing them for apps before 0.8.0.
 
 Optional fields were added in later versions: readers must treat a missing field as its default.
 Restore only adds items whose `id` isn't there yet; it never overwrites.
@@ -165,6 +170,8 @@ Built by `tools/build_facts.py`; bundled. "Group" is a set of games with the sam
   `chartPast`: `[attacker, defender, percent, last generation]` for values that were different before.
 - `pokemon`: Pokémon id → `s` (HP, Attack, Defense, Sp. Atk, Sp. Def, Speed), `a` (slot → ability id; slot 3 is the hidden one), `l` (indexes of the
   groups that have a learnset for it), `past`: older values, each with `g`, the **last generation** it applied to; `s` in there goes by index, ability 0 = none.
+  Since 0.8.0 also `c` catch rate, `f` females in eighths (-1 = genderless), `e` egg group ids (`eggGroups`: id → name), `h` height in decimetres, `w` weight in
+  hectograms, `y` EVs it gives (stat index → points), `i` items held in the wild: `[item id, percent, [indexes into games]]`. All of today's games; optional for readers.
 - `abilities`: id → `n` name, `g` generation, `d` text. `moves`: id → `n` name, `t` type, `c` physical/special/status, `g` generation, `p` power, `a` accuracy, `pp`,
   `o` priority, `e` effect chance, `d` text, `l` indexes of the groups that have it, `past`: older values, each with `u`; groups with an index **below** `u` use them.
 - Before Generation 4, physical or special depends on the move's type. Abilities start in Generation 3; Let's Go, Legends: Arceus and Legends: Z-A have none.

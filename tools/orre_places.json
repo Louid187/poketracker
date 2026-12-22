@@ -1,0 +1,909 @@
+{
+ "colosseum": {
+  "Antidote": {
+   "s": [
+    "Some Poké Marts (100 ₽)"
+   ]
+  },
+  "Awakening": {
+   "s": [
+    "Some Poké Marts (250 ₽)"
+   ]
+  },
+  "Burn Heal": {
+   "s": [
+    "Some Poké Marts (250 ₽)"
+   ]
+  },
+  "Elixir": {
+   "l": [
+    "Shadow Pokémon Lab",
+    "Snagem Hideout"
+   ]
+  },
+  "Energy Root": {
+   "s": [
+    "The Under (800 ₽)"
+   ]
+  },
+  "Energy Powder": {
+   "s": [
+    "The Under (500 ₽)"
+   ]
+  },
+  "Ether": {
+   "l": [
+    "Pyrite Cave"
+   ]
+  },
+  "Fresh Water": {
+   "s": [
+    "The Under (200 ₽)"
+   ]
+  },
+  "Full Heal": {
+   "s": [
+    "Some Poké Marts (600 ₽)"
+   ],
+   "l": [
+    "Pyrite Cave",
+    "Shadow Pokémon Lab"
+   ]
+  },
+  "Full Restore": {
+   "s": [
+    "The Under Poké Mart (3,000 ₽)"
+   ],
+   "l": [
+    "Shadow Pokémon Lab"
+   ]
+  },
+  "Heal Powder": {
+   "s": [
+    "The Under (450 ₽)"
+   ]
+  },
+  "Hyper Potion": {
+   "s": [
+    "Some Poké Marts (1,200 ₽)"
+   ],
+   "l": [
+    "Pyrite Building",
+    "Pyrite Cave",
+    "The Under"
+   ]
+  },
+  "Ice Heal": {
+   "s": [
+    "Some Poké Marts (250 ₽)"
+   ]
+  },
+  "Lemonade": {
+   "s": [
+    "The Under (350 ₽)"
+   ]
+  },
+  "Max Elixir": {
+   "l": [
+    "Snagem Hideout"
+   ]
+  },
+  "Max Ether": {
+   "l": [
+    "Snagem Hideout"
+   ]
+  },
+  "Max Potion": {
+   "s": [
+    "The Under Poké Mart (2,500 ₽)"
+   ],
+   "l": [
+    "The Under",
+    "Pyrite Building",
+    "Snagem Hideout"
+   ]
+  },
+  "Max Revive": {
+   "l": [
+    "Snagem Hideout"
+   ]
+  },
+  "Paralyze Heal": {
+   "s": [
+    "Some Poké Marts (200 ₽)"
+   ]
+  },
+  "Potion": {
+   "s": [
+    "Phenac City Poké Mart (300 ₽)"
+   ]
+  },
+  "Revival Herb": {
+   "s": [
+    "The Under (2,800 ₽)"
+   ]
+  },
+  "Revive": {
+   "s": [
+    "Some Poké Marts (1,500 ₽)"
+   ],
+   "l": [
+    "Pyrite Building",
+    "Shadow Pokémon Lab"
+   ]
+  },
+  "Soda Pop": {
+   "s": [
+    "The Under (300 ₽)"
+   ]
+  },
+  "Super Potion": {
+   "s": [
+    "Phenac City Poké Mart (700 ₽)",
+    "Agate Village Poké Mart (700 ₽)"
+   ],
+   "l": [
+    "Phenac City"
+   ]
+  },
+  "Calcium": {
+   "s": [
+    "Agate Village Poké Mart (9,800 ₽)"
+   ]
+  },
+  "Carbos": {
+   "s": [
+    "Agate Village Poké Mart (9,800 ₽)"
+   ],
+   "l": [
+    "Pyrite Cave"
+   ]
+  },
+  "Dire Hit": {
+   "s": [
+    "Phenac City Poké Mart (650 ₽)"
+   ]
+  },
+  "Guard Spec.": {
+   "s": [
+    "Phenac City Poké Mart (700 ₽)"
+   ]
+  },
+  "HP Up": {
+   "s": [
+    "Agate Village Poké Mart (9,800 ₽)"
+   ],
+   "l": [
+    "Shadow Pokémon Lab"
+   ]
+  },
+  "Iron": {
+   "s": [
+    "Agate Village Poké Mart (9,800 ₽)"
+   ],
+   "l": [
+    "Pyrite Cave"
+   ]
+  },
+  "PP Up": {
+   "l": [
+    "Shadow Pokémon Lab",
+    "Snagem Hideout"
+   ]
+  },
+  "Protein": {
+   "s": [
+    "Agate Village Poké Mart (9,800 ₽)"
+   ],
+   "l": [
+    "Pyrite Cave"
+   ]
+  },
+  "Rare Candy": {
+   "l": [
+    "The Under",
+    "Snagem Hideout"
+   ]
+  },
+  "X Accuracy": {
+   "s": [
+    "Phenac City Poké Mart (950 ₽)"
+   ]
+  },
+  "X Attack": {
+   "s": [
+    "Phenac City Poké Mart (500 ₽)"
+   ]
+  },
+  "X Defense": {
+   "s": [
+    "Phenac City Poké Mart (550 ₽)"
+   ]
+  },
+  "X Sp. Atk": {
+   "s": [
+    "Phenac City Poké Mart (350 ₽)"
+   ]
+  },
+  "X Speed": {
+   "s": [
+    "Phenac City Poké Mart (350 ₽)"
+   ]
+  },
+  "Zinc": {
+   "s": [
+    "Agate Village Poké Mart (9,800 ₽)"
+   ],
+   "l": [
+    "Pyrite Cave"
+   ]
+  },
+  "Great Ball": {
+   "s": [
+    "Outskirt Stand (600 ₽)"
+   ],
+   "l": [
+    "Pyrite Building"
+   ]
+  },
+  "Master Ball": {
+   "l": [
+    "Agate Village (Eagun)"
+   ]
+  },
+  "Nest Ball": {
+   "s": [
+    "Outskirt Stand (1,000 ₽)"
+   ]
+  },
+  "Net Ball": {
+   "s": [
+    "Outskirt Stand (1,000 ₽)"
+   ]
+  },
+  "Poké Ball": {
+   "s": [
+    "Outskirt Stand (200 ₽)"
+   ]
+  },
+  "Premier Ball": {
+   "l": [
+    "Outskirt Stand"
+   ]
+  },
+  "Timer Ball": {
+   "s": [
+    "Outskirt Stand (1,000 ₽)"
+   ],
+   "l": [
+    "The Under"
+   ]
+  },
+  "Ultra Ball": {
+   "s": [
+    "Outskirt Stand (1,200 ₽)"
+   ],
+   "l": [
+    "Pyrite Cave",
+    "Agate Village",
+    "The Under",
+    "Snagem Hideout"
+   ]
+  },
+  "Nugget": {
+   "l": [
+    "Held by Shadow Tyranitar"
+   ]
+  },
+  "Amulet Coin": {
+   "l": [
+    "The Under"
+   ]
+  },
+  "Black Belt": {
+   "l": [
+    "Held by Shadow Hitmontop"
+   ]
+  },
+  "Black Glasses": {
+   "l": [
+    "The Under"
+   ]
+  },
+  "Bright Powder": {
+   "s": [
+    "Poké Coupon Exchange (10,000 Poké Coupons)"
+   ]
+  },
+  "Charcoal": {
+   "l": [
+    "Held by Shadow Quilava"
+   ]
+  },
+  "Choice Band": {
+   "s": [
+    "Poké Coupon Exchange (10,000 Poké Coupons)"
+   ]
+  },
+  "Dragon Fang": {
+   "l": [
+    "Held by Shadow Vibrava"
+   ]
+  },
+  "Exp. Share": {
+   "l": [
+    "Agate Village"
+   ]
+  },
+  "Focus Band": {
+   "s": [
+    "Poké Coupon Exchange (10,000 Poké Coupons)"
+   ]
+  },
+  "Hard Stone": {
+   "l": [
+    "Held by Shadow Sudowoodo"
+   ]
+  },
+  "King’s Rock": {
+   "s": [
+    "Poké Coupon Exchange (10,000 Poké Coupons)"
+   ]
+  },
+  "Macho Brace": {
+   "l": [
+    "Pyrite Cave"
+   ]
+  },
+  "Mental Herb": {
+   "s": [
+    "Poké Coupon Exchange (8,000 Poké Coupons)"
+   ]
+  },
+  "Metal Coat": {
+   "l": [
+    "Held by Shadow Metagross"
+   ]
+  },
+  "Miracle Seed": {
+   "l": [
+    "Held by Shadow Bayleef"
+   ]
+  },
+  "Mystic Water": {
+   "l": [
+    "Held by Shadow Croconaw"
+   ]
+  },
+  "Never-Melt Ice": {
+   "l": [
+    "Held by Shadow Delibird"
+   ]
+  },
+  "Poison Barb": {
+   "l": [
+    "Held by Shadow Qwilfish"
+   ]
+  },
+  "Quick Claw": {
+   "l": [
+    "Agate Village"
+   ],
+   "s": [
+    "Poké Coupon Exchange (10,000 Poké Coupons)"
+   ]
+  },
+  "Scope Lens": {
+   "s": [
+    "Poké Coupon Exchange (10,000 Poké Coupons)"
+   ]
+  },
+  "Sharp Beak": {
+   "l": [
+    "Held by Shadow Skarmory"
+   ]
+  },
+  "Silk Scarf": {
+   "l": [
+    "Agate Village"
+   ]
+  },
+  "Silver Powder": {
+   "l": [
+    "Held by Shadow Ariados"
+   ]
+  },
+  "Soft Sand": {
+   "l": [
+    "Held by Shadow Piloswine"
+   ]
+  },
+  "Spell Tag": {
+   "l": [
+    "Held by Shadow Misdreavus"
+   ]
+  },
+  "Twisted Spoon": {
+   "l": [
+    "Held by Shadow Meditite"
+   ]
+  },
+  "White Herb": {
+   "l": [
+    "Phenac City"
+   ],
+   "s": [
+    "Poké Coupon Exchange (8,000 Poké Coupons)"
+   ]
+  }
+ },
+ "xd": {
+  "Amulet Coin": {
+   "l": [
+    "Gateon Port, Emma, after scaring Bonsly off from Deserted Cruiser Libra"
+   ]
+  },
+  "Black Belt": {
+   "l": [
+    "Held by Shadow Hitmonlee"
+   ]
+  },
+  "Black Glasses": {
+   "l": [
+    "Held by Shadow Carvanha"
+   ]
+  },
+  "Charcoal": {
+   "l": [
+    "Held by Shadow Numel"
+   ]
+  },
+  "Dragon Fang": {
+   "l": [
+    "Held by Shadow Altaria"
+   ]
+  },
+  "Exp. Share": {
+   "l": [
+    "Phenac Mayor Dagude"
+   ]
+  },
+  "Hard Stone": {
+   "l": [
+    "Held by Shadow Lunatone"
+   ]
+  },
+  "Leftovers": {
+   "l": [
+    "Held by Shadow Snorlax",
+    "Pick up at Deserted Cruiser Libra after Bonsly flees"
+   ]
+  },
+  "Lucky Egg": {
+   "l": [
+    "Agate Village, Beluh, after removing all translators from Overworld Pokémon"
+   ]
+  },
+  "Lucky Punch": {
+   "l": [
+    "Held by Shadow Chansey"
+   ]
+  },
+  "Macho Brace": {
+   "l": [
+    "Prize for clearing Mt. Battle Area 1"
+   ]
+  },
+  "Magnet": {
+   "l": [
+    "Held by Shadow Voltorb"
+   ]
+  },
+  "Metal Coat": {
+   "l": [
+    "Held by Shadow Magneton"
+   ]
+  },
+  "Miracle Seed": {
+   "l": [
+    "Held by Shadow Tangela"
+   ]
+  },
+  "Mystic Water": {
+   "l": [
+    "Held by Shadow Seel"
+   ]
+  },
+  "Never-Melt Ice": {
+   "l": [
+    "Held by Shadow Swinub"
+   ]
+  },
+  "Poison Barb": {
+   "l": [
+    "Held by Shadow Beedrill"
+   ]
+  },
+  "Sharp Beak": {
+   "l": [
+    "Held by Shadow Spearow"
+   ]
+  },
+  "Silk Scarf": {
+   "l": [
+    "Held by Shadow Zangoose"
+   ]
+  },
+  "Silver Powder": {
+   "l": [
+    "Held by Shadow Venomoth"
+   ]
+  },
+  "Soft Sand": {
+   "l": [
+    "Held by Shadow Dugtrio"
+   ]
+  },
+  "Soothe Bell": {
+   "l": [
+    "Receive from mother of lost girl in ONBS"
+   ]
+  },
+  "Spell Tag": {
+   "l": [
+    "Held by Shadow Banette"
+   ]
+  },
+  "Leek": {
+   "l": [
+    "Held by Shadow Farfetch'd"
+   ]
+  },
+  "Thick Club": {
+   "l": [
+    "Held by Shadow Marowak"
+   ]
+  },
+  "Twisted Spoon": {
+   "l": [
+    "Held by Shadow Ralts"
+   ]
+  },
+  "Aguav Berry": {
+   "l": [
+    "Agate Village"
+   ]
+  },
+  "Antidote": {
+   "l": [
+    "Pokémon HQ Lab"
+   ]
+  },
+  "Aspear Berry": {
+   "l": [
+    "Agate Village"
+   ]
+  },
+  "Awakening": {
+   "l": [
+    "Gateon Port"
+   ]
+  },
+  "Burn Heal": {
+   "l": [
+    "Relic Cave"
+   ]
+  },
+  "Carbos": {
+   "l": [
+    "Realgam Tower"
+   ]
+  },
+  "Cheri Berry": {
+   "l": [
+    "Agate Village"
+   ]
+  },
+  "Chesto Berry": {
+   "l": [
+    "Agate Village"
+   ]
+  },
+  "Elixir": {
+   "l": [
+    "Cipher Lab",
+    "Cipher Key Lair",
+    "Citadark Isle"
+   ]
+  },
+  "Energy Powder": {
+   "l": [
+    "Rock Poké Spot",
+    "Cave Poké Spot",
+    "Oasis Poké Spot"
+   ]
+  },
+  "Energy Root": {
+   "l": [
+    "Rock Poké Spot",
+    "Cave Poké Spot",
+    "Oasis Poké Spot"
+   ]
+  },
+  "Ether": {
+   "l": [
+    "Agate Village",
+    "Cipher Lab",
+    "ONBS"
+   ]
+  },
+  "Figy Berry": {
+   "l": [
+    "Agate Village"
+   ]
+  },
+  "Fire Stone": {
+   "l": [
+    "Gateon Port",
+    "S.S. Libra"
+   ]
+  },
+  "Focus Band": {
+   "l": [
+    "Pyrite Town"
+   ]
+  },
+  "Full Heal": {
+   "l": [
+    "Mt. Battle",
+    "Cipher Lab",
+    "Snagem Hideout",
+    "Cipher Key Lair",
+    "Citadark Isle"
+   ]
+  },
+  "Full Restore": {
+   "l": [
+    "Cipher Key Lair",
+    "Citadark Isle"
+   ]
+  },
+  "Great Ball": {
+   "l": [
+    "Cipher Lab",
+    "Pyrite Town"
+   ]
+  },
+  "Heal Powder": {
+   "l": [
+    "Rock Poké Spot",
+    "Cave Poké Spot",
+    "Oasis Poké Spot"
+   ]
+  },
+  "Leppa Berry": {
+   "l": [
+    "Agate Village"
+   ]
+  },
+  "HP Up": {
+   "l": [
+    "ONBS",
+    "Cipher Key Lair"
+   ]
+  },
+  "Hyper Potion": {
+   "l": [
+    "Phenac City",
+    "Pyrite Town",
+    "Snagem Hideout",
+    "Cipher Key Lair",
+    "Citadark Isle"
+   ]
+  },
+  "Iapapa Berry": {
+   "l": [
+    "Agate Village"
+   ]
+  },
+  "Iron": {
+   "l": [
+    "S.S. Libra"
+   ]
+  },
+  "Leaf Stone": {
+   "l": [
+    "Cipher Lab"
+   ]
+  },
+  "Lum Berry": {
+   "l": [
+    "Agate Village"
+   ]
+  },
+  "Luxury Ball": {
+   "l": [
+    "S.S. Libra"
+   ]
+  },
+  "Mago Berry": {
+   "l": [
+    "Agate Village"
+   ]
+  },
+  "Master Ball": {
+   "l": [
+    "Pokémon HQ Lab"
+   ]
+  },
+  "Max Elixir": {
+   "l": [
+    "Citadark Isle"
+   ]
+  },
+  "Max Ether": {
+   "l": [
+    "S.S. Libra",
+    "Citadark Isle"
+   ]
+  },
+  "Max Potion": {
+   "l": [
+    "Citadark Isle"
+   ]
+  },
+  "Max Revive": {
+   "l": [
+    "Cipher Key Lair",
+    "Citadark Isle"
+   ]
+  },
+  "Mental Herb": {
+   "l": [
+    "Gateon Port"
+   ]
+  },
+  "Oran Berry": {
+   "l": [
+    "Agate Village"
+   ]
+  },
+  "Paralyze Heal": {
+   "l": [
+    "Gateon Port",
+    "Pyrite Town"
+   ]
+  },
+  "Pecha Berry": {
+   "l": [
+    "Agate Village"
+   ]
+  },
+  "Persim Berry": {
+   "l": [
+    "Agate Village"
+   ]
+  },
+  "Poké Ball": {
+   "l": [
+    "Pokémon HQ Lab",
+    "Gateon Port",
+    "Agate Village",
+    "Cipher Lab"
+   ]
+  },
+  "Potion": {
+   "l": [
+    "Pokémon HQ Lab",
+    "Gateon Port",
+    "Agate Village"
+   ]
+  },
+  "PP Max": {
+   "l": [
+    "Citadark Isle"
+   ]
+  },
+  "PP Up": {
+   "l": [
+    "Phenac Stadium",
+    "S.S. Libra",
+    "Snagem Hideout",
+    "Cipher Key Lair",
+    "Citadark Isle"
+   ]
+  },
+  "Protein": {
+   "l": [
+    "Realgam Tower"
+   ]
+  },
+  "Quick Claw": {
+   "l": [
+    "Gateon Port"
+   ]
+  },
+  "Rare Candy": {
+   "l": [
+    "Kaminko's House",
+    "Snagem Hideout",
+    "Cipher Key Lair",
+    "Citadark Isle"
+   ]
+  },
+  "Rawst Berry": {
+   "l": [
+    "Agate Village"
+   ]
+  },
+  "Revival Herb": {
+   "l": [
+    "Rock Poké Spot",
+    "Cave Poké Spot",
+    "Oasis Poké Spot"
+   ]
+  },
+  "Revive": {
+   "l": [
+    "Cipher Lab",
+    "ONBS",
+    "Snagem Hideout",
+    "Cipher Key Lair",
+    "Citadark Isle"
+   ]
+  },
+  "Sitrus Berry": {
+   "l": [
+    "Agate Village"
+   ]
+  },
+  "Super Potion": {
+   "l": [
+    "Gateon Port",
+    "Agate Village",
+    "Cipher Lab"
+   ]
+  },
+  "Thunder Stone": {
+   "l": [
+    "Gateon Port"
+   ]
+  },
+  "Timer Ball": {
+   "l": [
+    "Citadark Isle"
+   ]
+  },
+  "Ultra Ball": {
+   "l": [
+    "Phenac City",
+    "Realgam Tower",
+    "Snagem Hideout",
+    "Cipher Key Lair",
+    "Citadark Isle"
+   ]
+  },
+  "Water Stone": {
+   "l": [
+    "Gateon Port",
+    "Phenac Stadium"
+   ]
+  },
+  "White Herb": {
+   "l": [
+    "Gateon Port",
+    "Citadark Isle"
+   ]
+  },
+  "Wiki Berry": {
+   "l": [
+    "Agate Village"
+   ]
+  },
+  "Yellow Flute": {
+   "l": [
+    "S.S. Libra"
+   ]
+  }
+ }
+}

@@ -78,6 +78,8 @@ struct Backup: Codable {
         var heldItem: Int?
         var moves: [Int]?
         var ivs: [Int]?
+        /// Added in 0.8.0; omitted when none was chosen.
+        var evolvesTo: Int?
     }
 
     /// 1 up to 0.1.6 (a hunt's shinies stored the whole hunt time), 2 from 0.2.0.
@@ -219,7 +221,7 @@ struct Backup: Codable {
                      tags: $0.tags.isEmpty ? nil : Tags.normalize($0.tags),
                      oddsSoFar: $0.oddsSoFar, level: $0.level, nature: $0.natureRaw, ability: $0.abilityID,
                      heldItem: $0.heldItemID, moves: $0.moveIDs.isEmpty ? nil : $0.moveIDs,
-                     ivs: $0.ivs.isEmpty ? nil : $0.ivs)
+                     ivs: $0.ivs.isEmpty ? nil : $0.ivs, evolvesTo: $0.evolutionTargetID)
         }
     }
 
@@ -286,6 +288,7 @@ struct Backup: Codable {
             r.phaseOfPokemonID = s.phaseOfPokemonID
             r.shinyCharm = s.shinyCharm ?? false
             r.evolvedToPokemonID = s.evolvedToPokemonID
+            r.evolutionTargetID = s.evolvesTo
             r.currentlyInRaw = s.currentlyIn
             r.foundByChance = s.foundByChance ?? (r.isShiny && r.huntID == nil && r.method == nil)
             r.speciesEncounters = s.speciesEncounters ?? 0

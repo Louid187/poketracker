@@ -27,6 +27,8 @@ final class CaughtRecord {
     var phaseOfPokemonID: Int?
     /// Reminder: this one still needs to be evolved.
     var needsEvolution: Bool = false
+    /// What it is meant to become, once chosen (0.8.0); see `evolvesTo`.
+    var evolutionTargetID: Int?
     /// Found with the Shiny Charm.
     var shinyCharm: Bool = false
     /// The Pokémon this one has evolved into since it was caught. `pokemonID` stays the caught form.

@@ -115,6 +115,83 @@ struct BattleSection: View {
     }
 }
 
+/// Catching, breeding and training, and what it holds in the wild (0.8.0).
+struct DetailsSection: View {
+    let entry: PokemonEntry
+    let game: Game?
+    @AppStorage("detailsShown") private var shown = false
+    @AppStorage("detailsHeld") private var showHeld = false
+
+    var body: some View {
+        let facts = Facts.shared
+        if let d = facts.details(entry.id) {
+            let held = facts.heldItems(entry.id, in: game)
+            Section {
+                DisclosureGroup(isExpanded: $shown) {
+                    LabeledContent("Catch Rate", value: "\(d.catchRate)")
+                    LabeledContent("Gender", value: d.female.map(Self.gender) ?? "Genderless")
+                    LabeledContent("Egg Groups", value: d.eggGroups.map(facts.eggGroupName).joined(separator: " · "))
+                    LabeledContent("Height", value: "\(d.height.formatted()) m")
+                    LabeledContent("Weight", value: "\(d.weight.formatted()) kg")
+                    LabeledContent("EV Yield", value: d.effort.map { "\($0.points) \(Facts.statNames[$0.stat])" }.joined(separator: " · "))
+                } label: {
+                    Text("Details")
+                }
+                if !held.isEmpty {
+                    DisclosureGroup(isExpanded: $showHeld) {
+                        ForEach(held) { h in
+                            NavigationLink(value: FactRoute.item(h.item, game)) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    LabeledContent(Items.shared.item(h.item)?.name ?? "", value: h.percentLabel)
+                                    if game == nil { h.games.namesText().font(.caption) }
+                                }
+                            }
+                        }
+                    } label: {
+                        LabeledContent("Held in the Wild", value: "\(Set(held.map(\.item)).count)")
+                    }
+                }
+            }
+        }
+    }
+
+    static func gender(_ female: Double) -> String {
+        switch female {
+        case 0: "Always Male"
+        case 100: "Always Female"
+        default: "♂ \((100 - female).formatted()) % · ♀ \(female.formatted()) %"
+        }
+    }
+}
+
+/// Every nature with what it raises and lowers.
+struct NaturesView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(Facts.statNames.indices.dropFirst(), id: \.self) { stat in
+                    Section("+\(Facts.statNames[stat])") { rows(Nature.all.filter { $0.up == stat && $0.up != $0.down }) }
+                }
+                Section("Neutral") { rows(Nature.all.filter { $0.up == nil || $0.up == $0.down }) }
+            }
+            .themed()
+            .navigationTitle("Natures")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+        }
+    }
+
+    private func rows(_ list: [Nature]) -> some View {
+        ForEach(list) { n in
+            LabeledContent(n.name) {
+                if let down = n.down, n.down != n.up { Text("−\(Facts.statNames[down])") }
+            }
+        }
+    }
+}
+
 private struct StatRow: View {
     let name: String
     let value: Int
@@ -470,6 +547,18 @@ struct ItemView: View {
                 if !games.isEmpty {
                     Section("Where to Get") {
                         ForEach(games) { gameRow($0) }
+                    }
+                }
+                let holders = Facts.shared.holders(of: id, in: start)
+                if !holders.isEmpty {
+                    Section {
+                        DisclosureGroup {
+                            ForEach(holders, id: \.entry.id) { PokemonLinkRow(entry: $0.entry, detail: $0.held.percentLabel) }
+                        } label: {
+                            LabeledContent("Held by Wild Pokémon", value: "\(holders.count)")
+                        }
+                    } header: {
+                        if let start { start.nameText }
                     }
                 }
             }

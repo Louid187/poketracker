@@ -20,6 +20,8 @@ struct ProfileDexView: View {
     @AppStorage(ProfileLayout.key) private var layoutRaw = ""
     @AppStorage("collectionLayout") private var collectionLayoutRaw = CollectionLayout.grid.rawValue
     @AppStorage("boxesCombined") private var boxesCombined = true
+    @AppStorage("filter.profile") private var filterRaw = ""
+    @State private var showingFilter = false
     @State private var search = ""
     @State private var fill = BoxFill()
 
@@ -49,7 +51,8 @@ struct ProfileDexView: View {
         let searching = !search.trimmingCharacters(in: .whitespaces).isEmpty
         // Places that already have a catch of this kind (shiny or normal) can't be marked.
         let taken = Set(bySpecies.filter { $0.value.contains { $0.isShiny == mode.isShiny && $0.currentlyIn == nil } }.keys)
-        let boxes = ProfileBox.boxes(dex).filter { !searching || $0.species.contains { visible($0, progress) } }
+        let boxes = ProfileBox.boxes(dex).filter { !searching || $0.species.contains { visible($0, progress, bySpecies, dex) } }
+        let to = waiting(bySpecies)
         return BoxStack(boxes: boxes.map {
             let count = $0.count(progress)
             return BoxInfo(number: $0.number, range: $0.range, have: count.have, total: count.total)
@@ -57,11 +60,11 @@ struct ProfileDexView: View {
            markable: { index in
                boxes[index].species.filter {
                    progress.state($0) != .owned && !progress.mythical.contains($0) && !profile.isOutside($0)
-                       && visible($0, progress)
+                       && visible($0, progress, bySpecies, dex)
                }
            }) {
             BoxModePicker().disabled(fill.active)
-            header(progress)
+            header(progress, to)
         } slots: { index in
             ForEach(boxes[index].species, id: \.self) { s in
                 let state = progress.state(s)
@@ -75,13 +78,14 @@ struct ProfileDexView: View {
                                        : bySpecies[s]?.contains { $0.isShiny && $0.currentlyIn == nil } ?? false,
                                    mythical: progress.mythical.contains(s),
                                    outside: state == .missing && profile.isOutside(s), marked: marked,
+                                   waiting: marked ? [] : to[s] ?? [],
                                    exclusiveTo: state == .missing
                                        ? Availability.shared.exclusiveTo(species: s, missingFrom: profile.game) : [])
                         .boxMark(marked)
                 }
                 .buttonStyle(.plain)
                 .accessibilityValue(marked ? "marked" : "")
-                .opacity(visible(s, progress) ? 1 : 0.2)
+                .opacity(visible(s, progress, bySpecies, dex) ? 1 : 0.2)
                 .quickMenu(dex.pokemonID(s), on: !fill.active, profile: profile, registered: mark(s, progress))
             }
         }
@@ -105,6 +109,10 @@ struct ProfileDexView: View {
             }
         }
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                FilterButton(active: filter.wrappedValue.activeCount) { showingFilter = true }
+                    .disabled(fill.active)
+            }
             ToolbarItem(placement: .primaryAction) {
                 Menu {
                     Picker("Layout", selection: Binding(get: { layout.rawValue }, set: { layoutRaw = $0 })) {
@@ -118,6 +126,7 @@ struct ProfileDexView: View {
                 .disabled(fill.active)
             }
         }
+        .sheet(isPresented: $showingFilter) { FilterSheet(filter: filter, mode: mode, inSaveFile: true) }
         .navigationDestination(for: MissingRoute.self) { MissingView(route: $0) }
         .navigationDestination(for: MissingPlaceRoute.self) { MissingPlaceView(route: $0) }
         .searchable(text: $search, prompt: "Name or number")
@@ -127,11 +136,12 @@ struct ProfileDexView: View {
     private func grid(dex: RegionalDex, progress: ProfileProgress, bySpecies: [Int: [CaughtRecord]]) -> some View {
         var placed = Set<Int>()
         let shown = dex.sections.map { section in
-            (section, section.species.filter { placed.insert($0).inserted }.filter { visible($0, progress) })
+            (section, section.species.filter { placed.insert($0).inserted }.filter { visible($0, progress, bySpecies, dex) })
         }
+        let to = waiting(bySpecies)
         return ScrollView {
             BoxModePicker()
-            header(progress)
+            header(progress, to)
             LazyVGrid(columns: columns, spacing: 8, pinnedViews: .sectionHeaders) {
                 ForEach(shown, id: \.0.id) { section, species in
                     if !species.isEmpty {
@@ -144,7 +154,8 @@ struct ProfileDexView: View {
                                                    mythical: progress.mythical.contains(s),
                                                    outside: progress.state(s) == .missing && profile.isOutside(s),
                                                    exclusiveTo: progress.state(s) == .missing
-                                                       ? Availability.shared.exclusiveTo(species: s, missingFrom: profile.game) : [])
+                                                       ? Availability.shared.exclusiveTo(species: s, missingFrom: profile.game) : [],
+                                                   waiting: to[s] ?? [])
                                 }
                                 .buttonStyle(.plain)
                                 .quickMenu(dex.pokemonID(s), profile: profile, registered: mark(s, progress))
@@ -166,10 +177,10 @@ struct ProfileDexView: View {
             }
             .padding(.horizontal)
         }
-        .id("\(profile.id)\(profile.goal.raw)\(missingOnly)\(search)\(only?.rawValue ?? "")")
+        .id("\(profile.id)\(profile.goal.raw)\(missingOnly)\(search)\(filterRaw)\(only?.rawValue ?? "")")
     }
 
-    private func header(_ p: ProfileProgress) -> some View {
+    private func header(_ p: ProfileProgress, _ to: [Int: [CaughtRecord]]) -> some View {
         VStack(spacing: 6) {
             (profile.name.isEmpty || profile.name == profile.game.name
                 ? profile.game.nameText : Text("\(profile.name) · \(profile.game.nameText)"))
@@ -188,6 +199,7 @@ struct ProfileDexView: View {
                     .foregroundStyle(.blue)
             }
             .font(.subheadline.monospacedDigit())
+            ToEvolveLabel(count: p.dex.species.filter { p.state($0) != .owned && to[$0] != nil }.count)
             HStack {
                 // Missing shinies are for hunts, not for this list.
                 if only != .shiny && p.done < p.total {
@@ -206,8 +218,20 @@ struct ProfileDexView: View {
         .padding()
     }
 
-    private func visible(_ species: Int, _ progress: ProfileProgress) -> Bool {
+    /// What is still in the save and waiting to evolve, by the species it will be.
+    private func waiting(_ bySpecies: [Int: [CaughtRecord]]) -> [Int: [CaughtRecord]] {
+        WaitingToEvolve(bySpecies.values.flatMap { $0 }.filter { $0.currentlyIn == nil }).bySpecies
+    }
+
+    private var filter: Binding<CollectionFilter> {
+        Binding(get: { FilterStore.decode(filterRaw, as: CollectionFilter.self) ?? CollectionFilter() },
+                set: { filterRaw = $0.isEmpty ? "" : FilterStore.encode($0) })
+    }
+
+    private func visible(_ species: Int, _ progress: ProfileProgress, _ bySpecies: [Int: [CaughtRecord]], _ dex: RegionalDex) -> Bool {
         if missingOnly && progress.state(species) != .missing { return false }
+        if !filterRaw.isEmpty && !filter.wrappedValue.matches(species: dex.pokemonID(species), state: progress.state(species),
+                                                              records: bySpecies[species] ?? []) { return false }
         let q = search.trimmingCharacters(in: .whitespaces)
         guard !q.isEmpty else { return true }
         if let n = Int(q.trimmingCharacters(in: CharacterSet(charactersIn: "#"))) { return species == n }
@@ -238,13 +262,16 @@ struct ProfileDexCell: View {
     var outside = false
     /// Counterpart games that have this species when the profile's game can't get it.
     var exclusiveTo: [Game] = []
+    /// Catches waiting to become it.
+    var waiting: [CaughtRecord] = []
+    private var coming: Bool { state != .owned && !waiting.isEmpty }
 
     var body: some View {
         VStack(spacing: 2) {
-            SpriteView(id: pokemonID, shiny: shiny && state == .owned, dimmed: state == .missing)
+            SpriteView(id: pokemonID, shiny: state == .owned ? shiny : waiting.contains(where: \.isShiny), dimmed: state == .missing && !coming)
                 .frame(width: 64, height: 64)
                 .overlay(alignment: .bottom) {
-                    if state == .missing, let first = exclusiveTo.first {
+                    if state == .missing, !coming, let first = exclusiveTo.first {
                         Text(first.name + (exclusiveTo.count > 1 ? " +" : ""))
                             .font(.caption2.weight(.semibold))
                             .lineLimit(1)
@@ -257,13 +284,14 @@ struct ProfileDexCell: View {
                 }
             Text(String(format: "%03d", number))
                 .font(.caption2.monospacedDigit())
-                .foregroundStyle(state == .missing ? .secondary : .primary)
+                .foregroundStyle(state == .missing && !coming ? .secondary : .primary)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 6)
         .background(background, in: RoundedRectangle(cornerRadius: 12))
         .overlay(alignment: .topTrailing) {
-            if state == .registered {
+            if coming {
+            } else if state == .registered {
                 Image(systemName: "book.closed.fill").font(.caption).foregroundStyle(.blue).padding(5)
             } else if outside {
                 Image(systemName: "nosign").font(.caption).foregroundStyle(.secondary).padding(5)
@@ -272,6 +300,8 @@ struct ProfileDexCell: View {
                 Image(systemName: "sparkle").font(.caption).foregroundStyle(.purple).padding(5)
             }
         }
+        .waitingBorder(coming, radius: 12)
+        .accessibilityValue(coming ? "waiting to evolve" : "")
     }
 
     private var background: AnyShapeStyle {

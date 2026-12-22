@@ -57,6 +57,8 @@ final class Pokedex {
     /// Species (dex) → the species it evolves from.
     private let parentOf: [Int: Int]
     private let baseOf: [Int: PokemonEntry]
+    private let childrenOf: [Int: [Int]]
+    private let formsOf: [Int: [PokemonEntry]]
 
     init(entries: [PokemonEntry]) {
         self.entries = entries
@@ -66,6 +68,8 @@ final class Pokedex {
         var base: [Int: PokemonEntry] = [:]
         for e in entries where base[e.dex] == nil || (e.form == nil && base[e.dex]?.form != nil) { base[e.dex] = e }
         self.baseOf = base
+        self.formsOf = Dictionary(grouping: entries, by: \.dex)
+        self.childrenOf = Dictionary(grouping: parentOf.keys.sorted()) { [parentOf] in parentOf[$0]! }
     }
 
     private convenience init() {
@@ -79,12 +83,18 @@ final class Pokedex {
     /// The species (national dex number) the given species evolves from.
     func parent(of species: Int) -> Int? { parentOf[species] }
 
+    /// The species that evolve directly from the given one.
+    func children(of species: Int) -> [Int] { childrenOf[species] ?? [] }
+
+    /// Every form of a species, the default one included.
+    func forms(of species: Int) -> [PokemonEntry] { formsOf[species] ?? [] }
+
     /// The default form of a species, for showing it in a Dex.
     func base(of species: Int) -> PokemonEntry? { baseOf[species] }
 
     /// Every Pokémon (all forms) that the given one can evolve into, directly or later.
     func evolutions(of id: Int) -> [PokemonEntry] {
-        guard let start = byID[id]?.dex else { return [] }
+        guard let start = byID[id]?.dex, childrenOf[start] != nil else { return [] }
         return entries.filter { e in
             var dex = parentOf[e.dex]
             while let d = dex {

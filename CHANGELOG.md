@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.8.0] – 2026-12-22
+
+### Added
+- **Needs Evolution lights up the evolution**: mark a Sunkern and Sunflora shows in color with an orange border, in save files, the
+  Collection, What's Missing and route plans. Pokémon with several evolutions or stages let you choose which one, per catch.
+- **Evolve button** on the page of the lit-up Pokémon. With several catches waiting, you choose which one evolves and see what tells them
+  apart. Undo works as everywhere.
+- **To Evolve** counts them next to the progress. They don't count as owned until they've evolved.
+- **Filters in save files**: the Collection's filters, such as Needs Evolution, in Grid and Boxes. Saved filters work there too.
+- **How it evolves** on every Pokémon page, for each step and game.
+- **Details** on every Pokémon page: catch rate, gender ratio, egg groups, height, weight and EV yield.
+- **Held in the Wild**: the items a Pokémon can hold, with the chance in each game. An item's page lists the Pokémon that hold it.
+- **Dex filters** for egg group and ability.
+- **Natures**: what each one raises and lowers, in the Dex tools.
+- **Colosseum and XD** have places for their items, and every TM in every game now has one.
+
+### Changed
+- Catches marked Needs Evolution before this version light up by themselves if they have only one evolution. For the others, choose it on the catch.
+
 ## [0.7.9] – 2026-12-22
 
 ### Added

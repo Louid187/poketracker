@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.7.9
+Up to date as of 0.8.0
 
 ## Hunts
 
@@ -77,7 +77,10 @@ Horde Encounters step by 5: odds are per Pokémon and a horde shows five.
   are separate: a shiny Charizard doesn't count for the normal dex.
 - Every species plus forms you can hunt (regional forms, Rotom, Lycanroc, Oricorio, etc.). Caught
   Pokémon show in colour; the rest are greyed out. The top shows caught / total for the current filter.
-- An orange arrow marks a Pokémon you flagged **Needs Evolution** (a reminder; it still counts as caught).
+- An orange arrow marks a Pokémon you flagged **Needs Evolution** (it still counts as caught). What it becomes shows in color with an orange border and
+  is counted as **to Evolve**, not as caught. With several evolutions or stages, choose one under **Evolves To** on the catch; until then nothing lights up.
+  Each catch has its own: of three Charmander, one can wait for Charizard, one for Charmeleon, and one stays a Charmander.
+- Open the lit-up Pokémon and tap **Evolve** once it has evolved. With several catches waiting, choose which one.
 - **Filter** (top left) opens the filter sheet. The button shows how many sections are set.
   - **Show**: All, Caught, Missing, Needs Evolution or Evolved.
   - **Pokémon**: generations, types, Include Forms.
@@ -194,15 +197,16 @@ The seal button beside the **+** on the Hunts screen, or the first row in Stats.
 
 ## Dex
 The **Dex** tab has four views, picked at the top. The filter button in **Pokémon** shows only what's caught, not
-caught or has no shiny yet, and filters by generation, type, the games that have it, and forms.
+caught or has no shiny yet, and filters by generation, type, egg group, ability, the games that have it, and forms.
 
 - **Pokémon**: search by name or number and open a Pokémon's page:
   - Sprite with a **Normal / Shiny** switch, Dex number and types.
   - **Your Catches**: how many shiny and normal ones you have; tap to see them.
-  - **Evolutions** and **Forms**: tap one to open its page.
+  - **Evolutions**, with how each step works, and **Forms**: tap one to open its page.
   - **Battle**: **Stats**, **Weaknesses** (all matchups), **Abilities** and **Moves**. Opened from a save file, it shows the values of that
     game, otherwise today's. Tap an ability to see who else has it. Moves opens the list per game: by level, TM, egg, tutor and so on;
     the controller button switches the game.
+  - **Details**: catch rate, gender, egg groups, height, weight and EV yield. **Held in the Wild** lists the items it can hold, with the chance.
   - **Where to Find**: every game it appears in; tap one to unfold its locations, methods, levels and rates. Needs the
     game's encounter data (downloaded on first use, or all at once in Settings).
   - **Best Odds**: every game and method it can be hunted with, best odds first (Shiny Charm and
@@ -217,9 +221,10 @@ caught or has no shiny yet, and filters by generation, type, the games that have
 - **Moves**: every move, by name, type and kind (physical, special, status). A move's page shows its type, power, accuracy, PP and
   effect in the chosen game, where its TM is, and who learns it.
 - **Items**: balls, evolution items, held items, berries, Mega Stones and more. The filter shows one game only. An item's page says what it
-  does and, per game, where to find or buy it.
+  does, per game where to find or buy it, and which wild Pokémon can hold it.
 - **Type Check** (tools button, top left): choose an opponent, or one or two types, and the generation. **Attack With** hits hard, **Not Very
   Effective** doesn't, and **Avoid Against** lists the types its attacks are strong against.
+- **Natures** (tools button): the stat each nature raises and lowers.
 
 **Newer games**: Brilliant Diamond/Shining Pearl have full rates, except the Grand Underground.
 Legends: Arceus, Scarlet/Violet and Legends: Z-A list what appears where with levels, but no spawn rates
@@ -253,11 +258,12 @@ fine). If you already logged catches from that game, it offers to add them.
   - **Places**: every location with something you still need, most first (or in the game's order). Tap one for methods, levels
     and rates. Rates are for the usual conditions; otherwise the row says what it needs, such as At night.
   - **Evolve**: missing Pokémon you can get by evolving a normal one you still have in the save, and how in that game. **You Have
-    More Than One** comes first, because you keep one. Nothing changes until you set **Evolved To** on the catch.
+    More Than One** comes first, because you keep one. Catches marked Needs Evolution are on top, and leave Places.
   - **Other**: what you can't simply catch again. **Only Once** (gifts, legendaries, trades in the game) with the place, **Breed**, **Evolve**
     (from something you don't have yet), **Trade** with the version that has it, and **Not in This Game**.
 - **TMs** opens the save file's checklist: tick what you have, tap a TM for its move. The filter shows only the missing ones.
   Ticks sync and are in backups. Legends: Arceus has no TMs.
+- **Filter** (top left) has the Collection's filters, such as Needs Evolution. All save files share one.
 - The profile shows that game's regional Dex in its order and sections. Tap a Pokémon to add a
   catch or a shiny, mark it as registered, or see its catches.
 - **Owned**: in that save now. **Registered**: in the Dex but not owned (earlier evolution stages,
@@ -428,7 +434,7 @@ In a plan:
 - Pokémon you still need show their places at the stop: method, level, conditions and rate. **Best** is a higher rate and what
   it needs. If the Pokémon isn't found at the stop, you see its best place in the game.
 - The orange arrows add an earlier stage you caught, marked **Needs Evolution**. The Pokémon is ticked once it has evolved: tap its
-  box and choose **Mark as Evolved**, or set Evolved To on the catch.
+  box and choose **Mark as Evolved**, or use **Evolve** on its page. Catches you marked outside the plan show up too.
 - Pokémon you already have, or catch another way, are ticked automatically.
 - A Pokémon from an allowed game is recorded in that game. If its game isn't one the app knows
   (Pokémon GO, an event), ticking it asks which game to record.

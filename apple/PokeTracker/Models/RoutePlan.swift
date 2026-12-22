@@ -211,13 +211,17 @@ final class RoutePlan {
         set { checkedData = (try? JSONEncoder().encode(newValue)) ?? Data() }
     }
 
-    /// The earlier stage caught for a Pokémon of the plan, while it still needs to evolve.
+    /// The catch waiting to become a Pokémon of the plan, wherever it was marked; one in the plan's save files first.
     func evolving(to target: Int, in records: [CaughtRecord]) -> CaughtRecord? {
+        let waiting = records.filter { $0.needsEvolution && $0.evolvesTo == target }
+        if let own = waiting.first(where: { r in r.profileID.map { profileIDsRaw?.contains($0) == true } ?? false }) ?? waiting.first {
+            return own
+        }
         let checked = checked
         guard checked.contains(where: { $0.hasPrefix("e\(target).") }) else { return nil }
         let stages = Set(Pokedex.shared.earlierStages(of: target).map(\.id))
         return records.first {
-            $0.needsEvolution && stages.contains($0.currentPokemonID) && checked.contains(Self.evolvingKey(target, record: $0.id))
+            $0.needsEvolution && $0.evolutionTargetID == nil && stages.contains($0.currentPokemonID) && checked.contains(Self.evolvingKey(target, record: $0.id))
         }
     }
 
@@ -244,7 +248,8 @@ final class RoutePlan {
     }
 
     static func taskKey(step: Int, stop: Int, task: Int) -> String { "\(step).\(stop).t\(task)" }
-    /// A caught earlier stage that is meant to become a Pokémon of the plan.
+    /// A caught earlier stage that is meant to become a Pokémon of the plan. Since 0.8.0 the catch itself says so;
+    /// the key is still written for older versions.
     static func evolvingKey(_ target: Int, record: UUID) -> String { "e\(target).\(record.uuidString)" }
     static func helperKey(step: Int, stop: Int, item: Int) -> String { "\(step).\(stop).h\(item)" }
 }

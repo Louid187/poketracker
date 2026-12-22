@@ -22,9 +22,27 @@ struct DexFilter: Codable, Equatable {
     /// Games that have it.
     var games: Set<String> = []
     var includeForms = true
+    /// Ids as in facts.json (0.8.0).
+    var eggGroups: Set<Int> = []
+    var abilities: Set<Int> = []
+
+    init() {}
+
+    // A filter kept by an older version has fewer keys.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        status = try c.decodeIfPresent(Status.self, forKey: .status) ?? .all
+        generations = try c.decodeIfPresent(Set<Int>.self, forKey: .generations) ?? []
+        types = try c.decodeIfPresent(Set<String>.self, forKey: .types) ?? []
+        games = try c.decodeIfPresent(Set<String>.self, forKey: .games) ?? []
+        includeForms = try c.decodeIfPresent(Bool.self, forKey: .includeForms) ?? true
+        eggGroups = try c.decodeIfPresent(Set<Int>.self, forKey: .eggGroups) ?? []
+        abilities = try c.decodeIfPresent(Set<Int>.self, forKey: .abilities) ?? []
+    }
 
     var activeCount: Int {
-        [status != .all, !generations.isEmpty, !types.isEmpty, !games.isEmpty, !includeForms].count { $0 }
+        [status != .all, !generations.isEmpty, !types.isEmpty, !games.isEmpty, !includeForms, !eggGroups.isEmpty,
+         !abilities.isEmpty].count { $0 }
     }
     var isEmpty: Bool { activeCount == 0 }
 
@@ -35,6 +53,8 @@ struct DexFilter: Codable, Equatable {
         return candidates.filter { e in
             if !generations.isEmpty && !generations.contains(e.generation) { return false }
             if !types.isEmpty && types.isDisjoint(with: e.types) { return false }
+            if !eggGroups.isEmpty && eggGroups.isDisjoint(with: Facts.shared.details(e.id)?.eggGroups ?? []) { return false }
+            if !abilities.isEmpty && !Facts.shared.abilities(e.id).contains(where: { abilities.contains($0.id) }) { return false }
             if !includeForms && e.form != nil { return false }
             if !games.isEmpty && !available.contains(e.id) { return false }
             switch status {
@@ -78,6 +98,10 @@ struct DexFilterSheet: View {
                         groups: [("", Pokedex.generations.map { (String($0), "Generation \($0)") })])
                     MultiSelectLink(title: "Type", selection: $filter.types,
                                     groups: [("", PokemonType.all.map { ($0, PokemonType.name($0)) })])
+                    MultiSelectLink(title: "Egg Group", selection: Self.ids($filter.eggGroups),
+                                    groups: [("", Facts.shared.eggGroups.map { (String($0.id), $0.name) })])
+                    MultiSelectLink(title: "Ability", selection: Self.ids($filter.abilities),
+                                    groups: [("", Facts.shared.abilityNames.map { (String($0.id), $0.name) })], searchable: true)
                     MultiSelectLink(title: "Available In", selection: $filter.games, groups: FilterSheet.gameGroups)
                     Toggle("Include Forms", isOn: $filter.includeForms)
                 }
@@ -93,5 +117,9 @@ struct DexFilterSheet: View {
             }
         }
         .onChange(of: filter) { _, new in stored = new }
+    }
+
+    private static func ids(_ set: Binding<Set<Int>>) -> Binding<Set<String>> {
+        Binding(get: { Set(set.wrappedValue.map(String.init)) }, set: { set.wrappedValue = Set($0.compactMap(Int.init)) })
     }
 }

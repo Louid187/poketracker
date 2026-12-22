@@ -25,6 +25,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Port iOS 0.6.2 to 0.7.0 in the same go (sections 3.9 and 3.10), without the Test Layout.
 - [x] Port iOS 0.7.1 in the same go (section 3.11).
 - [x] Ported 0.7.2 through 0.7.9 and the unified layout to Windows and Android.
+- [ ] Port 0.8.0 (`docs/port-0.5.0.md` section 3.18) and add automatic backups on the PC. Attach both builds to `v0.8.0` and add their part to its notes.
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -35,6 +36,13 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.4.0: device identity, signed membership, discovery, live sessions, Settings and conflict UI.
 - [ ] Physical device linking and LAN sync checks by the user.
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
+
+## 2026-12-22 · Mac · Claude (Opus 5.6)
+- **iOS 0.8.0 released** (iOS only so far): waiting to evolve with an Evolve button, filters in save files, evolution steps, details, held items, natures.
+- Optional Record field `evolvesTo`; protocol 4 stays. **Please check that Flutter 0.7.9 keeps a field it doesn't know** when it edits a synced catch; iOS keeps
+  its own value when the field is missing.
+- `facts.json` has new optional keys (catch rate, gender, egg groups, size, EVs, held items). Items and TMs have places in every game. Data revision 5.
+- Next for the PC: the port and automatic backups, on the same release.
 
 ## 2026-12-22 · Mac · Claude (Opus 5.6)
 - **0.8.0 is now "Finish the Pokédex"** (user): the missing facts on the Pokémon page, Collection filters in save files, spares waiting to evolve, automatic

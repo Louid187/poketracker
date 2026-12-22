@@ -47,6 +47,7 @@ extension Backup.ShinyDTO {
         r.notes = notes
         r.isShiny = isShiny ?? true
         r.needsEvolution = needsEvolution ?? false
+        r.evolutionTargetID = evolvesTo
         r.dateUnknown = dateUnknown ?? false
         r.durationUnknown = durationUnknown ?? false
         r.phaseOfPokemonID = phaseOfPokemonID

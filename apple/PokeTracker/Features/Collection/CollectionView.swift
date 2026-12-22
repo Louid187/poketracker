@@ -230,15 +230,17 @@ struct CollectionView: View {
     // MARK: Grid
 
     private func gridView(entries: [PokemonEntry], byPokemon: [Int: [CaughtRecord]]) -> some View {
-        ScrollView {
+        let to = WaitingToEvolve(byPokemon.values.flatMap { $0 })
+        return ScrollView {
             BoxModePicker()
             progress(byPokemon: byPokemon)
             LazyVGrid(columns: columns, spacing: 8) {
                 ForEach(entries) { entry in
                     let recs = byPokemon[entry.id] ?? []
                     NavigationLink(value: entry) {
-                        DexCell(entry: entry, shiny: mode.isShiny || recs.contains(where: \.isShiny), isCaught: !recs.isEmpty,
-                                needsEvolution: recs.contains(where: \.needsEvolution))
+                        let waiting = recs.isEmpty ? to.byPokemon[entry.id] ?? [] : []
+                        DexCell(entry: entry, shiny: mode.isShiny || (recs + waiting).contains(where: \.isShiny), isCaught: !recs.isEmpty,
+                                needsEvolution: recs.contains(where: \.needsEvolution), waiting: !waiting.isEmpty)
                     }
                     .buttonStyle(.plain)
                     .quickMenu(entry.id)
@@ -262,6 +264,7 @@ struct CollectionView: View {
         return BoxesView(
             boxes: searching ? boxes.filter { $0.entries.contains { shown.contains($0.id) } } : boxes,
             mode: mode, combined: combined, byPokemon: byPokemon,
+            waiting: WaitingToEvolve(byPokemon.values.flatMap { $0 }).byPokemon,
             highlighted: searching || f.status != .all || f.hasRecordFilters ? shown : nil,
             isFilled: { f.isFilled($0, byPokemon: byPokemon) },
             fill: $fill) {
@@ -279,7 +282,8 @@ struct CollectionView: View {
     // MARK: List
 
     private func listView(entries: [PokemonEntry], byPokemon: [Int: [CaughtRecord]]) -> some View {
-        List(selection: $selection) {
+        let to = WaitingToEvolve(byPokemon.values.flatMap { $0 })
+        return List(selection: $selection) {
             Section {
                 VStack(spacing: 0) {
                     BoxModePicker().disabled(editMode.isEditing)
@@ -291,7 +295,9 @@ struct CollectionView: View {
             ForEach(entries) { entry in
                 let recs = byPokemon[entry.id] ?? []
                 NavigationLink(value: entry) {
-                    DexListRow(entry: entry, shiny: mode.isShiny || recs.contains(where: \.isShiny), records: recs) {
+                    let waiting = recs.isEmpty ? to.byPokemon[entry.id] ?? [] : []
+                    DexListRow(entry: entry, shiny: mode.isShiny || (recs + waiting).contains(where: \.isShiny), records: recs,
+                               waiting: waiting) {
                         adding = AddKind(shiny: mode.isShiny, pokemonID: entry.id)
                     }
                 }
@@ -316,6 +322,8 @@ struct CollectionView: View {
                 .font(.title2.monospacedDigit().weight(.bold))
             ProgressView(value: Double(have), total: Double(max(total, 1)))
                 .tint(mode == .shiny ? .yellow : .green)
+            let pool = filter.wrappedValue.pool.filter { (byPokemon[$0.id] ?? []).isEmpty }.map(\.id)
+            ToEvolveLabel(count: Set(WaitingToEvolve(byPokemon.values.flatMap { $0 }).byPokemon.keys).intersection(pool).count)
             if combined {
                 let pool = Set(filter.wrappedValue.pool.map(\.id))
                 let shinies = byPokemon.filter { pool.contains($0.key) && $0.value.contains(where: \.isShiny) }.count
@@ -328,11 +336,7 @@ struct CollectionView: View {
     }
 
     private var filterMenu: some View {
-        let active = filter.wrappedValue.activeCount
-        return Button { showingFilter = true } label: {
-            Label(active > 0 ? "Filter (\(active))" : "Filter",
-                  systemImage: active > 0 ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
-        }
+        FilterButton(active: filter.wrappedValue.activeCount) { showingFilter = true }
     }
 }
 
@@ -341,14 +345,16 @@ struct DexCell: View {
     let shiny: Bool
     let isCaught: Bool
     var needsEvolution = false
+    /// Not caught, but something is waiting to become it.
+    var waiting = false
 
     var body: some View {
         VStack(spacing: 2) {
-            SpriteView(id: entry.id, shiny: shiny && isCaught, dimmed: !isCaught)
+            SpriteView(id: entry.id, shiny: shiny && (isCaught || waiting), dimmed: !isCaught && !waiting)
                 .frame(width: 64, height: 64)
             Text(entry.dexLabel)
                 .font(.caption2.monospacedDigit())
-                .foregroundStyle(isCaught ? .primary : .secondary)
+                .foregroundStyle(isCaught || waiting ? .primary : .secondary)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 6)
@@ -361,6 +367,8 @@ struct DexCell: View {
                     .padding(4)
             }
         }
+        .waitingBorder(waiting, radius: 12)
+        .accessibilityValue(waiting ? "waiting to evolve" : "")
     }
 }
 
@@ -368,11 +376,13 @@ struct DexListRow: View {
     let entry: PokemonEntry
     var shiny = false
     let records: [CaughtRecord]
+    /// Not caught: what is waiting to become it.
+    var waiting: [CaughtRecord] = []
     let onQuickAdd: () -> Void
 
     var body: some View {
         HStack(spacing: 12) {
-            SpriteView(id: entry.id, shiny: shiny && !records.isEmpty, dimmed: records.isEmpty)
+            SpriteView(id: entry.id, shiny: shiny && !(records.isEmpty && waiting.isEmpty), dimmed: records.isEmpty && waiting.isEmpty)
                 .frame(width: 44, height: 44)
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.displayName)
@@ -387,6 +397,9 @@ struct DexListRow: View {
                 }
                 .font(.caption)
                 .foregroundStyle(.secondary)
+                if let first = waiting.first {
+                    Badge(text: "\(Pokedex.shared.name(first.currentPokemonID)) · Needs Evolution", color: .orange)
+                }
             }
             Spacer()
             if records.contains(where: \.needsEvolution) {

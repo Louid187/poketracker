@@ -202,6 +202,18 @@ struct CollectionFilter: Codable, Equatable {
         }
     }
 
+    /// The same for a species of a save file, where any form counts and only what is still in the save is owned.
+    func matches(species pokemonID: Int, state: ProfileProgress.State, records: [CaughtRecord]) -> Bool {
+        guard let e = Pokedex.shared.entry(pokemonID) else { return false }
+        var f = self
+        f.includeForms = true
+        switch status {
+        case .missing: return f.matches(e) && state == .missing
+        case .caught where state != .owned: return false
+        default: return !f.entries([e], byPokemon: [e.id: records]).isEmpty
+        }
+    }
+
     /// Caught / total among Pokémon that match the Pokémon sections, counting caught ones by the record sections.
     func progress(byPokemon: [Int: [CaughtRecord]]) -> (have: Int, total: Int) {
         let pool = pool
@@ -244,11 +256,13 @@ struct FilterSheet: View {
     /// The stored filter; the sheet edits its own copy and writes every change back.
     @Binding var stored: CollectionFilter
     let mode: CollectionMode
+    let inSaveFile: Bool
     @State private var filter: CollectionFilter
 
-    init(filter: Binding<CollectionFilter>, mode: CollectionMode) {
+    init(filter: Binding<CollectionFilter>, mode: CollectionMode, inSaveFile: Bool = false) {
         _stored = filter
         self.mode = mode
+        self.inSaveFile = inSaveFile
         _filter = State(initialValue: filter.wrappedValue)
     }
     @AppStorage(FilterStore.savedKey) private var savedRaw = ""
@@ -301,7 +315,7 @@ struct FilterSheet: View {
                         groups: [("", Pokedex.generations.map { (String($0), "Generation \($0)") })])
                     MultiSelectLink(title: "Type", selection: $filter.types,
                                     groups: [("", PokemonType.all.map { ($0, PokemonType.name($0)) })])
-                    Toggle("Include Forms", isOn: $filter.includeForms)
+                    if !inSaveFile { Toggle("Include Forms", isOn: $filter.includeForms) }
                 }
                 Section("Caught") {
                     MultiSelectLink(title: "Caught In", selection: $filter.caughtIn, groups: Self.gameGroups)
@@ -368,6 +382,19 @@ struct FilterSheet: View {
     }
 }
 
+/// The filter button of the collection and of a save file.
+struct FilterButton: View {
+    let active: Int
+    let open: () -> Void
+
+    var body: some View {
+        Button(action: open) {
+            Label(active > 0 ? "Filter (\(active))" : "Filter",
+                  systemImage: active > 0 ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+        }
+    }
+}
+
 /// A row that opens a checklist; shows how many are chosen.
 struct MultiSelectLink: View {
     let title: String
@@ -375,16 +402,19 @@ struct MultiSelectLink: View {
     let groups: [(String, [(String, String)])]
     /// Shown as "all of" (flags) rather than "any of".
     var matchAll = false
+    /// For long lists.
+    var searchable = false
+    @State private var search = ""
 
     var body: some View {
         NavigationLink {
-            List {
+            let list = List {
                 Section {
                     Button("Clear") { selection = [] }.disabled(selection.isEmpty)
                 }
                 ForEach(groups, id: \.0) { group in
                     Section(group.0) {
-                        ForEach(group.1, id: \.0) { option in
+                        ForEach(group.1.filter { search.isEmpty || $0.1.localizedCaseInsensitiveContains(search) }, id: \.0) { option in
                             Button {
                                 if selection.contains(option.0) { selection.remove(option.0) }
                                 else { selection.insert(option.0) }
@@ -403,6 +433,7 @@ struct MultiSelectLink: View {
             }
             .themed()
             .navigationTitle(title)
+            if searchable { list.searchable(text: $search, prompt: title) } else { list }
         } label: {
             LabeledContent(title) { Game.coloredName(summary) }
         }

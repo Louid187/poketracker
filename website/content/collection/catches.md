@@ -22,12 +22,22 @@ Tap **More** for the rest. What you fill in stays visible.
 |---|---|
 | **Currently In** | You moved it to another game or to Pokémon HOME |
 | **Evolved To** | It evolved. The collection counts it as the new Pokémon |
-| **Needs Evolution** | A reminder for yourself, shown as an orange arrow. The Pokémon still counts as caught |
+| **Needs Evolution** | You still want to evolve it. See [Waiting to evolve](#waiting-to-evolve) |
 | **Phase** | It wasn't your target. **Phase Of** says what you were hunting |
 | **Shiny Charm** | You had the charm when you found it |
 | **No Date**, **No Duration** | You don't remember |
 | **Battle Details** | Level, nature, ability, held item, moves and IVs. Fill in as much as you like |
 | **Ball**, **Gender**, **Tags**, **Nickname**, **Notes** | Whatever you'd like to keep |
+
+## Waiting to evolve
+
+Turn on **Needs Evolution** for a catch you want to evolve. It still counts as caught, and the Pokémon it becomes shows in color with an orange border.
+
+- Some Pokémon can become more than one thing, such as Eevee or Charmander. Choose under **Evolves To**. Each catch has its own choice.
+- Once it has evolved, open the lit-up Pokémon and tap **Evolve**. If several catches are waiting, choose the right one. **Undo** takes it back.
+- The progress shows them separately as **to Evolve**. They count once they've evolved.
+
+You see it in the collection, in save files, in What's Missing and in route plans.
 
 ## Many at once
 

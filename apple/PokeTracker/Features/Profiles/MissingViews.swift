@@ -15,11 +15,14 @@ struct MissingPlaceRoute: Hashable {
 
 private extension MissingRoute {
     /// The save file's missing species in Dex order, and its catches.
-    func state(_ profiles: [GameProfile], _ all: [CaughtRecord]) -> (profile: GameProfile, dex: RegionalDex, missing: [Int], records: [CaughtRecord])? {
+    func state(_ profiles: [GameProfile], _ all: [CaughtRecord]) -> (profile: GameProfile, dex: RegionalDex, missing: [Int], records: [CaughtRecord], waiting: [Int: [CaughtRecord]])? {
         guard let profile = profiles.first(where: { $0.id == profileID }), let dex = profile.dex else { return nil }
         let records = all.filter { $0.profileID == profileID }
         let progress = ProfileProgress(dex: dex, records: records, manual: profile.registered, only: normalOnly ? .normal : nil)
-        return (profile, dex, dex.species.filter { progress.state($0) == .missing }, records)
+        // Only the evolving is left to do for these.
+        let waiting = WaitingToEvolve(records.filter { (!normalOnly || !$0.isShiny) && $0.currentlyIn == nil }).bySpecies
+            .filter { progress.state($0.key) != .owned && dex.species.contains($0.key) }
+        return (profile, dex, dex.species.filter { progress.state($0) == .missing && waiting[$0] == nil }, records, waiting)
     }
 }
 
@@ -37,9 +40,9 @@ struct MissingView: View {
 
     var body: some View {
         Group {
-            if let (profile, dex, missing, records) = route.state(profiles, allRecords) {
+            if let (profile, dex, missing, records, waiting) = route.state(profiles, allRecords) {
                 if kindRaw == Kind.evolve.rawValue {
-                    evolve(Evolutions.shared.gaps(missing: missing, records: records, game: profile.game), dex)
+                    evolve(Evolutions.shared.gaps(missing: missing, records: records, game: profile.game), dex, waiting)
                 } else if kindRaw == Kind.other.rawValue {
                     otherList(profile.game, dex)
                         .task(id: OtherKey(missing: missing, loaded: store.file(profile.game) != nil)) {
@@ -187,11 +190,36 @@ struct MissingView: View {
         }.map(\.element)
     }
 
-    @ViewBuilder private func evolve(_ gaps: [Evolutions.Gap], _ dex: RegionalDex) -> some View {
-        if gaps.isEmpty {
+    @ViewBuilder private func evolve(_ gaps: [Evolutions.Gap], _ dex: RegionalDex, _ waiting: [Int: [CaughtRecord]]) -> some View {
+        if gaps.isEmpty && waiting.isEmpty {
             ContentUnavailableView("Nothing to Evolve", systemImage: "checkmark.circle")
         } else {
             List {
+                if !waiting.isEmpty {
+                    Section("Needs Evolution") {
+                        ForEach(dex.species.filter { waiting[$0] != nil }, id: \.self) { s in
+                            let records = waiting[s] ?? []
+                            MissingLink(species: s, dex: dex, profileID: route.profileID) {
+                                HStack(spacing: 10) {
+                                    SpriteView(id: dex.pokemonID(s), shiny: records.contains(where: \.isShiny)).frame(width: 44, height: 44)
+                                        .waitingBorder(true)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(Pokedex.shared.name(dex.pokemonID(s)))
+                                        if let r = records.first, let to = r.evolvesTo,
+                                           let how = Evolutions.shared.how(from: r.currentPokemonID, to: to, at: r.location) {
+                                            Text(how).font(.caption).foregroundStyle(.secondary)
+                                        }
+                                    }
+                                    Spacer()
+                                    if let r = records.first {
+                                        SpriteView(id: r.currentPokemonID, shiny: r.isShiny).frame(width: 34, height: 34)
+                                            .accessibilityLabel("from \(Pokedex.shared.name(r.currentPokemonID))")
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 section("You Have More Than One", gaps.filter { $0.count > 1 }, dex)
                 section("You Have One", gaps.filter { $0.count == 1 }, dex)
             }
@@ -235,7 +263,7 @@ struct MissingPlaceView: View {
 
     var body: some View {
         List {
-            if let (profile, dex, missing, _) = route.missing.state(profiles, allRecords), let file = store.file(profile.game) {
+            if let (profile, dex, missing, _, _) = route.missing.state(profiles, allRecords), let file = store.file(profile.game) {
                 let here = file.missing(missing, at: route.location)
                 ForEach(here, id: \.species) { row in
                     MissingLink(species: row.species, dex: dex, profileID: route.missing.profileID) {

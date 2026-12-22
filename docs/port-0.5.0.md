@@ -1,6 +1,6 @@
 # Porting 0.5.0 and 0.6.0 to Windows and Android (on the PC)
 
-Up to date as of 0.7.9. For the coding agent on the Windows PC, and for you.
+Up to date as of 0.8.0. For the coding agent on the Windows PC, and for you.
 
 iOS 0.5.0 is released (`v0.5.0`, IPA attached). 0.5.0 is a major feature release, so Windows and
 Android get it too: port everything to the Flutter app in `flutter/`, then attach the Windows zip
@@ -229,6 +229,16 @@ No change to sync or the backup.
   the offer to add earlier catches, and the only save file preselected on import.
 - **Places in plans**: `Models/PlanPlaces.swift`; `EncounterFile.places` with conditions, rate and `best`; the Safari Zone block fix in `rows`.
 - **Earlier stages**: `PlanCatch` in `Features/Plans/PlanView.swift` and the `e<pokemon>.<record id>` tick keys. Expected values: `Release079Tests.swift`.
+
+### 3.18 iOS 0.8.0 (Windows and Android join the same release)
+- **Waiting to evolve**: `Models/EvolutionTargets.swift` (which targets a catch has, by game and gender; regional forms; `WaitingToEvolve`; `PlanTargets.adopt`
+  moves old plan keys to the catch) and `Features/Collection/WaitingViews.swift`. Optional Record field `evolvesTo`; protocol stays 4 (missing = keep the local value).
+- **Where it shows**: Collection (Grid, List, Boxes), save files, What's Missing (out of Places, on top of Evolve), route plans (catches marked anywhere).
+- **Evolve**: `CatchActions.evolve` with Undo. One waiting catch: directly. Several: a choice with `WaitingRow.details`.
+- **Filters in save files**: `CollectionFilter.matches(species:state:records:)`; one filter for all save files, kept on the device.
+- **Facts**: new optional keys in `facts.json` (formats → Facts), `DetailsSection`, `NaturesView`, two more Dex filters, evolution steps, holders on the item page.
+- **Only on the PC**: automatic backups, a dated backup each day it syncs (`AGENTS.md` → 0.8.0).
+- Expected values: `Release080Tests.swift`.
 
 ## 4. Tests (offline only)
 Mirror the Swift tests in `apple/PokeTrackerTests/ProfileTests.swift` and the updated

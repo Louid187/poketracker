@@ -29,8 +29,13 @@ final class Evolutions {
         byTarget = Dictionary(grouping: ways, by: \.to)
     }
 
-    func ways(to species: Int, in game: Game) -> [Way] {
-        (byTarget[species] ?? []).filter { $0.games?.contains(game.rawValue) ?? true }
+    /// `game` = nil: in any game.
+    func ways(to species: Int, in game: Game?) -> [Way] {
+        let all = byTarget[species] ?? []
+        guard let game else { return all }
+        // Ways without games hold wherever the Pokémon exists.
+        let exists = (Pokedex.shared.base(of: species)?.generation ?? 0) <= game.generation
+        return all.filter { $0.games?.contains(game.rawValue) ?? exists }
     }
 
     /// A missing species you can get by evolving something already in the save.
@@ -43,10 +48,11 @@ final class Evolutions {
         var id: Int { target }
     }
 
-    /// Gaps that evolving fills, in the order of `missing`. Only normal Pokémon that are still in the save are offered.
+    /// Gaps that evolving fills, in the order of `missing`. Only normal Pokémon that are still in the save are offered,
+    /// and none that is already meant to become something.
     func gaps(missing: [Int], records: [CaughtRecord], game: Game, pokedex: Pokedex = .shared,
               availability: Availability = .shared) -> [Gap] {
-        let owned = Dictionary(grouping: records.filter { !$0.isShiny && $0.currentlyIn == nil }, by: \.currentPokemonID)
+        let owned = Dictionary(grouping: records.filter { !$0.isShiny && $0.currentlyIn == nil && $0.evolvesTo == nil }, by: \.currentPokemonID)
         guard !owned.isEmpty else { return [] }
         return missing.compactMap { target in
             guard !availability.hasData(game) || availability.hasSpecies(target, in: game)
@@ -88,7 +94,7 @@ final class Evolutions {
         return best
     }
 
-    private static func joined(_ ways: [Way]) -> String {
+    static func joined(_ ways: [Way]) -> String {
         var seen = Set<String>()
         return ways.map { w in
             w.how + (w.gender.map { $0 == "f" ? " (female)" : " (male)" } ?? "")

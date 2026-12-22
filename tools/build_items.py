@@ -8,7 +8,8 @@ Usage:
 Names and effects come from PokeAPI (missing ones: tools/item_texts.json, written by hand); the places are
 facts read from Serebii's item pages; TM places of Scarlet/Violet and Legends: Z-A from its TM lists
 (scarletviolet_tm.html, legendsz-a_tm.html), other gaps from the older games' lists (TM_TABLES) and
-tools/tm_places.json (written by hand, wins over the rest). Format: shared/formats/README.md → Items.
+tools/tm_places.json (written by hand, wins over the rest). Colosseum and XD have no item pages there: their places are in
+tools/orre_places.json (from Serebii's item lists of both games). Format: shared/formats/README.md → Items.
 """
 import csv
 import json
@@ -143,6 +144,11 @@ def main(folder, pages, lists):
             no_page.append(name)
         for g, entry in (found or {}).items():
             places[g][r["id"]] = entry
+    with open(os.path.join(ROOT, "tools", "orre_places.json"), encoding="utf-8") as f:
+        orre = json.load(f)
+    ids = {i["n"]: str(i["id"]) for i in items}
+    for g, found in orre.items():
+        places[g] = {ids[n]: {k: e[k] for k in "ls" if k in e} for n, e in found.items()}
     if no_text:
         sys.exit("No description, add to tools/item_texts.json: " + ", ".join(no_text))
     print(len(items), "items; without a page:", ", ".join(no_page) or "none")

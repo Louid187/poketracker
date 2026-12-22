@@ -898,5 +898,377 @@
    "Cram-o-Matic",
    "Wild Area (Watt Traders)"
   ]
+ },
+ "colosseum": {
+  "TM01": [
+   "Pyrite Colosseum"
+  ],
+  "TM02": [
+   "Deep Colosseum"
+  ],
+  "TM03": [
+   "Not in this game, only by trade"
+  ],
+  "TM04": [
+   "Not in this game, only by trade"
+  ],
+  "TM05": [
+   "Pyrite Colosseum"
+  ],
+  "TM06": [
+   "Pyrite Colosseum"
+  ],
+  "TM07": [
+   "Pyrite Colosseum"
+  ],
+  "TM08": [
+   "Not in this game, only by trade"
+  ],
+  "TM09": [
+   "Not in this game, only by trade"
+  ],
+  "TM10": [
+   "The Under Poké Mart (3,000 ₽)"
+  ],
+  "TM11": [
+   "Phenac Stadium"
+  ],
+  "TM12": [
+   "Deep Colosseum"
+  ],
+  "TM13": [
+   "Poké Coupon Exchange (4,000 Poké Coupons)"
+  ],
+  "TM14": [
+   "The Under Poké Mart (5,500 ₽)"
+  ],
+  "TM15": [
+   "The Under Poké Mart (7,500 ₽)"
+  ],
+  "TM16": [
+   "The Under Poké Mart (3,000 ₽)"
+  ],
+  "TM17": [
+   "The Under Poké Mart (3,000 ₽)"
+  ],
+  "TM18": [
+   "Phenac Stadium"
+  ],
+  "TM19": [
+   "Phenac Stadium"
+  ],
+  "TM20": [
+   "The Under Poké Mart (3,000 ₽)"
+  ],
+  "TM21": [
+   "Not in this game, only by trade"
+  ],
+  "TM22": [
+   "Phenac Stadium"
+  ],
+  "TM23": [
+   "Under Colosseum"
+  ],
+  "TM24": [
+   "Poké Coupon Exchange (4,000 Poké Coupons)"
+  ],
+  "TM25": [
+   "The Under Poké Mart (5,500 ₽)"
+  ],
+  "TM26": [
+   "Shadow Pokémon Lab"
+  ],
+  "TM27": [
+   "Phenac City"
+  ],
+  "TM28": [
+   "Not in this game, only by trade"
+  ],
+  "TM29": [
+   "Poké Coupon Exchange (3,500 Poké Coupons)"
+  ],
+  "TM30": [
+   "Under Colosseum"
+  ],
+  "TM31": [
+   "Pyrite Colosseum"
+  ],
+  "TM32": [
+   "Poké Coupon Exchange (1,500 Poké Coupons)"
+  ],
+  "TM33": [
+   "The Under Poké Mart (3,000 ₽)"
+  ],
+  "TM34": [
+   "Not in this game, only by trade"
+  ],
+  "TM35": [
+   "Poké Coupon Exchange (4,000 Poké Coupons)"
+  ],
+  "TM36": [
+   "Under Colosseum"
+  ],
+  "TM37": [
+   "Under Colosseum"
+  ],
+  "TM38": [
+   "The Under Poké Mart (5,500 ₽)"
+  ],
+  "TM39": [
+   "Not in this game, only by trade"
+  ],
+  "TM40": [
+   "Not in this game, only by trade"
+  ],
+  "TM41": [
+   "Phenac City"
+  ],
+  "TM42": [
+   "Not in this game, only by trade"
+  ],
+  "TM43": [
+   "Not in this game, only by trade"
+  ],
+  "TM44": [
+   "Deep Colosseum"
+  ],
+  "TM45": [
+   "The Under"
+  ],
+  "TM46": [
+   "Pyrite Town"
+  ],
+  "TM47": [
+   "Mt. Battle"
+  ],
+  "TM48": [
+   "Deep Colosseum"
+  ],
+  "TM49": [
+   "Pyrite Cave"
+  ],
+  "TM50": [
+   "Not in this game, only by trade"
+  ]
+ },
+ "xd": {
+  "TM01": [
+   "Clear Battle Disc 21"
+  ],
+  "TM02": [
+   "Beat Eldes in Orre Colosseum"
+  ],
+  "TM03": [
+   "Clear Mt. Battle Area 2"
+  ],
+  "TM04": [
+   "Clear Mt. Battle Area 7"
+  ],
+  "TM05": [
+   "Prize for winning at Pyrite Colosseum"
+  ],
+  "TM06": [
+   "Beat Lovelina in Orre Colosseum"
+  ],
+  "TM07": [
+   "Not in this game, only by trade"
+  ],
+  "TM08": [
+   "Clear Mt. Battle Area 8"
+  ],
+  "TM09": [
+   "Beat Fun Old Woman Kurana in Agate Village"
+  ],
+  "TM10": [
+   "Realgam Tower Mart (3,000 ₽)"
+  ],
+  "TM11": [
+   "Clear Battle Disc 49"
+  ],
+  "TM12": [
+   "Prize for winning at Pyrite Colosseum"
+  ],
+  "TM13": [
+   "Phenac Stadium"
+  ],
+  "TM14": [
+   "Realgam Tower Mart (5,500 ₽)"
+  ],
+  "TM15": [
+   "Realgam Tower Mart (7,500 ₽)"
+  ],
+  "TM16": [
+   "Realgam Tower Mart (3,000 ₽)"
+  ],
+  "TM17": [
+   "Realgam Tower Mart (3,000 ₽)"
+  ],
+  "TM18": [
+   "Clear Battle Disc 50"
+  ],
+  "TM19": [
+   "Prize for winning at Realgam Tower Colosseum"
+  ],
+  "TM20": [
+   "Realgam Tower Mart (3,000 ₽)"
+  ],
+  "TM21": [
+   "Not in this game, only by trade"
+  ],
+  "TM22": [
+   "Prize for winning at Realgam Tower Colosseum"
+  ],
+  "TM23": [
+   "Prize for winning at Realgam Tower Colosseum"
+  ],
+  "TM24": [
+   "Shadow Pokémon Factory"
+  ],
+  "TM25": [
+   "Realgam Tower Mart (5,500 ₽)"
+  ],
+  "TM26": [
+   "Shadow Pokémon Factory"
+  ],
+  "TM27": [
+   "Beat Wazzle in Orre Colosseum"
+  ],
+  "TM28": [
+   "Not in this game, only by trade"
+  ],
+  "TM29": [
+   "Snagem Hideout"
+  ],
+  "TM30": [
+   "Snagem Hideout after getting Gonzap's key"
+  ],
+  "TM31": [
+   "Prize for winning at Pyrite Colosseum"
+  ],
+  "TM32": [
+   "Beat Justy in Phenac Training School"
+  ],
+  "TM33": [
+   "Realgam Tower Mart (3,000 ₽)"
+  ],
+  "TM34": [
+   "Clear Mt. Battle Area 3"
+  ],
+  "TM35": [
+   "Deserted Cruiser Libra"
+  ],
+  "TM36": [
+   "Beat Chobin in Orre Colosseum"
+  ],
+  "TM37": [
+   "Not in this game, only by trade"
+  ],
+  "TM38": [
+   "Realgam Tower Mart (5,500 ₽)"
+  ],
+  "TM39": [
+   "Clear Mt. Battle Area 5"
+  ],
+  "TM40": [
+   "Clear Mt. Battle Area 9"
+  ],
+  "TM41": [
+   "Prize for winning at Pyrite Colosseum"
+  ],
+  "TM42": [
+   "Clear Mt. Battle Area 4"
+  ],
+  "TM43": [
+   "Not in this game, only by trade"
+  ],
+  "TM44": [
+   "Beat Gonzap in Orre Colosseum"
+  ],
+  "TM45": [
+   "Beat Sailor Gonzui at harbor of Gateon Port"
+  ],
+  "TM46": [
+   "Not in this game, only by trade"
+  ],
+  "TM47": [
+   "Beat Aldos in Orre Colosseum"
+  ],
+  "TM48": [
+   "Beat Gorigan in Orre Colosseum"
+  ],
+  "TM49": [
+   "Prize for winning at Realgam Tower Colosseum"
+  ],
+  "TM50": [
+   "Clear Mt. Battle Area 6"
+  ]
+ },
+ "sun": {
+  "TM59": [
+   "Route 5"
+  ],
+  "TM100": [
+   "Hau'oli Cemetery"
+  ]
+ },
+ "moon": {
+  "TM59": [
+   "Route 5"
+  ],
+  "TM100": [
+   "Hau'oli Cemetery"
+  ]
+ },
+ "ultraSun": {
+  "TM10": [
+   "Paniola Ranch"
+  ],
+  "TM48": [
+   "Hau'oli City"
+  ],
+  "TM85": [
+   "Haina Desert"
+  ],
+  "TM100": [
+   "Hau'oli Cemetery"
+  ]
+ },
+ "ultraMoon": {
+  "TM10": [
+   "Paniola Ranch"
+  ],
+  "TM48": [
+   "Hau'oli City"
+  ],
+  "TM85": [
+   "Haina Desert"
+  ],
+  "TM100": [
+   "Hau'oli Cemetery"
+  ]
+ },
+ "letsGoPikachu": {
+  "TM24": [
+   "Route 12"
+  ]
+ },
+ "letsGoEevee": {
+  "TM24": [
+   "Route 12"
+  ]
+ },
+ "brilliantDiamond": {
+  "TM100": [
+   "Route 217",
+   "Battle Park",
+   "Grand Underground (Random Seller)"
+  ]
+ },
+ "shiningPearl": {
+  "TM100": [
+   "Route 217",
+   "Battle Park",
+   "Grand Underground (Random Seller)"
+  ]
  }
 }

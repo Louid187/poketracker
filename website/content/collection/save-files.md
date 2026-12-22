@@ -33,6 +33,10 @@ catches stay saved. Each game only offers the goals that make a difference there
 
 With a National Dex, a crossed circle marks Pokémon the game doesn't have at all.
 
+## Filter
+
+The filter button at the top left has the same choices as [the collection](filters.md), for example only what **Needs Evolution**. In boxes, everything else fades.
+
 ## What's Missing
 
 Tap **What's Missing** in a save file. It isn't there in the Shiny view, since missing shinies are for hunts.
@@ -40,7 +44,7 @@ Tap **What's Missing** in a save file. It isn't there in the Shiny view, since m
 - **Places** lists the locations where you still need something, most first. Tap one to see how to find each Pokémon. The arrows at the top right
   switch to the game's order.
 - **Evolve** lists the missing Pokémon you can get by evolving one you already have in that save, and how. The ones you have more than one of
-  come first. When you've evolved it, open the catch and set **Evolved To**.
+  come first. Catches you marked **Needs Evolution** are at the top, with an [Evolve](catches.md#waiting-to-evolve) button on their page.
 - **Other** lists what you can't simply catch again: Pokémon you get **Only Once**, from eggs, by evolving something you don't have yet, or by
   trading with another version, and the ones that aren't in the game.
 

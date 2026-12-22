@@ -62,6 +62,8 @@ final class Facts {
         let pokemon: [String: RawPokemon]
         let abilities: [String: Ability]
         let moves: [String: RawMove]
+        let eggGroups: [String: String]?
+        let games: [String]?
     }
     private struct PastFactor: Decodable {
         let attack: String, target: String, factor: Int, generation: Int
@@ -82,6 +84,17 @@ final class Facts {
         let a: [String: Int]
         let past: [Past]?
         let l: [Int]
+        // Since 0.8.0.
+        let c: Int?, f: Int?, e: [Int]?, h: Int?, w: Int?
+        let y: [String: Int]?
+        let i: [Held]?
+    }
+    private struct Held: Decodable {
+        let item: Int, percent: Double, games: [Int]
+        init(from decoder: Decoder) throws {
+            var c = try decoder.unkeyedContainer()
+            item = try c.decode(Int.self); percent = try c.decode(Double.self); games = try c.decode([Int].self)
+        }
     }
     private struct RawMove: Decodable {
         struct Past: Decodable {
@@ -111,6 +124,9 @@ final class Facts {
     private let abilities: [Int: Ability]
     private let rawMoves: [Int: RawMove]
     private let groupOf: [Game: Int]
+    private let heldGames: [Game?]
+    /// Egg groups by name.
+    let eggGroups: [(id: Int, name: String)]
 
     init(data: Data? = DataFiles.url("facts").flatMap { try? Data(contentsOf: $0) }) {
         let f = data.flatMap { try? JSONDecoder().decode(File.self, from: $0) }
@@ -124,6 +140,8 @@ final class Facts {
         pokemon = byID(f?.pokemon)
         abilities = byID(f?.abilities)
         rawMoves = byID(f?.moves)
+        heldGames = (f?.games ?? []).map(Game.init(rawValue:))
+        eggGroups = byID(f?.eggGroups).map { (id: $0.key, name: $0.value) }.sorted { $0.name < $1.name }
         groupOf = Dictionary((f?.groups ?? []).enumerated().flatMap { i, g in g.list.map { ($0, i) } }, uniquingKeysWith: { a, _ in a })
     }
 
@@ -162,6 +180,55 @@ final class Facts {
     }
 
     func ability(_ id: Int) -> Ability? { abilities[id] }
+
+    /// Every ability in name order.
+    lazy var abilityNames: [(id: Int, name: String)] = abilities.map { (id: $0.key, name: $0.value.n) }.sorted { $0.name < $1.name }
+
+    // MARK: Catching, breeding and training (0.8.0)
+
+    struct Details {
+        let catchRate: Int
+        /// Percent that are female; nil = genderless.
+        let female: Double?
+        let eggGroups: [Int]
+        /// Metres and kilograms.
+        let height: Double
+        let weight: Double
+        /// In the order of the stats, only what it gives.
+        let effort: [(stat: Int, points: Int)]
+    }
+
+    func details(_ id: Int) -> Details? {
+        guard let p = pokemon[id], let c = p.c, let f = p.f, let h = p.h, let w = p.w else { return nil }
+        return Details(catchRate: c, female: f < 0 ? nil : Double(f) * 12.5, eggGroups: p.e ?? [], height: Double(h) / 10, weight: Double(w) / 10,
+                       effort: (p.y ?? [:]).compactMap { k, v in Int(k).map { (stat: $0, points: v) } }.sorted { $0.stat < $1.stat })
+    }
+
+    func eggGroupName(_ id: Int) -> String { eggGroups.first { $0.id == id }?.name ?? "" }
+
+    struct HeldItem: Identifiable, Hashable {
+        let item: Int
+        let percent: Double
+        let games: [Game]
+        var id: String { "\(item)-\(percent)" }
+        var percentLabel: String { "\(percent.formatted(.number.precision(.fractionLength(0...2)))) %" }
+    }
+
+    /// Items it can hold in the wild, in one game or in all.
+    func heldItems(_ id: Int, in game: Game? = nil) -> [HeldItem] {
+        (pokemon[id]?.i ?? []).compactMap { h in
+            let games = h.games.compactMap { heldGames.indices.contains($0) ? heldGames[$0] : nil }
+            guard game.map(games.contains) ?? !games.isEmpty else { return nil }
+            return HeldItem(item: h.item, percent: h.percent, games: games)
+        }
+    }
+
+    /// Wild Pokémon that can hold the item, with their best chance.
+    func holders(of item: Int, in game: Game? = nil) -> [(entry: PokemonEntry, held: HeldItem)] {
+        Pokedex.shared.entries.compactMap { e in
+            heldItems(e.id, in: game).filter { $0.item == item }.max { $0.percent < $1.percent }.map { (entry: e, held: $0) }
+        }
+    }
 
     /// Pokémon that can have the ability.
     func pokemon(withAbility id: Int, generation: Int? = nil) -> [PokemonEntry] {

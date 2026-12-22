@@ -13,6 +13,8 @@ or Ice Pokémon of Generation 4.
 **Save Current Filter** keeps a filter for later. Tap a saved one to use it, swipe to delete it. **Reset All** clears everything. Shiny
 and Normal each remember their own filter.
 
+[Save files](save-files.md) have the same filters, also at the top left. They share one filter, separate from the collection's.
+
 ## Tags
 
 Tags are your own labels, such as *competitive* or *event*. Add them in a catch's details, or to many catches at once in the

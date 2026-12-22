@@ -334,7 +334,7 @@ struct PlanView: View {
     }
 
     private func evolve(_ record: CaughtRecord, to target: Int) {
-        PlanCatch.evolve(record, to: target, plan: plan, in: context)
+        CatchActions.evolve(record, to: target, in: context)
     }
 
     /// Removes the newest Normal record listed as this Pokémon, one from the plan's save files first.
@@ -366,25 +366,10 @@ struct PlanCatch {
     func add(to plan: RoutePlan, game: Game, profiles: [GameProfile], in context: ModelContext) -> CaughtRecord {
         let record = CaughtRecord(pokemonID: pokemon, isShiny: false, game: game, method: nil, needsEvolution: becoming != nil)
         record.profileID = plan.profile(for: game, in: profiles)?.id
+        record.evolutionTargetID = becoming
         if let becoming { plan.checked.insert(RoutePlan.evolvingKey(becoming, record: record.id)) }
         CatchActions.add([record], in: context)
         return record
-    }
-
-    static func evolve(_ record: CaughtRecord, to target: Int, plan: RoutePlan, in context: ModelContext) {
-        let before = record.evolvedToPokemonID
-        let key = RoutePlan.evolvingKey(target, record: record.id)
-        let title = "\(Pokedex.shared.name(record.currentPokemonID)) evolved to \(Pokedex.shared.name(target))"
-        record.evolvedToPokemonID = target
-        record.needsEvolution = false
-        plan.checked.remove(key)
-        try? context.save()
-        TrashUndo.shared.offerAdded(title) {
-            record.evolvedToPokemonID = before
-            record.needsEvolution = true
-            plan.checked.insert(key)
-            try? context.save()
-        }
     }
 }
 

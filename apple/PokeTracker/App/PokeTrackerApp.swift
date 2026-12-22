@@ -61,6 +61,7 @@ struct RootView: View {
         .onChange(of: phase, initial: true) { _, value in
             if value == .active {
                 DataMigration.runIfNeeded(context, defaults: sync.defaults)
+                PlanTargets.adopt(in: context)
                 Trash.purge(context)
                 SandwichTimer.expire(context)
                 sync.configure(context)

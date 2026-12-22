@@ -252,6 +252,9 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.16.
 - **0.7.9: shipped on iOS (2026-12-22)**: route plans link to save files, show rates and conditions, and take an earlier stage as caught
   (Needs Evolution). Optional Plan field `profileIDs`; sync protocol unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.17.
+- **0.8.0: shipped on iOS (2026-12-22)**: catches waiting to evolve with one target each and an Evolve button, Collection filters in save files, evolution steps,
+  details, held items, natures, egg group and ability filters, places for every TM. Optional Record field `evolvesTo`; sync protocol unchanged (4). Port notes:
+  `docs/port-0.5.0.md` section 3.18. Still open for the PC: its port and the automatic backups.
 - **Plan of the next updates** (agreed with the user, 2026-12-22; public at `website/content/reference/roadmap.md`: update that page with
   every release and every change of plan, without dates for what's coming):
   - **0.8.0: Finish the Pokédex** (user, 2026-12-22; replaces "Stay up to date"). Windows and Android are at 0.7.9, so they only port 0.8.0 itself.

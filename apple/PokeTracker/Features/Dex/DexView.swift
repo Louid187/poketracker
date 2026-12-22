@@ -9,6 +9,7 @@ struct DexView: View {
     @State private var path = NavigationPath()
     @State private var showingCalculator = false
     @State private var showingTypes = false
+    @State private var showingNatures = false
     @AppStorage("dexFilter") private var filterRaw = ""
     @State private var showingFilter = false
     @Query private var records: [CaughtRecord]
@@ -41,6 +42,7 @@ struct DexView: View {
                 ToolbarItem(placement: .topBarLeading) {
                     Menu {
                         Button("Type Check", systemImage: "shield.lefthalf.filled") { showingTypes = true }
+                        Button("Natures", systemImage: "leaf") { showingNatures = true }
                         Button("Odds Calculator", systemImage: "plus.forwardslash.minus") { showingCalculator = true }
                     } label: {
                         Label("Tools", systemImage: "wrench.and.screwdriver")
@@ -50,17 +52,14 @@ struct DexView: View {
             .toolbar {
                 if mode == .pokemon {
                     ToolbarItem(placement: .primaryAction) {
-                        let active = filter.wrappedValue.activeCount
-                        Button { showingFilter = true } label: {
-                            Label(active > 0 ? "Filter (\(active))" : "Filter",
-                                  systemImage: active > 0 ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
-                        }
+                        FilterButton(active: filter.wrappedValue.activeCount) { showingFilter = true }
                     }
                 }
             }
             .sheet(isPresented: $showingFilter) { DexFilterSheet(filter: filter) }
             .sheet(isPresented: $showingCalculator) { OddsCalculatorView() }
             .sheet(isPresented: $showingTypes) { TypeCheckView() }
+            .sheet(isPresented: $showingNatures) { NaturesView() }
             .factDestinations()
             .navigationDestination(for: PokemonRoute.self) { PokemonPageView(entry: $0.entry, profileID: $0.profileID) }
             .navigationDestination(for: PokemonEntry.self) { PokemonPageView(entry: $0, startShiny: false) }
@@ -152,17 +151,22 @@ struct PokemonPageView: View {
                     Label("Can never be shiny", systemImage: "lock.fill").foregroundStyle(.orange)
                 }
             }
+            EvolveSection(waiting: waiting)
             saveFileSection
             catchesSection
             let chain = evolutionChain
             if chain.count > 1 {
-                Section("Evolutions") { pokemonStrip(chain) }
+                Section("Evolutions") {
+                    pokemonStrip(chain)
+                    EvolutionSteps(family: chain, game: profile?.game)
+                }
             }
             let forms = dex.entries.filter { $0.dex == entry.dex && $0.id != entry.id }
             if !forms.isEmpty {
                 Section("Forms") { pokemonStrip(forms) }
             }
             BattleSection(entry: entry, profile: profile)
+            DetailsSection(entry: entry, game: profile?.game)
             whereSection
             oddsSection
             if !EggData.shared.games(for: entry).isEmpty {
@@ -189,6 +193,12 @@ struct PokemonPageView: View {
     }
 
     private var profile: GameProfile? { profiles.first { $0.id == profileID } }
+
+    /// Catches meant to become this Pokémon; in a save file only its own, in any form.
+    private var waiting: [CaughtRecord] {
+        guard let profileID else { return WaitingToEvolve(records).byPokemon[entry.id] ?? [] }
+        return WaitingToEvolve(records.filter { $0.profileID == profileID && $0.currentlyIn == nil }).bySpecies[entry.dex] ?? []
+    }
 
     private var actionRow: some View {
         let wished = wishes.contains { $0.pokemonID == entry.id }
