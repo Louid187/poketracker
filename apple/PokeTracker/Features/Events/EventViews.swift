@@ -118,7 +118,7 @@ struct EventView: View {
                     ForEach(mine) { r in
                         PaneLink(value: r) {
                             HStack(spacing: 12) {
-                                SpriteView(id: r.spriteID, shiny: r.isShiny).frame(width: 44, height: 44)
+                                SpriteView(record: r).frame(width: 44, height: 44)
                                 RecordRow(record: r)
                             }
                         }

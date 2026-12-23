@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.8.9
+Up to date as of 0.8.10
 
 ## Architecture
 - SwiftUI, iOS 18+ (iPhone only, portrait) and macOS 15+. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -260,6 +260,19 @@ records, Random Shiny and sprite URLs.
   [Legends: Z-A](https://screenrant.com/pokemon-legends-za-home-transfers-new-games-problem/),
   [FireRed and LeafGreen on Switch](https://godisageek.com/2026/10/pokemon-home-4-1-0-firered-leafgreen-support/) and
   [the end of Pokémon Bank](https://kotaku.com/pokemon-bank-shut-down-pokemon-home-transfer-2000724123).
+
+## Spinda's spots (0.8.10)
+`Models/SpindaSpots.swift` holds the pattern and paints it, `Features/Collection/SpindaViews.swift` shows and edits it. Nothing is downloaded for it except the
+one pixel sprite (`327.png`, normal and shiny), also with the Pokémon HOME style.
+- **Rule**: four spots, one byte each, x and y 0–15, minus 8, added to the spot's start point. Only fur is painted: light `E6D5A4` and shadow `CDA473` become
+  `EE524A` and `BD4A31`, shiny `A4CD10` and `7B9C00`. A pixel is painted once, so spots that overlap don't get darker.
+- **Shapes and start points** are the tables of Platinum, identical in HeartGold and SoulSilver, from the decompilations pret/pokeplatinum
+  (`src/pokemon_sprite.c`) and pret/pokeheartgold (`src/pokepic.c`). They are made for a sprite of 80 × 80. PokeAPI's sprite of 96 × 96 is the same
+  drawing, 6 pixels to the right and 8 down (checked pixel by pixel).
+- **Other games**: Generation 3 has the same byte order (pret/pokeemerald, `src/pokemon.c`) but a smaller drawing and slightly different spots, so an edge can be a
+  pixel off. For Generation 5 and later there is no source for the exact shapes; the number means the same. Brilliant Diamond and Shining Pearl read the bytes in reverse
+  (Bulbapedia, and PKHeX blocks the transfer for that reason).
+- The file is read with ImageIO in its own color space. Going through `UIImage` drawing could shift the colors, and the fur would no longer be found.
 
 ## Forms, goals, running events (0.8.9)
 - `Models/FormList.swift`: forms and genders, and the **slots** for Own Slots. A slot id is `Pokémon id + 1,000,000 × index` and only exists on screen;

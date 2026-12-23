@@ -87,6 +87,8 @@ struct Backup: Codable {
         var event: String?
         /// Added in 0.8.9: a form id from forms.json.
         var form: String?
+        /// Added in 0.8.10: the spots of a Spinda, "" once taken out.
+        var spots: String?
     }
 
     /// 1 up to 0.1.6 (a hunt's shinies stored the whole hunt time), 2 from 0.2.0.
@@ -236,7 +238,7 @@ struct Backup: Codable {
                      heldItem: $0.heldItemID, moves: $0.moveIDs.isEmpty ? nil : $0.moveIDs,
                      ivs: $0.ivs.isEmpty ? nil : $0.ivs, evolvesTo: $0.evolutionTargetID,
                      cleared: $0.clearedDetails.isEmpty ? nil : $0.clearedDetails, collector: $0.savedCollector,
-                     event: $0.eventRaw, form: $0.formRaw)
+                     event: $0.eventRaw, form: $0.formRaw, spots: $0.spotsRaw)
         }
     }
 
@@ -318,6 +320,7 @@ struct Backup: Codable {
             r.savedCollector = s.collector
             r.eventRaw = s.event
             r.formRaw = s.form
+            r.spotsRaw = s.spots
             context.insert(r)
             newRecords.append(r)
             added += 1

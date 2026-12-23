@@ -14,6 +14,7 @@ struct FoundShinyView: View {
     @State private var ballID: String?
     @State private var genderRaw: String?
     @State private var form: String?
+    @State private var spots: SpindaSpots?
     @State private var details = CatchDetails()
     @State private var collector = CollectorDetails()
     @Query private var wishes: [Wish]
@@ -22,7 +23,7 @@ struct FoundShinyView: View {
     @State private var wished: String?
 
     private var changed: Bool {
-        !nickname.isEmpty || !notes.isEmpty || ballID != wished || genderRaw != nil || form != nil || !details.isEmpty || !collector.isEmpty || phasePokemonID != nil
+        !nickname.isEmpty || !notes.isEmpty || ballID != wished || genderRaw != nil || form != nil || spots != nil || !details.isEmpty || !collector.isEmpty || phasePokemonID != nil
     }
 
     var body: some View {
@@ -52,7 +53,7 @@ struct FoundShinyView: View {
                 Section {
                     HStack {
                         Spacer()
-                        SpriteView(id: FormList.shared.slot(shownID, form: form, gender: genderRaw.flatMap(Gender.init(rawValue:)))).frame(width: 140, height: 140)
+                        SpriteView(id: FormList.shared.slot(shownID, form: form, gender: genderRaw.flatMap(Gender.init(rawValue:))), spots: spots).frame(width: 140, height: 140)
                         Spacer()
                     }
                     LabeledContent("Encounters", value: Format.number(hunt.phaseEncounters))
@@ -61,6 +62,7 @@ struct FoundShinyView: View {
                 Section {
                     BallPicker(ballID: $ballID)
                     FormPicker(pokemonID: shownID, form: $form)
+                    SpotsPicker(pokemonID: shownID, spots: $spots, game: hunt.game)
                     GenderPicker(pokemonID: shownID, genderRaw: $genderRaw)
                     CatchDetailsLink(details: $details, pokemonID: shownID, game: hunt.game)
                     CollectorLink(details: $collector, scope: CollectorScope(game: hunt.game, location: .game(hunt.game)), profileID: hunt.profileID)
@@ -82,7 +84,7 @@ struct FoundShinyView: View {
             .sensoryFeedback(.success, trigger: isTarget)
             .onChange(of: shownID, initial: true) { old, id in
                 fillBall(id)
-                if old != id { form = nil }
+                if old != id { form = nil; spots = nil }
             }
         }
     }
@@ -103,6 +105,7 @@ struct FoundShinyView: View {
         record.ballRaw = ballID
         record.genderRaw = genderRaw
         record.form = form
+        record.spots = spots
         record.details = details
         record.collector = collector
         context.insert(record)
@@ -127,6 +130,7 @@ struct AreaFoundShinyView: View {
     @State private var ballID: String?
     @State private var genderRaw: String?
     @State private var form: String?
+    @State private var spots: SpindaSpots?
     @State private var details = CatchDetails()
     @State private var collector = CollectorDetails()
     @Query private var wishes: [Wish]
@@ -136,7 +140,7 @@ struct AreaFoundShinyView: View {
     @State private var picking: Int?
 
     private var changed: Bool {
-        !nickname.isEmpty || !notes.isEmpty || ballID != wished || genderRaw != nil || form != nil || !details.isEmpty || !collector.isEmpty
+        !nickname.isEmpty || !notes.isEmpty || ballID != wished || genderRaw != nil || form != nil || spots != nil || !details.isEmpty || !collector.isEmpty
     }
 
     var body: some View {
@@ -179,6 +183,7 @@ struct AreaFoundShinyView: View {
                     Section {
                         BallPicker(ballID: $ballID)
                         FormPicker(pokemonID: pokemonID, form: $form)
+                        SpotsPicker(pokemonID: pokemonID, spots: $spots, game: hunt.game)
                         GenderPicker(pokemonID: pokemonID, genderRaw: $genderRaw)
                         CatchDetailsLink(details: $details, pokemonID: pokemonID, game: hunt.game)
                         CollectorLink(details: $collector, scope: CollectorScope(game: hunt.game, location: .game(hunt.game)), profileID: hunt.profileID)
@@ -202,7 +207,7 @@ struct AreaFoundShinyView: View {
             .onChange(of: picking) { _, id in if let id { select(id) } }
             .onChange(of: pokemonID, initial: true) { old, id in
                 if let id { fillBall(id) }
-                if old != id { form = nil }
+                if old != id { form = nil; spots = nil }
             }
         }
     }
@@ -234,6 +239,7 @@ struct AreaFoundShinyView: View {
         record.ballRaw = ballID
         record.genderRaw = genderRaw
         record.form = form
+        record.spots = spots
         record.details = details
         record.collector = collector
         context.insert(record)

@@ -213,7 +213,7 @@ struct TransferView: View {
         List {
             Section {
                 HStack(spacing: 12) {
-                    SpriteView(id: record.spriteID, shiny: record.isShiny).frame(width: 56, height: 56)
+                    SpriteView(record: record).frame(width: 56, height: 56)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(Pokedex.shared.name(record.currentPokemonID)).font(.headline)
                         Text("In \(record.location.nameText)")

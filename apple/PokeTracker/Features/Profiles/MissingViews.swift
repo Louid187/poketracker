@@ -274,7 +274,7 @@ struct MissingView: View {
                                     }
                                     Spacer()
                                     if let r = records.first {
-                                        SpriteView(id: r.spriteID, shiny: r.isShiny).frame(width: 34, height: 34)
+                                        SpriteView(record: r).frame(width: 34, height: 34)
                                             .accessibilityLabel("from \(Pokedex.shared.name(r.currentPokemonID))")
                                     }
                                 }

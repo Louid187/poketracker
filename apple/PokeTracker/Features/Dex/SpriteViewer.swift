@@ -21,8 +21,6 @@ struct SpriteViewer: View {
         _mode = State(initialValue: shiny ? .shiny : .normal)
     }
 
-    private var canBeShiny: Bool { !ShinyLocks.shared.neverShiny(entry.id) }
-
     var body: some View {
         NavigationStack {
             VStack(spacing: 24) {
@@ -33,10 +31,8 @@ struct SpriteViewer: View {
                 case .compare: compare
                 }
                 Spacer(minLength: 0)
-                if canBeShiny {
-                    Picker("Sprite", selection: $mode) { ForEach(Mode.allCases) { Text($0.name).tag($0) } }
-                        .segmented()
-                }
+                Picker("Sprite", selection: $mode) { ForEach(Mode.allCases) { Text($0.name).tag($0) } }
+                    .segmented()
             }
             .padding()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -46,7 +42,7 @@ struct SpriteViewer: View {
             .onAppear {
                 guard !opened else { return }
                 opened = true
-                if canBeShiny && prefersCompare { mode = .compare }
+                if prefersCompare { mode = .compare }
             }
             .onChange(of: mode) { if opened { prefersCompare = mode == .compare } }
         }

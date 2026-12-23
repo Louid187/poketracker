@@ -287,6 +287,9 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   variations, except for spinda for now"), with own slots that are **off at first** and an option to show them **after the main Dex**, genders only where they look different;
   What's Missing for shinies; goals **under Stats**, pinned ones on the Stats screen and not on Hunts; events running now in the Dex tools, one dismissible row on Hunts, optional
   reminder. Also move icons in the games' colors and the enlarge icon. Optional Record field `form`; sync protocol unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.27.
+- **0.8.10: shipped on iOS and Mac (2026-12-23)**: Spinda's spots (user, 2026-12-23: "plan spinda for the next update"), drawn from one number per catch instead
+  of downloaded, entered by dragging; one slot in the Collection and boxes, no own slots. Reading a pattern from a screenshot: maybe later. Also the comparison for never-shiny
+  Pokémon. Optional Record field `spots`; sync protocol unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.28.
 - **Plan of the next updates** (agreed with the user, 2026-12-22; public at `website/content/reference/roadmap.md`: update that page with
   every release and every change of plan, without dates for what's coming):
   - **0.8.0: Finish the Pokédex** (user, 2026-12-22; replaces "Stay up to date"). Windows and Android include this in 0.8.6.
@@ -311,15 +314,6 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
       - Data: optional Record field with the target (one Pokémon id); write `shared/formats/` first. It replaces `RoutePlan.evolvingKey`, whose
         existing keys must still be read.
   - **Mac app: shipped with 0.8.4** (2026-12-22, no version of its own; the iPhone build stayed as it was). Every later iOS version ships for the Mac too.
-  - **Next update: Spinda's spots** (user, 2026-12-23: "plan spinda for the next update"). Not built yet.
-    - **Drawn, not downloaded**: a pattern is one 32-bit number, 4 spots with 8 bits each (16 × 16 positions), about 4.3 billion patterns. The app paints over the
-      spots of the one pixel sprite and draws the four spots at their places, normal and shiny.
-    - **Entering it**: drag the four spots on a catch until they match the game. Typing the number is an extra. Reading a screenshot: maybe later.
-    - **Showing it**: the catch, its share card and Spinda's page, with a gallery of the caught ones. One slot in the Collection and boxes, no own slots.
-      With the Pokémon HOME style, patterns still use the pixel sprite, because the HOME picture is a 3D render.
-    - **Data**: one optional Record field with the number; write `shared/formats/` first. Sync protocol should stay 4.
-    - **Find out first**: the exact spot shapes, start points and byte order, which differ between games (check the Generation 3 to 5 games and Brilliant Diamond/Shining Pearl
-      each), with a source; and how to tell the spots from the other red parts of the sprite. The spots have colors of their own: F46A5C, CB5F3F and F3A68D, shiny B2D310, 8DA900 and D6DA6D.
   - **Events running now** (`shared/data/running.json`): **updated only when the user asks an agent to** (decided 2026-12-22: not needed that often). No schedule, no
     automation. Each event with its source, two where possible. Take out what's over. The apps download the new list with the data updates.
   - **Future, no version** (user: planned, but not the nearer future): story features (team, story checklist, Next Battle, Nuzlocke), game

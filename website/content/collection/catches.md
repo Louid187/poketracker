@@ -27,6 +27,7 @@ Tap **More** for the rest. What you fill in stays visible.
 | **Shiny Charm** | You had the charm when you found it |
 | **No Date**, **No Duration** | You don't remember |
 | **Form** | Unown, Vivillon, Furfrou, Alcremie, Arceus and others. It's right below the save file, without tapping More |
+| **Spots** | Only for Spinda. Drag the four spots until they match your game, or type its number if you know it. Spinda's page shows all your patterns |
 | **Battle Details** | Level, nature, ability, held item, moves and IVs. Fill in as much as you like |
 | **Collector Details** | Marks, Tera type, size, alpha and place. See [Collector details](#collector-details) |
 | **Event** | It came from an event. Choose which one, or **Not in the List** |

@@ -1,6 +1,6 @@
 # Porting 0.5.0 and 0.6.0 to Windows and Android (on the PC)
 
-Up to date as of 0.8.9. For the coding agent on the Windows PC, and for you.
+Up to date as of 0.8.10. For the coding agent on the Windows PC, and for you.
 
 iOS 0.5.0 is released (`v0.5.0`, IPA attached). 0.5.0 is a major feature release, so Windows and
 Android get it too: port everything to the Flutter app in `flutter/`, then attach the Windows zip
@@ -310,6 +310,12 @@ Mac layout only: nothing to port. The Windows and Android What's New leaves it o
 - **Running events** (`Models/RunningEvents.swift`, `Features/Events/RunningEventViews.swift`): top of Events, a row on Hunts with an X, reminder switch.
   `RunningEventTests.swift`. Local notifications on Windows and Android need a plugin; ask the user before leaving the reminder out.
 - **Move icons** in the games' colors (`MoveKindBadge` in `FactViews.swift`), and an enlarge icon beside the sprite.
+
+### 3.28 iOS and Mac 0.8.10
+- **Format first**: optional Record field `spots` (`shared/formats/README.md`, "Added in 0.8.10"). Protocol stays 4. Keep it when a payload has none.
+- Spinda's spots: rule, tables and colors in `docs/technical.md`, reference `SpindaSpots.swift` and `SpindaViews.swift`. Take over the cases of `SpindaTests.swift`.
+  The row is in Add Catch, Add Shiny, the catch page and both Found a Shiny forms. **Your Patterns** on Spinda's page, and the share card uses the pattern.
+- The large sprite view compares normal and shiny for never-shiny Pokémon too.
 
 ## 4. Tests (offline only)
 Mirror the Swift tests in `apple/PokeTrackerTests/ProfileTests.swift` and the updated

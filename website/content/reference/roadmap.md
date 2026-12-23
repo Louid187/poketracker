@@ -128,12 +128,19 @@ A hunt on your Home Screen and Lock Screen, presets for new hunts, large sprites
 Every form and gender, with a place of its own if you like. What's Missing for shinies, goals to complete, and the events and gift codes you can still get. [What's in it](changelog.md#v0.8.9)
 </div>
 
+<div class="tl done" markdown>
+<span class="tl-state">Released on iPhone and Mac</span>
+
+### 0.8.10 · Spinda's spots
+
+Give your Spinda its own spots by dragging them into place, and see all your patterns on its page. [What's in it](changelog.md#v0.8.10)
+</div>
+
 <div class="tl next" markdown>
 <span class="tl-state">Next</span>
 
 ### The next updates
 
-- **Spinda's spots**: drag them into place on your catch, and see all your patterns on Spinda's page
 - **Windows and Android** with everything since 0.8.6
 - **A server** that keeps your devices in sync
 - **Wild rates for Scarlet and Violet**, once there's a source to trust

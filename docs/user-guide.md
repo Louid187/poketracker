@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.8.9
+Up to date as of 0.8.10
 
 ## Hunts
 
@@ -122,6 +122,9 @@ Horde Encounters step by 5: odds are per Pokémon and a horde shows five.
 - **Event**: turn it on for a Pokémon you got at an event and choose which one. The list starts with the events of its species, the catch's game first. OT, ID No.,
   level and ball are filled in where they are still empty and the event has only one. **Not in the List** just marks it as an event.
 - **Form**: for the Pokémon with several, such as Unown, Vivillon, Furfrou, Alcremie or Arceus. Choose it on the catch; without one it counts as the first form.
+- **Spots** (Spinda only): drag the four spots until they match your game; each one stops where the game's own range ends. You needn't touch the spot itself, the
+  nearest one follows your finger. **Number** is the eight-digit personality value or encryption constant (0–9, A–F), if you know it. **Remove Spots** takes
+  the pattern out. The picture is always the pixel sprite. Spinda's page lists them under **Your Patterns**.
 - **Where Can It Go?** on a catch lists the games it can move to from where it is now, what you need for it, and whether it can come back.
   An orange date is the last day a way works.
 - **Evolved To**: pick what it has evolved into (only its own evolutions are offered; hidden for
@@ -136,7 +139,7 @@ In the view menu (top right) of the Collection and of a save file, under **Own S
 - **Forms**: every form gets its own place in Grid, List and Boxes. A save file only shows the forms its game can have.
 - **Genders**: male and female get a place each, where they look different (from Generation 4 on). A catch without a gender counts as male.
 - **After the Main Dex**: puts the extra places behind all the others, so the boxes before them don't move.
-All off at first, and per device. In save files they have their own count and don't change the Dex progress. Spinda has one place.
+All off at first, and per device. In save files they have their own count and don't change the Dex progress. Spinda has one place, whatever its spots.
 
 ### Tags
 Give catches your own labels (competitive, event, favourite…): **Tags** in a catch's details (pick

@@ -132,6 +132,8 @@ typealias UIColor = NSColor
 
 extension Image { init(uiImage: NSImage) { self.init(nsImage: uiImage) } }
 
+extension NSImage { convenience init(cgImage: CGImage) { self.init(cgImage: cgImage, size: CGSize(width: cgImage.width, height: cgImage.height)) } }
+
 extension NSImage {
     func pngData() -> Data? {
         tiffRepresentation.flatMap(NSBitmapImageRep.init(data:))?.representation(using: .png, properties: [:])

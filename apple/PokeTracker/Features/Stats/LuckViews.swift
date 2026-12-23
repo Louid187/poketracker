@@ -104,7 +104,7 @@ struct YearRecapView: View {
                     if !r.shinies.isEmpty {
                         LazyVGrid(columns: columns, spacing: 6) {
                             ForEach(r.shinies) { s in
-                                SpriteView(id: s.spriteID).frame(width: 52, height: 52)
+                                SpriteView(record: s).frame(width: 52, height: 52)
                             }
                         }
                         .padding(.vertical, 4)
@@ -142,7 +142,7 @@ struct YearRecapView: View {
     private func highlight(_ title: String, _ r: CaughtRecord, _ detail: String) -> some View {
         PaneLink(value: r) {
             HStack(spacing: 12) {
-                SpriteView(id: r.spriteID).frame(width: 44, height: 44)
+                SpriteView(record: r).frame(width: 44, height: 44)
                 VStack(alignment: .leading) {
                     Text(title).font(.caption).foregroundStyle(.secondary)
                     Text(r.displayName)

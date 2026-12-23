@@ -204,6 +204,7 @@ struct PokemonPageView: View {
             BestOddsSection(entry: entry, preferred: profile?.game) { prefill = HuntPrefill(pokemonID: entry.id, game: $0, method: $1) }
             EvolveSection(waiting: waiting)
             saveFileSection
+            if entry.id == SpindaSpots.pokemonID { SpotsGallery(records: records) }
             catchesSection
             let chain = evolutionChain
             if chain.count > 1 {
@@ -346,7 +347,7 @@ struct PokemonPageView: View {
                 ForEach(mine) { r in
                     PaneLink(value: r) {
                         HStack(spacing: 12) {
-                            SpriteView(id: r.spriteID, shiny: r.isShiny).frame(width: 44, height: 44)
+                            SpriteView(record: r).frame(width: 44, height: 44)
                             RecordRow(record: r)
                         }
                     }

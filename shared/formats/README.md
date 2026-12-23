@@ -62,6 +62,12 @@ Added in 0.7.8 (optional, omitted when not known): battle details of a Record. `
 Sp. Atk, Sp. Def, Speed (0–31, 0–15 in Generation 1 and 2), −1 = not known, omitted when none is known. Missing in a synced payload
 from an older app = keep the local value.
 
+Added in 0.8.10 (optional, omitted until used):
+- Record `spots`: the spots of a Spinda (`pokemonID` 327) as eight upper-case hex digits, `""` once taken out. The pattern **as drawn**: the lowest byte is
+  spot 1, in each byte the low half is x and the high half y. It equals the personality value or encryption constant, except in Brilliant Diamond and Shining
+  Pearl, which read the four bytes in reverse: swap them when showing or typing the number there. A normal field in sync; missing in a payload = keep the
+  local value. Anything that isn't eight hex digits is kept and not drawn.
+
 Added in 0.8.9 (optional, omitted until used):
 - Record `form`: a form id from `forms.json` (`b` for Unown B), `""` once taken out. It belongs to what the catch is **now**, so to `evolvedToPokemonID` when
   that is set. A normal field in sync; missing in a payload = keep the local value. Unknown ids are kept. No value: the form isn't known, and the catch
@@ -273,7 +279,8 @@ change in `shared/data/` and before pushing**. `format`, `revision` (goes up wit
 Built by `tools/build_forms.py` from the PokeAPI CSVs and the sprites repo. Forms that only look different; regional forms and the like have Pokémon ids of
 their own in `pokedex.json`. `forms`: Pokémon id → list of `{id, name, gen?, home?, pixel?}`, the first one being what the Pokémon's own sprite shows. `gen` =
 first generation it exists in, `home`/`pixel` = sprite file name where it isn't the usual one. `genders`: Pokémon ids whose female looks different (sprites in
-the `female` folder, Generation 4 and later). `homeOnly`, `pixelOnly`: sprites that exist in one style only. Spinda is left out on purpose.
+the `female` folder, Generation 4 and later). `homeOnly`, `pixelOnly`: sprites that exist in one style only. Spinda is left out on purpose; its
+spots are the Record field `spots`.
 **Slots**: with Own Slots on, an app may give each form a place. The place's id (`Pokémon id + 1,000,000 × form index`, female = index 1) is only for the
 screen and must never be saved, exported or synced.
 

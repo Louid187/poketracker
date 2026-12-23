@@ -66,6 +66,8 @@ final class CaughtRecord {
     var eventRaw: String?
     /// How it looks, for Pokémon with forms that share an id (0.8.9); read it through `form`.
     var formRaw: String?
+    /// The spots of a Spinda, eight hex digits (0.8.10); read them through `spots`.
+    var spotsRaw: String?
 
     init(pokemonID: Int, isShiny: Bool = true, game: Game, method: HuntMethod?, encounters: Int = 0,
          totalHuntEncounters: Int = 0, oddsLabel: String = "", date: Date = Date(), elapsedSeconds: Double = 0,

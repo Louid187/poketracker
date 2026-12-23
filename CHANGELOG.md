@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.8.10] – 2026-12-23
+
+### Added
+- **Spinda's spots**: open Spots on a Spinda you caught and drag the four spots until they match your game. If you know the number the game keeps for it,
+  type that instead. The catch and its share card then show your Spinda, normal or shiny.
+- **Your Patterns** on Spinda's page: every Spinda you gave spots, side by side.
+
+### Fixed
+- Pokémon that can never be shiny can be compared with their shiny sprite too.
+
 ## [0.8.9] – 2026-12-23
 
 ### Added

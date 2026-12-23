@@ -77,5 +77,6 @@ extension Backup.ShinyDTO {
         if let collector { r.savedCollector = collector }
         if let event { r.eventRaw = event }
         if let form { r.formRaw = form }
+        if let spots { r.spotsRaw = spots }
     }
 }

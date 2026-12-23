@@ -32,6 +32,8 @@ struct CatchDraft: Equatable {
     var event: String?
     /// A form id of what it is now (0.8.9).
     var form: String?
+    /// The spots of a Spinda (0.8.10).
+    var spots: SpindaSpots?
 
     /// `pokemonID` may be a form's slot.
     init(pokemonID: Int?, shiny: Bool, game: Game, profileID: UUID?) {
@@ -49,7 +51,7 @@ struct CatchDraft: Equatable {
         evolvesTo = r.evolutionTargetID
         evolvedTo = r.evolvedToPokemonID; charm = r.shinyCharm; ball = r.ballRaw; gender = r.genderRaw
         tags = r.tags; nickname = r.nickname; notes = r.notes; details = r.details; collector = r.collector
-        event = r.event; form = r.form
+        event = r.event; form = r.form; spots = r.spots
     }
 
     /// Writes what differs, so an untouched catch stays untouched (sync).
@@ -84,6 +86,7 @@ struct CatchDraft: Equatable {
         if collector != old.collector { r.collector = collector }
         if event != old.event { r.event = event }
         if form != old.form { r.form = form }
+        if spots != old.spots { r.spots = spots }
     }
 
     /// A new record. Finds without a hunt have no encounters or hunt time.
@@ -113,6 +116,7 @@ struct CatchDraft: Equatable {
         r.collector = collector
         r.event = event
         r.form = form
+        r.spots = spots
         if shiny, let method {
             r.oddsLabel = OddsCalculator.odds(game: game, method: method, settings: HuntSettings(shinyCharm: r.shinyCharm), chain: 0).label
         }
@@ -191,6 +195,7 @@ struct CatchDraft: Equatable {
         take(slot)
         if form == nil, pokemonID == before { form = old }
         let new = pokemonID
+        if new != SpindaSpots.pokemonID { spots = nil }
         let later = Pokedex.shared.evolutions(of: new ?? 0)
         if let e = evolvedTo, !later.contains(where: { $0.id == e }) { evolvedTo = nil }
         if let e = evolvesTo, !later.contains(where: { $0.id == e }) { evolvesTo = nil }
@@ -261,6 +266,7 @@ struct CatchFields: View {
             }))
             row(.profile)
             FormPicker(pokemonID: draft.current, form: $draft.form, shiny: draft.shiny)
+            SpotsPicker(pokemonID: draft.pokemonID, spots: $draft.spots, shiny: draft.shiny, game: draft.game)
             if draft.shiny {
                 if linked {
                     if let name = record?.methodName { LabeledContent("Method", value: name) }
@@ -399,7 +405,7 @@ struct CatchFormView: View {
                     } label: {
                         if let id = draft.pokemonID {
                             HStack {
-                                SpriteView(id: draft.look ?? id, shiny: draft.shiny).frame(width: 44, height: 44)
+                                SpriteView(id: draft.look ?? id, shiny: draft.shiny, spots: draft.spots).frame(width: 44, height: 44)
                                 Text(Pokedex.shared.name(id))
                             }
                         } else {
@@ -515,7 +521,7 @@ struct CatchPageView: View {
     var body: some View {
         Form {
             Section {
-                SpriteView(id: record.evolvedToPokemonID == nil ? record.spriteID : record.pokemonID, shiny: record.isShiny).frame(width: 160, height: 160)
+                SpriteView(id: record.evolvedToPokemonID == nil ? record.spriteID : record.pokemonID, shiny: record.isShiny, spots: record.spots).frame(width: 160, height: 160)
                     .frame(maxWidth: .infinity)
                     .listRowBackground(Color.clear)
             }

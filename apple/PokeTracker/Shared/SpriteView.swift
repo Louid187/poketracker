@@ -87,6 +87,17 @@ final class SpriteStore {
         return img
     }
 
+    /// Spinda with its spots, drawn on the pixel sprite.
+    func spinda(_ spots: SpindaSpots, shiny: Bool) async -> UIImage? {
+        let key = "spinda-\(spots.text)-\(shiny)" as NSString, id = SpindaSpots.pokemonID
+        if let img = memory.object(forKey: key) { return img }
+        guard (try? await download(id: id, shiny: shiny, style: .pixel)) == true,
+              let drawn = spots.image(from: localURL(id: id, shiny: shiny, style: .pixel), shiny: shiny) else { return nil }
+        let img = UIImage(cgImage: drawn)
+        memory.setObject(img, forKey: key)
+        return img
+    }
+
     /// The sprite in the size of the source, for the large view; not kept on disk. Nil when the stored one is that size already.
     func largeImage(id: Int, shiny: Bool, style: SpriteStyle) async -> UIImage? {
         guard style.storedSize != nil else { return nil }
@@ -203,6 +214,8 @@ struct SpriteView: View {
     var dimmed = false
     /// Forces a style instead of the one picked in Settings.
     var fixedStyle: SpriteStyle?
+    /// Of a Spinda: shows it with these spots.
+    var spots: SpindaSpots?
 
     @AppStorage(SpriteStyle.storageKey) private var styleSetting = SpriteStyle.home.rawValue
     @State private var loaded: UIImage?
@@ -213,8 +226,12 @@ struct SpriteView: View {
     private var key: String { "\(style.rawValue)-\(shiny)-\(id)" }
 
     var body: some View {
+        if let spots { SpindaView(spots: spots, shiny: shiny) } else { sprite }
+    }
+
+    private var sprite: some View {
         let image = loadedKey == key ? loaded : SpriteStore.shared.cached(id: id, shiny: shiny, style: style)
-        Group {
+        return Group {
             if let image {
                 Image(uiImage: image)
                     .resizable()

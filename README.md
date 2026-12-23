@@ -63,6 +63,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 - **Collector Details** per catch (0.8.5): marks, ribbons, Tera type, size, alpha, place, OT, ID and language, with filters.
 - **Events** (0.8.7): 1,805 event Pokémon to search, and a link from your catch to the event it came from.
 - **Forms and genders** (0.8.9): choose the form of every catch, and give each one its own slot in the grid, list and boxes if you like.
+- **Spinda's spots** (0.8.10): drag them into place on a catch, and see all your patterns on Spinda's page.
 - **Events running now** (0.8.9) with end dates and gift codes, and an optional reminder.
 - **Goals** (0.8.9): starters, every type, Unown letters, living Dexes and more, with what's missing. Pin them to Stats.
 - **Catch Chance** (0.8.7): what every ball can do against a Pokémon in your game, HP and status included. **Stat Check** works out IVs from the stats you see.
