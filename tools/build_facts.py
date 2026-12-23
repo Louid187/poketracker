@@ -43,6 +43,8 @@ STATS = ["1", "2", "3", "4", "5", "6"]  # HP, Attack, Defense, Sp. Atk, Sp. Def,
 # Games whose wild Pokémon hold the same items, by the key in tools/held_items.json.
 HELD = {"gold": ["gold", "silver", "crystal"], "sword": ["sword", "shield"], "brilliantDiamond": ["brilliantDiamond", "shiningPearl"],
         "scarlet": ["scarlet", "violet"]}
+# As the games' community names them (PokeAPI calls Medium Fast "medium").
+GROWTH = {"1": "Slow", "2": "Medium Fast", "3": "Fast", "4": "Medium Slow", "5": "Erratic", "6": "Fluctuating"}
 VERSIONS = {"firered": "fireRed", "leafgreen": "leafGreen", "heartgold": "heartGold", "soulsilver": "soulSilver", "black-2": "black2",
             "white-2": "white2", "omega-ruby": "omegaRuby", "alpha-sapphire": "alphaSapphire", "ultra-sun": "ultraSun", "ultra-moon": "ultraMoon"}
 
@@ -104,6 +106,7 @@ def main(folder):
     # Catching, breeding and training.
     species = {r["id"]: r for r in rows("pokemon_species")}
     size = {r["id"]: r for r in rows("pokemon")}
+    category = {r["pokemon_species_id"]: r["genus"] for r in rows("pokemon_species_names") if r["local_language_id"] == ENGLISH}
     egg_groups, effort = defaultdict(list), defaultdict(dict)
     for r in rows("pokemon_egg_groups"):
         egg_groups[r["species_id"]].append(int(r["egg_group_id"]))
@@ -125,7 +128,8 @@ def main(folder):
     for i, p in pokemon.items():
         s = species[str(dex[int(i)])]
         p.update({"c": int(s["capture_rate"]), "f": int(s["gender_rate"]), "e": sorted(egg_groups[s["id"]]),
-                  "h": int(size[i]["height"]), "w": int(size[i]["weight"]), "y": effort[i]})
+                  "h": int(size[i]["height"]), "w": int(size[i]["weight"]), "y": effort[i],
+                  "x": int(size[i]["base_experience"]), "r": int(s["growth_rate_id"]), "k": category[s["id"]]})
         if held[i]:
             p["i"] = [[item, percent, sorted(games)] for (item, percent), games in sorted(held[i].items(), key=lambda x: (min(x[1]), -x[0][1]))]
 
@@ -198,6 +202,7 @@ def main(folder):
         "groups": [{"id": g, "games": games, "generation": GENERATION[g]} for g, games, _ in GROUPS],
         "types": type_generation, "chart": chart, "chartPast": chart_past,
         "eggGroups": english("egg_group_prose", "egg_group_id", "name"), "games": all_games,
+        "growthRates": GROWTH,
         "pokemon": pokemon, "abilities": ability, "moves": moves,
     })
     out = os.path.join(DATA, "learnsets")

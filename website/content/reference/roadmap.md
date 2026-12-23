@@ -152,6 +152,14 @@ Where to train every stat, a list of all abilities, and an IV Calculator that ge
 What's Missing can leave out Dynamax Adventures, so Sword and Shield show the next best way to hunt each shiny. [What's in it](changelog.md#v0.8.12)
 </div>
 
+<div class="tl done" markdown>
+<span class="tl-state">Released</span>
+
+### 0.8.13 · Dex entries and moving sprites
+
+The Dex entries of every game in 11 languages, more details on every Pokémon, and the sprites of Black and White, still or moving. [What's in it](changelog.md#v0.8.13)
+</div>
+
 <div class="tl next" markdown>
 <span class="tl-state">Next</span>
 

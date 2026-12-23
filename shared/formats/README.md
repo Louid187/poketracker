@@ -198,6 +198,7 @@ Built by `tools/build_facts.py`; bundled. "Group" is a set of games with the sam
   groups that have a learnset for it), `past`: older values, each with `g`, the **last generation** it applied to; `s` in there goes by index, ability 0 = none.
   Since 0.8.0 also `c` catch rate, `f` females in eighths (-1 = genderless), `e` egg group ids (`eggGroups`: id → name), `h` height in decimetres, `w` weight in
   hectograms, `y` EVs it gives (stat index → points), `i` items held in the wild: `[item id, percent, [indexes into games]]`. All of today's games; optional for readers.
+  Since 0.8.13 also `x` base experience, `r` growth rate id (`growthRates`: id → name), `k` category in English. Optional for readers.
 - `abilities`: id → `n` name, `g` generation, `d` text. `moves`: id → `n` name, `t` type, `c` physical/special/status, `g` generation, `p` power, `a` accuracy, `pp`,
   `o` priority, `e` effect chance, `d` text, `l` indexes of the groups that have it, `past`: older values, each with `u`; groups with an index **below** `u` use them.
 - Before Generation 4, physical or special depends on the move's type. Abilities start in Generation 3; Let's Go, Legends: Arceus and Legends: Z-A have none.
@@ -324,6 +325,7 @@ that counterpart.
 ## Pokémon names (`shared/data/names.json`, 0.6.2)
 `languages[]`: `{code, name, species, forms}`. `species`: national dex number → name (complete). `forms`: Pokémon id →
 form name; missing = the English form. Shown as "Name (Form)". English stays in `pokedex.json`.
+`categories` (0.8.13, optional): national dex number → category in that language; English is `k` in `facts.json`.
 
 ## Sandwiches (`shared/data/sandwiches.json`, 0.6.2)
 `minutes`; `recipes`: type → list, easiest first, of `{fillings: [{name, servings, pieces}], seasonings: [name]}`. `pieces` is

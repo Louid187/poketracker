@@ -63,6 +63,7 @@ final class Facts {
         let abilities: [String: Ability]
         let moves: [String: RawMove]
         let eggGroups: [String: String]?
+        let growthRates: [String: String]?
         let games: [String]?
     }
     private struct PastFactor: Decodable {
@@ -88,6 +89,8 @@ final class Facts {
         let c: Int?, f: Int?, e: [Int]?, h: Int?, w: Int?
         let y: [String: Int]?
         let i: [Held]?
+        // Since 0.8.13.
+        let x: Int?, r: Int?, k: String?
     }
     private struct Held: Decodable {
         let item: Int, percent: Double, games: [Int]
@@ -127,6 +130,7 @@ final class Facts {
     private let heldGames: [Game?]
     /// Egg groups by name.
     let eggGroups: [(id: Int, name: String)]
+    private let growthRates: [String: String]
 
     init(data: Data? = DataFiles.url("facts").flatMap { try? Data(contentsOf: $0) }) {
         let f = data.flatMap { try? JSONDecoder().decode(File.self, from: $0) }
@@ -141,6 +145,7 @@ final class Facts {
         abilities = byID(f?.abilities)
         rawMoves = byID(f?.moves)
         heldGames = (f?.games ?? []).map(Game.init(rawValue:))
+        growthRates = f?.growthRates ?? [:]
         eggGroups = byID(f?.eggGroups).map { (id: $0.key, name: $0.value) }.sorted { $0.name < $1.name }
         groupOf = Dictionary((f?.groups ?? []).enumerated().flatMap { i, g in g.list.map { ($0, i) } }, uniquingKeysWith: { a, _ in a })
     }
@@ -196,12 +201,26 @@ final class Facts {
         let weight: Double
         /// In the order of the stats, only what it gives.
         let effort: [(stat: Int, points: Int)]
+        /// In the newest games.
+        let experience: Int?
+        /// "Medium Slow"
+        let growth: String?
+        /// "Tiny Leaf Pokémon", in English.
+        let category: String?
+
+        /// 1′ 4″
+        var feet: String {
+            let inches = Int((height / 0.0254).rounded())
+            return "\(inches / 12)′ \(inches % 12)″"
+        }
+        var pounds: Double { (weight / 0.45359237 * 10).rounded() / 10 }
     }
 
     func details(_ id: Int) -> Details? {
         guard let p = pokemon[id], let c = p.c, let f = p.f, let h = p.h, let w = p.w else { return nil }
         return Details(catchRate: c, female: f < 0 ? nil : Double(f) * 12.5, eggGroups: p.e ?? [], height: Double(h) / 10, weight: Double(w) / 10,
-                       effort: (p.y ?? [:]).compactMap { k, v in Int(k).map { (stat: $0, points: v) } }.sorted { $0.stat < $1.stat })
+                       effort: (p.y ?? [:]).compactMap { k, v in Int(k).map { (stat: $0, points: v) } }.sorted { $0.stat < $1.stat },
+                       experience: p.x, growth: p.r.flatMap { growthRates[String($0)] }, category: p.k)
     }
 
     func eggGroupName(_ id: Int) -> String { eggGroups.first { $0.id == id }?.name ?? "" }

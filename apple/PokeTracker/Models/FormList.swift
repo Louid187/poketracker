@@ -99,8 +99,18 @@ final class FormList {
         let pick = pick(slot), id = String(pick.pokemonID)
         if pick.gender == .female { return ("\(id)-female", "female/\(id)") }
         let form = form(pick.form, of: pick.pokemonID)
-        let own = (style == .home ? form?.home : form?.pixel) ?? id
+        var own = (style == .home ? form?.home : form?.pixel) ?? id
+        // Poltchageist's and Sinistcha's second forms have no Black/White sprite.
+        if style.still == .blackWhite, [1012, 1013].contains(pick.pokemonID) { own = id }
+        if style == .blackWhiteMoving, pick.pokemonID == 716 { own = "716-active" }
         return (own, own)
+    }
+
+    /// Whether there is a file for a slot. Only the moving female Eevee is missing.
+    func hasSprite(_ slot: Int, style: SpriteStyle) -> Bool {
+        guard style == .blackWhiteMoving else { return true }
+        let pick = pick(slot)
+        return !(pick.pokemonID == 133 && pick.gender == .female)
     }
 
     /// Every sprite there is, the forms included.

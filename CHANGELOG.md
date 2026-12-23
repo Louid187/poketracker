@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [0.8.13] – 2026-12-23
+
+### Added
+- **Dex entries** on every Pokémon page, from every game that has one and in 11 languages. The globe button switches the language.
+- **Black/White sprites**, still or moving, for every Pokémon up to Generation 9. Choose them in Settings → Sprites → Style.
+- **More details** on the Pokémon page: category, generation, hatch time, leveling rate, base experience, height in feet and weight in pounds.
+- **Names**: what the Pokémon is called in nine languages, in its details.
+
+### Changed
+- The Pokémon page is colored in the Pokémon's types.
+
 ## [0.8.12] – 2026-12-23
 
 ### Changed

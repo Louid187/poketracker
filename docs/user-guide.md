@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.8.12
+Up to date as of 0.8.13
 
 ## Hunts
 
@@ -242,7 +242,11 @@ caught or has no shiny yet, and filters by generation, type, egg group, ability,
     Capture Power and off guard. Opened from a save file, it starts with that game and its number of species. HP is worked out with average IVs. Let's Go, the Legends
     games, Colosseum and XD are left out: how they work isn't known well enough.
   - **Events**: the events that gave it away.
-  - **Details**: gender, egg groups, height, weight and EV yield. **Held in the Wild** lists the items it can hold, with the chance.
+  - **Dex Entry**: the text of the newest game, or of the save file's game. Tap it for the entries of every game; games with the same text share a row. The
+    globe button switches between 11 languages. The first time you open a Pokémon, its entries download from PokeAPI; after that they work offline.
+  - **Details**: category, generation, gender, egg groups, hatch time, height, weight, leveling rate, base experience and EV yield. **Names** has its name in
+    nine languages. **Held in the Wild** lists the items it can hold, with the chance.
+  - The page is colored in the Pokémon's types.
   - **Where to Find**: every game it appears in; tap one to unfold its locations, methods, levels and rates,
     outbreaks first. Tap a location to open its page. Needs the
     game's encounter data (downloaded on first use, or all at once in Settings).
@@ -403,13 +407,14 @@ Each device celebrates on its own.
 Open Settings with the **gear** at the top left of the Hunts screen.
 
 - **Sprites**
-  - **Style**: Pokémon HOME (3D renders) or Pixel (classic in-game sprites).
+  - **Style**: Pokémon HOME (3D renders), Pixel (classic in-game sprites), Black/White, or Black/White (Moving). Newer Pokémon have Black/White
+    sprites made by fans. Pokémon you don't have yet stay still, and so does everything while **Reduce Motion** is on in iOS.
   - Sprites download as you scroll and stay on the phone. **Download All** fetches every sprite of
-    the chosen style (about 2,800 images: roughly 50 MB for HOME, about 12 MB for Pixel) so the app works
+    the chosen style (about 2,800 images: roughly 50 MB for HOME, about 12 MB for Pixel, 3 MB for Black/White, 160 MB for the moving ones) so the app works
     offline. Keep the app open while it runs; if it stops, tap Download All again to continue.
   - **Delete Downloaded Sprites** frees the space; they download again when needed.
 - **Game Data**: how many games' encounters, moves and item places are downloaded (about 13 MB for everything),
-  **Download All**, and **Delete Game Data**. What a page needs also loads by itself. **Data From** is the day of the data you're using. The app looks
+  **Download All**, and **Delete Game Data** (Dex entries too). What a page needs also loads by itself. **Data From** is the day of the data you're using. The app looks
   for corrected data once a day (if **Check for Updates** is on); **Check Now** does it right away. Some changes start with the next launch.
 - **Names and Pictures → Pokémon Names**: the language of Pokémon names, on this device. The rest of the app
   stays English. A few forms have no translated name and keep the English one. Plan requests always use English names.

@@ -185,7 +185,7 @@ struct PokemonPageView: View {
                                     .font(.footnote.weight(.semibold))
                                     .foregroundStyle(.tint)
                                     .frame(width: 32, height: 32)
-                                    .background(.quaternary, in: .circle)
+                                    .background(.regularMaterial, in: .circle)
                             }
                             .contentShape(.rect)
                     }
@@ -198,7 +198,7 @@ struct PokemonPageView: View {
                     .segmented()
                     .frame(width: 200)
                     HStack(spacing: 6) {
-                        Text(entry.dexLabel).monospacedDigit().foregroundStyle(.secondary)
+                        Text(entry.dexLabel).monospacedDigit()
                         ForEach(entry.types, id: \.self) { TypeBadge(type: $0) }
                     }
                 }
@@ -230,6 +230,7 @@ struct PokemonPageView: View {
             if !forms.isEmpty {
                 Section("Forms") { pokemonStrip(forms) }
             }
+            DexEntrySection(entry: entry, game: profile?.game)
             BattleSection(entry: entry, profile: profile)
             DetailsSection(entry: entry, game: profile?.game, profileID: profileID)
             whereSection
@@ -244,7 +245,8 @@ struct PokemonPageView: View {
                 }
             }
         }
-        .themed()
+        .scrollContentBackground(.hidden)
+        .background { TypeBackground(types: (looks.first { $0.id == look } ?? entry).types) }
         .pageTitle(entry.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .appSheet(item: $adding) { CatchFormView(request: $0) }
@@ -317,7 +319,7 @@ struct PokemonPageView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 10)
-            .background(.tint.opacity(0.15), in: RoundedRectangle(cornerRadius: 14))
+            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
         }
         .buttonStyle(.borderless)
     }

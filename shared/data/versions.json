@@ -1,6 +1,6 @@
 {
  "format": 1,
- "revision": 12,
+ "revision": 13,
  "date": "2026-12-23",
  "files": {
   "availability.json": "49203a5cbad04738ae3a07c45c4a7b25ecc882bf6a647fe81a19cbb3c356a60d",
@@ -47,7 +47,7 @@
   "encounters/y.json": "ea9354c913f4684a4aaa0e31bad4d66314a36da7c10a500c148a3c07625d3c84",
   "events.json": "eeda4ca2872d21ecc61bbcda32add27bb8e723169371392ba4de110922283d60",
   "evolutions.json": "ed2484e9444319cd68a5c310daff0fb4b9ea65fb70eb34d820bc55513192c11f",
-  "facts.json": "f40a46b455eff52908f3f95aef56a378f8289a0404962e0d964758930c35d308",
+  "facts.json": "c8f90ffd9db284d65f03df480196c4d43ba9717f37056cafd079c9a64cd6225e",
   "forms.json": "696e4ede1b28490f3052eb8df2afd5c3c3e72f3bfa31f67519b7a258e8bccb7e",
   "game-logos.json": "75c0c24831ef1ca4db5cec51ca3b1691fb54e7de7515301afa9297419e14a741",
   "herba.json": "7c55ef5148cddedda0ebe8905decf6de37eff4f97eca7bc6f54c446d10675a7e",
@@ -111,7 +111,7 @@
   "learnsets/ultraSun.json": "31dab595c406fb92a09fddeabb1e24bb2c09983cc32d416b519506528bda5ca6",
   "learnsets/x.json": "4de9b9ec504a40d5c8d4781202b1b6b44f2cb62192090207720a6fc6e007b730",
   "learnsets/xd.json": "b60a22166f46ce27fe6714b538283a2bc627db80b472b8af885bb5748c937872",
-  "names.json": "80682dfe3632841aabdde29446c92063d171212668c120251b20f1c8ca4cfe27",
+  "names.json": "b7afd64afd7a85bd28473e465baffc58bf417c075c281e2597e8def058c0e8d1",
   "natures.json": "8b10269e8e3fd3c51ecf14d17206a11f93afcfcbe476e982127289395b070b3c",
   "odds.json": "60f04e61efa309e13b16499ffe33b6acfd03777cf6c36204ccd4a7c4fa0f81e8",
   "pokedex.json": "b06917e4d4ebbfd432e79451f43c956f07be5d042c059de1f8bbe7af9363d247",

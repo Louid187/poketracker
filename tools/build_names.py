@@ -31,6 +31,8 @@ def main(folder):
         dex = json.load(f)
     species = {(r["local_language_id"], int(r["pokemon_species_id"])): r["name"]
                for r in read(folder, "pokemon_species_names.csv")}
+    genus = {(r["local_language_id"], int(r["pokemon_species_id"])): r["genus"]
+             for r in read(folder, "pokemon_species_names.csv")}
     form_of = {int(r["pokemon_id"]): r["id"] for r in read(folder, "pokemon_forms.csv") if r["is_default"] == "1"}
     forms = {(r["local_language_id"], r["pokemon_form_id"]): r["form_name"]
              for r in read(folder, "pokemon_form_names.csv")}
@@ -44,7 +46,8 @@ def main(folder):
         local = {str(e["id"]): pick(forms, form_of[e["id"]]) for e in dex if e["form"]}
         gaps = [k for k, v in local.items() if not v]
         print(f"{code}: {len(names)} names, {len(local) - len(gaps)} of {len(local)} forms")
-        out.append({"code": code, "name": name, "species": names, "forms": {k: v for k, v in local.items() if v}})
+        out.append({"code": code, "name": name, "species": names, "forms": {k: v for k, v in local.items() if v},
+                    "categories": {k: pick(genus, int(k)) for k in names}})
     path = os.path.join(ROOT, "shared/data/names.json")
     with open(path, "w", encoding="utf-8") as f:
         json.dump({"source": "PokeAPI", "languages": out}, f, ensure_ascii=False, separators=(",", ":"))

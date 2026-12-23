@@ -14,6 +14,8 @@ final class PokemonNames {
         let species: [String: String]
         /// Pokémon id → form name; missing = use the English one.
         let forms: [String: String]
+        /// Dex number → "Tiny Leaf Pokémon" (0.8.13).
+        let categories: [String: String]?
     }
     private struct File: Decodable { let languages: [Language] }
 
@@ -36,6 +38,14 @@ final class PokemonNames {
         self.defaults = defaults
         let saved = defaults.string(forKey: Self.storageKey)
         current = languages.first { $0.code == saved }
+    }
+
+    /// The category in the chosen language, or nil in English.
+    func category(_ dex: Int) -> String? { current?.categories?[String(dex)] }
+
+    /// A species' name in every language, English first.
+    func all(_ e: PokemonEntry) -> [(language: String, name: String)] {
+        [("English", e.name)] + languages.compactMap { l in l.species[String(e.dex)].map { (l.name, $0) } }
     }
 
     /// The Pokémon's name in the chosen language, or nil in English.

@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.8.12
+Up to date as of 0.8.13
 
 ## Architecture
 - SwiftUI, iOS 18+ (iPhone only, portrait) and macOS 15+. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -77,6 +77,10 @@ species is offered (Pikachu → Raichu and Alolan Raichu). Each entry has its cu
   with an in-memory cache; concurrent requests for one file are merged.
 - Styles: HOME (`sprites/pokemon/other/home[/shiny]`, 512 px, stored resized to 256 px) and Pixel
   (`sprites/pokemon[/shiny]`, 96 px, drawn without smoothing).
+- Black/White and Black/White (Moving), since 0.8.13: `sprites/pokemon/versions/generation-v/black-white[/animated][/shiny][/female]`, PNG and GIF. They cover every
+  Pokémon and form; Generation 6 and later are fan-made. Exceptions in `FormList`: no second forms of 1012 and 1013, Xerneas moves under `716-active`, and the moving
+  female Eevee is missing (`hasSprite`; the still one shows). `AnimatedSprite.swift` plays the frames with a Core Animation keyframe animation on one shared
+  clock, so the app itself does no work per frame. `SpriteStyle.still` is used for grey Pokémon, share cards, widgets and Reduce Motion.
 - `SpriteDownloader` fetches all 2,288 files of a style, 8 at a time, skipping files already on disk.
   It runs only while the app is open.
 
@@ -330,6 +334,14 @@ one pixel sprite (`327.png`, normal and shiny), also with the Pokémon HOME styl
 - `Models/Facts.swift` (values per generation or game group), `Models/GameData.swift` (`GameDataStore` downloads to Application Support/GameData and keeps the content, which updates
   waiting screens),
   `Features/Dex/FactViews.swift` (all screens; `FactRoute` and `.factDestinations()` on each stack). Physical or special goes by type before Generation 4.
+
+## Dex entries and more details (0.8.13)
+- **Dex entries are Nintendo's own writing, so they are not in this repo.** `DexEntryStore` (`Models/DexEntries.swift`) gets them from
+  `https://pokeapi.co/api/v2/pokemon-species/<dex>` when a page is opened and keeps them in `Application Support/DexEntries/<dex>.json`. Tests use made-up texts.
+  Entries that differ only in spaces share a row.
+- Category, growth rate and base experience (value of the newest games) are in `facts.json`, categories in other languages in `names.json`
+  (`tools/build_facts.py`, `tools/build_names.py`).
+- `TypeBackground` (`Features/Dex/DexEntryViews.swift`) is the type color behind the page; it takes the place of the app theme there.
 
 ## Goals, What's Missing, Dex filters (0.7.4)
 - `DexGoal` / `DexGoals` (`Models/DexGoal.swift`) build and keep the Dex behind each goal; `GameProfile.dex` is the one the save

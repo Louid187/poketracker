@@ -4,7 +4,8 @@ Open them with the gear at the top left of the Hunts tab. On the Mac they are at
 
 ## Sprites and game data
 
-- **Style**: Pokémon HOME (3D) or Pixel, like in the older games.
+- **Style**: Pokémon HOME (3D), Pixel, like in the older games, or the sprites of Black and White, still or moving. The moving ones take about 160 MB if you
+  download them all.
 - **Download All**: every sprite of that style, for offline use. Keep the app open while it runs.
 - **Game Data**: how much of the encounters, moves and item places for the [Dex](../dex/dex.md) is downloaded. **Download All** gets everything, for
   offline use.

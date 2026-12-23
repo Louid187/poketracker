@@ -18,7 +18,9 @@ Each page has:
 - **Evolutions**, with how each step works, and **Forms**
 - **Battle**: stats, weaknesses, abilities and moves
 - **[Catch Chance](#catch-chance)** and the **[events](#events)** that gave it away
-- **Details**: gender, egg groups, size and EV yield, and the items it holds in the wild
+- **Dex Entry**: tap it for the entries of every game. The globe button switches between 11 languages
+- **Details**: category, generation, gender, egg groups, hatch time, size, leveling rate, experience and EV yield, its names in nine languages, and the items
+  it holds in the wild
 - **Where to Find**: every game it appears in. Tap a game for the places, methods, levels and rates, outbreaks first. Tap a place to open it
 
 ### Battle

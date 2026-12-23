@@ -52,6 +52,7 @@ extension View {
         }
         .navigationDestination(for: RunningEvents.Item.self) { RunningEventView(item: $0) }
         .navigationDestination(for: PlaceRoute.self) { LocationView(route: $0) }
+        .navigationDestination(for: DexEntriesRoute.self) { DexEntriesView(route: $0) }
     }
 }
 
@@ -154,6 +155,7 @@ struct DetailsSection: View {
     var profileID: UUID?
     @AppStorage("detailsShown") private var shown = false
     @AppStorage("detailsHeld") private var showHeld = false
+    @AppStorage("detailsNames") private var showNames = false
 
     var body: some View {
         let facts = Facts.shared
@@ -164,14 +166,24 @@ struct DetailsSection: View {
                     PaneLink(value: FactRoute.catchChance(entry, profileID)) { LabeledContent("Catch Chance", value: "Rate \(d.catchRate)") }
                 }
                 DisclosureGroup(isExpanded: $shown) {
+                    if let category = PokemonNames.shared.category(entry.dex) ?? d.category { LabeledContent("Category", value: category) }
+                    LabeledContent("Generation", value: "\(entry.generation)")
                     if CatchChance.games(for: entry).isEmpty { LabeledContent("Catch Rate", value: "\(d.catchRate)") }
                     LabeledContent("Gender", value: d.female.map(Self.gender) ?? "Genderless")
                     LabeledContent("Egg Groups", value: d.eggGroups.map(facts.eggGroupName).joined(separator: " · "))
-                    LabeledContent("Height", value: "\(d.height.formatted()) m")
-                    LabeledContent("Weight", value: "\(d.weight.formatted()) kg")
+                    if let cycles = entry.cycles { LabeledContent("Hatch Time", value: "\(cycles) Cycles") }
+                    LabeledContent("Height", value: "\(d.height.formatted()) m · \(d.feet)")
+                    LabeledContent("Weight", value: "\(d.weight.formatted()) kg · \(d.pounds.formatted()) lb")
+                    if let growth = d.growth { LabeledContent("Leveling Rate", value: growth) }
+                    if let experience = d.experience { LabeledContent("Base Experience", value: "\(experience)") }
                     LabeledContent("EV Yield", value: d.effort.map { "\($0.points) \(Facts.statNames[$0.stat])" }.joined(separator: " · "))
                 } label: {
                     Text("Details")
+                }
+                DisclosureGroup(isExpanded: $showNames) {
+                    ForEach(PokemonNames.shared.all(entry), id: \.language) { LabeledContent($0.language, value: $0.name).textSelection(.enabled) }
+                } label: {
+                    Text("Names")
                 }
                 if events > 0 {
                     PaneLink(value: FactRoute.events(entry.dex)) { LabeledContent("Events", value: "\(events)") }

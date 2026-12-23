@@ -107,7 +107,7 @@ struct ShareCardView: View {
         let style = SpriteStyle(rawValue: styleRaw) ?? .home
         NavigationStack {
             VStack(spacing: 24) {
-                ShareCard(record: record, sprite: sprite, pixel: style == .pixel || record.spots != nil, ball: ball)
+                ShareCard(record: record, sprite: sprite, pixel: style.isPixel || record.spots != nil, ball: ball)
                     .clipShape(RoundedRectangle(cornerRadius: 24))
                 if let file {
                     ShareLink(item: file) {
@@ -127,7 +127,7 @@ struct ShareCardView: View {
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             .task {
                 let drawn = record.spots
-                let pixel = style == .pixel || drawn != nil
+                let pixel = style.isPixel || drawn != nil
                 sprite = if let drawn { await SpriteStore.shared.spinda(drawn, shiny: record.isShiny) } else { await SpriteStore.shared.image(id: record.evolvedToPokemonID == nil ? record.spriteID : record.pokemonID, shiny: record.isShiny, style: style) }
                 if let b = Ball.named(record.ballRaw) { ball = await BallImages.shared.image(b) }
                 file = ShareCard.render(record, sprite: sprite, pixel: pixel, ball: ball)

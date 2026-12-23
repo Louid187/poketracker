@@ -73,7 +73,9 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - **Device linking tests** (2026-12-20): the user tests linking on their own devices. Do not link
   devices in the simulator. Keep automated sync checks offline.
 - Sprites come from https://github.com/PokeAPI/sprites and are **not bundled**: the app downloads
-  them (Settings → Sprites). Styles offered: **Pokémon HOME** and **Pixel** (user's choice).
+  them (Settings → Sprites). Styles offered: **Pokémon HOME**, **Pixel** and, since 0.8.13, **Black/White** still and moving (user's choice).
+  No official artwork for now (user, 2026-12-23).
+- **Dex entries** (user, 2026-12-23: "also the Dex entries in all languages"): downloaded from PokeAPI by the app, **never put the texts in this public repo**.
 - Every shiny hunting method must be present with **accurate odds**. ShinyHunt.com is the
   inspiration for the method list; odds checked against Serebii (Bulbapedia blocks automated
   access). Sources and disagreements are listed in `docs/technical.md`.
@@ -295,6 +297,9 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   Left out for now: comparing two Pokémon, breeding partners. No format or protocol change. Port notes: `docs/port-0.5.0.md` section 3.29.
 - **0.8.12: shipped on iOS and Mac (2026-12-23)**: Hide Dynamax Adventures in What's Missing → Hunts instead of on the Pokémon page (user: "Here it's useless. It was
   meant because i could see all 200 or so Pokemon at a 1/100 chance"). No format or protocol change. Port notes: `docs/port-0.5.0.md` section 3.30.
+- **0.8.13: shipped on iOS and Mac (2026-12-23)**: Dex entries in 11 languages (downloaded from PokeAPI, never in the repo), category, generation, hatch time, leveling rate,
+  base experience and names on the Pokémon page, its type color across the full screen (user: "make the Color Full screen"), Black/White sprites, still and moving.
+  No sync or backup change. Port notes: `docs/port-0.5.0.md` section 3.31.
 - **Plan of the next updates** (agreed with the user, 2026-12-22; public at `website/content/reference/roadmap.md`: update that page with
   every release and every change of plan, without dates for what's coming):
   - **0.8.0: Finish the Pokédex** (user, 2026-12-22; replaces "Stay up to date"). Windows and Android include this in 0.8.6.

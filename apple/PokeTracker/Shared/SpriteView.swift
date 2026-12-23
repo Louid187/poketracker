@@ -2,7 +2,7 @@ import SwiftUI
 
 /// A sprite art style from github.com/PokeAPI/sprites.
 enum SpriteStyle: String, CaseIterable, Identifiable {
-    case home, pixel
+    case home, pixel, blackWhite, blackWhiteMoving
 
     var id: String { rawValue }
 
@@ -10,6 +10,8 @@ enum SpriteStyle: String, CaseIterable, Identifiable {
         switch self {
         case .home: "Pokémon HOME"
         case .pixel: "Pixel"
+        case .blackWhite: "Black/White"
+        case .blackWhiteMoving: "Black/White (Moving)"
         }
     }
 
@@ -18,11 +20,29 @@ enum SpriteStyle: String, CaseIterable, Identifiable {
         switch self {
         case .home: shiny ? "sprites/pokemon/other/home/shiny" : "sprites/pokemon/other/home"
         case .pixel: shiny ? "sprites/pokemon/shiny" : "sprites/pokemon"
+        case .blackWhite: Self.blackWhiteFolder + (shiny ? "/shiny" : "")
+        case .blackWhiteMoving: Self.blackWhiteFolder + (shiny ? "/animated/shiny" : "/animated")
+        }
+    }
+    private static let blackWhiteFolder = "sprites/pokemon/versions/generation-v/black-white"
+
+    var fileExtension: String { self == .blackWhiteMoving ? "gif" : "png" }
+    /// Drawn pixel by pixel, so it stays sharp when enlarged.
+    var isPixel: Bool { self != .home }
+    /// Where nothing can move: share card, widgets, Pokémon not caught yet.
+    var still: SpriteStyle { self == .blackWhiteMoving ? .blackWhite : self }
+    /// What belongs to the style: the moving one also needs the still sprites.
+    var parts: [SpriteStyle] { self == .blackWhiteMoving ? [.blackWhite, .blackWhiteMoving] : [self] }
+
+    /// Files of the style for every Pokémon and form, normal and shiny.
+    var fileCount: Int {
+        parts.reduce(0) { n, part in
+            n + Set(FormList.shared.allSlots.filter { FormList.shared.hasSprite($0, style: part) }.map { FormList.shared.sprite($0, style: part).file }).count * 2
         }
     }
 
     func remoteURL(id: Int, shiny: Bool) -> URL {
-        URL(string: "https://raw.githubusercontent.com/PokeAPI/sprites/master/\(remoteFolder(shiny: shiny))/\(FormList.shared.sprite(id, style: self).path).png")!
+        URL(string: "https://raw.githubusercontent.com/PokeAPI/sprites/master/\(remoteFolder(shiny: shiny))/\(FormList.shared.sprite(id, style: self).path).\(fileExtension)")!
     }
 
     /// HOME renders are 512 px; they're stored at this size to save space. Pixel sprites are kept as they are.
@@ -36,6 +56,7 @@ final class SpriteStore {
     static let shared = SpriteStore()
 
     private let memory = NSCache<NSString, UIImage>()
+    private let animations = NSCache<NSString, SpriteAnimation>()
     private let inFlight = InFlight()
     private let session: URLSession = {
         let c = URLSessionConfiguration.default
@@ -49,7 +70,10 @@ final class SpriteStore {
         return base.appendingPathComponent("Sprites", isDirectory: true)
     }()
 
-    init() { memory.countLimit = 600 }
+    init() {
+        memory.countLimit = 600
+        animations.totalCostLimit = 60_000_000
+    }
 
     func folder(style: SpriteStyle, shiny: Bool) -> URL {
         root.appendingPathComponent(style.rawValue, isDirectory: true)
@@ -57,7 +81,7 @@ final class SpriteStore {
     }
 
     func localURL(id: Int, shiny: Bool, style: SpriteStyle) -> URL {
-        folder(style: style, shiny: shiny).appendingPathComponent("\(FormList.shared.sprite(id, style: style).file).png")
+        folder(style: style, shiny: shiny).appendingPathComponent("\(FormList.shared.sprite(id, style: style).file).\(style.fileExtension)")
     }
 
     private func key(_ id: Int, _ shiny: Bool, _ style: SpriteStyle) -> NSString {
@@ -66,7 +90,17 @@ final class SpriteStore {
 
     /// The sprite if it's in memory already (no disk or network).
     func cached(id: Int, shiny: Bool, style: SpriteStyle) -> UIImage? {
-        memory.object(forKey: key(id, shiny, style))
+        memory.object(forKey: key(id, shiny, style.still))
+    }
+
+    /// The moving sprite, or nil when there is none.
+    func animation(id: Int, shiny: Bool) async -> SpriteAnimation? {
+        let style = SpriteStyle.blackWhiteMoving, key = key(id, shiny, style)
+        if let a = animations.object(forKey: key) { return a }
+        guard FormList.shared.hasSprite(id, style: style), (try? await download(id: id, shiny: shiny, style: style)) == true, !Task.isCancelled,
+              let data = try? Data(contentsOf: localURL(id: id, shiny: shiny, style: style)), let a = SpriteAnimation(data: data) else { return nil }
+        animations.setObject(a, forKey: key, cost: a.cost)
+        return a
     }
 
     func isDownloaded(id: Int, shiny: Bool, style: SpriteStyle) -> Bool {
@@ -75,6 +109,7 @@ final class SpriteStore {
 
     /// Loads from disk, or downloads and stores the sprite first.
     func image(id: Int, shiny: Bool, style: SpriteStyle) async -> UIImage? {
+        let style = style.still
         if let img = cached(id: id, shiny: shiny, style: style) { return img }
         let url = localURL(id: id, shiny: shiny, style: style)
         if let img = UIImage(contentsOfFile: url.path) {
@@ -134,14 +169,15 @@ final class SpriteStore {
 
     /// Number of stored sprites for a style (normal + shiny).
     func downloadedCount(style: SpriteStyle) -> Int {
-        [false, true].reduce(0) { n, shiny in
-            n + ((try? FileManager.default.contentsOfDirectory(atPath: folder(style: style, shiny: shiny).path))?.count ?? 0)
+        style.parts.flatMap { [($0, false), ($0, true)] }.reduce(0) { n, f in
+            n + ((try? FileManager.default.contentsOfDirectory(atPath: folder(style: f.0, shiny: f.1).path))?.count ?? 0)
         }
     }
 
     func deleteAll(style: SpriteStyle) {
-        try? FileManager.default.removeItem(at: root.appendingPathComponent(style.rawValue))
+        for part in style.parts { try? FileManager.default.removeItem(at: root.appendingPathComponent(part.rawValue)) }
         memory.removeAllObjects()
+        animations.removeAllObjects()
     }
 
     /// Runs at most one download per file at a time.
@@ -174,7 +210,9 @@ final class SpriteDownloader {
     func start(style: SpriteStyle) {
         guard runningStyle == nil else { return }
         let store = SpriteStore.shared
-        let jobs = FormList.shared.allSlots.flatMap { [($0, false), ($0, true)] }
+        let jobs = style.parts.flatMap { part in
+            FormList.shared.allSlots.filter { FormList.shared.hasSprite($0, style: part) }.flatMap { [($0, false, part), ($0, true, part)] }
+        }
         runningStyle = style
         total = jobs.count
         done = 0
@@ -183,8 +221,8 @@ final class SpriteDownloader {
             await withTaskGroup(of: Bool.self) { group in
                 var iterator = jobs.makeIterator()
                 func addNext() -> Bool {
-                    guard let (id, shiny) = iterator.next() else { return false }
-                    group.addTask { (try? await store.download(id: id, shiny: shiny, style: style)) == true }
+                    guard let (id, shiny, part) = iterator.next() else { return false }
+                    group.addTask { (try? await store.download(id: id, shiny: shiny, style: part)) == true }
                     return true
                 }
                 for _ in 0..<8 { _ = addNext() }
@@ -221,7 +259,11 @@ struct SpriteView: View {
     @State private var loaded: UIImage?
     @State private var loadedKey = ""
     @State private var failed = false
+    @State private var moving: SpriteAnimation?
+    @State private var movingKey = ""
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    private var moves: Bool { style == .blackWhiteMoving && !dimmed && !reduceMotion }
     private var style: SpriteStyle { fixedStyle ?? SpriteStyle(rawValue: styleSetting) ?? .home }
     private var key: String { "\(style.rawValue)-\(shiny)-\(id)" }
 
@@ -232,10 +274,13 @@ struct SpriteView: View {
     private var sprite: some View {
         let image = loadedKey == key ? loaded : SpriteStore.shared.cached(id: id, shiny: shiny, style: style)
         return Group {
-            if let image {
+            if moves, movingKey == key, let moving {
+                Color.clear.aspectRatio(1, contentMode: .fit).contentShape(Rectangle())
+                    .overlay { AnimatedSprite(animation: moving).allowsHitTesting(false) }
+            } else if let image {
                 Image(uiImage: image)
                     .resizable()
-                    .interpolation(style == .pixel ? .none : .medium)
+                    .interpolation(style.isPixel ? .none : .medium)
                     .scaledToFit()
             } else if failed {
                 Image(systemName: "questionmark")
@@ -256,6 +301,13 @@ struct SpriteView: View {
             loaded = img
             loadedKey = k
             failed = img == nil
+        }
+        .task(id: "\(key)-\(moves)") {
+            guard moves else { return }
+            let k = key, a = await SpriteStore.shared.animation(id: id, shiny: shiny)
+            guard !Task.isCancelled else { return }
+            moving = a
+            movingKey = k
         }
     }
 }

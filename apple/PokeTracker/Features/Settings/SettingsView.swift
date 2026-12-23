@@ -237,7 +237,7 @@ struct SpriteSettingsSection: View {
 
     private var style: SpriteStyle { SpriteStyle(rawValue: styleRaw) ?? .home }
     /// Files, so forms that share a sprite count once.
-    private var total: Int { Set(FormList.shared.allSlots.map { FormList.shared.sprite($0, style: style).file }).count * 2 }
+    private var total: Int { style.fileCount }
 
     var body: some View {
         Section("Sprites") {
@@ -311,7 +311,7 @@ struct EncounterDataSection: View {
                     Task { await store.downloadAll(); await data.downloadAll(); refresh += 1 }
                 }
             }
-            if count > 0 && !downloading {
+            if (count > 0 || DexEntryStore.shared.hasFiles) && !downloading {
                 Button("Delete Game Data", role: .destructive) { confirmingDelete = true }
             }
         }
@@ -321,7 +321,7 @@ struct EncounterDataSection: View {
         }
         .confirmationDialog("Delete all downloaded game data?", isPresented: $confirmingDelete,
                             titleVisibility: .visible) {
-            Button("Delete", role: .destructive) { store.deleteAll(); data.deleteAll(); refresh += 1 }
+            Button("Delete", role: .destructive) { store.deleteAll(); data.deleteAll(); DexEntryStore.shared.deleteAll(); refresh += 1 }
         }
     }
 }

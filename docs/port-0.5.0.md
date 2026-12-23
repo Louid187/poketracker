@@ -1,6 +1,6 @@
 # Porting 0.5.0 and 0.6.0 to Windows and Android (on the PC)
 
-Up to date as of 0.8.12. For the coding agent on the Windows PC, and for you.
+Up to date as of 0.8.13. For the coding agent on the Windows PC, and for you.
 
 iOS 0.5.0 is released (`v0.5.0`, IPA attached). 0.5.0 is a major feature release, so Windows and
 Android get it too: port everything to the Flutter app in `flutter/`, then attach the Windows zip
@@ -332,6 +332,13 @@ Mac layout only: nothing to port. The Windows and Android What's New leaves it o
   Dynamax Adventures as its best method (`MissingViews.swift`). On: the next best method and its odds; Pokémon without another one are left out. The hunt button
   in Places and Other follows it too. Same setting key (`bestOddsHideDynamax`), per device. Take over the new case of `GoalTests.swift`.
 - `shared/data/shiny-locks.json` is edited by hand now; its build script is gone.
+
+### 3.31 iOS and Mac 0.8.13
+- No sync or backup change. Optional new keys in `facts.json` (`x`, `r`, `k`, `growthRates`) and `names.json` (`categories`), see `shared/formats/README.md`.
+- **Dex entries**: downloaded per Pokémon from PokeAPI, never bundled (`DexEntries.swift`, `DexEntryViews.swift`, `DexEntryTests.swift`).
+- **Details**: Category, Generation, Hatch Time, Leveling Rate, Base Experience, feet and pounds; folded **Names**.
+- **Sprite styles** `blackWhite` and `blackWhiteMoving` (`SpriteView.swift`, `AnimatedSprite.swift`, `MovingSpriteTests.swift`), exceptions in `docs/technical.md`.
+- **Type color** behind the whole Pokémon page (`TypeBackground`); the four buttons are solid cards.
 
 ## 4. Tests (offline only)
 Mirror the Swift tests in `apple/PokeTrackerTests/ProfileTests.swift` and the updated
