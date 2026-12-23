@@ -444,7 +444,7 @@ final class ShinyLocks {
     }
 
     /// Can never be shiny, in any game.
-    func neverShiny(_ pokemonID: Int) -> Bool { always.contains(pokemonID) }
+    func neverShiny(_ pokemonID: Int) -> Bool { always.contains(FormList.source(pokemonID)) }
 
     /// Shiny-locked encounters of this Pokémon in this game ("Gift, Postwick").
     func locks(_ pokemonID: Int, in game: Game) -> [String] {

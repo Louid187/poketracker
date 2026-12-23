@@ -62,6 +62,11 @@ Added in 0.7.8 (optional, omitted when not known): battle details of a Record. `
 Sp. Atk, Sp. Def, Speed (0–31, 0–15 in Generation 1 and 2), −1 = not known, omitted when none is known. Missing in a synced payload
 from an older app = keep the local value.
 
+Added in 0.8.9 (optional, omitted until used):
+- Record `form`: a form id from `forms.json` (`b` for Unown B), `""` once taken out. It belongs to what the catch is **now**, so to `evolvedToPokemonID` when
+  that is set. A normal field in sync; missing in a payload = keep the local value. Unknown ids are kept. No value: the form isn't known, and the catch
+  counts at the Pokémon's first form. The gender stays in `gender`.
+
 Added in 0.8.7 (optional, omitted until used):
 - Record `event`: an event id from `events.json`, `other` = from an event that isn't in the list, `""` once taken out. A normal field in sync; missing in a
   payload = keep the local value. Unknown ids are kept and shown as they are. Event ids never change, since catches point to them.
@@ -263,6 +268,19 @@ change in `shared/data/` and before pushing**. `format`, `revision` (goes up wit
 
 ## Natures (`shared/data/natures.json`, 0.7.8)
 `natures[]`: `{id, name, up?, down?}`, `up`/`down` = index of the stat that is 10 % higher or lower (0 HP … 5 Speed), missing for neutral ones.
+
+## Forms (`shared/data/forms.json`, 0.8.9)
+Built by `tools/build_forms.py` from the PokeAPI CSVs and the sprites repo. Forms that only look different; regional forms and the like have Pokémon ids of
+their own in `pokedex.json`. `forms`: Pokémon id → list of `{id, name, gen?, home?, pixel?}`, the first one being what the Pokémon's own sprite shows. `gen` =
+first generation it exists in, `home`/`pixel` = sprite file name where it isn't the usual one. `genders`: Pokémon ids whose female looks different (sprites in
+the `female` folder, Generation 4 and later). `homeOnly`, `pixelOnly`: sprites that exist in one style only. Spinda is left out on purpose.
+**Slots**: with Own Slots on, an app may give each form a place. The place's id (`Pokémon id + 1,000,000 × form index`, female = index 1) is only for the
+screen and must never be saved, exported or synced.
+
+## Running events (`shared/data/running.json`, 0.8.9)
+Written by hand, only when the user asks for it. `checked`: day of the last look. `items[]`: `{id, title, games, how, start, end, sources}` and optionally
+`pokemon`, `shiny`, `event` (id in `events.json`) and `code`. `start` and `end` are UTC; show the end as a UTC day. No `pokemon` = a gift of items. Remove
+items once they are over, and never reuse an `id`: devices remember the ones that were dismissed.
 
 ## Transfers (`shared/data/transfers.json`, 0.7.8)
 Hand-kept. Which games a Pokémon can move between. `places[]`: `{id, name?, games}`: games that trade with each other, or an app (`name`).

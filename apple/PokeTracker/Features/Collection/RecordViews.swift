@@ -26,6 +26,7 @@ struct RecordRow: View {
                     Badge(text: record.evolvesTo.map { "Evolves to \(Pokedex.shared.name($0))" } ?? "Needs Evolution", color: .orange)
                 }
                 if record.shinyCharm { Badge(text: "Charm", color: .yellow) }
+                if let form = record.formName { Badge(text: form, color: .blue) }
                 if let g = record.gender, g != .genderless {
                     Text(g.symbol).font(.headline).foregroundStyle(g.color)
                 }
@@ -125,10 +126,11 @@ enum MassEdit {
     /// Marks every selected Pokémon caught in `game`: adds a record for those without one and moves
     /// the ones already caught to `game` too, so the game you pick always applies to all of them.
     static func markCaught(_ pokemonIDs: Set<Int>, isShiny: Bool, game: Game,
-                           existing: [CaughtRecord], in context: ModelContext) {
-        let caughtIDs = Set(existing.map(\.currentPokemonID))
+                           existing: [CaughtRecord], slots: FormSlots = FormSlots(), in context: ModelContext) {
+        let caughtIDs = Set(existing.map(slots.slot))
         for id in pokemonIDs.sorted() where !caughtIDs.contains(id) {
             let r = CaughtRecord(pokemonID: id, isShiny: isShiny, game: game, method: nil)
+            r.take(slot: id)
             r.foundByChance = isShiny
             context.insert(r)
         }
@@ -190,6 +192,7 @@ struct MassEditView: View {
     var isShiny = false
     /// Shiny and normal catches together (All).
     var both = false
+    var slots = FormSlots()
     var onApply: () -> Void
 
     @Environment(\.modelContext) private var context
@@ -213,8 +216,8 @@ struct MassEditView: View {
     @State private var tag = ""
 
     var body: some View {
-        let selected = allRecords.filter { (both || $0.isShiny == isShiny) && pokemonIDs.contains($0.currentPokemonID) }
-        let caughtIDs = Set(selected.map(\.currentPokemonID))
+        let selected = allRecords.filter { (both || $0.isShiny == isShiny) && pokemonIDs.contains(slots.slot(of: $0)) }
+        let caughtIDs = Set(selected.map(slots.slot))
         NavigationStack {
             Form {
                 Section {
@@ -300,7 +303,7 @@ struct MassEditView: View {
         switch field {
         case .caught:
             if caught {
-                MassEdit.markCaught(pokemonIDs, isShiny: isShiny, game: game, existing: selected, in: context)
+                MassEdit.markCaught(pokemonIDs, isShiny: isShiny, game: game, existing: selected, slots: slots, in: context)
                 lastGameRaw = game.rawValue
             } else {
                 Trash.delete(selected, in: context)

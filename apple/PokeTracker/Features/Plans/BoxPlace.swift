@@ -33,6 +33,7 @@ struct BoxPlaceView: View {
     @AppStorage(FilterStore.key(.normal)) private var filterRaw = ""
     @AppStorage("boxesByGeneration") private var byGeneration = false
     @AppStorage("boxesFormsApart") private var formsApart = false
+    private let slotSettings = FormSlotSettings()
 
     var body: some View {
         Group {
@@ -49,19 +50,21 @@ struct BoxPlaceView: View {
     }
 
     private var collection: some View {
-        let byPokemon = Dictionary(grouping: allRecords, by: \.currentPokemonID)
-        let boxes = DexBox.boxes(Self.pool(for: route.pokemonID, filterRaw: filterRaw), byGeneration: byGeneration, formsApart: formsApart) {
+        let slots = slotSettings.value
+        let byPokemon = slots.group(allRecords)
+        let boxes = DexBox.boxes(Self.pool(for: route.pokemonID, filterRaw: filterRaw, slots: slots), byGeneration: byGeneration, formsApart: formsApart,
+                                 extrasAfter: slots.on && slots.after) {
             byPokemon[$0.id] != nil
         }
         return BoxesView(boxes: boxes, mode: .normal, combined: true, byPokemon: byPokemon,
-                         waiting: WaitingToEvolve(allRecords).byPokemon, highlighted: nil,
+                         waiting: slots.waiting(allRecords), highlighted: nil,
                          isFilled: { byPokemon[$0.id] != nil }, fill: .constant(BoxFill()), target: route.pokemonID) { EmptyView() }
     }
 
     /// The Pokémon the Collection's boxes have now, so the box number is the same there; all of them if this one is left out.
-    static func pool(for pokemonID: Int, filterRaw: String) -> [PokemonEntry] {
-        let pool = (FilterStore.decode(filterRaw, as: CollectionFilter.self) ?? CollectionFilter()).pool
-        return pool.contains { $0.id == pokemonID } ? pool : Pokedex.shared.entries
+    static func pool(for pokemonID: Int, filterRaw: String, slots: FormSlots = FormSlots()) -> [PokemonEntry] {
+        let pool = (FilterStore.decode(filterRaw, as: CollectionFilter.self) ?? CollectionFilter()).pool(slots)
+        return pool.contains { $0.id == pokemonID } ? pool : slots.entries
     }
 }
 

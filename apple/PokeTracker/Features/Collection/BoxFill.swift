@@ -24,6 +24,7 @@ struct BoxFill: Equatable {
         var records: [CaughtRecord] = []
         for id in new {
             let record = CaughtRecord(pokemonID: id, isShiny: isShiny, game: game, method: nil)
+            record.take(slot: id)
             record.foundByChance = isShiny
             record.profileID = profile?.id
             if let date { record.date = date } else { record.dateUnknown = true }

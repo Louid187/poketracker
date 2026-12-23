@@ -11,6 +11,13 @@ Tap a game, a place or a method to see those shinies in the collection. Close th
 - **Hunting Calendar** shades every day of a year by its encounters. A yellow frame marks a day with a shiny. Tap a day to open it.
 - **Year in Shinies**, the button at the top right, sums up one year.
 
+## Goals
+
+**Stats → Goals** has goals for your shiny and your normal collection: starters, Eevee's family, one of every type, Unown letters, Vivillon patterns, the living Dex
+and each generation. Tap one to see what's missing. Tap the pin to keep a goal on the Stats screen.
+
+## Chance finds
+
 If chance finds from some games would spoil **By Method**, untick those games under **Settings → No Hunt Games**.
 
 ## Achievements

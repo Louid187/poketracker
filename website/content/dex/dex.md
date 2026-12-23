@@ -11,6 +11,7 @@ egg group, ability, the games that have it, and forms.
 Each page has:
 
 - the sprite, with a **Normal / Shiny** switch, and the types. Tap the sprite to see it large; **Compare** shows normal and shiny with a line to drag
+- its forms, and male and female where they look different. Tap one to see it
 - **Add Catch**, **Add Shiny**, **Start Hunt** and **Wishlist**
 - **Best Odds**: every way to hunt it, best odds first
 - **Your Catches**
@@ -71,6 +72,18 @@ see in the game. The app shows which IVs fit. The small range below each stat go
 Trained it already? Enter its EVs as well. From a catch, **Use These IVs** saves the exact ones.
 
 ## Events
+
+### Running now
+
+At the top are the events and gift codes you can still get, with their last day. Open one to see how to get it, copy its code and add the catch. **Got It**
+ticks it off.
+
+The **Hunts** tab shows the one that ends next, for the games you play. Tap the **X** to dismiss it. For a notification two days before an event ends, switch on
+[Remind Me Before They End](../more/settings.md#events).
+
+The list is updated by hand, so it may not have every event.
+
+### All events
 
 1,805 Pokémon that were given away at events, newest games first. Search by Pokémon, event, trainer or ID No. An event's page shows what it gave,
 and **Add Catch** starts a catch with the details filled in. Already have it? Turn on **Event** in the

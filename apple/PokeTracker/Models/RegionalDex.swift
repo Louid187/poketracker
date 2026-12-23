@@ -25,7 +25,7 @@ struct RegionalDex: Decodable {
 
     /// The form this Dex means: the section a species first appears in decides.
     func pokemonID(_ species: Int) -> Int {
-        sections.first { $0.species.contains(species) }?.forms?[String(species)]
+        FormList.isExtra(species) ? species : sections.first { $0.species.contains(species) }?.forms?[String(species)]
             ?? Pokedex.shared.base(of: species)?.id ?? species
     }
 
@@ -86,6 +86,32 @@ extension RegionalDex {
         return filtered(can.contains)
     }
 
+    /// With a place for every form and gender (`FormSlots`), as far as the game's generation has them. A place's number is its slot id.
+    func adding(_ slots: FormSlots, generation: Int, pokedex: Pokedex = .shared) -> RegionalDex {
+        guard slots.on else { return self }
+        var seen = Set<Int>(), later = Section(id: "forms", name: "Forms", species: [], numbers: [:])
+        var out = sections.map { s in
+            var places: [Int] = [], numbers: [Int: Int] = [:]
+            for (i, species) in s.species.enumerated() {
+                let number = s.numbers?[species] ?? i + 1
+                places.append(species)
+                numbers[species] = number
+                guard seen.insert(species).inserted, let e = pokedex.entry(pokemonID(species)) else { continue }
+                let extras = slots.extras(of: e, generation: generation).map(\.id)
+                if slots.after {
+                    later = Section(id: later.id, name: later.name, species: later.species + extras,
+                                    numbers: later.numbers!.merging(extras.map { ($0, number) }) { a, _ in a })
+                } else {
+                    places += extras
+                    extras.forEach { numbers[$0] = number }
+                }
+            }
+            return Section(id: s.id, name: s.name, species: places, forms: s.forms, numbers: numbers)
+        }
+        if !later.species.isEmpty { out.append(later) }
+        return RegionalDex(name: name, sections: out)
+    }
+
     /// One section on its own.
     func part(_ id: String) -> RegionalDex? {
         sections.first { $0.id == id }.map { RegionalDex(name: $0.name, sections: [$0]) }
@@ -141,6 +167,28 @@ struct ProfileProgress {
             return
         }
         self.init(dex: dex, records: records.filter { $0.isShiny == mode.isShiny }, manual: mode.isShiny ? [] : manual)
+    }
+
+    /// The same for a Dex with form places: each stands for itself. A species owned only in another form is registered at its own place.
+    init(_ base: ProfileProgress, dex: RegionalDex, slots: FormSlots, records: [CaughtRecord], pokedex: Pokedex = .shared) {
+        let extras = dex.species.filter(FormList.isExtra), places = Set(extras)
+        let here = records.filter { $0.currentlyIn == nil }
+        let filled = Set(here.map(slots.slot))
+        // At the species' own place: every catch without a place of its own.
+        let own = Set(here.filter { !places.contains(slots.slot(of: $0)) }.compactMap { pokedex.entry($0.currentPokemonID)?.dex })
+        var owned = base.owned, registered = base.registered, mythical = base.mythical
+        for (species, list) in Dictionary(grouping: extras, by: { pokedex.entry($0)?.dex ?? 0 }) {
+            if owned.contains(species), !own.contains(species) {
+                owned.remove(species)
+                registered.insert(species)
+            }
+            owned.formUnion(list.filter(filled.contains))
+            if mythical.contains(species) { mythical.formUnion(list) }
+        }
+        self.dex = dex
+        self.owned = owned
+        self.registered = registered
+        self.mythical = mythical
     }
 
     func state(_ species: Int) -> State {

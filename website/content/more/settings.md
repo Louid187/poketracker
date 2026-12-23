@@ -24,6 +24,10 @@ Open them with the gear at the top left of the Hunts tab. On the Mac they are at
 
 **Milestones** switches the [notices on the counter](../hunting/counter.md#milestones) on or off.
 
+## Events
+
+**Remind Me Before They End** sends a notification two days before a [running event](../dex/dex.md#events) ends. Off at first.
+
 ## Mac
 
 **Menu Bar Counter** shows the [count in the menu bar](mac.md#menu-bar-counter). Only on the Mac.

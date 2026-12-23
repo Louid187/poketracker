@@ -45,6 +45,8 @@ struct CatchRequest: Identifiable {
     var pokemonID: Int?
     var shiny: Bool
     var profile: GameProfile?
+    /// The game it has to be from, outside a save file (0.8.9).
+    var game: Game?
     /// An event to link (0.8.7).
     var event: String?
     let id = UUID()
@@ -95,11 +97,11 @@ struct QuickMenu<Extra: View>: ViewModifier {
                         actions.adding = CatchRequest(pokemonID: pokemonID, shiny: true, profile: profile)
                     }
                     Button("Start Hunt", systemImage: "scope") {
-                        actions.hunting = HuntPrefill(pokemonID: pokemonID, game: profile?.game)
+                        actions.hunting = HuntPrefill(pokemonID: FormList.source(pokemonID), game: profile?.game)
                     }
-                    let wished = actions.wished.contains(pokemonID)
+                    let wished = actions.wished.contains(FormList.source(pokemonID))
                     Button(wished ? "Remove from Wishlist" : "Wishlist", systemImage: wished ? "star.slash" : "star") {
-                        WishActions.toggle(pokemonID, in: context) { actions.wishing = $0 }
+                        WishActions.toggle(FormList.source(pokemonID), in: context) { actions.wishing = $0 }
                     }
                     if let registered, let profile, let species = Pokedex.shared.entry(pokemonID)?.dex {
                         Button(registered ? "Remove Registered" : "Registered", systemImage: registered ? "book.closed.fill" : "book.closed") {

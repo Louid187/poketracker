@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.8.8
+Up to date as of 0.8.9
 
 ## Hunts
 
@@ -121,6 +121,7 @@ Horde Encounters step by 5: odds are per Pokémon and a horde shows five.
   in grey; fill them in only when the catch differs, for example after a trade.
 - **Event**: turn it on for a Pokémon you got at an event and choose which one. The list starts with the events of its species, the catch's game first. OT, ID No.,
   level and ball are filled in where they are still empty and the event has only one. **Not in the List** just marks it as an event.
+- **Form**: for the Pokémon with several, such as Unown, Vivillon, Furfrou, Alcremie or Arceus. Choose it on the catch; without one it counts as the first form.
 - **Where Can It Go?** on a catch lists the games it can move to from where it is now, what you need for it, and whether it can come back.
   An orange date is the last day a way works.
 - **Evolved To**: pick what it has evolved into (only its own evolutions are offered; hidden for
@@ -129,6 +130,13 @@ Horde Encounters step by 5: odds are per Pokémon and a horde shows five.
 - Close the keyboard with **Done** above it, or by swiping down on the form.
 - Tap a Pokémon to see each one you have of it; tap one to edit its game, date, nickname, notes,
   flags, or delete it. Deleting a shiny that came from a hunt asks whether to delete the hunt too.
+
+### Own slots for forms and genders
+In the view menu (top right) of the Collection and of a save file, under **Own Slots**:
+- **Forms**: every form gets its own place in Grid, List and Boxes. A save file only shows the forms its game can have.
+- **Genders**: male and female get a place each, where they look different (from Generation 4 on). A catch without a gender counts as male.
+- **After the Main Dex**: puts the extra places behind all the others, so the boxes before them don't move.
+All off at first, and per device. In save files they have their own count and don't change the Dex progress. Spinda has one place.
 
 ### Tags
 Give catches your own labels (competitive, event, favourite…): **Tags** in a catch's details (pick
@@ -254,6 +262,9 @@ caught or has no shiny yet, and filters by generation, type, egg group, ability,
 - **Natures** (tools button): the stat each nature raises and lowers.
 - **Stat Check** (tools button, on a Pokémon's page and in Battle Details): choose Pokémon, game, level and nature. Below each stat is its range from the worst to
   the best IV. Type in the stats you see and the IVs that fit appear; green can be perfect. Enter EVs if it was trained. Not for Let's Go and the Legends games.
+- **Running Now**, at the top of **Events** (tools button): events and gift codes with their last day. Open one for how to get it and the code, with a copy button. **Add Catch**
+  starts the catch, **Got It** ticks it off. The list comes with the game data and is updated by hand, so it can miss some.
+- On **Hunts**, a row shows the running event that ends next, for games with a save file, hunt or catch. The X dismisses it (hold for **Dismiss All**).
 - **Events** (tools button): Pokémon given away from Generation 2 to 9, newest games first. Search by Pokémon, event, trainer, ID No., game or language. A page shows what the
   card gives, and **Add Catch** starts a catch with everything filled in. A green check means you have one from it. Generations 2 and 3 have only the names.
 
@@ -285,7 +296,8 @@ fine). If you already logged catches from that game, it offers to add them.
   - **Only Generation 2** (the number depends on the game): just the Pokémon new in that generation, in the game's order.
   - **National Dex**: every Pokémon up to that game, by National Dex number. A crossed circle marks the ones the game doesn't
     have at all; bring them in from another game. Mark Box leaves them out.
-- **What's Missing** opens from the save file, in All and Normal:
+- **What's Missing** opens from the save file. In **Shiny** it lists the shinies you still need, without the ones that are always locked in the game:
+  - **Hunts** (Shiny only): the best method in this game with its best odds. The target button starts the hunt; Places and Other have it too.
   - **Places**: every location with something you still need, most first (or in the game's order). Tap one for methods, levels
     and rates. Rates are for the usual conditions; otherwise the row says what it needs, such as At night.
   - **Evolve**: missing Pokémon you can get by evolving a normal one you still have in the save, and how in that game. **You Have
@@ -364,6 +376,9 @@ open that catch), and shinies per game and per method.
   encounter count, where you are now, the chance within the next 500 and 1,000, and when you
   reach 50 % and 90 %. For a chain, it counts on the chain growing with every encounter.
 
+- **Goals**: starters, Eevee's family, one of every type, Unown letters, Vivillon patterns, the living Dex and each generation, for the shiny and the normal
+  collection. Tap one for what's missing and what's done. The pin puts it on the Stats screen (per device). A catch counts as what it is now.
+
 ## Achievements
 **Stats → Achievements**: every achievement with its medal, your progress to the next tier and a dot per
 tier. They are worked out from your collection, hunts, profiles, wishes and bingo cards. Reaching a
@@ -376,7 +391,7 @@ Open Settings with the **gear** at the top left of the Hunts screen.
 - **Sprites**
   - **Style**: Pokémon HOME (3D renders) or Pixel (classic in-game sprites).
   - Sprites download as you scroll and stay on the phone. **Download All** fetches every sprite of
-    the chosen style (2,288 images: roughly 40 MB for HOME, about 10 MB for Pixel) so the app works
+    the chosen style (about 2,800 images: roughly 50 MB for HOME, about 12 MB for Pixel) so the app works
     offline. Keep the app open while it runs; if it stops, tap Download All again to continue.
   - **Delete Downloaded Sprites** frees the space; they download again when needed.
 - **Game Data**: how many games' encounters, moves and item places are downloaded (about 13 MB for everything),
@@ -387,6 +402,7 @@ Open Settings with the **gear** at the top left of the Hunts screen.
 - **Names and Pictures → Game Logos**: logos for the 11 games that have a freely licensed one (Gold, Silver,
   Ruby, Sapphire, Emerald, FireRed, LeafGreen, Colosseum, Platinum, Shining Pearl, Legends: Arceus). Off: every game shows
   its box-art Pokémon.
+- **Events → Remind Me Before They End**: a notification at 18:00, two days before a running event ends. Only for the ones Hunts would show. Off at first.
 - **Mac → Menu Bar Counter** (Mac only): the count of the current hunt in the menu bar.
 - **Theme → App**: the colour of the whole app. **Default**, eight colours, or **Current Hunt's Type**: the type of the hunt
   whose timer runs, else the one you counted last (not one on hold). Without an open hunt it looks like Default.

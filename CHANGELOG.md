@@ -1,5 +1,30 @@
 # Changelog
 
+## [Unreleased]
+
+## [0.8.9] – 2026-12-23
+
+### Added
+- **Forms**: choose the form of a catch, such as Unown's letters, Vivillon's patterns, Furfrou's trims, Alcremie's creams and Arceus's types. 181 new forms,
+  each with its own sprite. A Pokémon's page shows all of them, and male and female where they look different.
+- **Own Slots** in the view menu of the Collection and save files: give every form, every gender or both a place of their own in Grid, List and Boxes. Off at
+  first. **After the Main Dex** puts them behind it, so your boxes stay where they are. Save files count them separately.
+- **What's Missing for shinies** in save files: every shiny you still need with its best method and odds in that game, and a button that starts the hunt.
+  Places, Evolve and Other work for shinies too. Pokémon that are always shiny locked in the game are left out.
+- **Goals** in Stats: starters, Eevee's family, one of every type, Unown letters, Vivillon patterns, the living Dex and each generation, shiny or normal. Tap
+  one to see what's missing. Pin the ones you care about to the Stats screen.
+- **Events running now** at the top of Events in the Dex tools, with the end date, how to get them, and codes to copy. Hunts shows the one that ends next
+  for the games you play. Dismiss it with the X.
+- **Remind Me Before They End** in Settings: a notification two days before an event ends. Off at first.
+
+### Changed
+- The icons for physical, special and status moves have the colors from the games: red, blue and grey.
+- An icon beside the sprite on a Pokémon's page shows that you can enlarge it.
+
+### Fixed
+- TM numbers with three digits no longer break into two lines in a Pokémon's moves.
+- Frillish, Jellicent and Pyroar can be female. Before, the app only offered male.
+
 ## [0.8.8] – 2026-12-23
 
 ### Added

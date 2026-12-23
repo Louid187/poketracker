@@ -30,9 +30,12 @@ struct CatchDraft: Equatable {
     var collector = CollectorDetails()
     /// An id from the event list, or `EventList.other` (0.8.7).
     var event: String?
+    /// A form id of what it is now (0.8.9).
+    var form: String?
 
+    /// `pokemonID` may be a form's slot.
     init(pokemonID: Int?, shiny: Bool, game: Game, profileID: UUID?) {
-        self.pokemonID = pokemonID
+        take(pokemonID)
         self.shiny = shiny
         self.game = game
         self.profileID = profileID
@@ -46,7 +49,7 @@ struct CatchDraft: Equatable {
         evolvesTo = r.evolutionTargetID
         evolvedTo = r.evolvedToPokemonID; charm = r.shinyCharm; ball = r.ballRaw; gender = r.genderRaw
         tags = r.tags; nickname = r.nickname; notes = r.notes; details = r.details; collector = r.collector
-        event = r.event
+        event = r.event; form = r.form
     }
 
     /// Writes what differs, so an untouched catch stays untouched (sync).
@@ -80,6 +83,7 @@ struct CatchDraft: Equatable {
         if details != old.details { r.details = details }
         if collector != old.collector { r.collector = collector }
         if event != old.event { r.event = event }
+        if form != old.form { r.form = form }
     }
 
     /// A new record. Finds without a hunt have no encounters or hunt time.
@@ -108,6 +112,7 @@ struct CatchDraft: Equatable {
         r.details = details
         r.collector = collector
         r.event = event
+        r.form = form
         if shiny, let method {
             r.oddsLabel = OddsCalculator.odds(game: game, method: method, settings: HuntSettings(shinyCharm: r.shinyCharm), chain: 0).label
         }
@@ -174,8 +179,18 @@ struct CatchDraft: Equatable {
         }
     }
 
-    mutating func change(pokemonID new: Int?) {
-        pokemonID = new
+    private mutating func take(_ slot: Int?) {
+        let pick = slot.map(FormList.shared.pick)
+        pokemonID = pick?.pokemonID
+        form = pick?.form
+        if let g = pick?.gender { gender = g.rawValue }
+    }
+
+    mutating func change(pokemonID slot: Int?) {
+        let old = form, before = pokemonID
+        take(slot)
+        if form == nil, pokemonID == before { form = old }
+        let new = pokemonID
         let later = Pokedex.shared.evolutions(of: new ?? 0)
         if let e = evolvedTo, !later.contains(where: { $0.id == e }) { evolvedTo = nil }
         if let e = evolvesTo, !later.contains(where: { $0.id == e }) { evolvesTo = nil }
@@ -190,13 +205,17 @@ struct CatchDraft: Equatable {
     /// Once it has become what it was meant to, or its last stage, it no longer waits.
     mutating func change(evolvedTo new: Int?) {
         let done = new != nil && new == target
+        let before = current
         evolvedTo = new
+        form = FormList.shared.carry(form, from: before, to: current)
         if done || !canEvolve { change(needsEvolution: false) }
     }
 
     // MARK: What it is waiting to become
 
-    private var current: Int { evolvedTo ?? pokemonID ?? 0 }
+    var current: Int { evolvedTo ?? pokemonID ?? 0 }
+    /// The sprite to show for it.
+    var look: Int? { pokemonID.map { _ in FormList.shared.slot(current, form: form, gender: knownGender) } }
     var location: Location { currentlyIn.flatMap(Location.init(raw:)) ?? .game(game) }
     private var knownGender: Gender? {
         if let g = gender.flatMap(Gender.init(rawValue:)) { return g }
@@ -241,6 +260,7 @@ struct CatchFields: View {
                 if record == nil { draft.profileID = GameProfile.only(for: $0, in: profiles) }
             }))
             row(.profile)
+            FormPicker(pokemonID: draft.current, form: $draft.form, shiny: draft.shiny)
             if draft.shiny {
                 if linked {
                     if let name = record?.methodName { LabeledContent("Method", value: name) }
@@ -343,7 +363,7 @@ struct CatchFormView: View {
         self.request = request
         let last = AppData.defaults.string(forKey: "lastGame").flatMap(Game.init(rawValue:)) ?? .scarlet
         var draft = CatchDraft(pokemonID: request.pokemonID, shiny: request.shiny,
-                               game: request.profile?.game ?? last, profileID: request.profile?.id)
+                               game: request.profile?.game ?? request.game ?? last, profileID: request.profile?.id)
         if let event = request.event { draft.change(event: event) }
         _draft = State(initialValue: draft)
         _initial = State(initialValue: draft)
@@ -360,7 +380,7 @@ struct CatchFormView: View {
     /// Outside a save file: a game that has the Pokémon, with its save file. Leaves a game chosen by hand alone.
     private func suggestGame() {
         guard request.profile == nil, draft.game == initial.game else { return }
-        guard request.event == nil else {
+        guard request.event == nil && request.game == nil else {
             if draft.profileID == nil { draft.profileID = GameProfile.only(for: draft.game, in: profiles) }
             return
         }
@@ -379,7 +399,7 @@ struct CatchFormView: View {
                     } label: {
                         if let id = draft.pokemonID {
                             HStack {
-                                SpriteView(id: id, shiny: draft.shiny).frame(width: 44, height: 44)
+                                SpriteView(id: draft.look ?? id, shiny: draft.shiny).frame(width: 44, height: 44)
                                 Text(Pokedex.shared.name(id))
                             }
                         } else {
@@ -452,12 +472,13 @@ enum CatchActions {
 
     /// A catch became what it was waiting for. Offers Undo.
     static func evolve(_ record: CaughtRecord, to target: Int, in context: ModelContext) {
-        let before = (record.evolvedToPokemonID, record.needsEvolution, record.evolutionTargetID)
+        let before = (record.evolvedToPokemonID, record.needsEvolution, record.evolutionTargetID), form = record.formRaw
         let plans = ((try? context.fetch(FetchDescriptor<RoutePlan>())) ?? []).compactMap { plan in
             let keys = plan.checked.filter { PlanTargets.parse($0)?.record == record.id }
             return keys.isEmpty ? nil : (plan, keys)
         }
         let title = "\(Pokedex.shared.name(record.currentPokemonID)) evolved to \(Pokedex.shared.name(target))"
+        if record.form != nil { record.form = FormList.shared.carry(record.form, from: record.currentPokemonID, to: target) }
         record.evolvedToPokemonID = target
         record.needsEvolution = false
         record.evolutionTargetID = nil
@@ -465,6 +486,7 @@ enum CatchActions {
         try? context.save()
         TrashUndo.shared.offerAdded(title) {
             (record.evolvedToPokemonID, record.needsEvolution, record.evolutionTargetID) = before
+            record.formRaw = form
             plans.forEach { $0.0.checked.formUnion($0.1) }
             try? context.save()
         }
@@ -493,7 +515,7 @@ struct CatchPageView: View {
     var body: some View {
         Form {
             Section {
-                SpriteView(id: record.pokemonID, shiny: record.isShiny).frame(width: 160, height: 160)
+                SpriteView(id: record.evolvedToPokemonID == nil ? record.spriteID : record.pokemonID, shiny: record.isShiny).frame(width: 160, height: 160)
                     .frame(maxWidth: .infinity)
                     .listRowBackground(Color.clear)
             }

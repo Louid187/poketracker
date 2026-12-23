@@ -26,7 +26,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Port iOS 0.7.1 in the same go (section 3.11).
 - [x] Ported 0.7.2 through 0.7.9 and the unified layout to Windows and Android.
 - [x] Ported 0.8.0 through 0.8.6, added daily Windows backups, and published both builds on `v0.8.6`.
-- [ ] Port 0.8.7 and 0.8.8 (sections 3.25 and 3.26) and attach the builds to `v0.8.8`.
+- [ ] Port 0.8.7, 0.8.8 and 0.8.9 (sections 3.25 to 3.27) and attach the builds to `v0.8.9`.
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -37,6 +37,13 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.4.0: device identity, signed membership, discovery, live sessions, Settings and conflict UI.
 - [ ] Physical device linking and LAN sync checks by the user.
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
+- [ ] Best Odds offers Poké Radar for cave-only Pokémon such as Unown: the encounter data needs to tell grass from caves.
+
+## 2026-12-23 · Mac · Claude (Opus 5.6)
+- **0.8.9 released** for iPhone and Mac: forms and genders, What's Missing for shinies, goals, events running now, move icon colors.
+- For the PC: port notes in `docs/port-0.5.0.md` section 3.27. Attach the builds for 0.8.7 to 0.8.9 to **`v0.8.9`**, now the latest release.
+- **Format**: optional Record field `form` ("Added in 0.8.9"). Protocol stays 4. Please keep it when a payload has none, and never write a slot id anywhere.
+- New data files `forms.json` (`tools/build_forms.py`) and `running.json` (by hand), changed `pokedex.json`. Copy them into the Flutter assets.
 
 ## 2026-12-23 · Mac · Claude (Opus 5.6)
 - **0.8.8 released** for iPhone and Mac: Home Screen and Lock Screen widgets (iPhone), hunt presets, large sprites with a comparison, possible parents of egg moves,

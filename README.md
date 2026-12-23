@@ -57,10 +57,14 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 - **Large sprites** (0.8.8): normal and shiny side by side, with a line to drag. **Possible Parents** for every egg move.
 - **Moves and items**: what a move or item does in each game, who learns it and where to get it.
 - **TM checklist** in game profiles, and a **Type Check** for any opponent and generation.
+- **What's Missing for shinies** (0.8.9): every shiny a save file still needs, with the best method and one tap to start the hunt.
 - **What's Missing** in game profiles: the places with Pokémon you still need, what you can get by evolving, and what you only get once, from eggs or by trading.
 - **Battle Details** per catch: level, nature, ability, held item, moves and IVs, all optional.
 - **Collector Details** per catch (0.8.5): marks, ribbons, Tera type, size, alpha, place, OT, ID and language, with filters.
 - **Events** (0.8.7): 1,805 event Pokémon to search, and a link from your catch to the event it came from.
+- **Forms and genders** (0.8.9): choose the form of every catch, and give each one its own slot in the grid, list and boxes if you like.
+- **Events running now** (0.8.9) with end dates and gift codes, and an optional reminder.
+- **Goals** (0.8.9): starters, every type, Unown letters, living Dexes and more, with what's missing. Pin them to Stats.
 - **Catch Chance** (0.8.7): what every ball can do against a Pokémon in your game, HP and status included. **Stat Check** works out IVs from the stats you see.
 - **Where Can It Go?**: the games a Pokémon can move to, how, and whether it can come back.
 - **Fresh game data** without an app update.

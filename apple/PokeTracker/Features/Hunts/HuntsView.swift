@@ -37,6 +37,10 @@ struct HuntsView: View {
         guard cardProfileRaw != "hidden" else { return nil }
         return profiles.first { $0.id.uuidString == cardProfileRaw } ?? profiles.last
     }
+    /// Games with a save file, a hunt or a catch: only their events are worth a row.
+    private var playedGames: Set<Game> {
+        Set(profiles.map(\.game)).union(open.map(\.game)).union(allRecords.map(\.game))
+    }
     private var onHold: [Hunt] { open.filter(\.isOnHold) }
     private var caught: Set<Int> { Set(allRecords.filter { !$0.isShiny }.map(\.currentPokemonID)) }
 
@@ -76,6 +80,7 @@ struct HuntsView: View {
                         }
                     }
                 }
+                RunningEventSection(records: allRecords, games: playedGames)
                 if !wishes.isEmpty || !bingoCards.isEmpty {
                     Section {
                         PaneLink(value: WishlistRoute.list) {

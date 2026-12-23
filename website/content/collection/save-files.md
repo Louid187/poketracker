@@ -44,8 +44,9 @@ The filter button at the top left has the same choices as [the collection](filte
 
 ## What's Missing
 
-Tap **What's Missing** in a save file. It isn't there in the Shiny view, since missing shinies are for hunts.
+Tap **What's Missing** in a save file. In the **Shiny** view it shows the shinies you still need. Pokémon that are always shiny locked in that game are left out.
 
+- **Hunts**, only for shinies, lists the best method for each one with its best odds. Tap the target to start the hunt.
 - **Places** lists the locations where you still need something, most first. Tap one to see how to find each Pokémon. The arrows at the top right
   switch to the game's order.
 - **Evolve** lists the missing Pokémon you can get by evolving one you already have in that save, and how. The ones you have more than one of

@@ -64,6 +64,8 @@ final class CaughtRecord {
     var collectorData: Data = Data()
     /// The event it was given away at (0.8.7); read it through `event`.
     var eventRaw: String?
+    /// How it looks, for Pokémon with forms that share an id (0.8.9); read it through `form`.
+    var formRaw: String?
 
     init(pokemonID: Int, isShiny: Bool = true, game: Game, method: HuntMethod?, encounters: Int = 0,
          totalHuntEncounters: Int = 0, oddsLabel: String = "", date: Date = Date(), elapsedSeconds: Double = 0,

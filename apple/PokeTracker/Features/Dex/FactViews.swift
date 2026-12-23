@@ -40,6 +40,7 @@ extension View {
             case .event(let event): EventView(event: event)
             }
         }
+        .navigationDestination(for: RunningEvents.Item.self) { RunningEventView(item: $0) }
         .navigationDestination(for: PlaceRoute.self) { LocationView(route: $0) }
     }
 }
@@ -375,18 +376,41 @@ struct LearnsetView: View {
     }
 }
 
+/// The kind of a move as the games show it: red with a yellow burst, blue with white rings, grey with white.
+struct MoveKindBadge: View {
+    let kind: Facts.MoveClass
+
+    private var colors: (icon: Color, back: Color) {
+        switch kind {
+        case .physical: (Color(red: 1, green: 0.8, blue: 0.2), Color(red: 0.79, green: 0.13, blue: 0.07))
+        case .special: (.white, Color(red: 0.2, green: 0.38, blue: 0.75))
+        case .status: (.white, Color(red: 0.55, green: 0.53, blue: 0.55))
+        }
+    }
+
+    var body: some View {
+        Image(systemName: kind.symbol)
+            .font(.caption2.weight(.bold))
+            .foregroundStyle(colors.icon)
+            .frame(width: 28, height: 18)
+            .background(colors.back, in: .capsule)
+            .accessibilityLabel(kind.name)
+    }
+}
+
 struct MoveRow: View {
     let move: Facts.Move
     var label = ""
 
     var body: some View {
         HStack(spacing: 10) {
-            if !label.isEmpty { Text(label).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary).frame(width: 48, alignment: .leading) }
+            if !label.isEmpty { Text(label).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
+                .frame(width: 48, alignment: .leading) }
             VStack(alignment: .leading, spacing: 3) {
                 Text(move.name)
                 HStack(spacing: 6) {
                     TypeBadge(type: move.type)
-                    Image(systemName: move.kind.symbol).font(.caption).foregroundStyle(.secondary).accessibilityLabel(move.kind.name)
+                    MoveKindBadge(kind: move.kind)
                 }
             }
             Spacer()
@@ -452,7 +476,7 @@ struct MoveView: View {
                     if let group { group.list.namesText().font(.headline) }
                     LabeledContent("Type") { TypeBadge(type: m.type) }
                     // Not a Label: the row grew to several times its height with one.
-                    LabeledContent("Kind") { HStack(spacing: 6) { Image(systemName: m.kind.symbol); Text(m.kind.name) } }
+                    LabeledContent("Kind") { HStack(spacing: 6) { MoveKindBadge(kind: m.kind).accessibilityHidden(true); Text(m.kind.name) } }
                     if let p = m.power { LabeledContent("Power", value: "\(p)") }
                     if let a = m.accuracy { LabeledContent("Accuracy", value: "\(a) %") }
                     if let p = m.pp { LabeledContent("PP", value: "\(p)") }

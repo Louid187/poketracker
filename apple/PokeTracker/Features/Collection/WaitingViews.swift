@@ -78,7 +78,7 @@ struct WaitingRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            SpriteView(id: record.currentPokemonID, shiny: record.isShiny).frame(width: 52, height: 52)
+            SpriteView(id: record.spriteID, shiny: record.isShiny).frame(width: 52, height: 52)
                 .shinyBorder(record.isShiny)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {

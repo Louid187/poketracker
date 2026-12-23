@@ -137,13 +137,45 @@ struct PokemonPageView: View {
     @State private var placesGame: Game?
     @State private var unfolded: Set<Game> = []
     private let store = EncounterStore.shared
+    /// The form or gender shown: its slot.
+    @State private var look: Int
+
+    /// Of a form's slot: the Pokémon, with that form shown first.
+    init(entry: PokemonEntry, profileID: UUID? = nil, startShiny: Bool? = nil) {
+        self.entry = Pokedex.shared.entry(entry.sourceID) ?? entry
+        self.profileID = profileID
+        self.startShiny = startShiny
+        _look = State(initialValue: entry.id)
+    }
+
+    /// Every form and gender, when there is more than one.
+    private var looks: [PokemonEntry] {
+        let extras = FormList.shared.extras(of: entry)
+        return extras.isEmpty ? [] : [entry] + extras
+    }
+
+    private func lookName(_ e: PokemonEntry) -> String {
+        if e.id != entry.id { return e.form ?? "" }
+        return FormList.shared.forms(of: e.id).first?.name.replacingOccurrences(of: "Type: ", with: "") ?? "Male"
+    }
 
     var body: some View {
         let dex = Pokedex.shared
         List {
             Section {
                 VStack(spacing: 8) {
-                    Button { enlarged = true } label: { SpriteView(id: entry.id, shiny: shiny).frame(width: 160, height: 160) }
+                    Button { enlarged = true } label: {
+                        SpriteView(id: look, shiny: shiny).frame(width: 160, height: 160)
+                            .padding(.horizontal, 36)
+                            .overlay(alignment: .bottomTrailing) {
+                                Image(systemName: "arrow.up.left.and.arrow.down.right")
+                                    .font(.footnote.weight(.semibold))
+                                    .foregroundStyle(.tint)
+                                    .frame(width: 32, height: 32)
+                                    .background(.quaternary, in: .circle)
+                            }
+                            .contentShape(.rect)
+                    }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Enlarge")
                     Picker("Sprite", selection: $shiny) {
@@ -159,6 +191,9 @@ struct PokemonPageView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .listRowBackground(Color.clear)
+            }
+            if !looks.isEmpty {
+                Section { lookStrip }
             }
             actionRow
             if ShinyLocks.shared.neverShiny(entry.id) {
@@ -200,7 +235,7 @@ struct PokemonPageView: View {
         .navigationBarTitleDisplayMode(.inline)
         .appSheet(item: $adding) { CatchFormView(request: $0) }
         .appSheet(item: $prefill) { NewHuntView(prefill: $0) }
-        .appSheet(isPresented: $enlarged) { SpriteViewer(entry: entry, shiny: shiny) }
+        .appSheet(isPresented: $enlarged) { SpriteViewer(entry: dex.entry(look) ?? entry, shiny: shiny) }
         .modifier(WishCheck(pokemonID: $wishing))
         .onAppear {
             guard !opened else { return }
@@ -217,12 +252,38 @@ struct PokemonPageView: View {
         return WaitingToEvolve(records.filter { $0.profileID == profileID && $0.currentlyIn == nil }).bySpecies[entry.dex] ?? []
     }
 
+    private var lookStrip: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(spacing: 8) {
+                    ForEach(looks) { e in
+                        Button { look = e.id } label: {
+                            VStack(spacing: 2) {
+                                SpriteView(id: e.id, shiny: shiny).frame(width: 52, height: 52)
+                                Text(lookName(e)).font(.caption2).lineLimit(1)
+                            }
+                            .frame(width: 84)
+                            .padding(.vertical, 6)
+                            .background(look == e.id ? AnyShapeStyle(.tint.opacity(0.2)) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: 12))
+                        }
+                        .buttonStyle(.borderless)
+                        .foregroundStyle(.primary)
+                        .accessibilityAddTraits(look == e.id ? .isSelected : [])
+                        .id(e.id)
+                    }
+                }
+                .frame(height: 84)
+            }
+            .onAppear { proxy.scrollTo(look, anchor: .center) }
+        }
+    }
+
     private var actionRow: some View {
         let wished = wishes.contains { $0.pokemonID == entry.id }
         return Section {
             HStack(spacing: 8) {
-                action("Add Catch", "plus") { adding = CatchRequest(pokemonID: entry.id, shiny: false, profile: profile) }
-                action("Add Shiny", "sparkles") { adding = CatchRequest(pokemonID: entry.id, shiny: true, profile: profile) }
+                action("Add Catch", "plus") { adding = CatchRequest(pokemonID: look, shiny: false, profile: profile) }
+                action("Add Shiny", "sparkles") { adding = CatchRequest(pokemonID: look, shiny: true, profile: profile) }
                 action("Start Hunt", "scope") { prefill = HuntPrefill(pokemonID: entry.id, game: profile?.game ?? placesGame) }
                 action("Wishlist", wished ? "star.fill" : "star") {
                     WishActions.toggle(entry.id, in: context) { wishing = $0 }
@@ -285,7 +346,7 @@ struct PokemonPageView: View {
                 ForEach(mine) { r in
                     PaneLink(value: r) {
                         HStack(spacing: 12) {
-                            SpriteView(id: r.currentPokemonID, shiny: r.isShiny).frame(width: 44, height: 44)
+                            SpriteView(id: r.spriteID, shiny: r.isShiny).frame(width: 44, height: 44)
                             RecordRow(record: r)
                         }
                     }

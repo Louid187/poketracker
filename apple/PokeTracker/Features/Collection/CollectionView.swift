@@ -55,6 +55,8 @@ struct CollectionView: View {
     @AppStorage("profileMissingOnly") private var missingOnly = false
     @AppStorage("boxesByGeneration") private var boxesByGeneration = false
     @AppStorage("boxesFormsApart") private var boxesFormsApart = false
+    private let slotSettings = FormSlotSettings()
+    private var slots: FormSlots { slotSettings.value }
     @State private var fill = BoxFill()
     /// Boxes show shiny and normal catches together, like the Dex in the games.
     @AppStorage("boxesCombined") private var boxesCombined = true
@@ -102,8 +104,8 @@ struct CollectionView: View {
 
     var body: some View {
         let records = combined ? allRecords : allRecords.filter { $0.isShiny == mode.isShiny }
-        let byPokemon = Dictionary(grouping: records, by: \.currentPokemonID)
-        let entries = filter.wrappedValue.entries(Pokedex.shared.search(search), byPokemon: byPokemon, shiny: mode.isShiny)
+        let byPokemon = slots.group(records)
+        let entries = filter.wrappedValue.entries(Pokedex.shared.search(search, in: slots.entries), byPokemon: byPokemon, shiny: mode.isShiny)
         PaneStack(tab: .collection, path: $path,
                   destinations: CollectionDestinations(mode: profile != nil || combined ? nil : mode), home: planBeside) {
             if let place = AppRouter.shared.place {
@@ -215,7 +217,7 @@ struct CollectionView: View {
             }
             .appSheet(isPresented: $showingFilter) { FilterSheet(filter: filter, mode: mode) }
             .appSheet(isPresented: $showingMassEdit) {
-                MassEditView(pokemonIDs: selection, isShiny: mode.isShiny, both: combined) {
+                MassEditView(pokemonIDs: selection, isShiny: mode.isShiny, both: combined, slots: slots) {
                     selection = []
                     editMode = .inactive
                 }
@@ -264,6 +266,7 @@ struct CollectionView: View {
                             editMode = .active
                         }
                     }
+                    FormSlotMenu()
                     if layout == .boxes {
                         Section("Boxes") {
                             Toggle("New Box per Generation", systemImage: "square.split.1x2", isOn: $boxesByGeneration)
@@ -293,7 +296,7 @@ struct CollectionView: View {
     // MARK: Grid
 
     private func gridView(entries: [PokemonEntry], byPokemon: [Int: [CaughtRecord]]) -> some View {
-        let to = WaitingToEvolve(byPokemon.values.flatMap { $0 })
+        let to = slots.waiting(byPokemon.values.flatMap { $0 })
         return ScrollView {
             modeHeader
             progress(byPokemon: byPokemon)
@@ -301,7 +304,7 @@ struct CollectionView: View {
                 ForEach(entries) { entry in
                     let recs = byPokemon[entry.id] ?? []
                     PaneLink(value: entry) {
-                        let waiting = recs.isEmpty ? to.byPokemon[entry.id] ?? [] : []
+                        let waiting = recs.isEmpty ? to[entry.id] ?? [] : []
                         DexCell(entry: entry, shiny: mode.isShiny || (recs + waiting).contains(where: \.isShiny), isCaught: !recs.isEmpty,
                                 needsEvolution: recs.contains(where: \.isWaitingToEvolve), waiting: !waiting.isEmpty)
                     }
@@ -312,7 +315,7 @@ struct CollectionView: View {
             .padding(.horizontal)
         }
         // Back to the top when the list changes: scrolled past a shorter list, the grid stayed blank.
-        .id([combined ? "all" : mode.rawValue, search, shinyFilterRaw, normalFilterRaw, visit.map { FilterStore.encode($0.filter) } ?? ""])
+        .id([combined ? "all" : mode.rawValue, search, "\(slots)", shinyFilterRaw, normalFilterRaw, visit.map { FilterStore.encode($0.filter) } ?? ""])
     }
 
     // MARK: Boxes
@@ -321,13 +324,14 @@ struct CollectionView: View {
         let f = filter.wrappedValue
         let searching = !search.trimmingCharacters(in: .whitespaces).isEmpty
         let shown = Set(entries.map(\.id))
-        let boxes = DexBox.boxes(f.pool(shiny: mode.isShiny, byPokemon: byPokemon), byGeneration: boxesByGeneration, formsApart: boxesFormsApart) {
+        let boxes = DexBox.boxes(f.pool(shiny: mode.isShiny, byPokemon: byPokemon, slots: slots), byGeneration: boxesByGeneration, formsApart: boxesFormsApart,
+                                 extrasAfter: slots.on && slots.after) {
             f.isFilled($0, byPokemon: byPokemon)
         }
         return BoxesView(
             boxes: searching ? boxes.filter { $0.entries.contains { shown.contains($0.id) } } : boxes,
             mode: mode, combined: combined, byPokemon: byPokemon,
-            waiting: WaitingToEvolve(byPokemon.values.flatMap { $0 }).byPokemon,
+            waiting: slots.waiting(byPokemon.values.flatMap { $0 }),
             highlighted: searching || f.status != .all || f.hasRecordFilters ? shown : nil,
             isFilled: { f.isFilled($0, byPokemon: byPokemon) },
             fill: $fill) {
@@ -336,7 +340,7 @@ struct CollectionView: View {
             }
             .modifier(BoxFillControls(fill: $fill, isShiny: mode.isShiny) { game, date in
                 // Dex order, so the newest-first lists stay readable.
-                let ids = Pokedex.shared.entries.map(\.id).filter(fill.marked.contains)
+                let ids = slots.entries.map(\.id).filter(fill.marked.contains)
                 BoxFill.add(ids, isShiny: mode.isShiny, game: game, date: date,
                             existing: Set(byPokemon.keys), in: context)
             })
@@ -345,7 +349,7 @@ struct CollectionView: View {
     // MARK: List
 
     private func listView(entries: [PokemonEntry], byPokemon: [Int: [CaughtRecord]]) -> some View {
-        let to = WaitingToEvolve(byPokemon.values.flatMap { $0 })
+        let to = slots.waiting(byPokemon.values.flatMap { $0 })
         return List(selection: listSelection) {
             Section {
                 VStack(spacing: 0) {
@@ -357,7 +361,7 @@ struct CollectionView: View {
             }
             ForEach(entries) { entry in
                 let recs = byPokemon[entry.id] ?? []
-                let waiting = recs.isEmpty ? to.byPokemon[entry.id] ?? [] : []
+                let waiting = recs.isEmpty ? to[entry.id] ?? [] : []
                 let row = DexListRow(entry: entry, shiny: mode.isShiny || (recs + waiting).contains(where: \.isShiny), records: recs,
                                      waiting: waiting) {
                     adding = AddKind(shiny: mode.isShiny, pokemonID: entry.id)
@@ -430,16 +434,16 @@ struct CollectionView: View {
     }
 
     private func progress(byPokemon: [Int: [CaughtRecord]]) -> some View {
-        let (have, total) = filter.wrappedValue.progress(byPokemon: byPokemon, shiny: mode.isShiny)
+        let (have, total) = filter.wrappedValue.progress(byPokemon: byPokemon, shiny: mode.isShiny, slots: slots)
         return VStack(spacing: 6) {
             Text("\(have) / \(total)")
                 .font(.title2.monospacedDigit().weight(.bold))
             ProgressView(value: Double(have), total: Double(max(total, 1)))
                 .tint(mode == .shiny ? .yellow : .green)
-            let pool = filter.wrappedValue.pool.filter { (byPokemon[$0.id] ?? []).isEmpty }.map(\.id)
-            ToEvolveLabel(count: Set(WaitingToEvolve(byPokemon.values.flatMap { $0 }).byPokemon.keys).intersection(pool).count)
+            let pool = filter.wrappedValue.pool(slots).filter { (byPokemon[$0.id] ?? []).isEmpty }.map(\.id)
+            ToEvolveLabel(count: Set(slots.waiting(byPokemon.values.flatMap { $0 }).keys).intersection(pool).count)
             if combined {
-                let pool = Set(filter.wrappedValue.pool.map(\.id))
+                let pool = Set(filter.wrappedValue.pool(slots).map(\.id))
                 let shinies = byPokemon.filter { pool.contains($0.key) && $0.value.contains(where: \.isShiny) }.count
                 Label("\(shinies) Shiny", systemImage: "sparkles")
                     .font(.subheadline.monospacedDigit())

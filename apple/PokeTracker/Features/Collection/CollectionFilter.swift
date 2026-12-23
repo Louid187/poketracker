@@ -227,7 +227,7 @@ struct CollectionFilter: Codable, Equatable {
         if !generations.isEmpty && !generations.contains(e.generation) { return false }
         if !includeForms && e.form != nil { return false }
         if !types.isEmpty && types.isDisjoint(with: e.types) { return false }
-        if !eggGroups.isEmpty && eggGroups.isDisjoint(with: Facts.shared.details(e.id)?.eggGroups ?? []) { return false }
+        if !eggGroups.isEmpty && eggGroups.isDisjoint(with: Facts.shared.details(e.sourceID)?.eggGroups ?? []) { return false }
         return true
     }
 
@@ -324,17 +324,19 @@ struct CollectionFilter: Codable, Equatable {
     }
 
     /// Caught / total among Pokémon that match the Pokémon sections, counting caught ones by the record sections.
-    func progress(byPokemon: [Int: [CaughtRecord]], shiny: Bool = false) -> (have: Int, total: Int) {
-        let pool = pool(shiny: shiny, byPokemon: byPokemon)
+    func progress(byPokemon: [Int: [CaughtRecord]], shiny: Bool = false, slots: FormSlots = FormSlots()) -> (have: Int, total: Int) {
+        let pool = pool(shiny: shiny, byPokemon: byPokemon, slots: slots)
         return (pool.filter { isFilled($0, byPokemon: byPokemon) }.count, pool.count)
     }
 
     /// The Pokémon that match the Pokémon sections (generation, type, forms), in Dex order.
-    var pool: [PokemonEntry] { Pokedex.shared.entries.filter(matches) }
+    var pool: [PokemonEntry] { pool(FormSlots()) }
+    func pool(_ slots: FormSlots) -> [PokemonEntry] { slots.entries.filter(matches) }
 
     /// For the shiny collection, without the Pokémon that can never be shiny.
-    func pool(shiny: Bool, byPokemon: [Int: [CaughtRecord]]) -> [PokemonEntry] {
-        shiny ? pool.filter { Self.canBeShiny($0, byPokemon) } : pool
+    func pool(shiny: Bool, byPokemon: [Int: [CaughtRecord]], slots: FormSlots = FormSlots()) -> [PokemonEntry] {
+        let pool = pool(slots)
+        return shiny ? pool.filter { Self.canBeShiny($0, byPokemon) } : pool
     }
 
     /// A shiny that was saved anyway stays.

@@ -27,6 +27,8 @@ struct ProfileDexView: View {
     @State private var search = ""
     @State private var fill = BoxFill()
     @Environment(\.paneOpener) private var opener
+    private let slotSettings = FormSlotSettings()
+    private var slots: FormSlots { slotSettings.value }
 
     private let columns = [GridItem(.adaptive(minimum: 76), spacing: 8)]
 
@@ -37,7 +39,9 @@ struct ProfileDexView: View {
             // Never-shiny Pokémon aren't missing shinies.
             let dex = only == .shiny ? full.shinyOnly(keeping: Set(records.compactMap { Pokedex.shared.entry($0.currentPokemonID)?.dex })) : full
             let progress = ProfileProgress(dex: dex, records: own, manual: profile.registered, only: only)
-            content(dex: dex, progress: progress, records: records)
+            let places = dex.adding(slots, generation: profile.game.generation)
+            let shown = slots.on ? ProfileProgress(progress, dex: places, slots: slots, records: records) : progress
+            content(dex: places, progress: shown, total: progress, records: records)
         } else {
             ContentUnavailableView("No Regional Dex", systemImage: "book.closed",
                                    description: profile.game.nameText)
@@ -52,7 +56,7 @@ struct ProfileDexView: View {
 
     private var layout: CollectionLayout { target != nil ? .boxes : ProfileLayout.resolve(layoutRaw, collection: collectionLayoutRaw) }
 
-    private func boxes(dex: RegionalDex, progress: ProfileProgress, bySpecies: [Int: [CaughtRecord]]) -> some View {
+    private func boxes(dex: RegionalDex, progress: ProfileProgress, total: ProfileProgress, bySpecies: [Int: [CaughtRecord]]) -> some View {
         let searching = !search.trimmingCharacters(in: .whitespaces).isEmpty
         // Places that already have a catch of this kind (shiny or normal) can't be marked.
         let taken = Set(bySpecies.filter { $0.value.contains { $0.isShiny == mode.isShiny && $0.currentlyIn == nil } }.keys)
@@ -70,7 +74,7 @@ struct ProfileDexView: View {
            }, target: target.flatMap { t in boxes.first { $0.species.contains(t) }?.number }) {
             if target == nil {
                 BoxModePicker().disabled(fill.active)
-                header(progress, to)
+                header(total, to, forms: progress)
             }
         } slots: { index in
             ForEach(boxes[index].species, id: \.self) { s in
@@ -87,7 +91,7 @@ struct ProfileDexView: View {
                                    outside: state == .missing && profile.isOutside(s), marked: marked,
                                    waiting: marked ? [] : to[s] ?? [],
                                    exclusiveTo: state == .missing
-                                       ? Availability.shared.exclusiveTo(species: s, missingFrom: profile.game) : [])
+                                       ? Availability.shared.exclusiveTo(species: Pokedex.shared.species(of: s), missingFrom: profile.game) : [])
                         .boxMark(marked)
                 }
                 .buttonStyle(.plain)
@@ -108,13 +112,17 @@ struct ProfileDexView: View {
         .onChange(of: profile.id) { _, _ in fill = BoxFill() }
     }
 
-    private func content(dex: RegionalDex, progress: ProfileProgress, records: [CaughtRecord]) -> some View {
-        let bySpecies = Dictionary(grouping: records) { Pokedex.shared.entry($0.currentPokemonID)?.dex ?? 0 }
+    private func content(dex: RegionalDex, progress: ProfileProgress, total: ProfileProgress, records: [CaughtRecord]) -> some View {
+        let places = Set(dex.species)
+        let bySpecies = Dictionary(grouping: records) { r in
+            let slot = slots.slot(of: r)
+            return places.contains(slot) && FormList.isExtra(slot) ? slot : Pokedex.shared.entry(r.currentPokemonID)?.dex ?? 0
+        }
         return Group {
             if layout == .boxes {
-                boxes(dex: dex, progress: progress, bySpecies: bySpecies)
+                boxes(dex: dex, progress: progress, total: total, bySpecies: bySpecies)
             } else {
-                grid(dex: dex, progress: progress, bySpecies: bySpecies)
+                grid(dex: dex, progress: progress, total: total, bySpecies: bySpecies)
             }
         }
         .toolbar {
@@ -130,6 +138,7 @@ struct ProfileDexView: View {
                             Label($0.name, systemImage: $0.icon).tag($0.rawValue)
                         }
                     }
+                    FormSlotMenu()
                 } label: {
                     Label("View", systemImage: layout.icon)
                 }
@@ -142,7 +151,7 @@ struct ProfileDexView: View {
         .modifier(QuickActionHost())
     }
 
-    private func grid(dex: RegionalDex, progress: ProfileProgress, bySpecies: [Int: [CaughtRecord]]) -> some View {
+    private func grid(dex: RegionalDex, progress: ProfileProgress, total: ProfileProgress, bySpecies: [Int: [CaughtRecord]]) -> some View {
         var placed = Set<Int>()
         let shown = dex.sections.map { section in
             (section, section.species.filter { placed.insert($0).inserted }.filter { visible($0, progress, bySpecies, dex) })
@@ -150,7 +159,7 @@ struct ProfileDexView: View {
         let to = waiting(bySpecies)
         return ScrollView {
             BoxModePicker()
-            header(progress, to)
+            header(total, to, forms: progress)
             LazyVGrid(columns: columns, spacing: 8, pinnedViews: .sectionHeaders) {
                 ForEach(shown, id: \.0.id) { section, species in
                     if !species.isEmpty {
@@ -163,7 +172,7 @@ struct ProfileDexView: View {
                                                    mythical: progress.mythical.contains(s),
                                                    outside: progress.state(s) == .missing && profile.isOutside(s),
                                                    exclusiveTo: progress.state(s) == .missing
-                                                       ? Availability.shared.exclusiveTo(species: s, missingFrom: profile.game) : [],
+                                                       ? Availability.shared.exclusiveTo(species: Pokedex.shared.species(of: s), missingFrom: profile.game) : [],
                                                    waiting: to[s] ?? [])
                                 }
                                 .buttonStyle(.plain)
@@ -187,10 +196,10 @@ struct ProfileDexView: View {
             }
             .padding(.horizontal)
         }
-        .id("\(profile.id)\(profile.goal.raw)\(missingOnly)\(search)\(filterRaw)\(only?.rawValue ?? "")")
+        .id("\(profile.id)\(profile.goal.raw)\(missingOnly)\(search)\(slots)\(filterRaw)\(only?.rawValue ?? "")")
     }
 
-    private func header(_ p: ProfileProgress, _ to: [Int: [CaughtRecord]]) -> some View {
+    private func header(_ p: ProfileProgress, _ to: [Int: [CaughtRecord]], forms: ProfileProgress) -> some View {
         VStack(spacing: 6) {
             (profile.name.isEmpty || profile.name == profile.game.name
                 ? profile.game.nameText : Text("\(profile.name) · \(profile.game.nameText)"))
@@ -209,12 +218,18 @@ struct ProfileDexView: View {
                     .foregroundStyle(.blue)
             }
             .font(.subheadline.monospacedDigit())
+            if slots.on {
+                let extras = forms.dex.species.filter(FormList.isExtra)
+                if !extras.isEmpty {
+                    Label("\(extras.filter(forms.owned.contains).count) / \(extras.count) Forms", systemImage: "square.on.square")
+                        .font(.subheadline.monospacedDigit())
+                }
+            }
             ToEvolveLabel(count: p.dex.species.filter { p.state($0) != .owned && to[$0] != nil }.count)
             HStack {
-                // Missing shinies are for hunts, not for this list.
-                if only != .shiny && p.done < p.total {
+                if p.done < p.total {
                     Button("What's Missing", systemImage: "map") {
-                        show(MissingRoute(profileID: profile.id, normalOnly: only == .normal))
+                        show(MissingRoute(profileID: profile.id, only: only))
                     }
                 }
                 if profile.game != .legendsArceus {
@@ -230,7 +245,9 @@ struct ProfileDexView: View {
 
     /// What is still in the save and waiting to evolve, by the species it will be.
     private func waiting(_ bySpecies: [Int: [CaughtRecord]]) -> [Int: [CaughtRecord]] {
-        WaitingToEvolve(bySpecies.values.flatMap { $0 }.filter { $0.currentlyIn == nil }).bySpecies
+        let here = bySpecies.values.flatMap { $0 }.filter { $0.currentlyIn == nil }
+        let species = WaitingToEvolve(here).bySpecies
+        return slots.on ? species.merging(slots.waiting(here).filter { FormList.isExtra($0.key) }) { a, _ in a } : species
     }
 
     private var filter: Binding<CollectionFilter> {
@@ -244,8 +261,8 @@ struct ProfileDexView: View {
                                                               records: bySpecies[species] ?? []) { return false }
         let q = search.trimmingCharacters(in: .whitespaces)
         guard !q.isEmpty else { return true }
-        if let n = Int(q.trimmingCharacters(in: CharacterSet(charactersIn: "#"))) { return species == n }
-        return Pokedex.shared.base(of: species)?.matches(q) ?? false
+        if let n = Int(q.trimmingCharacters(in: CharacterSet(charactersIn: "#"))) { return Pokedex.shared.species(of: species) == n }
+        return (FormList.isExtra(species) ? Pokedex.shared.entry(species) : Pokedex.shared.base(of: species))?.matches(q) ?? false
     }
 
     private func open(_ species: Int, _ dex: RegionalDex) {
@@ -263,7 +280,7 @@ struct ProfileDexView: View {
 
     /// The state of the Registered mark; nil where it can't be set.
     private func mark(_ species: Int, _ progress: ProfileProgress) -> Bool? {
-        if progress.state(species) == .owned || only == .shiny { return nil }
+        if FormList.isExtra(species) || progress.state(species) == .owned || only == .shiny { return nil }
         if profile.registered.contains(species) { return true }
         return progress.state(species) == .missing ? false : nil
     }

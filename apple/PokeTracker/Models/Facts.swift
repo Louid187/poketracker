@@ -30,7 +30,7 @@ final class Facts {
         var symbol: String {
             switch self {
             case .physical: "burst.fill"
-            case .special: "circle.hexagongrid.fill"
+            case .special: "circle.circle"
             case .status: "circle.lefthalf.filled"
             }
         }

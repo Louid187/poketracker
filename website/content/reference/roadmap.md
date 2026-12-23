@@ -120,17 +120,22 @@ The chance of every ball, a searchable list of event Pokémon with a link from y
 A hunt on your Home Screen and Lock Screen, presets for new hunts, large sprites to compare, and the parents of every egg move. [What's in it](changelog.md#v0.8.8)
 </div>
 
+<div class="tl done" markdown>
+<span class="tl-state">Released on iPhone and Mac</span>
+
+### 0.8.9 · Forms, goals and running events
+
+Every form and gender, with a place of its own if you like. What's Missing for shinies, goals to complete, and the events and gift codes you can still get. [What's in it](changelog.md#v0.8.9)
+</div>
+
 <div class="tl next" markdown>
 <span class="tl-state">Next</span>
 
 ### The next updates
 
-In this order:
-
-- **Every form and gender** as an entry of its own
-- **What's Missing for shinies**
-- **Completion goals**
-- **Events that are running now**, with gift codes and end dates
+- **Windows and Android** with everything since 0.8.6
+- **A server** that keeps your devices in sync
+- **Wild rates for Scarlet and Violet**, once there's a source to trust
 </div>
 
 <div class="tl future" markdown>
@@ -145,7 +150,7 @@ Planned, but not for the next versions, and in no fixed order.
 - **Battling and training**: a team builder, a damage calculator, IV and EV training, a breeding planner, and Pokémon Champions
 - **New games**: Pokémon Winds and Waves, once they're out
 - **Other ways to play**: Pokémon GO and trading cards
-- **More devices**: Apple Watch, and a server that keeps your devices in sync
+- **More devices**: Apple Watch
 </div>
 
 <div class="tl final" markdown>

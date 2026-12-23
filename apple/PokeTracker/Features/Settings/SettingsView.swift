@@ -21,6 +21,7 @@ struct SettingsView: View {
     @Query private var huntDays: [HuntDay]
     @Query private var trash: [TrashItem]
     @Query(filter: #Predicate<SyncMeta> { $0.pending != nil }) private var conflicts: [SyncMeta]
+    @AppStorage(EventReminder.key) private var eventReminders = false
     @AppStorage(GameLogos.enabledKey) private var gameLogos = true
     #if os(macOS)
     @AppStorage(MacSettings.menuBarKey, store: .standard) private var menuBar = true
@@ -66,6 +67,17 @@ struct SettingsView: View {
                 }
                 Section("Hunt Screen") {
                     Toggle("Milestones", isOn: $milestones)
+                }
+                Section("Events") {
+                    Toggle("Remind Me Before They End", isOn: $eventReminders)
+                        .onChange(of: eventReminders) { _, on in
+                            guard on else { return }
+                            Task {
+                                guard await !EventReminder.allow() else { return }
+                                eventReminders = false
+                                message = "Allow notifications for PokeTracker in your device's settings first."
+                            }
+                        }
                 }
                 #if os(macOS)
                 Section("Mac") {
@@ -224,7 +236,8 @@ struct SpriteSettingsSection: View {
     @State private var confirmingDelete = false
 
     private var style: SpriteStyle { SpriteStyle(rawValue: styleRaw) ?? .home }
-    private var total: Int { Pokedex.shared.entries.count * 2 }
+    /// Files, so forms that share a sprite count once.
+    private var total: Int { Set(FormList.shared.allSlots.map { FormList.shared.sprite($0, style: style).file }).count * 2 }
 
     var body: some View {
         Section("Sprites") {

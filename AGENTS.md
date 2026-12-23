@@ -283,6 +283,10 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - **0.8.8: shipped on iOS and Mac (2026-12-23)**: Home Screen and Lock Screen widgets (iPhone; the hunt for the Home Screen one is chosen in the app), hunt presets
   (game, method and bonuses, **never a Pokémon**, editable), large sprites with a normal and shiny comparison, possible parents of egg moves, timer sign in the Hunts
   list. No Live Activity: with the user's certificate it stops updating after about 20 seconds. No format or protocol change. Port notes: `docs/port-0.5.0.md` section 3.26.
+- **0.8.9: shipped on iOS and Mac (2026-12-23)**: the four ideas rated Now, decided by the user: forms and genders on every catch ("Do for all Pokemon all forms and
+  variations, except for spinda for now"), with own slots that are **off at first** and an option to show them **after the main Dex**, genders only where they look different;
+  What's Missing for shinies; goals **under Stats**, pinned ones on the Stats screen and not on Hunts; events running now in the Dex tools, one dismissible row on Hunts, optional
+  reminder. Also move icons in the games' colors and the enlarge icon. Optional Record field `form`; sync protocol unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.27.
 - **Plan of the next updates** (agreed with the user, 2026-12-22; public at `website/content/reference/roadmap.md`: update that page with
   every release and every change of plan, without dates for what's coming):
   - **0.8.0: Finish the Pokédex** (user, 2026-12-22; replaces "Stay up to date"). Windows and Android include this in 0.8.6.
@@ -307,13 +311,8 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
       - Data: optional Record field with the target (one Pokémon id); write `shared/formats/` first. It replaces `RoutePlan.evolvingKey`, whose
         existing keys must still be read.
   - **Mac app: shipped with 0.8.4** (2026-12-22, no version of its own; the iPhone build stayed as it was). Every later iOS version ships for the Mac too.
-  - **Next, in this order** (user, 2026-12-23): 1. all forms and genders as entries of their own ("Do for all Pokemon all forms and variations, except for spinda for
-    now"), 2. What's Missing for shinies, 3. completion goals, 4. event and gift tracker.
-  - **Events and gift codes**: fourth in the order above (moved out of 0.8.0 on 2026-12-22).
-    - **Events are updated only when the user asks an agent to** (decided 2026-12-22: not needed that often). No schedule, no automation. Each event
-      with its source, two where possible.
-    - Proposed, not yet confirmed: events as a card on Hunts only while something runs, for games with a save file (switch for all), copyable
-      code, Got It opens Add Catch, optional local reminder. They can use the data updates of 0.7.8.
+  - **Events running now** (`shared/data/running.json`): **updated only when the user asks an agent to** (decided 2026-12-22: not needed that often). No schedule, no
+    automation. Each event with its source, two where possible. Take out what's over. The apps download the new list with the data updates.
   - **Future, no version** (user: planned, but not the nearer future): story features (team, story checklist, Next Battle, Nuzlocke), game
     collection, battling and training, Winds and Waves, GO, cards, Watch, sync server.
   - **1.0 is the "feature complete for now" release, not the final one** (user, 2026-12-22): updates go on after it. Never call it final.
@@ -331,7 +330,7 @@ ball and gender, luck, Year in Shinies, odds curve, game profiles.
   - **Later**: egg move parents; Unown letters, Vivillon patterns, genders; What's Missing for shinies; a running timer in the hunt list.
   - **No**: ball goals, which box a catch is in, duplicates and a trade list.
 - **Round 4** (rated by the user 2026-12-23; replaces earlier ratings where they differ). Shipped in 0.8.8: timer sign, egg move parents, presets, normal vs shiny
-  viewer, widgets (in place of the Lock Screen counter). **Now**: forms and genders, What's Missing for shinies, completion goals, event and gift tracker. **Next**: sync
+  viewer, widgets (in place of the Lock Screen counter). Shipped in 0.8.9: forms and genders, What's Missing for shinies, completion goals, event and gift tracker. **Next**: sync
   server, wild rates for Scarlet/Violet (only with a source). **Later**: Watch, Siri and Shortcuts, Windows hotkey and mini overlay, several hunts on one screen, compare with
   a friend, automatic backups on iOS, Pokémon GO, collection to Obsidian. **No**: CSV and Excel export.
 - Rounds 1 and 2: everything rated Now or Next shipped by 0.6.7, and four from Later in 0.7.4.

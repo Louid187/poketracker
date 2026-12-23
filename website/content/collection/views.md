@@ -16,6 +16,16 @@ now, the date, tags and more for all of them. The **⊕** on a row adds that Pok
 
     **Not Caught** in this editor removes those Pokémon from the collection.
 
+## Own slots for forms and genders
+
+Normally Unown has one place, whatever its letter. In the view menu, **Own Slots** changes that:
+
+- **Forms** gives every form a place, such as all letters of Unown and all patterns of Vivillon.
+- **Genders** gives male and female a place each, if they look different.
+- **After the Main Dex** puts these places at the end, so your other boxes don't move.
+
+It works in the grid, the list and the boxes, and in [save files](save-files.md), which count the extra places separately.
+
 ## Boxes
 
 Your living Dex as boxes of 30, in Dex order like in Pokémon HOME. Every Pokémon has its fixed place, so you see the gaps at once.

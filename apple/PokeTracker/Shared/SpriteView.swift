@@ -22,7 +22,7 @@ enum SpriteStyle: String, CaseIterable, Identifiable {
     }
 
     func remoteURL(id: Int, shiny: Bool) -> URL {
-        URL(string: "https://raw.githubusercontent.com/PokeAPI/sprites/master/\(remoteFolder(shiny: shiny))/\(id).png")!
+        URL(string: "https://raw.githubusercontent.com/PokeAPI/sprites/master/\(remoteFolder(shiny: shiny))/\(FormList.shared.sprite(id, style: self).path).png")!
     }
 
     /// HOME renders are 512 px; they're stored at this size to save space. Pixel sprites are kept as they are.
@@ -57,7 +57,7 @@ final class SpriteStore {
     }
 
     func localURL(id: Int, shiny: Bool, style: SpriteStyle) -> URL {
-        folder(style: style, shiny: shiny).appendingPathComponent("\(id).png")
+        folder(style: style, shiny: shiny).appendingPathComponent("\(FormList.shared.sprite(id, style: style).file).png")
     }
 
     private func key(_ id: Int, _ shiny: Bool, _ style: SpriteStyle) -> NSString {
@@ -163,7 +163,7 @@ final class SpriteDownloader {
     func start(style: SpriteStyle) {
         guard runningStyle == nil else { return }
         let store = SpriteStore.shared
-        let jobs = Pokedex.shared.entries.flatMap { e in [(e.id, false), (e.id, true)] }
+        let jobs = FormList.shared.allSlots.flatMap { [($0, false), ($0, true)] }
         runningStyle = style
         total = jobs.count
         done = 0

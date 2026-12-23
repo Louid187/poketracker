@@ -5,6 +5,7 @@ import SwiftUI
 struct EventsView: View {
     let species: Int?
     @Query private var records: [CaughtRecord]
+    @AppStorage(RunningEvents.dismissedKey) private var dismissed = ""
     @State private var search = ""
 
     var body: some View {
@@ -12,10 +13,25 @@ struct EventsView: View {
         let all = species.map(list.events) ?? list.all
         let shown = search.trimmingCharacters(in: .whitespaces).isEmpty ? all : all.filter { $0.matches(search) }
         let mine = Set(records.compactMap(\.event))
-        List(shown) { e in
-            PaneLink(value: FactRoute.event(e)) { EventRow(event: e, checked: mine.contains(e.id)) }
+        let running = species == nil && search.isEmpty ? RunningEvents.shared.running() : []
+        let got = RunningEvents.ids(dismissed).union(RunningEvents.shared.got(records))
+        List {
+            if !running.isEmpty {
+                Section("Running Now") {
+                    ForEach(running) { item in
+                        PaneLink(value: item) {
+                            RunningEventRow(item: item, checked: got.contains(item.id))
+                        }
+                    }
+                }
+            }
+            Section(running.isEmpty ? "" : "All Events") {
+                ForEach(shown) { e in
+                    PaneLink(value: FactRoute.event(e)) { EventRow(event: e, checked: mine.contains(e.id)) }
+                }
+            }
         }
-        .overlay { if shown.isEmpty { ContentUnavailableView("No Events", systemImage: "gift") } }
+        .overlay { if shown.isEmpty && running.isEmpty { ContentUnavailableView("No Events", systemImage: "gift") } }
         .pinnedSearch(text: $search, prompt: "Pokémon, event, trainer or ID No.")
         .themed()
         .pageTitle("Events")
@@ -102,7 +118,7 @@ struct EventView: View {
                     ForEach(mine) { r in
                         PaneLink(value: r) {
                             HStack(spacing: 12) {
-                                SpriteView(id: r.currentPokemonID, shiny: r.isShiny).frame(width: 44, height: 44)
+                                SpriteView(id: r.spriteID, shiny: r.isShiny).frame(width: 44, height: 44)
                                 RecordRow(record: r)
                             }
                         }

@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.8.8
+Up to date as of 0.8.9
 
 ## Architecture
 - SwiftUI, iOS 18+ (iPhone only, portrait) and macOS 15+. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -260,6 +260,16 @@ records, Random Shiny and sprite URLs.
   [Legends: Z-A](https://screenrant.com/pokemon-legends-za-home-transfers-new-games-problem/),
   [FireRed and LeafGreen on Switch](https://godisageek.com/2026/10/pokemon-home-4-1-0-firered-leafgreen-support/) and
   [the end of Pokémon Bank](https://kotaku.com/pokemon-bank-shut-down-pokemon-home-transfer-2000724123).
+
+## Forms, goals, running events (0.8.9)
+- `Models/FormList.swift`: forms and genders, and the **slots** for Own Slots. A slot id is `Pokémon id + 1,000,000 × index` and only exists on screen;
+  `FormList.pick` turns it back before anything is saved. Collections and boxes go through `FormSlots.expand`. The Dex total of a save file stays per species.
+- `tools/build_forms.py <csv-dir> <sprites-repo>` builds `forms.json` from the [PokeAPI CSVs](https://github.com/PokeAPI/pokeapi) and the sprite file list.
+- What's Missing for shinies: `MissingRoute.only`, `BestOdds.best(_:in:)`, `ShinyLocks.onlyLocked`: a species is left out only if nothing but locked encounters gives it.
+- `Models/CompletionGoal.swift`, `Features/Stats/GoalsView.swift`: worked out from the catches; only the pins are stored (`pinnedGoals`, per device).
+- `Models/RunningEvents.swift`, `Features/Events/RunningEventViews.swift`: `running.json`, dismissed ids in `dismissedEvents` (per device). `EventReminder` plans
+  local notifications each time the open events or the switch change. Codes were compared across at least two pages on 2026-12-23 (`sources` per item).
+- **Known gap**: Best Odds offers Poké Radar for Pokémon that only live in caves (Unown), because the encounter data doesn't tell grass from caves.
 
 ## Widgets, presets, egg move parents (0.8.8)
 - **Widgets**: target `PokeTrackerWidget` (iPhone only). It never opens the database: `App/WidgetUpdater.swift` writes `WidgetShared/WidgetFile.swift`

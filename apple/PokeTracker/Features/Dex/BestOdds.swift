@@ -14,13 +14,30 @@ enum BestOdds {
     static func rows(_ entry: PokemonEntry) -> [Row] {
         guard !ShinyLocks.shared.neverShiny(entry.id) else { return [] }
         let store = EncounterStore.shared
-        let unbreedable = entry.eggs == false
-        let rows = Game.allCases.flatMap { g -> [Row] in
+        let rows = Game.allCases.flatMap { g in
+            methods(entry, in: g, store).map { Row(games: [g], method: $0, odds: OddsCalculator.bestOdds(game: g, method: $0)) }
+        }
+        .sorted { $0.odds.probability != $1.odds.probability ? $0.odds.probability > $1.odds.probability
+                  : $0.game.generation > $1.game.generation }
+        return Row.merged(rows) { isLocked($0, entry) }
+    }
+
+    /// The best way to hunt it in one game that isn't shiny locked; nil when there is none (0.8.9).
+    static func best(_ entry: PokemonEntry, in game: Game) -> (method: HuntMethod, odds: Odds)? {
+        guard !ShinyLocks.shared.neverShiny(entry.id) else { return nil }
+        let locked = !ShinyLocks.shared.locks(entry.id, in: game).isEmpty
+        return methods(entry, in: game, .shared).filter { !locked || !ShinyLocks.applies(to: $0) }
+            .map { ($0, OddsCalculator.bestOdds(game: game, method: $0)) }
+            .max { $0.1.probability < $1.1.probability }
+    }
+
+    private static func methods(_ entry: PokemonEntry, in g: Game, _ store: EncounterStore) -> [HuntMethod] {
+            let unbreedable = entry.eggs == false
             let inDex = RegionalDexes.shared.dex(for: g)?.species.contains(entry.dex) ?? false
             let file = store.file(g)
             let inData = file?.contains(entry.id) ?? false
             guard inDex || inData else { return [] }
-            let methods = g.methods.filter { m in
+            return g.methods.filter { m in
                 if unbreedable && (m == .breeding || m == .masuda) { return false }
                 if let file {
                     return file.supports(m, pokemonID: entry.id) ?? true
@@ -29,11 +46,6 @@ enum BestOdds {
                 return ![.softReset, .runAway, .fossil, .friendSafari, .horde, .sosChain, .islandScan,
                          .dynamaxAdventure, .maxRaid, .pokeRadar, .chainFishing, .ultraWormhole].contains(m)
             }
-            return methods.map { Row(games: [g], method: $0, odds: OddsCalculator.bestOdds(game: g, method: $0)) }
-        }
-        .sorted { $0.odds.probability != $1.odds.probability ? $0.odds.probability > $1.odds.probability
-                  : $0.game.generation > $1.game.generation }
-        return Row.merged(rows) { isLocked($0, entry) }
     }
 }
 

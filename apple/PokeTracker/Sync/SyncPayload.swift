@@ -76,5 +76,6 @@ extension Backup.ShinyDTO {
         r.clearedDetails = gone.subtracting(known).sorted()
         if let collector { r.savedCollector = collector }
         if let event { r.eventRaw = event }
+        if let form { r.formRaw = form }
     }
 }

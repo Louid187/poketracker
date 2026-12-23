@@ -126,7 +126,7 @@ struct ShareCardView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             .task {
-                sprite = await SpriteStore.shared.image(id: record.pokemonID, shiny: record.isShiny, style: style)
+                sprite = await SpriteStore.shared.image(id: record.evolvedToPokemonID == nil ? record.spriteID : record.pokemonID, shiny: record.isShiny, style: style)
                 if let b = Ball.named(record.ballRaw) { ball = await BallImages.shared.image(b) }
                 file = ShareCard.render(record, sprite: sprite, pixel: style == .pixel, ball: ball)
             }

@@ -7,7 +7,7 @@ options:
   createIntermediateGroups: true
 settings:
   base:
-    MARKETING_VERSION: 0.8.8
+    MARKETING_VERSION: 0.8.9
     CURRENT_PROJECT_VERSION: 1
     SWIFT_VERSION: "5.0"
     DEVELOPMENT_TEAM: ""
@@ -57,6 +57,10 @@ targets:
       - path: ../shared/data/herba.json
         buildPhase: resources
       - path: ../shared/data/events.json
+        buildPhase: resources
+      - path: ../shared/data/forms.json
+        buildPhase: resources
+      - path: ../shared/data/running.json
         buildPhase: resources
       - path: ../shared/data/versions.json
         buildPhase: resources
@@ -170,6 +174,10 @@ targets:
       - path: ../shared/data/herba.json
         buildPhase: resources
       - path: ../shared/data/events.json
+        buildPhase: resources
+      - path: ../shared/data/forms.json
+        buildPhase: resources
+      - path: ../shared/data/running.json
         buildPhase: resources
       - path: ../shared/data/versions.json
         buildPhase: resources

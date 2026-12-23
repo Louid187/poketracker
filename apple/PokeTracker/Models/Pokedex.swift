@@ -78,7 +78,14 @@ final class Pokedex {
         self.init(entries: (try? JSONDecoder().decode([PokemonEntry].self, from: data)) ?? [])
     }
 
-    func entry(_ id: Int) -> PokemonEntry? { byID[id] }
+    /// Also of a form's slot (`FormList`).
+    func entry(_ id: Int) -> PokemonEntry? {
+        guard FormList.isExtra(id) else { return byID[id] }
+        return byID[FormList.source(id)].flatMap { FormList.shared.entry(id, of: $0) }
+    }
+
+    /// A place in a save file's Dex is a species, or a form's slot.
+    func species(of place: Int) -> Int { FormList.isExtra(place) ? entry(place)?.dex ?? 0 : place }
 
     /// The species (national dex number) the given species evolves from.
     func parent(of species: Int) -> Int? { parentOf[species] }
@@ -118,10 +125,11 @@ final class Pokedex {
         return out
     }
 
-    func name(_ id: Int) -> String { byID[id]?.displayName ?? "#\(id)" }
+    func name(_ id: Int) -> String { entry(id)?.displayName ?? "#\(id)" }
 
     /// Entries whose name, form or dex number matches the search text.
-    func search(_ text: String) -> [PokemonEntry] {
+    func search(_ text: String, in list: [PokemonEntry]? = nil) -> [PokemonEntry] {
+        let entries = list ?? self.entries
         let q = text.trimmingCharacters(in: .whitespaces)
         guard !q.isEmpty else { return entries }
         if let n = Int(q.trimmingCharacters(in: CharacterSet(charactersIn: "#"))) {

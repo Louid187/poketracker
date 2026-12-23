@@ -26,6 +26,7 @@ Tap **More** for the rest. What you fill in stays visible.
 | **Phase** | It wasn't your target. **Phase Of** says what you were hunting |
 | **Shiny Charm** | You had the charm when you found it |
 | **No Date**, **No Duration** | You don't remember |
+| **Form** | Unown, Vivillon, Furfrou, Alcremie, Arceus and others. It's right below the save file, without tapping More |
 | **Battle Details** | Level, nature, ability, held item, moves and IVs. Fill in as much as you like |
 | **Collector Details** | Marks, Tera type, size, alpha and place. See [Collector details](#collector-details) |
 | **Event** | It came from an event. Choose which one, or **Not in the List** |

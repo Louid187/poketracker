@@ -18,11 +18,12 @@ struct DexBox: Identifiable, Equatable {
 
     /// Boxes in Dex order. `pool` decides the places, so they never move when something is caught.
     /// Optional: each generation starts a new box; forms get their own boxes after all species.
-    static func boxes(_ pool: [PokemonEntry], byGeneration: Bool = false, formsApart: Bool = false,
+    static func boxes(_ pool: [PokemonEntry], byGeneration: Bool = false, formsApart: Bool = false, extrasAfter: Bool = false,
                       isFilled: (PokemonEntry) -> Bool) -> [DexBox] {
         let dex = Pokedex.shared
         let isForm = { (e: PokemonEntry) in dex.base(of: e.dex)?.id != e.id }
-        let main = formsApart ? pool.filter { !isForm($0) } : pool
+        let isApart = { (e: PokemonEntry) in formsApart ? isForm(e) : extrasAfter && FormList.isExtra(e.id) }
+        let main = pool.filter { !isApart($0) }
         var runs: [(part: String, entries: [PokemonEntry])] = []
         if byGeneration {
             // A form beside its species counts to the species' generation, so Dex order stays whole.
@@ -31,7 +32,7 @@ struct DexBox: Identifiable, Equatable {
         } else {
             runs = [("", main)]
         }
-        if formsApart { runs.append(("Forms", pool.filter(isForm))) }
+        if formsApart || extrasAfter { runs.append(("Forms", pool.filter(isApart))) }
 
         var out: [DexBox] = []
         for run in runs {

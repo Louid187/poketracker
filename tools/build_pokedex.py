@@ -103,6 +103,12 @@ def main(csv_dir, repo, out_dir):
             # Species it evolves from (national dex number), for the Evolved To picker.
             entries[-1]["from"] = int(sp["evolves_from_species_id"])
 
+    # Frillish, Jellicent and Pyroar are listed as male, but their females have no entry: both genders.
+    female = {e["dex"] for e in entries if e.get("gender") == "f"}
+    for e in entries:
+        if e.get("gender") == "m" and e["dex"] not in female and species[str(e["dex"])]["gender_rate"] != "0":
+            del e["gender"]
+
     # Breeding: a family can be bred when any of its species is outside the "no-eggs" group (15),
     # so babies like Pichu count as breedable. Unbreedable families get "eggs": false.
     groups = {}

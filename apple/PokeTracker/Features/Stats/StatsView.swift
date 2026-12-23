@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-enum StatsRoute: Hashable { case today, calendar, achievements }
+enum StatsRoute: Hashable { case today, calendar, achievements, goals }
 
 /// The pages opened from Stats.
 private struct StatsDestinations: ViewModifier {
@@ -12,8 +12,13 @@ private struct StatsDestinations: ViewModifier {
                 case .today: DoneTodayView()
                 case .calendar: HuntingCalendarView()
                 case .achievements: AchievementsView()
+                case .goals: GoalsView()
                 }
             }
+            .navigationDestination(for: CompletionGoal.self) { GoalView(goal: $0) }
+            .navigationDestination(for: PokemonEntry.self) { PokemonPageView(entry: $0) }
+            .navigationDestination(for: PokemonRoute.self) { PokemonPageView(entry: $0.entry, profileID: $0.profileID) }
+            .factDestinations()
             .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
     }
 }
@@ -22,6 +27,7 @@ struct StatsView: View {
     @Query private var records: [CaughtRecord]
     @Query private var hunts: [Hunt]
     @AppStorage(RandomShinyGames.storageKey) private var excludedRaw = ""
+    @AppStorage(CompletionGoal.pinsKey) private var pinsRaw = ""
     @State private var showingRecap = false
     @State private var path = NavigationPath()
 
@@ -35,6 +41,13 @@ struct StatsView: View {
                     PaneLink(value: StatsRoute.today)  { Label("Done Today", systemImage: "checkmark.seal") }
                     PaneLink(value: StatsRoute.calendar)  { Label("Hunting Calendar", systemImage: "calendar") }
                     PaneLink(value: StatsRoute.achievements)  { Label("Achievements", systemImage: "medal") }
+                    PaneLink(value: StatsRoute.goals)  { Label("Goals", systemImage: "target") }
+                }
+                let pinned = CompletionGoal.pins(pinsRaw).compactMap(CompletionGoal.find)
+                if !pinned.isEmpty {
+                    Section("Goals") {
+                        ForEach(pinned) { goal in PaneLink(value: goal) { GoalRow(goal: goal, records: records, showsKind: true) } }
+                    }
                 }
                 Section {
                     LabeledContent("Shinies", value: Format.number(s.totalShinies))

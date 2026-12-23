@@ -48,11 +48,11 @@ final class Evolutions {
         var id: Int { target }
     }
 
-    /// Gaps that evolving fills, in the order of `missing`. Only normal Pokémon that are still in the save are offered,
+    /// Gaps that evolving fills, in the order of `missing`. Only Pokémon of the same kind (normal or shiny) that are still in the save are offered,
     /// and none that is already meant to become something.
-    func gaps(missing: [Int], records: [CaughtRecord], game: Game, pokedex: Pokedex = .shared,
+    func gaps(missing: [Int], records: [CaughtRecord], game: Game, shiny: Bool = false, pokedex: Pokedex = .shared,
               availability: Availability = .shared) -> [Gap] {
-        let owned = Dictionary(grouping: records.filter { !$0.isShiny && $0.currentlyIn == nil && $0.evolvesTo == nil }, by: \.currentPokemonID)
+        let owned = Dictionary(grouping: records.filter { $0.isShiny == shiny && $0.currentlyIn == nil && $0.evolvesTo == nil }, by: \.currentPokemonID)
         guard !owned.isEmpty else { return [] }
         return missing.compactMap { target in
             guard !availability.hasData(game) || availability.hasSpecies(target, in: game)

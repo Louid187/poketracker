@@ -1,6 +1,6 @@
 {
  "format": 1,
- "revision": 8,
+ "revision": 9,
  "date": "2026-12-23",
  "files": {
   "availability.json": "49203a5cbad04738ae3a07c45c4a7b25ecc882bf6a647fe81a19cbb3c356a60d",
@@ -48,6 +48,7 @@
   "events.json": "eeda4ca2872d21ecc61bbcda32add27bb8e723169371392ba4de110922283d60",
   "evolutions.json": "ed2484e9444319cd68a5c310daff0fb4b9ea65fb70eb34d820bc55513192c11f",
   "facts.json": "f40a46b455eff52908f3f95aef56a378f8289a0404962e0d964758930c35d308",
+  "forms.json": "696e4ede1b28490f3052eb8df2afd5c3c3e72f3bfa31f67519b7a258e8bccb7e",
   "game-logos.json": "75c0c24831ef1ca4db5cec51ca3b1691fb54e7de7515301afa9297419e14a741",
   "herba.json": "7c55ef5148cddedda0ebe8905decf6de37eff4f97eca7bc6f54c446d10675a7e",
   "items.json": "f268f1f8c7e942470d787ef93a5b6093396b97fe4ed455c9563b4eb1a8c7566c",
@@ -113,9 +114,10 @@
   "names.json": "80682dfe3632841aabdde29446c92063d171212668c120251b20f1c8ca4cfe27",
   "natures.json": "e4bc48fd46e1c185729b72b37eab016f51a5d18fcc3051d8847219e6b5ee2d20",
   "odds.json": "60f04e61efa309e13b16499ffe33b6acfd03777cf6c36204ccd4a7c4fa0f81e8",
-  "pokedex.json": "ff388c00a81bc838403755283c4e0b749c39873b5281b3634e73983992b65740",
+  "pokedex.json": "b06917e4d4ebbfd432e79451f43c956f07be5d042c059de1f8bbe7af9363d247",
   "regional-dexes.json": "43e210e5b3d4c3c070c5fd43b736e9b27b6bbcbc2debafd9df4f57209f890d53",
   "ribbons.json": "6d3e8ce4de3e1a55fccbc592f72ac9fe743db0eb10b7980e1ba20181d6c962f0",
+  "running.json": "5eb46b0f78302c33be399cac98c362c4f368c2e61906df06a84acb92da7ce880",
   "sandwiches.json": "92ef6e81f1022f22077dc2ba3a1a0fae6b8ff91d0b3a81169b966c4c9f0f71b0",
   "shiny-locks.json": "63a09c0287e08bfa1cebe01c749a8dc59e1236327bb260ec38875d31195b7c4c",
   "transfers.json": "bbfcba82ff37167290b0d3ae1dbc29f51e3011801d17090e395ebefd55a1d6fe"

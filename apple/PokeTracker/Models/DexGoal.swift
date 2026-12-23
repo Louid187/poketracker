@@ -160,7 +160,8 @@ extension GameProfile {
     var dex: RegionalDex? { DexGoals.shared.dex(for: game, goal: goal) }
 
     /// A species of the goal that the game doesn't have at all, in no version.
-    func isOutside(_ species: Int) -> Bool {
+    func isOutside(_ place: Int) -> Bool {
+        let species = Pokedex.shared.species(of: place)
         let a = Availability.shared
         return a.hasData(game) && !a.hasSpecies(species, in: game)
             && !DexGoals.shared.isRegional(species, in: game) && a.exclusiveTo(species: species, missingFrom: game).isEmpty
