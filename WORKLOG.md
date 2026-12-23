@@ -41,6 +41,9 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [ ] Best Odds offers Poké Radar for cave-only Pokémon such as Unown: the encounter data needs to tell grass from caves.
 
 ## 2026-12-23 · Mac · Claude (Opus 5.6)
+- **0.9 will be the big redesign** (user): the public roadmap says so now. It's being designed screen by screen on the Mac, the Dex tab first. Nothing to port until it's released.
+
+## 2026-12-23 · Mac · Claude (Opus 5.6)
 - **0.8.15 released** for iPhone and Mac: every form in the Dex, grouped under one entry per Pokémon, and 14 more forms to collect.
 - For the PC: port notes in `docs/port-0.5.0.md` section 3.33. Attach the builds to **`v0.8.15`**, now the latest release.
 - **Data** (revision 15): new file `dex-forms.json`, new key `evolves` in `pokedex.json`, 14 new entries there. Until 0.8.15 is ported, Windows and Android download the new

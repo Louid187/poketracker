@@ -181,7 +181,15 @@ Mega, Primal, Gigantamax and other battle forms, grouped on the page of their Po
 <div class="tl next" markdown>
 <span class="tl-state">Next</span>
 
-### The next updates
+### 0.9 · The big redesign
+
+A new look for the whole app, screen by screen, starting with the Dex: the colors of the types, clearer pages, and less to scroll through.
+</div>
+
+<div class="tl next" markdown>
+<span class="tl-state">After that</span>
+
+### The updates after it
 
 - **A server** that keeps your devices in sync
 - **Wild rates for Scarlet and Violet**, once there's a source to trust
