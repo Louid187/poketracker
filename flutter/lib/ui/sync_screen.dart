@@ -369,6 +369,7 @@ String whatsNew(String text, [String previous = '0.7.1']) {
   final result = <String>[];
   for (final section in sections) {
     final version = section.split(']').first;
+    if (version == 'Unreleased') continue;
     if (!newer(version, previous)) break;
     if (version == '0.8.6') {
       result.add(
@@ -390,6 +391,16 @@ String whatsNew(String text, [String previous = '0.7.1']) {
         .first
         .trim();
     body = body.replaceFirst(RegExp(r'### Changed\s*$'), '');
+    if (version == '0.8.7') body = body.split('### Fixed').first;
+    if (version == '0.8.8') {
+      body = body.replaceFirst(RegExp(r'- \*\*Home Screen widget[\s\S]*?(?=- \*\*Hunt presets)'), '');
+    }
+    if (version == '0.8.13') {
+      body = body.replaceFirst('The globe button switches the language.', 'Choose the language in Dex Entries.');
+    }
+    if (version == '0.8.14' && Platform.isAndroid) {
+      body += '\n- Android home screen widget. Hold a hunt and choose Show in Widget. Tap the widget to open the hunt.';
+    }
     result.add('$version\n${body.replaceAll('### ', '').replaceAll('**', '').trim()}');
   }
   return result.join('\n\n');

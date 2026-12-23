@@ -60,7 +60,7 @@ class _SpriteViewState extends State<SpriteView> {
     return ValueListenableBuilder<int>(
       valueListenable: sprites.changes,
       builder: (context, generation, _) {
-        final style = _style(store);
+        final style = widget.dimmed || MediaQuery.disableAnimationsOf(context) ? _style(store).still : _style(store);
         final key = '${style.name}-${widget.shiny}-${widget.id}';
         if (generation != _generation) {
           _generation = generation;
@@ -78,7 +78,7 @@ class _SpriteViewState extends State<SpriteView> {
             image,
             fit: BoxFit.contain,
             gaplessPlayback: true,
-            filterQuality: style == SpriteStyle.pixel ? FilterQuality.none : FilterQuality.medium,
+            filterQuality: style != SpriteStyle.home ? FilterQuality.none : FilterQuality.medium,
           );
         } else if (_failed && _loadingKey == key) {
           child = Center(child: Icon(Icons.question_mark, color: Theme.of(context).disabledColor));

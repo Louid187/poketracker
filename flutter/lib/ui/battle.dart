@@ -177,7 +177,7 @@ Widget gameReference(String title, List<Game> games, Game? initial, List<Widget>
   );
 }
 
-Widget movePage(int id, Game? initial) {
+Widget movePage(int id, Game? initial, {int? child}) {
   final info = facts['moves']['$id'];
   final games = groupGames(info['l']);
   return gameReference(
@@ -200,6 +200,11 @@ Widget movePage(int id, Game? initial) {
           learnPath(g),
           (file) => Column(
             children: [
+              if (child != null)
+                ExpansionTile(
+                  title: const Text('Possible Parents'),
+                  children: [for (final (p, label) in parents(child, id, file, g)) pokemonLink(p, g, label)],
+                ),
               for (final e in (file['machines'] as Map? ?? {}).entries)
                 if (e.value == id)
                   DownloadPanel(
@@ -385,9 +390,10 @@ Widget factsPanel(int id, Game? initial) {
                                         ?.key
                                   : null;
                               return ListTile(
+                                leading: moveBadge(move, g),
                                 title: Text(facts['moves']['$move']?['n'] ?? '#$move'),
                                 trailing: Text(m is List ? 'Lv. ${m.first}' : machine ?? label),
-                                onTap: () => openPage(ctx, movePage(move, g)),
+                                onTap: () => openPage(ctx, movePage(move, g, child: key == "e" ? id : null)),
                               );
                             },
                           ),

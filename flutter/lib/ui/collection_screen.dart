@@ -58,13 +58,13 @@ class _CollectionScreenState extends State<CollectionScreen> {
       ..sort((a, b) => b.date.compareTo(a.date));
     final byPokemon = <int, List<CaughtRecord>>{};
     for (final r in records) {
-      (byPokemon[r.currentPokemonID] ??= []).add(r);
+      (byPokemon[recordSlot(r, store)] ??= []).add(r);
     }
     final entries = filter.entries(
-      Pokedex.shared
-          .search(_search)
-          .where((e) => combined || !mode.isShiny || !neverShiny(e.id) || byPokemon.containsKey(e.id))
-          .toList(),
+      withSlots(
+        Pokedex.shared.search(_search),
+        store,
+      ).where((e) => combined || !mode.isShiny || !neverShiny(sourceID(e.id)) || byPokemon.containsKey(e.id)).toList(),
       byPokemon,
     );
     final waitingIDs = {for (final r in records) ?r.targetID};
@@ -98,6 +98,10 @@ class _CollectionScreenState extends State<CollectionScreen> {
                   tooltip: 'View',
                   icon: Icon(isList ? Icons.view_list : Icons.grid_view),
                   onSelected: (v) {
+                    if (v == 'slots') {
+                      slotOptions(context);
+                      return;
+                    }
                     if (v == 'select') {
                       _setSelecting(true);
                     } else {
@@ -105,6 +109,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
                     }
                   },
                   itemBuilder: (_) => [
+                    const PopupMenuItem(value: 'slots', child: Text('Own Slots')),
                     CheckedPopupMenuItem(value: 'grid', checked: !isList && !boxes, child: const Text('Grid')),
                     CheckedPopupMenuItem(value: 'boxes', checked: boxes, child: const Text('Boxes')),
                     CheckedPopupMenuItem(value: 'list', checked: isList, child: const Text('List')),
@@ -251,8 +256,10 @@ class _CollectionScreenState extends State<CollectionScreen> {
           : mode.isShiny,
     ),
   );
-  void _quickAdd(PokemonEntry e, CollectionMode mode) =>
-      openPage(context, AddPokemonScreen(pokemonID: e.id, isShiny: mode.isShiny));
+  void _quickAdd(PokemonEntry e, CollectionMode mode) => openPage(
+    context,
+    AddPokemonScreen(pokemonID: sourceID(e.id), initialDetails: pickSlot(e.id), isShiny: mode.isShiny),
+  );
   Widget _progress(
     CollectionFilter filter,
     Map<int, List<CaughtRecord>> byPokemon,
@@ -261,9 +268,10 @@ class _CollectionScreenState extends State<CollectionScreen> {
   ) {
     final waiting = byPokemon.values.expand((v) => v).where((r) => r.waiting).length;
     final (have, total) = filter.progress(
-      Pokedex.shared.entries
-          .where((e) => combined || !mode.isShiny || !neverShiny(e.id) || byPokemon.containsKey(e.id))
-          .toList(),
+      withSlots(
+        Pokedex.shared.entries,
+        AppScope.of(context),
+      ).where((e) => combined || !mode.isShiny || !neverShiny(sourceID(e.id)) || byPokemon.containsKey(e.id)).toList(),
       byPokemon,
     );
     return Padding(

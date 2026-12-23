@@ -112,7 +112,15 @@ Future<void> shareCard(BuildContext c, CaughtRecord r) {
                   if (r.extra['ball'] != null) ballImage(r.extra['ball']),
                 ],
               ),
-              SpriteView(id: r.currentPokemonID, shiny: r.isShiny, size: 160),
+              if (r.currentPokemonID == 327 && validSpot(r.extra['spots']))
+                pattern(int.parse(r.extra['spots'], radix: 16), r.isShiny, 160)
+              else
+                SpriteView(
+                  id: recordSlot(r),
+                  shiny: r.isShiny,
+                  size: 160,
+                  fixedStyle: SpriteStyle.fromRaw(AppScope.of(c).spriteStyle).still,
+                ),
               gameText(r.game),
               if (!r.dateUnknown) Text(Format.date(r.date)),
               if (r.encounters > 0) Text('${Format.number(r.encounters)} encounters'),
@@ -346,6 +354,7 @@ List<Widget> helpers(BuildContext c, int id, [Hunt? h]) {
       ExpansionTile(
         title: const Text('Sandwich Helper'),
         children: [
+          ListTile(title: const Text('Where to Get Herba Mystica'), onTap: () => openPage(c, herbaPage())),
           StreamBuilder(
             stream: Stream.periodic(const Duration(seconds: 1)),
             builder: (ctx, _) {

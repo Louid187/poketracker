@@ -1,5 +1,112 @@
 # Changelog
 
+## [Unreleased]
+
+## [0.8.14] – 2026-12-23
+
+### Changed
+- **Compare** in the large sprite view now also shows male and female side by side, for every Pokémon where they look different. Switch between normal and shiny,
+  and between male and female, in any combination; the **Compare** button asks which of the two to compare.
+- While comparing, a tag over each side says what it is: Male or Female, Normal or Shiny.
+- **Moving** in the large sprite view stops and starts the moving Black/White sprites.
+
+### Windows and Android
+- Both apps include the updates since 0.8.6. What's New covers the skipped versions.
+- **Android home screen widget** shows a hunt, its shiny sprite, game and encounters. Hold a hunt or open Edit Hunt and choose **Show in Widget**. Tap the widget to open that hunt.
+- Both platforms include event reminders, Catch Chance, Herba Mystica, hunt presets, forms and genders, Spinda patterns, goals, missing shiny hunts, IV and EV tools, Dex entries and the sprite viewer.
+
+## [0.8.13] – 2026-12-23
+
+### Added
+- **Dex entries** on every Pokémon page, from every game that has one and in 11 languages. The globe button switches the language.
+- **Black/White sprites**, still or moving, for every Pokémon up to Generation 9. Choose them in Settings → Sprites → Style.
+- **More details** on the Pokémon page: category, generation, hatch time, leveling rate, base experience, height in feet and weight in pounds.
+- **Names**: what the Pokémon is called in nine languages, in its details.
+
+### Changed
+- The Pokémon page is colored in the Pokémon's types.
+
+## [0.8.12] – 2026-12-23
+
+### Changed
+- **Hide Dynamax Adventures** moved from the Pokémon page to What's Missing → Hunts of Sword and Shield save files, where nearly every Pokémon showed the same 1/100.
+  With it on, each one shows its next best method; those that only appear in adventures are left out.
+
+## [0.8.11] – 2026-12-23
+
+### Added
+- **EV Training** in the Dex tools: choose a stat and a game to see the best places to train it, with the points per battle, and every wild Pokémon that gives them.
+- **Abilities** in the Dex tools: every ability to search, with what it does and who has it.
+- **IV Calculator**: enter the stats again at another level, the Pokémon's characteristic ("Likes to run") or the game's own rating ("Fantastic"), and fewer
+  IVs are left each time. It also shows the type of Hidden Power once that's certain (Generations 2 to 7).
+- **Catch Chance**, **Egg Helper** and **Sandwich** open from the Dex tools as well.
+
+### Changed
+- **Stat Check** is now called **IV Calculator**.
+- The Dex tools are sorted into three groups.
+- **Natures in color**, like in the games: the raised stat is red, the lowered one blue. On catches, in the IV Calculator, in the nature filter and on the Natures page.
+
+## [0.8.10] – 2026-12-23
+
+### Added
+- **Spinda's spots**: open Spots on a Spinda you caught and drag the four spots until they match your game. If you know the number the game keeps for it,
+  type that instead. The catch and its share card then show your Spinda, normal or shiny.
+- **Your Patterns** on Spinda's page: every Spinda you gave spots, side by side.
+
+### Fixed
+- Pokémon that can never be shiny can be compared with their shiny sprite too.
+
+## [0.8.9] – 2026-12-23
+
+### Added
+- **Forms**: choose the form of a catch, such as Unown's letters, Vivillon's patterns, Furfrou's trims, Alcremie's creams and Arceus's types. 181 new forms,
+  each with its own sprite. A Pokémon's page shows all of them, and male and female where they look different.
+- **Own Slots** in the view menu of the Collection and save files: give every form, every gender or both a place of their own in Grid, List and Boxes. Off at
+  first. **After the Main Dex** puts them behind it, so your boxes stay where they are. Save files count them separately.
+- **What's Missing for shinies** in save files: every shiny you still need with its best method and odds in that game, and a button that starts the hunt.
+  Places, Evolve and Other work for shinies too. Pokémon that are always shiny locked in the game are left out.
+- **Goals** in Stats: starters, Eevee's family, one of every type, Unown letters, Vivillon patterns, the living Dex and each generation, shiny or normal. Tap
+  one to see what's missing. Pin the ones you care about to the Stats screen.
+- **Events running now** at the top of Events in the Dex tools, with the end date, how to get them, and codes to copy. Hunts shows the one that ends next
+  for the games you play. Dismiss it with the X.
+- **Remind Me Before They End** in Settings: a notification two days before an event ends. Off at first.
+
+### Changed
+- The icons for physical, special and status moves have the colors from the games: red, blue and grey.
+- An icon beside the sprite on a Pokémon's page shows that you can enlarge it.
+
+### Fixed
+- TM numbers with three digits no longer break into two lines in a Pokémon's moves.
+- Frillish, Jellicent and Pyroar can be female. Before, the app only offered male.
+
+## [0.8.8] – 2026-12-23
+
+### Added
+- **Home Screen widget** (iPhone): one hunt with its shiny sprite, encounters and game. Choose it with **Show in Widget**, in the menu you get by holding a hunt or in Edit Hunt. Without a choice it shows your current hunt. A completed hunt stays, with a sparkle, until you choose another. Tap the widget to open the hunt.
+- **Lock Screen widget** (iPhone): the outline of the Pokémon you're hunting and its encounters, round or wide. With several active hunts it shows the one with the most encounters.
+- **Hunt presets**: **Save as Preset** in New Hunt and Edit Hunt keeps the game, method, Shiny Charm and bonuses. Start from one with + → Presets, or fill it in from New Hunt. Edit Presets changes everything in one, name included.
+- **Large sprites**: tap the sprite on a Pokémon's page to see it large, normal or shiny. Compare shows both, with a line to drag between them.
+- **Possible Parents**: open an egg move from a Pokémon's moves to see who can pass it on in that game, and how they learn it.
+- A green clock in the Hunts list marks a hunt whose timer is running.
+
+## [0.8.7] – 2026-12-23
+
+### Added
+- **Catch Chance** on every Pokémon's page: the chance of each ball, best first. Choose the game, level, HP and status; **More** has the turn, night,
+  water, your level, badges, Capture Power and the rest. Gold and Silver to Scarlet and Violet, without Let's Go and the Legends games.
+- **Where to Get Herba Mystica** in the Sandwich helper: the five and six star raids that can drop it, by kind and area, with the chance.
+- **Events**: a list of 1,805 event Pokémon from Generation 2 to 9, with OT, ID No., level and ball. Search it by Pokémon, event, trainer or ID No. from
+  the Dex tools or a Pokémon's page.
+- **Event** switch on a catch: link the event it came from. It fills in the trainer, ID No., level and ball that are still empty. The Collection and
+  save files can filter for events.
+- **Stat Check** in the Dex tools, on a Pokémon's page and in Battle Details: type in the stats you see to get the IVs, and see how high each
+  stat can go. In Battle Details, **Use These IVs** saves the exact ones.
+
+### Fixed
+- On the Mac, clicking a Pokémon in the plan beside a save file now shows its box in that save file. Before, it could open the Collection with the
+  Collection's filter instead.
+- On the iPhone, the chosen ball no longer shows its picture twice.
+
 ## [0.8.6] – 2026-12-22
 
 ### Mac

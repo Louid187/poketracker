@@ -294,7 +294,7 @@ List<Widget> advancedFilters(BuildContext c, CollectionFilter f, void Function(S
       ('maxMinutes', 'Maximum Minutes'),
     ])
       OptionalNumberRow(title: label, value: a[key], onChanged: (n) => change(key, n)),
-    for (final (key, label) in [('hasNotes', 'Has Notes'), ('isAlpha', 'Alpha')])
+    for (final (key, label) in [('hasNotes', 'Has Notes'), ('isAlpha', 'Alpha'), ('isEvent', 'Event')])
       SwitchRow(title: label, value: a[key] == true, onChanged: (v) => change(key, v ? true : null)),
   ];
 }

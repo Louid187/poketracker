@@ -183,13 +183,22 @@ class _Missing extends State<MissingPage> {
         children: [
           SegmentedButton<String>(
             segments: [
-              for (final t in ['Places', 'Evolve', 'Other']) ButtonSegment(value: t, label: Text(t)),
+              for (final t in ['Places', 'Evolve', 'Other', if (boxMode(s) == 'Shiny') 'Hunts'])
+                ButtonSegment(value: t, label: Text(t)),
             ],
+            showSelectedIcon: false,
             selected: {tab},
             onSelectionChanged: (v) => setState(() => tab = v.first),
           ),
           Expanded(
-            child: tab == 'Evolve'
+            child: tab == 'Hunts'
+                ? FutureBuilder(
+                    future: request,
+                    builder: (ctx, snap) => snap.connectionState == ConnectionState.done
+                        ? shinyMissing(c, p, missing)
+                        : const Center(child: CircularProgressIndicator()),
+                  )
+                : tab == 'Evolve'
                 ? ListView(
                     children: [
                       for (final r in waiting)
@@ -201,7 +210,7 @@ class _Missing extends State<MissingPage> {
                         ),
                       if (waiting.isEmpty && ways.isEmpty) const ListTile(title: Text('Nothing to evolve')),
                       for (final (id, from, how, count) in ways)
-                        pokemonLink(id, game, "${Pokedex.shared.name(from)} × $count · $how"),
+                        missingLink(c, p, id, "${Pokedex.shared.name(from)} × $count · $how"),
                     ],
                   )
                 : FutureBuilder(
@@ -256,7 +265,7 @@ class _Missing extends State<MissingPage> {
                                     children: [
                                       for (final (id, a, t) in entries)
                                         for (final v in placeDetails(data, loc, a, t, id))
-                                          pokemonLink(id, game, "${v['area']} ${v['info']}"),
+                                          missingLink(c, p, id, "${v['area']} ${v['info']}"),
                                     ],
                                   ),
                                 ),
@@ -293,7 +302,7 @@ class _Missing extends State<MissingPage> {
                                 .firstOrNull;
                             detail = from?.displayName ?? '';
                           }
-                          (groups[label] ??= []).add(pokemonLink(n, game, detail));
+                          (groups[label] ??= []).add(missingLink(c, p, n, detail));
                         }
                         for (final e in groups.entries) {
                           rows.add(ExpansionTile(title: Text('${e.key} · ${e.value.length}'), children: e.value));

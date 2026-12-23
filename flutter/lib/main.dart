@@ -161,6 +161,8 @@ class _RootViewState extends State<RootView> {
           });
         });
         if (store.checks) checkData(context, false);
+        watchEvents(store);
+        syncWidget(context, store);
         notices(context, store);
       }
     });

@@ -159,6 +159,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
           ),
           profileChoice(context, r.game, r.extra, () => _edit(r, () {})),
           transferPanel(r),
+          ...catchExtras(context, r.extra, r.game, r.currentPokemonID, () => _edit(r, () {})),
           battleEditor(r.extra, r.game, r.pokemonID, () => _edit(r, () {})),
           collector(context, r.extra, r.game, () => _edit(r, () {}), location: r.currentlyInRaw),
           ...details(r.extra, r.pokemonID, () => _edit(r, () {})),
@@ -192,7 +193,16 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
 
 /// Add a Pokémon caught outside the app's hunts.
 class AddPokemonScreen extends StatefulWidget {
-  const AddPokemonScreen({super.key, this.pokemonID, required this.isShiny, this.profile, this.initialGame});
+  const AddPokemonScreen({
+    super.key,
+    this.pokemonID,
+    required this.isShiny,
+    this.profile,
+    this.initialGame,
+    this.event,
+    this.initialDetails,
+  });
+  final Data? event, initialDetails;
   final Game? initialGame;
   final Data? profile;
 
@@ -255,6 +265,8 @@ class _AddPokemonScreenState extends State<AddPokemonScreen> {
     if (!_loaded) {
       _loaded = true;
       selected = widget.pokemonID;
+      if (widget.initialDetails != null) extra.addAll(widget.initialDetails!);
+      if (widget.event != null) applyEvent(extra, widget.event!);
       game =
           Game.fromRaw(widget.profile?['game']) ??
           widget.initialGame ??
@@ -351,6 +363,7 @@ class _AddPokemonScreenState extends State<AddPokemonScreen> {
                 TextRow(hint: 'Notes', value: notes, multiline: true, onChanged: (v) => notes = v),
               ],
             ),
+            ...catchExtras(context, extra, game, evolvedTo ?? selected, () => setState(() {})),
             battleEditor(extra, game, selected, () => setState(() {})),
             collector(context, extra, game, () => setState(() {}), location: currentlyIn),
             const SizedBox(height: 24),
@@ -420,12 +433,19 @@ class MassEdit {
     required bool isShiny,
     required Game game,
     required List<CaughtRecord> existing,
+    int Function(CaughtRecord)? slot,
   }) {
-    final caughtIDs = {for (final r in existing) r.currentPokemonID};
+    final caughtIDs = {for (final r in existing) slot?.call(r) ?? r.currentPokemonID};
     final added = [
       for (final id in pokemonIDs.toList()..sort())
         if (!caughtIDs.contains(id))
-          CaughtRecord(pokemonID: id, isShiny: isShiny, gameRaw: game.raw, foundByChance: isShiny),
+          CaughtRecord(
+            pokemonID: sourceID(id),
+            extra: pickSlot(id),
+            isShiny: isShiny,
+            gameRaw: game.raw,
+            foundByChance: isShiny,
+          ),
     ];
     for (final r in existing) {
       r.game = game;
@@ -481,9 +501,9 @@ class _MassEditScreenState extends State<MassEditScreen> {
       game = store.lastGame;
     }
     final selected = store.records
-        .where((r) => r.isShiny == widget.isShiny && widget.pokemonIDs.contains(r.currentPokemonID))
+        .where((r) => r.isShiny == widget.isShiny && widget.pokemonIDs.contains(recordSlot(r, store)))
         .toList();
-    final caughtIDs = {for (final r in selected) r.currentPokemonID};
+    final caughtIDs = {for (final r in selected) recordSlot(r, store)};
 
     return Scaffold(
       appBar: AppBar(
@@ -600,7 +620,13 @@ class _MassEditScreenState extends State<MassEditScreen> {
       case MassEditField.caught:
         if (caught) {
           s.records.addAll(
-            MassEdit.markCaught(widget.pokemonIDs, isShiny: widget.isShiny, game: game, existing: selected),
+            MassEdit.markCaught(
+              widget.pokemonIDs,
+              isShiny: widget.isShiny,
+              game: game,
+              existing: selected,
+              slot: (r) => recordSlot(r, s),
+            ),
           );
           s.lastGame = game;
         } else {

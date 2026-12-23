@@ -10,6 +10,11 @@
 - While comparing, a tag over each side says what it is: Male or Female, Normal or Shiny.
 - **Moving** in the large sprite view stops and starts the moving Black/White sprites.
 
+### Windows and Android
+- Both apps include the updates since 0.8.6. What's New covers the skipped versions.
+- **Android home screen widget** shows a hunt, its shiny sprite, game and encounters. Hold a hunt or open Edit Hunt and choose **Show in Widget**. Tap the widget to open that hunt.
+- Both platforms include event reminders, Catch Chance, Herba Mystica, hunt presets, forms and genders, Spinda patterns, goals, missing shiny hunts, IV and EV tools, Dex entries and the sprite viewer.
+
 ## [0.8.13] – 2026-12-23
 
 ### Added

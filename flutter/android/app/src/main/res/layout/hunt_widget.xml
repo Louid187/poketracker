@@ -1,0 +1,10 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/huntRoot" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:gravity="center_vertical" android:padding="10dp" android:background="#EE171D2C">
+    <ImageView android:id="@+id/huntSprite" android:layout_width="70dp" android:layout_height="match_parent" android:scaleType="fitCenter"/>
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+        <TextView android:id="@+id/huntTitle" android:text="PokeTracker" android:textColor="#FFFFFF" android:maxLines="1" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+        <TextView android:id="@+id/huntCount" android:textColor="#FFE294" android:textSize="21sp" android:textStyle="bold" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+        <TextView android:id="@+id/huntGame" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1"/>
+    </LinearLayout>
+</LinearLayout>

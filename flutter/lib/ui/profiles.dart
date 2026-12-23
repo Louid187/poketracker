@@ -154,6 +154,7 @@ class _ProfileState extends State<ProfilePage> {
           ),
           PopupMenuButton<String>(
             itemBuilder: (_) => [
+              const PopupMenuItem(value: 'slots', child: Text('Own Slots')),
               CheckedPopupMenuItem(value: 'boxes', checked: boxes, child: const Text('Boxes')),
               CheckedPopupMenuItem(value: 'grid', checked: !boxes, child: const Text('Grid')),
               const PopupMenuItem(value: 'gen', child: Text('Edit Profile')),
@@ -165,6 +166,7 @@ class _ProfileState extends State<ProfilePage> {
               const PopupMenuItem(value: 'delete', child: Text('Delete')),
             ],
             onSelected: (v) async {
+              if (v == 'slots') slotOptions(context);
               if (v == 'boxes' || v == 'grid') s.setLocal('profileBoxes', v == 'boxes' ? '1' : '');
               if (v == 'places') openPage(context, MissingPage(p));
               if (v == 'tm') openPage(context, MachinePage(p));

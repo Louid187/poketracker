@@ -26,8 +26,32 @@ class MainActivity : FlutterActivity() {
             (state == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && alias == "Default")
     } ?: "Default"
 
+    private var widgetChannel: MethodChannel? = null
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        intent.getStringExtra("hunt")?.let { widgetChannel?.invokeMethod("open", it) }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        widgetChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "poketracker/widget")
+        widgetChannel?.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "open" -> {
+                    result.success(intent.getStringExtra("hunt"))
+                    intent.removeExtra("hunt")
+                }
+                "update" -> {
+                    val edit = getSharedPreferences("hunt_widget", Context.MODE_PRIVATE).edit().clear()
+                    for (key in listOf("id", "title", "count", "game", "color", "image"))
+                        edit.putString(key, call.argument<String>(key))
+                    edit.apply()
+                    HuntWidget.refresh(this)
+                    result.success(null)
+                }
+                else -> result.notImplemented()
+            }
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "poketracker/app_icon").setMethodCallHandler { call, result ->
             when (call.method) {
                 "get" -> {

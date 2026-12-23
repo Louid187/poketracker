@@ -59,6 +59,7 @@ include(flutter/generated_plugins.cmake)
 include(CheckIncludeFileCXX)
 check_include_file_cxx(atlstr.h HAVE_ATL)
 if(NOT HAVE_ATL)
+  target_include_directories(flutter_local_notifications_windows PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/storage_compat")
   target_include_directories(flutter_secure_storage_windows_plugin PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/storage_compat")
 endif()
 

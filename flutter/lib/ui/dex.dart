@@ -129,16 +129,46 @@ class _DexState extends State<DexScreen> {
           tooltip: 'Tools',
           icon: const Icon(Icons.build_outlined),
           itemBuilder: (_) => [
-            for (final t in ['Odds Calculator', 'Type Check', 'Natures']) PopupMenuItem(value: t, child: Text(t)),
+            for (final group in [
+              ['Odds Calculator', 'Catch Chance', 'Egg Helper', 'Sandwich Helper'],
+              ['Type Check', 'IV Calculator', 'EV Training'],
+              ['Abilities', 'Natures', 'Events'],
+            ]) ...[
+              if (group.first != 'Odds Calculator') const PopupMenuDivider(),
+              for (final v in group) PopupMenuItem(value: v, child: Text(v)),
+            ],
           ],
-          onSelected: (v) => openPage(
-            context,
-            v == 'Natures'
-                ? naturePage()
-                : v == 'Type Check'
-                ? typeCheck()
-                : const Calculator(),
-          ),
+          onSelected: (v) async {
+            final id = ['IV Calculator', 'Catch Chance', 'Egg Helper'].contains(v) ? await pickPokemon(context) : 25;
+            if (id == null || !context.mounted) return;
+            final g = AppScope.of(context).lastGame;
+            openPage(context, switch (v) {
+              'IV Calculator' => ivPage(id, g),
+              'EV Training' => trainingPage(),
+              'Catch Chance' => catchPage(id, g),
+              'Events' => eventsPage(),
+              'Abilities' => abilityPage(),
+              'Natures' => naturePage(),
+              'Type Check' => typeCheck(),
+              'Sandwich Helper' || 'Egg Helper' => Scaffold(
+                appBar: AppBar(title: Text(v)),
+                body: Builder(
+                  builder: (ctx) {
+                    final tiles = helpers(ctx, id).whereType<ExpansionTile>().where((w) => (w.title as Text).data == v);
+                    return ListView(
+                      children: [
+                        if (tiles.isEmpty)
+                          const ListTile(title: Text('Not available'))
+                        else
+                          for (final w in tiles) ...w.children,
+                      ],
+                    );
+                  },
+                ),
+              ),
+              _ => const Calculator(),
+            });
+          },
         ),
         actions: [
           if (tab == 0)
@@ -444,10 +474,11 @@ Iterable<(Data, Data, Data)> matches(Data data, int id) sync* {
   }
 }
 
-List<(Game, HuntMethod, Odds)> ranking(Encounters files, PokemonEntry e) {
+List<(Game, HuntMethod, Odds)> ranking(Encounters files, PokemonEntry e, {Game? only}) {
   final rows = <(Game, HuntMethod, Odds)>[];
   if (locks['always']?.contains(e.id) == true) return rows;
   for (final g in Game.values) {
+    if (only != null && only != g) continue;
     final file = files.read(g);
     final found = file == null ? <(Data, Data, Data)>[] : matches(file, e.id).toList();
     if (found.isEmpty &&
@@ -505,10 +536,11 @@ List<(Game, HuntMethod, Odds)> ranking(Encounters files, PokemonEntry e) {
 }
 
 class PokemonPage extends StatefulWidget {
-  const PokemonPage(this.id, {super.key, this.game, this.profile, this.initialShiny = false});
+  const PokemonPage(this.slot, {super.key, this.game, this.profile, this.initialShiny = false});
   final Data? profile;
+  final int slot;
+  int get id => sourceID(slot);
   final bool initialShiny;
-  final int id;
   final Game? game;
   @override
   State<PokemonPage> createState() => _PokemonState();
@@ -586,18 +618,29 @@ class _PokemonState extends State<PokemonPage> {
     }
     final chain = [root, ...d.evolutions(root.id)];
     final rows = ranking(files, e);
-    final hide = s.local('hideDynamax') == '1';
-    final filtered = rows.where((r) => !hide || r.$2 != HuntMethod.dynamaxAdventure).toList();
+    final filtered = rows;
     final groups = <(HuntMethod, String, Odds, bool), List<Game>>{};
     for (final (g, m, o) in filtered) {
       (groups[(m, m.nameIn(g), o, lockApplies(m) && warning(id, g) != null)] ??= []).add(g);
     }
     return Scaffold(
-      appBar: AppBar(title: Text(e.displayName)),
+      backgroundColor: Color.alphaBlend(
+        typeColor(e.types.firstOrNull).withValues(alpha: .13),
+        Theme.of(context).colorScheme.surface,
+      ),
+      appBar: AppBar(title: Text(slotLabel(widget.slot))),
       body: ListView(
         children: [
           Center(
-            child: SpriteView(id: id, shiny: shiny, size: 160),
+            child: InkWell(
+              onTap: () => openPage(context, spriteViewer(widget.slot, shiny)),
+              child: Stack(
+                children: [
+                  SpriteView(id: widget.slot, shiny: shiny, size: 160),
+                  const Positioned(right: 0, bottom: 0, child: Icon(Icons.open_in_full)),
+                ],
+              ),
+            ),
           ),
           Center(
             child: Wrap(
@@ -620,7 +663,7 @@ class _PokemonState extends State<PokemonPage> {
               ],
             ),
           ),
-          actionsFor(context, id, game: widget.game, profile: widget.profile),
+          actionsFor(context, widget.slot, game: widget.game, profile: widget.profile),
           if (s.records.any(
             (r) => r.targetID == id && (widget.profile == null || r.extra['profileID'] == widget.profile?['id']),
           ))
@@ -640,12 +683,6 @@ class _PokemonState extends State<PokemonPage> {
             ),
           if (rows.isNotEmpty) ...[
             const SectionHeader('Best Odds'),
-            if (rows.any((r) => r.$2 == HuntMethod.dynamaxAdventure))
-              SwitchRow(
-                title: 'Hide Dynamax Adventures',
-                value: hide,
-                onChanged: (v) => s.setLocal('hideDynamax', v ? '1' : ''),
-              ),
             for (final group in groups.entries.take(all ? groups.length : 3))
               ListTile(
                 leading: gameImage(group.value.first),
@@ -680,7 +717,32 @@ class _PokemonState extends State<PokemonPage> {
             if (groups.length > 3)
               TextButton(onPressed: () => setState(() => all = !all), child: Text(all ? 'Show Less' : 'Show All')),
           ],
+          if (id == 327)
+            ExpansionTile(
+              title: const Text('Your Patterns'),
+              children: [
+                Wrap(
+                  children: [
+                    for (final r in s.records)
+                      if (r.currentPokemonID == 327 && validSpot(r.extra['spots']))
+                        InkWell(
+                          onTap: () => openPage(context, RecordDetailScreen(recordID: r.id)),
+                          child: pattern(int.parse(r.extra['spots'], radix: 16), r.isShiny, 96),
+                        ),
+                  ],
+                ),
+              ],
+            ),
+          if (era(game) >= 0 || e.generation <= 9)
+            ListTile(title: const Text('Catch Chance'), onTap: () => openPage(context, catchPage(id, game))),
+          ListTile(title: const Text('IV Calculator'), onTap: () => openPage(context, ivPage(id, game))),
+          if ((eventsBook['events'] as List).any((v) => v['p'] == id))
+            ListTile(
+              title: const Text('Events'),
+              onTap: () => openPage(context, eventsPage(id: id)),
+            ),
           factsPanel(id, widget.game),
+          dexText(e.dex),
           ...moreFacts(context, id, game, chain.map((v) => v.dex).toSet()),
           if (widget.profile != null && exclusive(game, dex(id)) != null)
             ListTile(title: const Text('Version Exclusive'), subtitle: Text(exclusive(game, dex(id))!)),
@@ -695,7 +757,7 @@ class _PokemonState extends State<PokemonPage> {
                 onTap: () => openPage(context, RecordDetailScreen(recordID: r.id)),
               ),
           if (chain.length > 1) strip('Evolutions', chain),
-          if (forms.length > 1) strip('Forms', forms),
+          if (forms.length + extras(e).length > 1) strip('Forms', [...forms, ...extras(e)]),
           const SectionHeader('Where to Find'),
           if (encounterGames.any((g) => !files.has(g)))
             ExpansionTile(
@@ -772,15 +834,7 @@ Widget placeMark(BuildContext c, int id, Data? profile) {
 
 Widget naturePage() => Scaffold(
   appBar: AppBar(title: const Text('Natures')),
-  body: ListView(
-    children: [
-      for (final n in natures)
-        ListTile(
-          title: Text(n['name']),
-          subtitle: Text(n['up'] == null ? 'Neutral' : '+${statNames[n["up"]]} · −${statNames[n["down"]]}'),
-        ),
-    ],
-  ),
+  body: ListView(children: [for (final n in natures) ListTile(title: natureLabel(n))]),
 );
 List<Widget> moreFacts(BuildContext c, int id, Game game, Set<int> family) {
   final f = facts['pokemon']['$id'];
@@ -793,6 +847,22 @@ List<Widget> moreFacts(BuildContext c, int id, Game game, Set<int> family) {
     ExpansionTile(
       title: const Text('Details'),
       children: [
+        if (f['k'] != null)
+          ValueRow(title: 'Category', value: languages[language]?['categories']?['${dex(id)}'] ?? f['k']),
+        ValueRow(title: 'Generation', value: Pokedex.shared.entry(id)!.generation.toString()),
+        if (eggSteps(id, game, false) != null)
+          ValueRow(title: 'Hatch Time', value: '${eggSteps(id, game, false)} steps'),
+        if (f['r'] != null)
+          ValueRow(title: 'Leveling Rate', value: facts['growthRates']['${f["r"]}'] ?? f['r'].toString()),
+        if (f['x'] != null) ValueRow(title: 'Base Experience', value: f['x'].toString()),
+        ExpansionTile(
+          title: const Text('Names'),
+          children: [
+            for (final l in languages.values)
+              if (l['species']?['${dex(id)}'] != null)
+                ValueRow(title: l['name'] ?? l['code'], value: l['species']['${dex(id)}']),
+          ],
+        ),
         if (f['c'] != null) ValueRow(title: 'Catch Rate', value: f['c'].toString()),
         if (female != null)
           ValueRow(
@@ -801,8 +871,10 @@ List<Widget> moreFacts(BuildContext c, int id, Game game, Set<int> family) {
           ),
         if (f['e'] != null)
           ValueRow(title: 'Egg Groups', value: (f['e'] as List).map((i) => facts['eggGroups']['$i']).join(', ')),
-        if (f['h'] != null) ValueRow(title: 'Height', value: '${f["h"] / 10} m'),
-        if (f['w'] != null) ValueRow(title: 'Weight', value: '${f["w"] / 10} kg'),
+        if (f['h'] != null)
+          ValueRow(title: 'Height', value: '${f["h"] / 10} m · ${(f["h"] * 0.328084).toStringAsFixed(2)} ft'),
+        if (f['w'] != null)
+          ValueRow(title: 'Weight', value: '${f["w"] / 10} kg · ${(f["w"] * 0.220462).toStringAsFixed(1)} lb'),
         for (final e in (f['y'] as Map? ?? {}).entries)
           ValueRow(title: 'EV · ${statNames[int.parse(e.key)]}', value: e.value.toString()),
       ],

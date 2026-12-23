@@ -115,6 +115,8 @@ Future<void> discard(BuildContext c) async {
 }
 
 Widget actionsFor(BuildContext c, int id, {Game? game, Data? profile, BuildContext? sheet}) {
+  final slot = id;
+  id = sourceID(id);
   final s = AppScope.of(c);
   final g = game ?? catchGame(s, id);
   final progress = profile == null ? null : Progress(profile, s.records);
@@ -133,16 +135,26 @@ Widget actionsFor(BuildContext c, int id, {Game? game, Data? profile, BuildConte
     spacing: 6,
     children: [
       for (final shiny in [false, true])
-        FilledButton.tonal(
-          onPressed: () =>
-              run(() => openPage(c, AddPokemonScreen(pokemonID: id, isShiny: shiny, profile: profile, initialGame: g))),
+        FilledButton(
+          onPressed: () => run(
+            () => openPage(
+              c,
+              AddPokemonScreen(
+                initialDetails: pickSlot(slot),
+                pokemonID: id,
+                isShiny: shiny,
+                profile: profile,
+                initialGame: g,
+              ),
+            ),
+          ),
           child: Text(shiny ? 'Add Shiny' : 'Add Catch'),
         ),
-      FilledButton.tonal(
+      FilledButton(
         onPressed: () => run(() => startHunt(c, NewHuntScreen(target: id, initialGame: g, initialProfile: profile))),
         child: const Text('Start Hunt'),
       ),
-      FilledButton.tonal(
+      FilledButton(
         onPressed: () => run(() => wishEditor(c, target: id, existing: wish)),
         child: Text(wish == null ? 'Wishlist' : 'Edit Wish'),
       ),
@@ -168,7 +180,7 @@ Future<void> quickActions(BuildContext c, int id, {Game? game, Data? profile}) =
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SectionHeader(Pokedex.shared.name(id)),
+          SectionHeader(slotLabel(id)),
           actionsFor(c, id, game: game, profile: profile, sheet: ctx),
         ],
       ),
@@ -269,19 +281,10 @@ Widget battleEditor(Data extra, Game game, int? id, VoidCallback changed) {
         },
       ),
       if (gen >= 3) ...[
-        choice(
-          'Nature',
-          extra['nature'] ?? '',
-          {
-            '': 'Not Set',
-            for (final n in natures)
-              n['id']: "${n['name']}${n['up'] == null ? '' : ' · +${statNames[n["up"]]} −${statNames[n["down"]]}'}",
-          },
-          (v) {
-            put(extra, 'nature', v);
-            change();
-          },
-        ),
+        natureSelect(extra['nature'], (v) {
+          put(extra, 'nature', v);
+          change();
+        }),
         if (hasAbilities(game))
           picker('ability', 'Ability', {
             for (final e in (facts['abilities'] as Map).entries)
@@ -319,6 +322,19 @@ Widget battleEditor(Data extra, Game game, int? id, VoidCallback changed) {
           ),
         ),
       const SectionHeader('IVs'),
+      if (id != null)
+        Builder(
+          builder: (c) => ListTile(
+            title: const Text('IV Calculator'),
+            onTap: () async {
+              final v = await openPage<List<int>>(c, ivPage(id, game, extra: extra));
+              if (v != null && c.mounted) {
+                extra['ivs'] = v;
+                change();
+              }
+            },
+          ),
+        ),
       for (int i = 0; i < 6; i++)
         choice(statNames[i], '${iv[i]}', {'-1': 'Unknown', for (int j = 0; j <= cap; j++) '$j': '$j'}, (v) {
           iv[i] = int.parse(v);

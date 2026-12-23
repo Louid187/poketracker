@@ -83,6 +83,7 @@ class SettingsScreen extends StatelessWidget {
                 onTap: () =>
                     Navigator.push(context, MaterialPageRoute<void>(builder: (_) => SyncScreen(sync: syncService!))),
               ),
+            reminderTile(context),
             const SectionHeader('Backup'),
             if (Platform.isWindows && !AppScope.of(context).testing)
               ListTile(

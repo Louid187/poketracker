@@ -19,12 +19,16 @@ class NewHuntScreen extends StatefulWidget {
   const NewHuntScreen({
     super.key,
     this.target,
+    this.preset,
+    this.editingPreset = false,
     this.initialGame,
     this.initialMethod,
     this.area,
     this.initialSlots,
     this.initialProfile,
   });
+  final Data? preset;
+  final bool editingPreset;
   final Data? initialProfile;
   final int? target;
   final Game? initialGame;
@@ -67,6 +71,14 @@ class _NewHuntScreenState extends State<NewHuntScreen> {
     slots = widget.initialSlots ?? [];
     areaName = widget.area ?? '';
     settings.shinyCharm = store.charmGames.contains(game.raw);
+    if (widget.preset != null) applyPreset(widget.preset!);
+  }
+
+  void applyPreset(Data p) {
+    game = Game.fromRaw(p['game'])!;
+    defaultProfile(game);
+    method = HuntMethod.fromRaw(p['method'])!;
+    settings = HuntSettings.fromJson(p['settings']);
   }
 
   void _setGame(Game g) {
@@ -90,60 +102,72 @@ class _NewHuntScreenState extends State<NewHuntScreen> {
     return GuardForm(
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('New Hunt'),
+          title: Text(widget.editingPreset ? 'Edit Preset' : 'New Hunt'),
           centerTitle: true,
           automaticallyImplyLeading: false,
           leadingWidth: 90,
           leading: TextButton(onPressed: () => discard(context), child: const Text('Cancel')),
-          actions: [TextButton(onPressed: _canStart ? _create : null, child: const Text('Done'))],
+          actions: [
+            if (!widget.editingPreset) TextButton(onPressed: _canStart ? _create : null, child: const Text('Done')),
+          ],
         ),
         body: ListView(
           children: [
-            ListTile(
-              title: SegmentedButton<bool>(
-                segments: const [
-                  ButtonSegment(value: false, label: Text('Single')),
-                  ButtonSegment(value: true, label: Text('Area')),
-                ],
-                selected: {isArea},
-                showSelectedIcon: false,
-                onSelectionChanged: (s) => setState(() => isArea = s.first),
-              ),
-            ),
-            if (isArea)
-              TextRow(hint: 'Area Name', value: areaName, onChanged: (v) => areaName = v)
-            else
+            if (!widget.editingPreset)
               ListTile(
-                leading: pokemonID == null ? const Icon(Icons.search) : SpriteView(id: pokemonID!, size: 44),
-                title: Text(pokemonID == null ? 'Choose Pokémon' : Pokedex.shared.name(pokemonID!)),
-                trailing: const Icon(Icons.chevron_right),
+                title: const Text('Presets'),
                 onTap: () async {
-                  final id = await pickPokemon(context, selection: pokemonID);
-                  if (id != null) setState(() => pokemonID = id);
+                  final p = await openPage<Data>(context, presetPage(pick: true));
+                  if (p != null && mounted) setState(() => applyPreset(p));
                 },
               ),
-            SwitchRow(
-              title: 'Carry Over',
-              value: carry,
-              onChanged: (v) => setState(() {
-                carry = v;
-                if (!v) {
-                  startSeconds = 0;
-                  startEncounters = 0;
-                  for (final slot in slots) {
-                    slot.count = 0;
-                    slot.priorSeconds = 0;
+            if (!widget.editingPreset) ...[
+              ListTile(
+                title: SegmentedButton<bool>(
+                  segments: const [
+                    ButtonSegment(value: false, label: Text('Single')),
+                    ButtonSegment(value: true, label: Text('Area')),
+                  ],
+                  selected: {isArea},
+                  showSelectedIcon: false,
+                  onSelectionChanged: (s) => setState(() => isArea = s.first),
+                ),
+              ),
+              if (isArea)
+                TextRow(hint: 'Area Name', value: areaName, onChanged: (v) => areaName = v)
+              else
+                ListTile(
+                  leading: pokemonID == null ? const Icon(Icons.search) : SpriteView(id: pokemonID!, size: 44),
+                  title: Text(pokemonID == null ? 'Choose Pokémon' : Pokedex.shared.name(pokemonID!)),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () async {
+                    final id = await pickPokemon(context, selection: pokemonID);
+                    if (id != null) setState(() => pokemonID = id);
+                  },
+                ),
+              SwitchRow(
+                title: 'Carry Over',
+                value: carry,
+                onChanged: (v) => setState(() {
+                  carry = v;
+                  if (!v) {
+                    startSeconds = 0;
+                    startEncounters = 0;
+                    for (final slot in slots) {
+                      slot.count = 0;
+                      slot.priorSeconds = 0;
+                    }
                   }
-                }
-              }),
-            ),
-            if (isArea)
-              AreaSlotsEditor(slots: slots, showProgress: carry, onChanged: (s) => setState(() => slots = s))
-            else if (carry) ...[
-              NumberRow(title: 'Encounters', value: startEncounters, onChanged: (v) => startEncounters = v ?? 0),
-              DurationField(title: 'Time', seconds: startSeconds, onChanged: (s) => startSeconds = s),
+                }),
+              ),
+              if (isArea)
+                AreaSlotsEditor(slots: slots, showProgress: carry, onChanged: (s) => setState(() => slots = s))
+              else if (carry) ...[
+                NumberRow(title: 'Encounters', value: startEncounters, onChanged: (v) => startEncounters = v ?? 0),
+                DurationField(title: 'Time', seconds: startSeconds, onChanged: (s) => startSeconds = s),
+              ],
+              const Divider(),
             ],
-            const Divider(),
             GamePicker(game: game, onChanged: _setGame),
             profileChoice(context, game, extra, () => setState(() {})),
             LabeledRow(
@@ -161,6 +185,7 @@ class _NewHuntScreenState extends State<NewHuntScreen> {
                 _setGame(g);
                 setState(() => method = m);
               }),
+            savePreset(game, method, settings, previous: widget.editingPreset ? widget.preset : null),
             HuntSettingsEditor(game: game, method: method, settings: settings, onChanged: () => setState(() {})),
             const Divider(),
             ValueRow(title: 'Odds', value: OddsCalculator.odds(game, method, settings, 0).label),

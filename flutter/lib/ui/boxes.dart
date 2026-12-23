@@ -38,6 +38,7 @@ class _Boxes extends State<Boxes> {
             : p != null
             ? saveFilter(s)
             : s.filter(mode == 'Normal' ? CollectionMode.normal : CollectionMode.shiny);
+    final gen = Game.fromRaw(p?['game'])?.generation ?? 99;
     final progress = p == null ? null : Progress(p, s.records, only: mode);
     final owned = <int, List<CaughtRecord>>{};
     for (final r in s.records) {
@@ -45,7 +46,10 @@ class _Boxes extends State<Boxes> {
       if (p != null ? (r.extra['profileID'] != p['id'] || r.currentlyInRaw != null) : !filter.matchesRecord(r)) {
         continue;
       }
-      (owned[p == null ? r.currentPokemonID : dex(r.currentPokemonID)] ??= []).add(r);
+      (owned[recordSlot(r, s, gen) ~/ slotStep * slotStep +
+                  (p == null ? r.currentPokemonID : dex(r.currentPokemonID))] ??=
+              [])
+          .add(r);
     }
     final waiting = {
       for (final r in s.records)
@@ -93,6 +97,22 @@ class _Boxes extends State<Boxes> {
         }
       }
     }
+    if (own(s, 'Forms') || own(s, 'Genders')) {
+      final tail = <(int, int)>[];
+      for (final list in groups.values) {
+        final items = List.of(list);
+        list.clear();
+        for (final item in items) {
+          list.add(item);
+          final entry = d.entry(item.$1);
+          if (entry == null) continue;
+          for (final added in extras(entry, forms: own(s, 'Forms'), genders: own(s, 'Genders'), gen: gen)) {
+            (own(s, 'After the Main Dex') ? tail : list).add((added.id, item.$2));
+          }
+        }
+      }
+      if (tail.isNotEmpty) (groups['Own Slots'] ??= []).addAll(tail);
+    }
     final pages = [
       for (final entry in groups.entries)
         for (int i = 0; i < entry.value.length; i += 30) (entry.key, entry.value.skip(i).take(30).toList()),
@@ -104,7 +124,7 @@ class _Boxes extends State<Boxes> {
       );
     }
     page = page.clamp(0, math.max(0, pages.length - 1));
-    int key(int id) => p == null ? id : dex(id);
+    int key(int id) => p == null ? id : id ~/ slotStep * slotStep + dex(sourceID(id));
     final cells = pages.isEmpty ? <(int, int)>[] : pages[page].$2;
     void mark(int id) => setState(() {
       if (!selected.add(id)) selected.remove(id);
@@ -135,7 +155,7 @@ class _Boxes extends State<Boxes> {
       final n = key(id);
       final caught = owned.containsKey(n), gold = owned[n]?.any((r) => r.isShiny) == true;
       return Tooltip(
-        message: d.name(id),
+        message: slotLabel(id),
         child: InkWell(
           onTap: () => actions(id, false),
           onLongPress: () => actions(id, true),
@@ -294,7 +314,7 @@ class _Boxes extends State<Boxes> {
                 ),
                 TextButton(
                   onPressed: () => setState(
-                    () => selected.addAll(cells.map((e) => e.$1).where((id) => !mythical.contains(dex(id)))),
+                    () => selected.addAll(cells.map((e) => e.$1).where((id) => !mythical.contains(dex(sourceID(id))))),
                   ),
                   child: const Text('Mark Box'),
                 ),
@@ -306,13 +326,13 @@ class _Boxes extends State<Boxes> {
                           for (final id in selected) {
                             s.records.add(
                               CaughtRecord(
-                                pokemonID: id,
+                                pokemonID: sourceID(id),
                                 isShiny: shiny,
                                 foundByChance: shiny,
                                 gameRaw: game!.raw,
                                 date: date,
                                 dateUnknown: unknown,
-                                extra: {if (p != null) 'profileID': p['id']},
+                                extra: {...pickSlot(id), if (p != null) 'profileID': p['id']},
                               ),
                             );
                           }

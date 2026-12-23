@@ -16,11 +16,11 @@ class CA2W {
   }
 };
 
-inline std::string CW2A(const wchar_t* text) {
-  int count = WideCharToMultiByte(CP_ACP, 0, text, -1, nullptr, 0, nullptr, nullptr);
+inline std::string CW2A(const wchar_t* text, UINT codePage = CP_ACP) {
+  int count = WideCharToMultiByte(codePage, 0, text, -1, nullptr, 0, nullptr, nullptr);
   if (!count) return {};
   std::string result(count, '\0');
-  WideCharToMultiByte(CP_ACP, 0, text, -1, result.data(), count, nullptr, nullptr);
+  WideCharToMultiByte(codePage, 0, text, -1, result.data(), count, nullptr, nullptr);
   result.pop_back();
   return result;
 }

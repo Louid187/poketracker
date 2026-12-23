@@ -61,6 +61,12 @@ class StatsScreen extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 24),
         children: [
           ListTile(
+            title: const Text('Goals'),
+            leading: const Icon(Icons.flag),
+            onTap: () => openPage(context, goalScreen()),
+          ),
+          ...goalRows(context, pins: true),
+          ListTile(
             leading: const Icon(Icons.calendar_month),
             title: const Text('Year in Shinies'),
             onTap: () => openPage(context, const Recap()),

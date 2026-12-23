@@ -46,6 +46,8 @@ class _HuntEditScreenState extends State<HuntEditScreen> {
       ),
       body: ListView(
         children: [
+          widgetChoice(context, hunt),
+          savePreset(hunt.game, hunt.method, settings),
           LabeledRow(title: 'Game', child: gameText(hunt.game)),
           profileChoice(context, hunt.game, hunt.extra, () => _change(() {})),
           LabeledRow(

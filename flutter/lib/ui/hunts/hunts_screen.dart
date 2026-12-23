@@ -52,6 +52,8 @@ class HuntsScreen extends StatelessWidget {
 
   Future<void> _menu(BuildContext context, String action) async {
     switch (action) {
+      case 'presets':
+        await openPage(context, presetPage());
       case 'wish':
         await openPage(context, const Wishlist());
       case 'new':
@@ -123,6 +125,10 @@ class HuntsScreen extends StatelessWidget {
             onSelected: (v) => _menu(context, v),
             itemBuilder: (_) => const [
               PopupMenuItem(
+                value: 'presets',
+                child: ListTile(leading: Icon(Icons.bookmarks), title: Text('Presets')),
+              ),
+              PopupMenuItem(
                 value: 'new',
                 child: ListTile(leading: Icon(Icons.track_changes), title: Text('New Hunt')),
               ),
@@ -163,6 +169,8 @@ class HuntsScreen extends StatelessWidget {
           : ListView(
               padding: const EdgeInsets.only(bottom: 24),
               children: [
+                if (runningEvents(store, open: true).firstOrNull case final Data event)
+                  runningRow(context, event, dismiss: true),
                 playing(context),
                 wishlistCard(context),
                 if (active.isNotEmpty) ...[
@@ -208,6 +216,7 @@ class HuntsScreen extends StatelessWidget {
         context: context,
         position: RelativeRect.fromLTRB(position.dx, position.dy, position.dx, 0),
         items: [
+          if (canWidget(context)) const PopupMenuItem(value: 'widget', child: Text('Show in Widget')),
           if (!hunt.isOnHold) ...[
             const PopupMenuItem(value: 'count', child: Text('+1')),
             PopupMenuItem(value: 'timer', child: Text(hunt.isTimerRunning ? 'Pause Timer' : 'Start Timer')),
@@ -222,6 +231,7 @@ class HuntsScreen extends StatelessWidget {
         ],
       );
       if (!context.mounted) return;
+      if (v == 'widget') store.setLocal('widgetHunt', hunt.id);
       if (v == 'hold') toggle();
       if (v == 'timer') {
         hunt.isTimerRunning ? hunt.pauseTimer() : hunt.startTimer();
@@ -293,11 +303,18 @@ class HuntRow extends StatelessWidget {
     return ListTile(
       onTap: onTap,
       leading: SpriteView(id: hunt.pokemonID, size: 56),
-      title: Text(
-        hunt.title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontWeight: FontWeight.w600),
+      title: Row(
+        children: [
+          if (hunt.isTimerRunning) const Icon(Icons.timer, color: Colors.green, size: 18),
+          Expanded(
+            child: Text(
+              hunt.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
       ),
       subtitle: gameText(
         hunt.game,
