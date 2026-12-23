@@ -1,6 +1,6 @@
 {
  "format": 1,
- "revision": 11,
+ "revision": 12,
  "date": "2026-12-23",
  "files": {
   "availability.json": "49203a5cbad04738ae3a07c45c4a7b25ecc882bf6a647fe81a19cbb3c356a60d",
@@ -117,7 +117,7 @@
   "pokedex.json": "b06917e4d4ebbfd432e79451f43c956f07be5d042c059de1f8bbe7af9363d247",
   "regional-dexes.json": "43e210e5b3d4c3c070c5fd43b736e9b27b6bbcbc2debafd9df4f57209f890d53",
   "ribbons.json": "6d3e8ce4de3e1a55fccbc592f72ac9fe743db0eb10b7980e1ba20181d6c962f0",
-  "running.json": "a4f0df36cd0b3094bcadc070c4583ab4f873c9bdf5dfdd457b8884f09d7d245e",
+  "running.json": "5eb46b0f78302c33be399cac98c362c4f368c2e61906df06a84acb92da7ce880",
   "sandwiches.json": "92ef6e81f1022f22077dc2ba3a1a0fae6b8ff91d0b3a81169b966c4c9f0f71b0",
   "shiny-locks.json": "63a09c0287e08bfa1cebe01c749a8dc59e1236327bb260ec38875d31195b7c4c",
   "transfers.json": "bbfcba82ff37167290b0d3ae1dbc29f51e3011801d17090e395ebefd55a1d6fe"
