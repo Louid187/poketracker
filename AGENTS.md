@@ -300,6 +300,8 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - **0.8.13: shipped on iOS and Mac (2026-12-23)**: Dex entries in 11 languages (downloaded from PokeAPI, never in the repo), category, generation, hatch time, leveling rate,
   base experience and names on the Pokémon page, its type color across the full screen (user: "make the Color Full screen"), Black/White sprites, still and moving.
   No sync or backup change. Port notes: `docs/port-0.5.0.md` section 3.31.
+- **0.8.14: shipped on iOS and Mac (2026-12-23)**: the large sprite view switches between normal and shiny, male and female, and compares either pair with **one** Compare button
+  (user: "Single Compare"), tags name both sides, Moving can be turned off there. No format or protocol change. Port notes: `docs/port-0.5.0.md` section 3.32.
 - **Plan of the next updates** (agreed with the user, 2026-12-22; public at `website/content/reference/roadmap.md`: update that page with
   every release and every change of plan, without dates for what's coming):
   - **0.8.0: Finish the Pokédex** (user, 2026-12-22; replaces "Stay up to date"). Windows and Android include this in 0.8.6.

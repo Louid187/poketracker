@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.8.14] – 2026-12-23
+
+### Changed
+- **Compare** in the large sprite view now also shows male and female side by side, for every Pokémon where they look different. Switch between normal and shiny,
+  and between male and female, in any combination; the **Compare** button asks which of the two to compare.
+- While comparing, a tag over each side says what it is: Male or Female, Normal or Shiny.
+- **Moving** in the large sprite view stops and starts the moving Black/White sprites.
+
 ## [0.8.13] – 2026-12-23
 
 ### Added

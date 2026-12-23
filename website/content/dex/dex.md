@@ -10,7 +10,8 @@ egg group, ability, the games that have it, and forms.
 
 Each page has:
 
-- the sprite, with a **Normal / Shiny** switch, and the types. Tap the sprite to see it large; **Compare** shows normal and shiny with a line to drag
+- the sprite, with a **Normal / Shiny** switch, and the types. Tap the sprite to see it large. There, **Compare** shows normal and shiny, or male
+  and female, with a line to drag
 - its forms, and male and female where they look different. Tap one to see it
 - **Add Catch**, **Add Shiny**, **Start Hunt** and **Wishlist**
 - **Best Odds**: every way to hunt it, best odds first

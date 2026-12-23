@@ -56,7 +56,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 - **Battle facts** on every Pokémon page: stats, weaknesses, abilities and moves, with the values of the game you're in.
 - **Dex entries** (0.8.13) from every game, in 11 languages.
 - **Black/White sprites** (0.8.13), still or moving, besides Pokémon HOME and Pixel.
-- **Large sprites** (0.8.8): normal and shiny side by side, with a line to drag. **Possible Parents** for every egg move.
+- **Large sprites** (0.8.8): normal and shiny, or male and female, side by side with a line to drag. **Possible Parents** for every egg move.
 - **Moves and items**: what a move or item does in each game, who learns it and where to get it.
 - **TM checklist** in game profiles, and a **Type Check** for any opponent and generation.
 - **What's Missing for shinies** (0.8.9): every shiny a save file still needs, with the best method and one tap to start the hunt.

@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.8.13
+Up to date as of 0.8.14
 
 ## Hunts
 
@@ -230,7 +230,11 @@ The **Dex** tab has four views, picked at the top. The filter button in **Pokém
 caught or has no shiny yet, and filters by generation, type, egg group, ability, the games that have it, and forms.
 
 - **Pokémon**: search by name or number and open a Pokémon's page:
-  - Sprite with a **Normal / Shiny** switch, Dex number and types. Tap the sprite to see it large: Normal, Shiny, or **Compare** with a line to drag.
+  - Sprite with a **Normal / Shiny** switch, Dex number and types. Tap the sprite to see it large. Switch between Normal and Shiny and, where they look different,
+    between Male and Female. **Compare** shows both kinds with a line to drag. With two genders it asks what to compare: Normal and Shiny, or Male and Female.
+    The other switch stays, so you can compare a shiny male with a shiny female. A tag over each
+    side says what it is. With the moving Black/White sprites, **Moving** switches to the still ones and back; males and females move differently, so they are easier
+    to compare standing still. It opens the way you left it.
   - **Your Catches**: how many shiny and normal ones you have; tap to see them.
   - **Evolutions**, with how each step works, and **Forms**: tap one to open its page.
   - **Battle**: **Stats**, **Weaknesses** (all matchups), **Abilities** and **Moves**. Opened from a save file, it shows the values of that

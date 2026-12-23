@@ -26,7 +26,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Port iOS 0.7.1 in the same go (section 3.11).
 - [x] Ported 0.7.2 through 0.7.9 and the unified layout to Windows and Android.
 - [x] Ported 0.8.0 through 0.8.6, added daily Windows backups, and published both builds on `v0.8.6`.
-- [ ] Port 0.8.7 to 0.8.13 (sections 3.25 to 3.31) and attach the builds to `v0.8.13`.
+- [ ] Port 0.8.7 to 0.8.14 (sections 3.25 to 3.32) and attach the builds to `v0.8.14`.
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -38,6 +38,10 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [ ] Physical device linking and LAN sync checks by the user.
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
 - [ ] Best Odds offers Poké Radar for cave-only Pokémon such as Unown: the encounter data needs to tell grass from caves.
+
+## 2026-12-23 · Mac · Claude (Opus 5.6)
+- **0.8.14 released** for iPhone and Mac: the large sprite view compares male and female too, with tags and a Moving button.
+- For the PC: port notes in `docs/port-0.5.0.md` section 3.32. Attach the builds for 0.8.7 to 0.8.14 to **`v0.8.14`**, now the latest release. No format or protocol change.
 
 ## 2026-12-23 · Mac · Claude (Opus 5.6)
 - **0.8.13 released** for iPhone and Mac: Dex entries in 11 languages, more details, type color behind the Pokémon page, Black/White sprites, still and moving.
