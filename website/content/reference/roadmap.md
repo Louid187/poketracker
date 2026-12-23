@@ -166,6 +166,8 @@ The Dex entries of every game in 11 languages, more details on every Pokémon, a
 ### 0.8.14 · Compare male and female
 
 The large sprite view compares normal with shiny, or male with female, and says which side is which. [What's in it](changelog.md#v0.8.14)
+
+Windows and Android include the changes since 0.8.6. Android also gets a [Home Screen hunt widget](../hunting/widgets.md).
 </div>
 
 <div class="tl next" markdown>
@@ -173,7 +175,6 @@ The large sprite view compares normal with shiny, or male with female, and says 
 
 ### The next updates
 
-- **Windows and Android** with everything since 0.8.6
 - **A server** that keeps your devices in sync
 - **Wild rates for Scarlet and Violet**, once there's a source to trust
 </div>

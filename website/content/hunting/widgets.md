@@ -2,7 +2,11 @@
 
 On the iPhone, a hunt can stand on your Home Screen and your Lock Screen. Tap a widget to open its hunt.
 
-## Home Screen
+## Android Home Screen
+
+Hold an empty spot on your Home Screen, open **Widgets** and add PokeTracker. Hold a hunt in the app and choose **Show in Widget**, or choose it in **Edit Hunt**. Tap the widget to open that hunt.
+
+## iPhone Home Screen
 
 Shows one hunt: the shiny sprite, the encounters and the game.
 
@@ -12,7 +16,7 @@ Shows one hunt: the shiny sprite, the encounters and the game.
 
 Haven't chosen one? Then the widget shows your current hunt. A completed hunt stays, with a sparkle, until you choose another.
 
-## Lock Screen
+## iPhone Lock Screen
 
 Shows the outline of the Pokémon and its encounters. The wide one also has the game.
 

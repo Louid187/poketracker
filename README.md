@@ -22,7 +22,7 @@ Import Backup.
 release on the phone, open it and allow installing from that source. Newer APKs install over it and
 keep your data.
 
-Windows and Android 0.8.6 include the updates since 0.7.9. Windows saves a dated backup each day it syncs. Settings → Backup shows the folder.
+Windows and Android 0.8.14 include the updates since 0.8.6. Windows saves a dated backup each day it syncs. Settings → Backup shows the folder.
 
 ## Features
 
@@ -108,7 +108,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
   star your targets, enter encounter rates and see your odds of hitting a target. One timer for the
   whole hunt, and you can carry over encounters and time from another counter app.
 - **On hold**: pause hunts you're not working on; they move to a greyed-out section.
-- **Widgets** (iPhone, 0.8.8): a hunt with its sprite and encounters on the Home Screen, and the current one's outline on the Lock Screen.
+- **Widgets** show a hunt with its sprite and encounters on the iPhone and Android Home Screen. The iPhone Lock Screen shows the current hunt’s outline.
 - **Presets** (0.8.8): save a game, method and bonuses, and start the next hunt from them.
 - **Hold a hunt** in the list to count, run the timer or put it on hold without opening it.
 - **Odds curve**: chance by each encounter count, where you are now and the chance within the next

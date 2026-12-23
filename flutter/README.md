@@ -4,6 +4,10 @@ Flutter app, one codebase for Windows and Android. Feature spec: `../docs/user-g
 rules and build order: `../docs/windows-start.md`. File formats it must read and write exactly:
 `../shared/formats/README.md`.
 
+## 0.8.14
+
+Includes 0.8.7 through 0.8.14 in What's New. The Android home screen widget uses a private snapshot of the chosen hunt and opens it on tap. Test Mode leaves the snapshot alone. Event reminders and presets stay on the device. Sync stays at protocol 4 with optional catch fields for forms, patterns and events.
+
 ## 0.8.6
 
 The bundled What's New covers the upgrade from 0.7.9. Protocol 4 carries evolution targets, battle clears, collector details, trainer information and wish balls. The bundled catalog uses revision 6.
