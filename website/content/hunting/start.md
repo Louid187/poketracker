@@ -18,6 +18,16 @@ Hunts are for shinies. Tap **+ → New Hunt** on the Hunts tab, or **Start Hunt*
 
 Tap **Done** and the counter opens.
 
+## Presets
+
+Do you often hunt the same way? Tap **Save as Preset** in New Hunt or when you edit a hunt. A preset keeps the game, method, Shiny Charm and bonuses.
+
+- **Start from it**: **+ → Presets**, then choose the Pokémon.
+- **Use it in New Hunt**: tap **Presets**. Pokémon you already chose stay.
+- **Change or delete it**: **+ → Presets → Edit Presets**.
+
+Each device keeps its own presets.
+
 ## Warnings
 
 The app asks before you start a hunt that can't work:
@@ -31,6 +41,7 @@ Choose **Start Anyway** if you know better, for example because you hunt a diffe
 
 The Hunts tab groups them into **Active**, **Plans**, **Completed** and **On Hold**.
 
+- A **green clock** marks a hunt whose timer is running.
 - **Count without opening it**: hold a hunt for **+1**, the timer and **Put on Hold**. Handy when you hunt on two consoles. In an area hunt,
   choose the Pokémon you met.
 - **Put on hold**: swipe a hunt to either side, or tap the pause button at the top of its counter. The timer stops and the hunt moves to

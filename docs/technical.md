@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.8.7
+Up to date as of 0.8.8
 
 ## Architecture
 - SwiftUI, iOS 18+ (iPhone only, portrait) and macOS 15+. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -261,6 +261,19 @@ records, Random Shiny and sprite URLs.
   [FireRed and LeafGreen on Switch](https://godisageek.com/2026/10/pokemon-home-4-1-0-firered-leafgreen-support/) and
   [the end of Pokémon Bank](https://kotaku.com/pokemon-bank-shut-down-pokemon-home-transfer-2000724123).
 
+## Widgets, presets, egg move parents (0.8.8)
+- **Widgets**: target `PokeTrackerWidget` (iPhone only). It never opens the database: `App/WidgetUpdater.swift` writes `WidgetShared/WidgetFile.swift`
+  (sprite and outline as PNG, encounters, game and colors) into the app group whenever the app changes between foreground and background.
+- **App group**: a sideloading certificate may replace our group with its own, so `WidgetFile` also looks up the groups in `embedded.mobileprovision` at
+  run time. Never write a certificate's group names into the repo.
+- **Limits of that kind of signing**, tried with a test app on 2026-12-23: configurable widgets (`AppIntentConfiguration`) never load, so the hunt is chosen in the
+  app; Live Activities stop updating about 20 seconds after leaving the app, so there are none.
+- `Models/WidgetChoice.swift`: chosen hunt (`widgetHunt`, per device) and the current hunt. Links: `poketracker://hunt/<id>`.
+- `Models/HuntPreset.swift`: JSON in the settings (`huntPresets`), per device, not in backups or sync. Never holds a Pokémon (user's rule, 2026-12-23).
+- `Models/EggParents.swift`: shares an egg group with the mother's line and learns the move in that game's learnset; males, and from Generation 6 the
+  own line's females; lines without females only through their own; Smeargle by Sketch; parents that only have it as an egg move come last.
+- `Features/Dex/SpriteViewer.swift`: full-size sprites, the comparison line.
+
 ## Catch chance, stat check, events, Herba Mystica (0.8.7)
 - `Models/Catching.swift`: one formula per era, written after [The Cave of Dragonflies](https://www.dragonflycave.com/mechanics/), including the games' rounding to 1/4096.
   Catch rates that changed between games are in `catching.json`. `Release087Tests` compares 112 random situations with values worked out separately.
@@ -379,8 +392,7 @@ keeps a copy before applying a remote delete. Purged after 30 days on launch. Sa
 ## Release
 Every version: a GitHub Release `vX.Y.Z` with the IPA (and the Mac zip, Windows zip and APK) and that
 version's CHANGELOG section as the notes. The app's update notice depends on the asset being there.
-Unsigned IPA (Flarestore signs it): archive with `CODE_SIGNING_ALLOWED=NO`, put the `.app` in
-`Payload/`, zip to `ipas/<version>/PokeTracker-<version>.ipa`; previous IPAs go to `ipas/archive/`.
+IPA: `zsh tools/package_ios.sh` (no certificate, Flarestore signs it); previous IPAs go to `ipas/archive/`.
 Mac: `zsh tools/package_mac.sh`, see `docs/workflow.md`.
 
 ## Route plans (0.3.0)

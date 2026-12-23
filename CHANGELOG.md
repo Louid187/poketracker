@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.8.8] – 2026-12-23
+
+### Added
+- **Home Screen widget** (iPhone): one hunt with its shiny sprite, encounters and game. Choose it with **Show in Widget**, in the menu you get by holding a hunt or in Edit Hunt. Without a choice it shows your current hunt. A completed hunt stays, with a sparkle, until you choose another. Tap the widget to open the hunt.
+- **Lock Screen widget** (iPhone): the outline of the Pokémon you're hunting and its encounters, round or wide. With several active hunts it shows the one with the most encounters.
+- **Hunt presets**: **Save as Preset** in New Hunt and Edit Hunt keeps the game, method, Shiny Charm and bonuses. Start from one with + → Presets, or fill it in from New Hunt. Edit Presets changes everything in one, name included.
+- **Large sprites**: tap the sprite on a Pokémon's page to see it large, normal or shiny. Compare shows both, with a line to drag between them.
+- **Possible Parents**: open an egg move from a Pokémon's moves to see who can pass it on in that game, and how they learn it.
+- A green clock in the Hunts list marks a hunt whose timer is running.
+
 ## [0.8.7] – 2026-12-23
 
 ### Added

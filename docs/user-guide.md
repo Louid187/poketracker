@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.8.7
+Up to date as of 0.8.8
 
 ## Hunts
 
@@ -20,6 +20,9 @@ The list shows **Active** and **Completed** hunts. Tap **+** to start one.
   - **Diglett Bonus** (BDSP Grand Underground).
   - **Shiny Parent** (Gen 2 breeding: 1/64).
 - **Odds** previews the odds before you start.
+- **Presets**: **Save as Preset** (also in a hunt's Edit) keeps the game, method, Shiny Charm and bonuses, never a Pokémon. Start from one with
+  **+ → Presets**, or fill one in with the **Presets** row; Pokémon you already chose stay. **+ → Presets → Edit Presets** changes, adds and
+  deletes them. Each device keeps its own; they aren't in backups or sync.
 
 ### Area Hunt
 - In **New Hunt**, switch **Single / Area**. Give the area a name (optional), then **Add Pokémon**
@@ -68,6 +71,12 @@ The list shows **Active** and **Completed** hunts. Tap **+** to start one.
 - **Edit** (sliders icon): change the method, encounters, chain, step, bonuses, notes; reset the
   counter; delete the hunt (its shinies stay in the collection; see [Trash](#trash)).
 - A completed hunt can be resumed with **Resume Hunt**. **Edit → Mark as Completed** puts it back without logging the shiny again.
+
+### Widgets (iPhone)
+- **Hunt** (Home Screen, small): shiny sprite, encounters and game of one hunt. Choose it with **Show in Widget**, in the menu you get by holding a
+  hunt or in Edit. Without a choice it's the current hunt. A completed one stays, with a sparkle, until you choose another.
+- **Current Hunt** (Lock Screen, round or wide): outline and encounters of the active hunt with the most encounters. Hunts on hold don't count.
+- Tap a widget to open its hunt. They update when you leave the app. In Test Mode they show its hunts.
 
 ### Hordes
 Horde Encounters step by 5: odds are per Pokémon and a horde shows five.
@@ -210,12 +219,13 @@ The **Dex** tab has four views, picked at the top. The filter button in **Pokém
 caught or has no shiny yet, and filters by generation, type, egg group, ability, the games that have it, and forms.
 
 - **Pokémon**: search by name or number and open a Pokémon's page:
-  - Sprite with a **Normal / Shiny** switch, Dex number and types.
+  - Sprite with a **Normal / Shiny** switch, Dex number and types. Tap the sprite to see it large: Normal, Shiny, or **Compare** with a line to drag.
   - **Your Catches**: how many shiny and normal ones you have; tap to see them.
   - **Evolutions**, with how each step works, and **Forms**: tap one to open its page.
   - **Battle**: **Stats**, **Weaknesses** (all matchups), **Abilities** and **Moves**. Opened from a save file, it shows the values of that
     game, otherwise today's. Tap an ability to see who else has it. Moves opens the list per game: by level, TM, egg, tutor and so on;
-    the controller button switches the game.
+    the controller button switches the game. Open an egg move there to see its **Possible Parents** in that game: who can pass it on, and how each
+    learns it. "Egg Move" means that parent has to be bred with the move first.
   - **Catch Chance**: every ball of a game with its chance, best first, and how many you need on average. Set level, HP and status. **More** has what single balls
     and games look at: turn, caught before, night or cave, water, your level, whether the Love Ball works, species caught (critical captures), Catching Charm, badges,
     Capture Power and off guard. Opened from a save file, it starts with that game and its number of species. HP is worked out with average IVs. Let's Go, the Legends

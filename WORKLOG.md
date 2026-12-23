@@ -26,7 +26,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Port iOS 0.7.1 in the same go (section 3.11).
 - [x] Ported 0.7.2 through 0.7.9 and the unified layout to Windows and Android.
 - [x] Ported 0.8.0 through 0.8.6, added daily Windows backups, and published both builds on `v0.8.6`.
-- [ ] Port 0.8.7 (section 3.25) and attach the builds to `v0.8.7`.
+- [ ] Port 0.8.7 and 0.8.8 (sections 3.25 and 3.26) and attach the builds to `v0.8.8`.
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -37,6 +37,13 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.4.0: device identity, signed membership, discovery, live sessions, Settings and conflict UI.
 - [ ] Physical device linking and LAN sync checks by the user.
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
+
+## 2026-12-23 · Mac · Claude (Opus 5.6)
+- **0.8.8 released** for iPhone and Mac: Home Screen and Lock Screen widgets (iPhone), hunt presets, large sprites with a comparison, possible parents of egg moves,
+  timer sign in the Hunts list.
+- For the PC: port notes in `docs/port-0.5.0.md` section 3.26. Attach the builds for 0.8.7 and 0.8.8 to **`v0.8.8`**, now the latest release. No format, data or
+  protocol change. Presets stay on each device. Whether Android gets a widget isn't decided.
+- New on the Mac: `tools/package_ios.sh`. User's rule: no tests on the Mac app, only build and install.
 
 ## 2026-12-23 · Mac · Claude (Opus 5.6)
 - **0.8.7 released** for iPhone and Mac: catch chance per ball, events with a switch on catches, stat and IV check, Herba Mystica raids, two fixes.

@@ -23,6 +23,10 @@ struct NewHuntView: View {
     @State private var profileID: UUID?
     @State private var lockWarning: String?
     @State private var carryOver = false
+    @AppStorage(HuntPreset.key) private var presetsRaw = ""
+    @State private var savingPreset = false
+    /// The Shiny Charm of a preset, kept while its game is being set.
+    @State private var presetCharm: (game: Game, on: Bool)?
     @Query(sort: \GameProfile.createdAt) private var profiles: [GameProfile]
 
     private var changed: Bool {
@@ -55,6 +59,9 @@ struct NewHuntView: View {
                             }
                         }
                     }
+                }
+                if !HuntPreset.list(presetsRaw).isEmpty {
+                    Section { NavigationLink("Presets") { PresetListView(apply: apply) } }
                 }
                 if isArea {
                     AreaSlotsEditor(slots: $slots, showProgress: carryOver)
@@ -90,6 +97,12 @@ struct NewHuntView: View {
                             .monospacedDigit()
                     }
                 }
+                Section {
+                    Button("Save as Preset") { savingPreset = true }
+                        .modifier(PresetNamePrompt(isPresented: $savingPreset, suggested: HuntPreset.suggestedName(game: game, method: method)) {
+                            HuntPreset(name: $0, game: game, method: method, settings: settings)
+                        })
+                }
             }
             .keyboardDismissable()
             .themed()
@@ -112,7 +125,8 @@ struct NewHuntView: View {
             }
             .onChange(of: game) { _, newGame in
                 if !newGame.methods.contains(method) { method = newGame.methods[0] }
-                settings.shinyCharm = charmGames.contains(newGame.rawValue)
+                settings.shinyCharm = presetCharm?.game == newGame ? presetCharm?.on == true : charmGames.contains(newGame.rawValue)
+                presetCharm = nil
                 preselectProfile()
             }
         }
@@ -128,6 +142,15 @@ struct NewHuntView: View {
         Set(charmGamesRaw.split(separator: ",").map(String.init))
     }
 
+    /// Fills in a preset. The Pokémon chosen so far stay.
+    private func apply(_ p: HuntPreset) {
+        if p.game != game { presetCharm = (p.game, p.settings.shinyCharm) }
+        game = p.game
+        method = p.method
+        settings = p.settings
+        preselectProfile()
+    }
+
     private func loadDefaults() {
         guard !loaded else { return }
         loaded = true
@@ -139,6 +162,10 @@ struct NewHuntView: View {
             if let g = p.game { game = g; preselectProfile() }
             if let m = p.method, game.methods.contains(m) { method = m } else { method = game.methods[0] }
             settings.shinyCharm = charmGames.contains(game.rawValue)
+            if let s = p.settings {
+                settings = s
+                presetCharm = (game, s.shinyCharm)
+            }
             pokemonID = p.pokemonID
             if !p.slots.isEmpty {
                 isArea = true

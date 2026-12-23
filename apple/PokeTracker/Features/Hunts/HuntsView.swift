@@ -12,6 +12,10 @@ struct HuntsView: View {
     @Query private var allRecords: [CaughtRecord]
     @Environment(\.modelContext) private var context
     @State private var showingNew = false
+    @State private var prefill: HuntPrefill?
+    @State private var editingPresets = false
+    @AppStorage(HuntPreset.key) private var presetsRaw = ""
+    @AppStorage(WidgetChoice.key) private var widgetHunt = ""
     /// Encounters counted from the hold menu, for the haptics.
     @State private var counted = 0
     @State private var showingSettings = false
@@ -134,6 +138,14 @@ struct HuntsView: View {
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
                         Button("New Hunt", systemImage: "scope") { showingNew = true }
+                        let presets = HuntPreset.list(presetsRaw)
+                        if !presets.isEmpty {
+                            Menu("Presets", systemImage: "square.stack") {
+                                ForEach(presets) { p in Button(p.name) { prefill = HuntPrefill(p) } }
+                                Divider()
+                                Button("Edit Presets", systemImage: "pencil") { editingPresets = true }
+                            }
+                        }
                         Button("Wishlist & Bingo", systemImage: "star") { show(WishlistRoute.list) }
                         Divider()
                         Button("Paste Plan", systemImage: "doc.on.clipboard") { showingPaste = true }
@@ -157,6 +169,13 @@ struct HuntsView: View {
             }
             .appSheet(isPresented: $showingNew) {
                 NewHuntView()
+            }
+            .appSheet(item: $prefill) { NewHuntView(prefill: $0) }
+            .appSheet(isPresented: $editingPresets) {
+                NavigationStack {
+                    PresetListView()
+                        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { editingPresets = false } } }
+                }
             }
             .fileImporter(isPresented: $importingPlan, allowedContentTypes: [.json, .plainText]) { result in
                 do {
@@ -209,6 +228,9 @@ struct HuntsView: View {
                 hunt.setOnHold(!hunt.isOnHold)
                 try? context.save()
             }
+            #if os(iOS)
+            Toggle("Show in Widget", systemImage: "widget.small", isOn: widgetBinding(hunt, $widgetHunt, context))
+            #endif
         }
     }
 
@@ -258,6 +280,16 @@ private struct HuntsDestinations: ViewModifier {
     }
 }
 
+#if os(iOS)
+/// Whether a hunt is the one chosen for the Home Screen widget.
+@MainActor func widgetBinding(_ hunt: Hunt, _ chosen: Binding<String>, _ context: ModelContext) -> Binding<Bool> {
+    Binding(get: { chosen.wrappedValue == hunt.id.uuidString }, set: {
+        chosen.wrappedValue = $0 ? hunt.id.uuidString : ""
+        WidgetUpdater.refresh(context)
+    })
+}
+#endif
+
 struct HuntRow: View {
     let hunt: Hunt
 
@@ -277,9 +309,13 @@ struct HuntRow: View {
                 Text(Format.number(hunt.encounters))
                     .font(.title3.monospacedDigit().weight(.semibold))
                 if hunt.isActive {
-                    Text(hunt.odds.label)
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                    HStack(spacing: 4) {
+                        if hunt.isTimerRunning {
+                            Image(systemName: "timer").foregroundStyle(.green).accessibilityLabel("Timer Running")
+                        }
+                        Text(hunt.odds.label).monospacedDigit().foregroundStyle(.secondary)
+                    }
+                    .font(.caption)
                 } else {
                     Image(systemName: "sparkles").foregroundStyle(.yellow)
                 }

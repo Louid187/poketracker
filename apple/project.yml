@@ -7,7 +7,7 @@ options:
   createIntermediateGroups: true
 settings:
   base:
-    MARKETING_VERSION: 0.8.7
+    MARKETING_VERSION: 0.8.8
     CURRENT_PROJECT_VERSION: 1
     SWIFT_VERSION: "5.0"
     DEVELOPMENT_TEAM: ""
@@ -17,6 +17,7 @@ targets:
     platform: iOS
     sources:
       - path: PokeTracker
+      - path: WidgetShared
       - path: ../shared/data/pokedex.json
         buildPhase: resources
       - path: ../shared/data/odds.json
@@ -74,6 +75,9 @@ targets:
           - UIInterfaceOrientationPortrait
         UIApplicationSupportsIndirectInputEvents: true
         LSSupportsOpeningDocumentsInPlace: false
+        CFBundleURLTypes:
+          - CFBundleURLName: app.louid.poketracker
+            CFBundleURLSchemes: [poketracker]
         CFBundleDocumentTypes:
           - CFBundleTypeName: Route Plan
             CFBundleTypeRole: Viewer
@@ -88,14 +92,45 @@ targets:
         ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         CODE_SIGN_STYLE: Automatic
+    entitlements:
+      path: PokeTracker/PokeTracker.entitlements
+      properties:
+        com.apple.security.application-groups: [group.app.louid.poketracker]
+    dependencies:
+      - target: PokeTrackerWidget
+  PokeTrackerWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: PokeTrackerWidget
+        excludes: [Info.plist]
+      - path: WidgetShared
+    info:
+      path: PokeTrackerWidget/Info.plist
+      properties:
+        CFBundleDisplayName: PokeTracker
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.louid.poketracker.widget
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+    entitlements:
+      path: PokeTrackerWidget/PokeTrackerWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.app.louid.poketracker]
   PokeTrackerMac:
     type: application
     platform: macOS
     sources:
       - path: PokeTracker
-        excludes: [Info.plist, Resources/Assets.xcassets]
+        excludes: [Info.plist, PokeTracker.entitlements, Resources/Assets.xcassets]
       - path: PokeTrackerMac
         excludes: [Info.plist]
+      - path: WidgetShared
       - path: ../shared/data/pokedex.json
         buildPhase: resources
       - path: ../shared/data/odds.json

@@ -7,6 +7,11 @@ extension Game {
     var nameText: Text { Text(name).foregroundStyle(color) }
 
     private var hex: UInt32 { OddsTable.game(self).color.flatMap { UInt32($0.dropFirst(), radix: 16) } ?? 0x888888 }
+    /// `color` as numbers, for the widgets.
+    var readableHex: (light: UInt32, dark: UInt32) {
+        func number(_ c: [Double]) -> UInt32 { c.reduce(0) { $0 << 8 | UInt32(($1 * 255).rounded()) } }
+        return (number(ReadableColor.mixed(hex, dark: false)), number(ReadableColor.mixed(hex, dark: true)))
+    }
     /// A filled badge in the game's color, and the text on it.
     var badgeColor: Color {
         let c = ReadableColor.components(hex)

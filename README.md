@@ -54,6 +54,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
   filling as you catch, with lines and a full-card win.
 - **Odds calculator** for any game, method and bonuses, without a hunt.
 - **Battle facts** on every Pokémon page: stats, weaknesses, abilities and moves, with the values of the game you're in.
+- **Large sprites** (0.8.8): normal and shiny side by side, with a line to drag. **Possible Parents** for every egg move.
 - **Moves and items**: what a move or item does in each game, who learns it and where to get it.
 - **TM checklist** in game profiles, and a **Type Check** for any opponent and generation.
 - **What's Missing** in game profiles: the places with Pokémon you still need, what you can get by evolving, and what you only get once, from eggs or by trading.
@@ -99,6 +100,8 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
   star your targets, enter encounter rates and see your odds of hitting a target. One timer for the
   whole hunt, and you can carry over encounters and time from another counter app.
 - **On hold**: pause hunts you're not working on; they move to a greyed-out section.
+- **Widgets** (iPhone, 0.8.8): a hunt with its sprite and encounters on the Home Screen, and the current one's outline on the Lock Screen.
+- **Presets** (0.8.8): save a game, method and bonuses, and start the next hunt from them.
 - **Hold a hunt** in the list to count, run the timer or put it on hold without opening it.
 - **Odds curve**: chance by each encounter count, where you are now and the chance within the next
   500 and 1,000 encounters.

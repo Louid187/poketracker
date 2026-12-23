@@ -1,6 +1,6 @@
 # Workflow
 
-Up to date as of 0.8.7. How work on PokeTracker is done, for any coding agent or person.
+Up to date as of 0.8.8. How work on PokeTracker is done, for any coding agent or person.
 Project facts, decisions and preferences are in `AGENTS.md`; the platform split is in
 `docs/dev-setup.md`. If something here and `AGENTS.md` disagree, `AGENTS.md` wins.
 
@@ -42,9 +42,9 @@ Android only release with major features (see `AGENTS.md`).
     xcodebuild build-for-testing -project PokeTracker.xcodeproj -scheme PokeTracker -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max'
     perl -e 'alarm 300; exec @ARGV' xcodebuild test-without-building -project PokeTracker.xcodeproj -scheme PokeTracker -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max'
     ```
-  - Mac app: the same two steps with `-scheme PokeTrackerMac -destination 'platform=macOS'` and a derived data folder that ends in `.noindex`.
-    Trying the app on the Mac: only the debug build and only in **Test Mode**, never the user's real data (user's rule, 2026-12-22).
-    Not needed for every release (user, 2026-12-22: "dont always test mac, just install"): run the Mac tests, build it and install it.
+  - Mac app: if the user ever asks to try it, only the debug build and only in **Test Mode**, never their real data (user's rule, 2026-12-22).
+    **Don't run tests on the Mac app**, neither on screen nor the `PokeTrackerMac` test scheme (user, 2026-12-22: "dont always test mac, just
+    install"; 2026-12-23: "I told you not to run tests on the Mac app"): only build it and install it.
   - Flutter (from `flutter/`): `flutter test`.
   - Odds: `python3 -I tools/odds_vectors.py` (every app must also pass `shared/data/odds-vectors.json`).
 - **Simulator/emulator only when it makes sense** (new screens, layout changes) **and the user hasn't
@@ -85,15 +85,9 @@ Android only release with major features (see `AGENTS.md`).
 1. Fold in all pending requests; run the tests.
 2. Bump the version in `apple/project.yml`, `xcodegen generate`.
 3. `CHANGELOG.md` section, docs' "Up to date" lines, `README.md` features if they changed.
-4. Unsigned IPA (the user sideloads; the installer signs it):
-   ```bash
-   xcodebuild archive -project PokeTracker.xcodeproj -scheme PokeTracker -configuration Release \
-     -destination 'generic/platform=iOS' -archivePath ~/Library/Caches/PokeTracker/release/PokeTracker.xcarchive \
-     -derivedDataPath ~/Library/Caches/PokeTracker/dd-release CODE_SIGNING_ALLOWED=NO
-   ```
-   Copy `Products/Applications/PokeTracker.app` into `Payload/`, zip as
-   `ipas/<version>/PokeTracker-<version>.ipa` (don't use `-exportArchive`). Move the previous
-   `ipas/<version>` folder to `ipas/archive/`. Check bundle ID and version with `/usr/libexec/PlistBuddy`.
+4. IPA: `zsh tools/package_ios.sh` makes `ipas/<version>/PokeTracker-<version>.ipa` and checks bundle IDs, versions and entitlements. It carries no
+   certificate (the user's installer signs it), only an ad-hoc signature with the app group the widget needs. Don't use `-exportArchive`. Move the
+   previous `ipas/<version>` folder to `ipas/archive/`.
    **Mac app** (user's rule, 2026-12-22: its build goes on every release and into the docs): `zsh tools/package_mac.sh` makes
    `ipas/<version>/PokeTracker-macOS-<version>.zip`. **Only the current version may show up in Spotlight**: build only in `.noindex` folders, leave no
    loose `.app` behind, and delete the previous version's Mac zip instead of archiving it (it stays on its GitHub Release).

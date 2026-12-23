@@ -5,6 +5,8 @@ import SwiftUI
 enum FactRoute: Hashable {
     case moves(PokemonEntry, UUID?)
     case move(Int, Game?)
+    /// An egg move of a Pokémon, with who can pass it on (0.8.8).
+    case eggMove(Int, Game?, PokemonEntry)
     case ability(Int, Game?)
     case item(Int, Game?)
     case machines(UUID)
@@ -28,6 +30,7 @@ extension View {
             switch route {
             case .moves(let entry, let profileID): LearnsetView(entry: entry, profileID: profileID)
             case .move(let id, let game): MoveView(id: id, start: game)
+            case .eggMove(let id, let game, let child): MoveView(id: id, start: game, child: child)
             case .ability(let id, let game): AbilityView(id: id, game: game)
             case .item(let id, let game): ItemView(id: id, start: game)
             case .machines(let id): MachinesView(profileID: id)
@@ -348,7 +351,8 @@ struct LearnsetView: View {
                             Section(way.name) {
                                 ForEach(shown) { row in
                                     if let m = Facts.shared.move(row.move, in: group.list.first) {
-                                        PaneLink(value: FactRoute.move(m.id, group.list.first)) { MoveRow(move: m, label: row.label) }
+                                        PaneLink(value: way == .egg ? FactRoute.eggMove(m.id, group.list.first, entry)
+                                            : .move(m.id, group.list.first)) { MoveRow(move: m, label: row.label) }
                                     }
                                 }
                             }
@@ -434,6 +438,8 @@ struct MoveListView: View {
 struct MoveView: View {
     let id: Int
     let start: Game?
+    /// Opened from its egg moves.
+    var child: PokemonEntry?
     @AppStorage("movesGroup") private var lastGroup = ""
     @State private var group: Facts.Group?
     private let store = GameDataStore.shared
@@ -457,6 +463,14 @@ struct MoveView: View {
             }
             if let group {
                 LearnsetLoader(group: group) { l in
+                    if let child {
+                        let parents = EggParents.find(move: id, child: child, in: l, generation: group.generation)
+                        if !parents.isEmpty {
+                            Section("Possible Parents (\(parents.count))") {
+                                ForEach(parents) { PokemonLinkRow(entry: $0.entry, detail: $0.label) }
+                            }
+                        }
+                    }
                     if let tm = l.machine(of: id) {
                         Section(tm) { MachinePlaces(name: tm, games: group.list) }
                     }

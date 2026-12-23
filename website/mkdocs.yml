@@ -79,6 +79,7 @@ nav:
   - Hunting:
       - Start a hunt: hunting/start.md
       - The counter: hunting/counter.md
+      - Widgets: hunting/widgets.md
       - Area hunts: hunting/area-hunts.md
       - Hunting tools: hunting/tools.md
   - Collection:

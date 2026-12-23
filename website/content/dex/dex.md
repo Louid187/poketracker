@@ -10,7 +10,7 @@ egg group, ability, the games that have it, and forms.
 
 Each page has:
 
-- the sprite, with a **Normal / Shiny** switch, and the types
+- the sprite, with a **Normal / Shiny** switch, and the types. Tap the sprite to see it large; **Compare** shows normal and shiny with a line to drag
 - **Add Catch**, **Add Shiny**, **Start Hunt** and **Wishlist**
 - **Best Odds**: every way to hunt it, best odds first
 - **Your Catches**
@@ -25,6 +25,8 @@ Each page has:
 Open the page from a [save file](../collection/save-files.md) and you see the values of that game. Anywhere else, you see today's.
 Tap an ability to see which other Pokémon have it. **Moves** lists what the Pokémon learns, by level, TM, egg, tutor and more. The
 controller button at the top right switches to another game.
+
+Tap an egg move to see its **Possible Parents** in that game, and how each of them learns it. "Egg Move" means the parent has to be bred with the move first.
 
 ### Catch Chance
 

@@ -109,6 +109,7 @@ struct RootView: View {
                 Task { await DataUpdater.shared.checkDaily(defaults: sync.defaults) }
             }
             #if os(iOS)
+            WidgetUpdater.refresh(context, defaults: sync.defaults)
             if value == .background { sync.setActive(false) }
             #endif
         }
@@ -119,8 +120,15 @@ struct RootView: View {
         .achievementPrompts(sync.defaults)
         .updatePrompts()
         .modifier(AppThemeModifier())
-        // A plan JSON opened from Files or the share sheet.
+        // A widget, or a plan JSON opened from Files or the share sheet.
         .onOpenURL { url in
+            if url.scheme == WidgetFile.scheme {
+                let id = WidgetFile.huntID(from: url)
+                if let id, let hunt = try? context.fetch(FetchDescriptor<Hunt>(predicate: #Predicate { $0.id == id })).first {
+                    AppRouter.shared.open(hunt)
+                }
+                return
+            }
             do {
                 let plan = RoutePlan(file: try PlanImport.load(url: url))
                 context.insert(plan)

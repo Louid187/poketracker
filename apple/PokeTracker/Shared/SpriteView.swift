@@ -87,6 +87,17 @@ final class SpriteStore {
         return img
     }
 
+    /// The sprite in the size of the source, for the large view; not kept on disk. Nil when the stored one is that size already.
+    func largeImage(id: Int, shiny: Bool, style: SpriteStyle) async -> UIImage? {
+        guard style.storedSize != nil else { return nil }
+        let key = "large-\(key(id, shiny, style))" as NSString
+        if let img = memory.object(forKey: key) { return img }
+        guard let (data, response) = try? await session.data(from: style.remoteURL(id: id, shiny: shiny)),
+              (response as? HTTPURLResponse)?.statusCode == 200, let img = UIImage(data: data) else { return nil }
+        memory.setObject(img, forKey: key)
+        return img
+    }
+
     /// Downloads one sprite to disk unless it's there already. Returns true when the file exists afterwards.
     @discardableResult
     func download(id: Int, shiny: Bool, style: SpriteStyle) async throws -> Bool {

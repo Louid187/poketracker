@@ -132,6 +132,7 @@ struct PokemonPageView: View {
     @Query private var wishes: [Wish]
     @Environment(\.modelContext) private var context
     @State private var shiny = false
+    @State private var enlarged = false
     /// The game unfolded last, for Start Hunt.
     @State private var placesGame: Game?
     @State private var unfolded: Set<Game> = []
@@ -142,7 +143,9 @@ struct PokemonPageView: View {
         List {
             Section {
                 VStack(spacing: 8) {
-                    SpriteView(id: entry.id, shiny: shiny).frame(width: 160, height: 160)
+                    Button { enlarged = true } label: { SpriteView(id: entry.id, shiny: shiny).frame(width: 160, height: 160) }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Enlarge")
                     Picker("Sprite", selection: $shiny) {
                         Text("Normal").tag(false)
                         Text("Shiny").tag(true)
@@ -197,6 +200,7 @@ struct PokemonPageView: View {
         .navigationBarTitleDisplayMode(.inline)
         .appSheet(item: $adding) { CatchFormView(request: $0) }
         .appSheet(item: $prefill) { NewHuntView(prefill: $0) }
+        .appSheet(isPresented: $enlarged) { SpriteViewer(entry: entry, shiny: shiny) }
         .modifier(WishCheck(pokemonID: $wishing))
         .onAppear {
             guard !opened else { return }
@@ -633,5 +637,13 @@ struct HuntPrefill: Identifiable {
     var method: HuntMethod?
     var areaName: String?
     var slots: [AreaSlot] = []
+    /// From a preset: the bonuses.
+    var settings: HuntSettings?
     let id = UUID()
+}
+
+extension HuntPrefill {
+    init(_ preset: HuntPreset) {
+        self.init(game: preset.game, method: preset.method, settings: preset.settings)
+    }
 }

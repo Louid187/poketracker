@@ -68,7 +68,8 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - Windows and Android 0.6.0 must show all changes since 0.4.0 in the bundled What's New. No simulator or emulator checks for this port.
 - **Mac app** (user, 2026-12-22): sidebar, list and side page; floating counter and menu bar counter. Its build (`PokeTracker-macOS-X.Y.Z.zip`)
   goes on every release and into the docs. No past versions in Spotlight. Every release also
-  installs the newest version in `/Applications` (`tools/install_mac.sh`). On the Mac, run only the debug build in Test Mode. See `docs/workflow.md`.
+  installs the newest version in `/Applications` (`tools/install_mac.sh`). **No tests on the Mac app** (2026-12-23), only build and install;
+  if it ever has to be run, only the debug build in Test Mode. See `docs/workflow.md`.
 - **Device linking tests** (2026-12-20): the user tests linking on their own devices. Do not link
   devices in the simulator. Keep automated sync checks offline.
 - Sprites come from https://github.com/PokeAPI/sprites and are **not bundled**: the app downloads
@@ -279,6 +280,9 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - **0.8.7: shipped on iOS and Mac (2026-12-23)**: catch chance per ball, event list with an event switch on catches, stat and IV check, where to get Herba Mystica,
   and the plan click fix for save files. Wild rates for Scarlet/Violet were looked for and left out: no trustworthy source. Optional Record field `event`; sync protocol
   unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.25.
+- **0.8.8: shipped on iOS and Mac (2026-12-23)**: Home Screen and Lock Screen widgets (iPhone; the hunt for the Home Screen one is chosen in the app), hunt presets
+  (game, method and bonuses, **never a Pokémon**, editable), large sprites with a normal and shiny comparison, possible parents of egg moves, timer sign in the Hunts
+  list. No Live Activity: with the user's certificate it stops updating after about 20 seconds. No format or protocol change. Port notes: `docs/port-0.5.0.md` section 3.26.
 - **Plan of the next updates** (agreed with the user, 2026-12-22; public at `website/content/reference/roadmap.md`: update that page with
   every release and every change of plan, without dates for what's coming):
   - **0.8.0: Finish the Pokédex** (user, 2026-12-22; replaces "Stay up to date"). Windows and Android include this in 0.8.6.
@@ -303,9 +307,9 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
       - Data: optional Record field with the target (one Pokémon id); write `shared/formats/` first. It replaces `RoutePlan.evolvingKey`, whose
         existing keys must still be read.
   - **Mac app: shipped with 0.8.4** (2026-12-22, no version of its own; the iPhone build stayed as it was). Every later iOS version ships for the Mac too.
-  - **Next iOS version: not decided yet.** Everything rated Now has shipped. Candidates are the ideas rated Later (Ideas board, round 3) and the findings of the testers' bug round for 0.8.2
-    (evolving, plans, filters in save files), which is still open. Ask the user what goes in.
-  - **Events and gift codes: later, no version** (user, 2026-12-22, moved out of 0.8.0).
+  - **Next, in this order** (user, 2026-12-23): 1. all forms and genders as entries of their own ("Do for all Pokemon all forms and variations, except for spinda for
+    now"), 2. What's Missing for shinies, 3. completion goals, 4. event and gift tracker.
+  - **Events and gift codes**: fourth in the order above (moved out of 0.8.0 on 2026-12-22).
     - **Events are updated only when the user asks an agent to** (decided 2026-12-22: not needed that often). No schedule, no automation. Each event
       with its source, two where possible.
     - Proposed, not yet confirmed: events as a card on Hunts only while something runs, for games with a save file (switch for all), copyable
@@ -326,6 +330,10 @@ ball and gender, luck, Year in Shinies, odds curve, game profiles.
   - **Next**: wild rates for Scarlet/Violet, only once a trustworthy source exists (none on 2026-12-23, see `docs/technical.md`).
   - **Later**: egg move parents; Unown letters, Vivillon patterns, genders; What's Missing for shinies; a running timer in the hunt list.
   - **No**: ball goals, which box a catch is in, duplicates and a trade list.
+- **Round 4** (rated by the user 2026-12-23; replaces earlier ratings where they differ). Shipped in 0.8.8: timer sign, egg move parents, presets, normal vs shiny
+  viewer, widgets (in place of the Lock Screen counter). **Now**: forms and genders, What's Missing for shinies, completion goals, event and gift tracker. **Next**: sync
+  server, wild rates for Scarlet/Violet (only with a source). **Later**: Watch, Siri and Shortcuts, Windows hotkey and mini overlay, several hunts on one screen, compare with
+  a friend, automatic backups on iOS, Pokémon GO, collection to Obsidian. **No**: CSV and Excel export.
 - Rounds 1 and 2: everything rated Now or Next shipped by 0.6.7, and four from Later in 0.7.4.
 - **Later**, in no fixed order (user notes in quotes): Apple Watch app (discussed 2026-12-21, parked: the
   user's own signing certificate has no Apple Watch support, a FlareStore certificate does; switching the
@@ -337,7 +345,7 @@ ball and gender, luck, Year in Shinies, odds curve, game profiles.
   backups (2026-12-22: later, where to save them on iOS is unclear); collection to Obsidian; CSV/Excel export.
 - **No** (don't build or suggest again unless the user asks): accessibility pass, auto-counter,
   GitHub Actions CI, Discord webhook, keyboard keys ("maybe sometime"), photo of the shiny, Report a
-  Problem, global search, spares and trades, collection web page, Home Screen widget, **CSV import**
+  Problem, global search, spares and trades, collection web page, **CSV import**
   (was Later in round 1), daily goal and streak, syncing Done Today,
   timer that pauses itself, what to hunt next, correcting a past day, shiny progress by type and generation.
 - **Design rule** (user's feedback on "Hunt the missing from a profile", 2026-12-20): **hunts are only

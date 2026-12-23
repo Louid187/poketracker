@@ -1,6 +1,6 @@
 # Porting 0.5.0 and 0.6.0 to Windows and Android (on the PC)
 
-Up to date as of 0.8.7. For the coding agent on the Windows PC, and for you.
+Up to date as of 0.8.8. For the coding agent on the Windows PC, and for you.
 
 iOS 0.5.0 is released (`v0.5.0`, IPA attached). 0.5.0 is a major feature release, so Windows and
 Android get it too: port everything to the Flutter app in `flutter/`, then attach the Windows zip
@@ -290,6 +290,15 @@ Mac layout only: nothing to port. The Windows and Android What's New leaves it o
   its picker, filter `isEvent`. `CatchDraft.change(event:)` says what gets filled in. New Record field `event` (`shared/formats/README.md`, "Added in 0.8.7").
 - **Herba Mystica** (`Features/Sandwich/HerbaView.swift`): row in the Sandwich helper.
 - New bundled data files: `catching.json`, `events.json`, `herba.json`. The two fixes in the changelog are for the Mac and the iPhone only.
+
+### 3.26 iOS and Mac 0.8.8
+- **Presets** (`Models/HuntPreset.swift`, `Features/Hunts/PresetViews.swift`): + → Presets with Edit Presets, a row in New Hunt, Save as Preset in New Hunt and
+  Edit Hunt. Game, method and bonuses, never a Pokémon. Per device; not in backups or sync.
+- **Large sprites** (`Features/Dex/SpriteViewer.swift`): Normal, Compare with a line to drag, Shiny.
+- **Possible Parents** (`Models/EggParents.swift`, `FactViews.swift`): on an egg move opened from a Pokémon's moves.
+- **Green clock** on hunts with a running timer in the list.
+- **Widgets** are for the iPhone. An Android widget isn't decided: ask the user.
+- No format, data or protocol change. Expected values: `Release088Tests.swift`.
 
 ## 4. Tests (offline only)
 Mirror the Swift tests in `apple/PokeTrackerTests/ProfileTests.swift` and the updated

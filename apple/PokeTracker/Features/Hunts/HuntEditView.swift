@@ -11,6 +11,10 @@ struct HuntEditView: View {
     @State private var confirmingDelete = false
     @State private var confirmingReset = false
     @Query private var records: [CaughtRecord]
+    @State private var savingPreset = false
+    #if os(iOS)
+    @AppStorage(WidgetChoice.key) private var widgetHunt = ""
+    #endif
 
     var body: some View {
         NavigationStack {
@@ -59,6 +63,15 @@ struct HuntEditView: View {
                 HuntSettingsEditor(game: hunt.game, method: hunt.method, settings: $hunt.settings)
                 Section("Notes") {
                     TextField("Notes", text: $hunt.notes, axis: .vertical)
+                }
+                Section {
+                    #if os(iOS)
+                    Toggle("Show in Widget", isOn: widgetBinding(hunt, $widgetHunt, context))
+                    #endif
+                    Button("Save as Preset") { savingPreset = true }
+                        .modifier(PresetNamePrompt(isPresented: $savingPreset, suggested: HuntPreset.suggestedName(game: hunt.game, method: hunt.method)) {
+                            HuntPreset(name: $0, game: hunt.game, method: hunt.method, settings: hunt.settings)
+                        })
                 }
                 Section {
                     // A resumed hunt goes back to Completed without logging its shiny again.
