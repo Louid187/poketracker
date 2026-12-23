@@ -13,7 +13,7 @@ import 'app_store.dart';
 import 'channel.dart';
 import 'ledger.dart';
 
-const appVersion = '0.8.6';
+const appVersion = '0.8.14';
 
 const versions = {'protocol': 4, 'dataVersion': 4};
 bool compatible(Map m) => m['protocol'] == 4 && m['dataVersion'] == 4;

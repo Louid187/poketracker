@@ -15,21 +15,36 @@ import '../models/pokedex.dart';
 /// A sprite art style from github.com/PokeAPI/sprites.
 enum SpriteStyle {
   home('Pokémon HOME'),
-  pixel('Pixel');
+  pixel('Pixel'),
+  blackWhite('Black/White'),
+  blackWhiteMoving('Black/White (Moving)');
+
+  SpriteStyle get still => this == blackWhiteMoving ? blackWhite : this;
 
   const SpriteStyle(this.displayName);
   final String displayName;
 
-  static SpriteStyle fromRaw(String raw) => raw == 'pixel' ? pixel : home;
+  static SpriteStyle fromRaw(String raw) => values.where((v) => v.name == raw).firstOrNull ?? home;
 
   /// Folder in the sprites repo.
   String remoteFolder(bool shiny) => switch (this) {
     home => shiny ? 'sprites/pokemon/other/home/shiny' : 'sprites/pokemon/other/home',
+    blackWhite || blackWhiteMoving =>
+      'sprites/pokemon/versions/generation-v/black-white${this == blackWhiteMoving ? '/animated' : ''}${shiny ? '/shiny' : ''}',
     pixel => shiny ? 'sprites/pokemon/shiny' : 'sprites/pokemon',
   };
 
-  Uri remoteURL(int id, bool shiny) =>
-      Uri.parse('https://raw.githubusercontent.com/PokeAPI/sprites/master/${remoteFolder(shiny)}/$id.png');
+  Uri remoteURL(int id, bool shiny) {
+    final base = sourceID(id), i = id ~/ slotStep, forms = cosmetics(base);
+    final gender = i > 0 && i >= forms.length;
+    final style = gender && base == 133 ? still : this;
+    String file = i > 0 && !gender ? forms[i][style == home ? 'home' : 'pixel'] ?? '$base' : '$base';
+    if (still == blackWhite && [1012, 1013].contains(base)) file = '$base';
+    if (style == blackWhiteMoving && base == 716) file = '716-active';
+    return Uri.parse(
+      'https://raw.githubusercontent.com/PokeAPI/sprites/master/${style.remoteFolder(shiny)}/${gender ? 'female/' : ''}$file.${style == blackWhiteMoving ? 'gif' : 'png'}',
+    );
+  }
 
   /// HOME renders are 512 px; they're stored at this size to save space. Pixel sprites are kept as they are.
   int? get storedSize => this == home ? 256 : null;
@@ -216,6 +231,9 @@ class SpriteDownloader extends ChangeNotifier {
   bool get isRunning => runningStyle != null;
 
   Future<void> start(SpriteStyle style, List<PokemonEntry> entries) async {
+    entries = [
+      for (final e in entries) ...[e, ...extras(e)],
+    ];
     if (runningStyle != null) return;
     final jobs = [
       for (final e in entries) ...[(e.id, false), (e.id, true)],

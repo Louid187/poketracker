@@ -10,8 +10,10 @@ import 'caught_record.dart';
 import 'odds.dart';
 import 'route_plan.dart';
 
+Map formsBook = {}, runningBook = {}, catchingBook = {}, herbaBook = {}, eventsBook = {};
 Map ribbons = {};
 Map facts = {}, goals = {}, itemBook = {}, transfers = {};
+List characteristics = [];
 List evolutions = [], natures = [];
 Map regions = {}, availability = {}, locks = {}, species = {};
 Map eggs = {}, logos = {};
@@ -21,13 +23,20 @@ List balls = [];
 Set<int> mythical = {};
 Future<void> loadCatalog([Directory? folder]) async {
   Future<dynamic> file(String name) async => jsonDecode(await catalogText(folder, '$name.json'));
+  formsBook = await file('forms');
+  runningBook = await file('running');
+  catchingBook = await file('catching');
+  herbaBook = await file('herba');
+  eventsBook = await file('events');
   ribbons = await file('ribbons');
   facts = await file('facts');
   goals = await file('dex-goals');
   itemBook = await file('items');
   transfers = await file('transfers');
   evolutions = (await file('evolutions'))['evolutions'];
-  natures = (await file('natures'))['natures'];
+  final natureBook = await file('natures');
+  natures = natureBook['natures'];
+  characteristics = natureBook['characteristics'] ?? [];
   languages = {for (final l in (await file('names'))['languages']) l['code']: l};
   eggs = (await file('eggs'))['games'];
   logos = (await file('game-logos'))['logos'];
@@ -451,3 +460,38 @@ extension Waiting on CaughtRecord {
 }
 
 bool neverShiny(int id) => locks['always']?.contains(id) == true;
+
+const slotStep = 1000000;
+int sourceID(int id) => id % slotStep;
+List cosmetics(int? id) => formsBook['forms']?['$id'] ?? [];
+bool hasFemale(int id) => formsBook['genders']?.contains(id) == true;
+Payload pickSlot(int slot) {
+  final id = sourceID(slot), i = slot ~/ slotStep, items = cosmetics(id);
+  return i == 0
+      ? <String, dynamic>{}
+      : i < items.length
+      ? {'form': items[i]['id']}
+      : {'gender': 'female'};
+}
+
+List<PokemonEntry> extras(PokemonEntry e, {bool forms = true, bool genders = true, int gen = 99}) {
+  final list = cosmetics(e.id);
+  final length = forms && list.isNotEmpty
+      ? list.length
+      : genders && gen >= 4 && hasFemale(e.id)
+      ? 2
+      : 1;
+  return [
+    for (int i = 1; i < length; i++)
+      if (i >= list.length || (list[i]['gen'] ?? 0) <= gen)
+        PokemonEntry(
+          id: e.id + i * slotStep,
+          dex: e.dex,
+          name: e.name,
+          form: i < list.length ? list[i]['name'] : 'Female',
+          generation: e.generation,
+          types: [493, 773].contains(e.id) && i < list.length ? [list[i]['id']] : e.types,
+          from: e.from,
+        ),
+  ];
+}

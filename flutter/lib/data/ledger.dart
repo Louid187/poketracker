@@ -115,7 +115,19 @@ Json? joinItems(Json local, Json other, Json Function(Json item) canonical) {
         continue;
       }
     }
-    if (['trainer', 'collector', 'evolvesTo', 'newOnly', 'goal', 'machines', 'profileIDs', 'oddsSoFar'].contains(key) ||
+    if ([
+          'trainer',
+          'event',
+          'form',
+          'spots',
+          'collector',
+          'evolvesTo',
+          'newOnly',
+          'goal',
+          'machines',
+          'profileIDs',
+          'oddsSoFar',
+        ].contains(key) ||
         local['kind'] == 'wish' && key == 'ball') {
       if (a[key] == null || b[key] == null) {
         merged[key] = a[key] ?? b[key];
@@ -297,7 +309,7 @@ class Ledger {
       final keep = switch (item['kind']) {
         'profile' => ['goal', 'machines', 'newOnly', 'trainer'],
         'wish' => ['ball'],
-        'record' => ['collector', 'evolvesTo', 'oddsSoFar'],
+        'record' => ['event', 'form', 'spots', 'collector', 'evolvesTo', 'oddsSoFar'],
         'plan' => ['profileIDs'],
         _ => const <String>[],
       };

@@ -72,9 +72,11 @@ class CollectionFilter {
     'teraTypes',
     'sizes',
     'isAlpha',
+    'isEvent',
   ];
   bool matchesAdvanced(CaughtRecord r) {
     final a = advanced, d = r.extra, c = d['collector'] ?? {};
+    if (a['isEvent'] == true && (d['event'] ?? '') == '') return false;
     if (a['hasNotes'] == true && r.notes.trim().isEmpty || a['isAlpha'] == true && c['alpha'] != true) return false;
     for (final (key, value) in [
       ('profiles', d['profileID']),
