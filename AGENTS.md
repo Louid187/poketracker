@@ -290,6 +290,9 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - **0.8.10: shipped on iOS and Mac (2026-12-23)**: Spinda's spots (user, 2026-12-23: "plan spinda for the next update"), drawn from one number per catch instead
   of downloaded, entered by dragging; one slot in the Collection and boxes, no own slots. Reading a pattern from a screenshot: maybe later. Also the comparison for never-shiny
   Pokémon. Optional Record field `spots`; sync protocol unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.28.
+- **0.8.11: shipped on iOS and Mac (2026-12-23)**: more Dex tools (user, 2026-12-23: "Put in whatever you think makes sense and doesn't clutter it"): EV Training, Abilities,
+  Stat Check became the IV Calculator (several levels, characteristic, the game's rating, Hidden Power), Catch Chance, Egg Helper and Sandwich from the menu, natures in color.
+  Left out for now: comparing two Pokémon, breeding partners. No format or protocol change. Port notes: `docs/port-0.5.0.md` section 3.29.
 - **Plan of the next updates** (agreed with the user, 2026-12-22; public at `website/content/reference/roadmap.md`: update that page with
   every release and every change of plan, without dates for what's coming):
   - **0.8.0: Finish the Pokédex** (user, 2026-12-22; replaces "Stay up to date"). Windows and Android include this in 0.8.6.

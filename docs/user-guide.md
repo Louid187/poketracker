@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.8.10
+Up to date as of 0.8.11
 
 ## Hunts
 
@@ -115,7 +115,7 @@ Horde Encounters step by 5: odds are per Pokémon and a horde shows five.
   method (Overworld, Mass Outbreak…) so its odds are right, but has no encounter count or hunt time.
   A **Hunt** with 0 encounters means you hunted but didn't count: it's left out of the encounter
   averages and Luckiest/Longest.
-- **Battle Details** (under More): level, nature, ability, held item, up to four moves and IVs. All optional. **Stat Check** works out the IVs from its stats; **Use These IVs** saves those where only one fits. Swipe a move to remove it.
+- **Battle Details** (under More): level, nature, ability, held item, up to four moves and IVs. All optional. **IV Calculator** works out the IVs from its stats; **Use These IVs** saves those where only one fits. Swipe a move to remove it.
 - **Collector Details** (under More): marks, Tera type, size, alpha and place; ribbons, OT, ID No. and language under its own **More**. Only what
   the catch's game has shows, and what the game it is in now adds. OT, ID No. and language come from the save file (**Edit Profile → Trainer**) and show
   in grey; fill them in only when the catch differs, for example after a trade.
@@ -262,9 +262,19 @@ caught or has no shiny yet, and filters by generation, type, egg group, ability,
   does, per game where to find or buy it, and which wild Pokémon can hold it.
 - **Type Check** (tools button, top left): choose an opponent, or one or two types, and the generation. **Attack With** hits hard, **Not Very
   Effective** doesn't, and **Avoid Against** lists the types its attacks are strong against.
-- **Natures** (tools button): the stat each nature raises and lowers.
-- **Stat Check** (tools button, on a Pokémon's page and in Battle Details): choose Pokémon, game, level and nature. Below each stat is its range from the worst to
+- **Natures** (tools button): the stat each nature raises (red) and lowers (blue).
+- **Abilities** (tools button): every ability with what it does. Open one for the Pokémon that can have it.
+- **IV Calculator** (Stat Check before 0.8.11; tools button, on a Pokémon's page and in Battle Details): choose Pokémon, game, level and nature. Below each stat is its range from the worst to
   the best IV. Type in the stats you see and the IVs that fit appear; green can be perfect. Enter EVs if it was trained. Not for Let's Go and the Legends games.
+  Three things narrow the IVs down further:
+  - **Add Another Level** keeps the stats you typed and starts the next level. Swipe a level to remove it.
+  - **Characteristic** (Generation 4 and later): the line in the summary, such as "Likes to run". It names the highest IV.
+  - **Rating in the Game** (Generation 7 and later): what the game's IV check says per stat. Leave out stats that were hyper trained.
+  - **Hidden Power** shows its type once the IVs leave only one (Generations 2 to 7).
+- **EV Training** (tools button): choose a stat and a game (Generation 3 and later, not Let's Go or the Legends games). **Best Places** lists each place once, with its best way to
+  battle and the points per battle on average; a horde counts as five Pokémon. Below are all wild Pokémon that give points. Scarlet and Violet have no wild rates, so only
+  the Pokémon are listed.
+- **Catch Chance** and **Egg Helper** (tools button): choose a Pokémon first. **Sandwich** opens with every type to choose from.
 - **Running Now**, at the top of **Events** (tools button): events and gift codes with their last day. Open one for how to get it and the code, with a copy button. **Add Catch**
   starts the catch, **Got It** ticks it off. The list comes with the game data and is updated by hand, so it can miss some.
 - On **Hunts**, a row shows the running event that ends next, for games with a save file, hunt or catch. The X dismisses it (hold for **Dismiss All**).

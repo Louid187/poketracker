@@ -1,7 +1,7 @@
 # The Dex
 
 Four views, picked at the top of the tab: **Pokémon**, **Places**, **Moves** and **Items**. The tools button at the top left has the
-[Type Check](#type-check), the list of **Natures**, the [Stat Check](#stat-check), the [events](#events) and the [odds calculator](../hunting/tools.md#odds-calculator).
+[Type Check](#type-check), the lists of **Natures** and **Abilities**, the [IV Calculator](#iv-calculator), [EV Training](#ev-training), **Catch Chance**, the **Egg Helper**, **Sandwich** recipes, the [events](#events) and the [odds calculator](../hunting/tools.md#odds-calculator).
 
 ## Pokémon
 
@@ -64,12 +64,25 @@ the top right shows only one game's items.
 Open it with the tools button at the top left. Choose an opponent, or one or two types, and the generation. **Attack With** lists the types that hit
 hard. **Avoid Against** lists the types you shouldn't bring.
 
-## Stat Check
+## IV Calculator
 
 Open it with the tools button, from a Pokémon's page, or from a catch's **Battle Details**. Choose the level and nature, then type in the stats you
 see in the game. The app shows which IVs fit. The small range below each stat goes from the worst to the best IV.
 
 Trained it already? Enter its EVs as well. From a catch, **Use These IVs** saves the exact ones.
+
+Often several IVs give the same stat. To narrow them down:
+
+- **Add Another Level** and type in the stats again after a level-up.
+- Choose the **Characteristic** from the game's summary, such as "Likes to run" (Generation 4 and later).
+- Choose the **Rating in the Game**, such as "Fantastic" (Generation 7 and later).
+
+For Generations 2 to 7 it also shows the type of **Hidden Power** as soon as it's certain.
+
+## EV Training
+
+Choose a stat and a game. **Best Places** shows where each battle gives the most points on average, how to find the Pokémon there and the best time of day or season. Below
+that is every wild Pokémon that gives points for the stat.
 
 ## Events
 

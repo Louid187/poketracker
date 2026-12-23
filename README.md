@@ -66,7 +66,8 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 - **Spinda's spots** (0.8.10): drag them into place on a catch, and see all your patterns on Spinda's page.
 - **Events running now** (0.8.9) with end dates and gift codes, and an optional reminder.
 - **Goals** (0.8.9): starters, every type, Unown letters, living Dexes and more, with what's missing. Pin them to Stats.
-- **Catch Chance** (0.8.7): what every ball can do against a Pokémon in your game, HP and status included. **Stat Check** works out IVs from the stats you see.
+- **Catch Chance** (0.8.7): what every ball can do against a Pokémon in your game, HP and status included. **IV Calculator** works out IVs from the stats you see, over several levels.
+- **EV Training** (0.8.11): the best places to train a stat in your game. **Abilities**: what each one does and who has it.
 - **Where Can It Go?**: the games a Pokémon can move to, how, and whether it can come back.
 - **Fresh game data** without an app update.
 - **Filters in the Dex tab**: caught or not, generation, type, egg group, ability, games and forms.

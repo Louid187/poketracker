@@ -7,11 +7,16 @@ struct Nature: Decodable, Identifiable, Hashable {
     let up: Int?
     let down: Int?
 
-    static let all: [Nature] = {
-        struct File: Decodable { let natures: [Nature] }
-        let data = DataFiles.url("natures").flatMap { try? Data(contentsOf: $0) }
-        return data.flatMap { try? JSONDecoder().decode(File.self, from: $0) }?.natures ?? []
-    }()
+    private struct File: Decodable {
+        let natures: [Nature]
+        /// Since 0.8.11.
+        let characteristics: [[String]]?
+    }
+    private static let file = DataFiles.url("natures").flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode(File.self, from: $0) }
+
+    static let all: [Nature] = file?.natures ?? []
+    /// "Likes to run": per stat, by the highest IV modulo 5.
+    static let characteristics: [[String]] = file?.characteristics ?? []
 
     static func named(_ id: String?) -> Nature? { id.flatMap { id in all.first { $0.id == id } } }
 

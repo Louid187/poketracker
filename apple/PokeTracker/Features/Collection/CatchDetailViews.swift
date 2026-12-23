@@ -30,13 +30,7 @@ struct CatchDetailsView: View {
                     number(Binding(get: { details.level }, set: { details.level = $0.map { min(max($0, 1), 100) } }), "Level")
                 }
                 if CatchDetails.hasNatures(game) || details.nature != nil {
-                    Picker("Nature", selection: $details.nature) {
-                        Text("None").tag(String?.none)
-                        ForEach(Nature.all) { n in
-                            Text(n.effect.isEmpty ? n.name : "\(n.name) (\(n.effect))").tag(Optional(n.id))
-                        }
-                    }
-                    .pickerStyle(.navigationLink)
+                    NaturePicker(selection: $details.nature)
                 }
                 let abilities = Facts.hasAbilities(game) ? pokemonID.map { facts.abilities($0, generation: game.generation) } ?? [] : []
                 if !abilities.isEmpty || details.ability != nil {
@@ -83,7 +77,7 @@ struct CatchDetailsView: View {
                     }
                 }
                 if let pokemonID, StatCheck.covers(game) {
-                    NavigationLink("Stat Check") { StatCheckView(pokemonID: pokemonID, game: game, details: $details) }
+                    NavigationLink("IV Calculator") { StatCheckView(pokemonID: pokemonID, game: game, details: $details) }
                 }
                 if details.ivs.contains(where: { $0 >= 0 }) {
                     Button("Clear IVs", role: .destructive) { details.ivs = [] }

@@ -1,6 +1,6 @@
 {
  "format": 1,
- "revision": 9,
+ "revision": 10,
  "date": "2026-12-23",
  "files": {
   "availability.json": "49203a5cbad04738ae3a07c45c4a7b25ecc882bf6a647fe81a19cbb3c356a60d",
@@ -112,7 +112,7 @@
   "learnsets/x.json": "4de9b9ec504a40d5c8d4781202b1b6b44f2cb62192090207720a6fc6e007b730",
   "learnsets/xd.json": "b60a22166f46ce27fe6714b538283a2bc627db80b472b8af885bb5748c937872",
   "names.json": "80682dfe3632841aabdde29446c92063d171212668c120251b20f1c8ca4cfe27",
-  "natures.json": "e4bc48fd46e1c185729b72b37eab016f51a5d18fcc3051d8847219e6b5ee2d20",
+  "natures.json": "8b10269e8e3fd3c51ecf14d17206a11f93afcfcbe476e982127289395b070b3c",
   "odds.json": "60f04e61efa309e13b16499ffe33b6acfd03777cf6c36204ccd4a7c4fa0f81e8",
   "pokedex.json": "b06917e4d4ebbfd432e79451f43c956f07be5d042c059de1f8bbe7af9363d247",
   "regional-dexes.json": "43e210e5b3d4c3c070c5fd43b736e9b27b6bbcbc2debafd9df4f57209f890d53",

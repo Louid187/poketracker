@@ -147,9 +147,9 @@ final class Release087Tests: XCTestCase {
         let ivs = [24, 12, 30, 16, 23, 5], evs = [74, 190, 91, 48, 84, 23], stats = [289, 278, 193, 135, 171, 171]
         for i in 0..<6 {
             XCTAssertEqual(g.value(i, iv: ivs[i], ev: evs[i]), stats[i], Facts.statNames[i])
-            XCTAssertTrue(try XCTUnwrap(g.ivs(i, value: stats[i], ev: evs[i])).contains(ivs[i]))
+            XCTAssertTrue(g.ivs(i, value: stats[i], ev: evs[i]).contains(ivs[i]))
         }
-        XCTAssertNil(g.ivs(0, value: 1, ev: 0))
+        XCTAssertTrue(g.ivs(0, value: 1, ev: 0).isEmpty)
         // Generation 2 at level 100 with everything: Mewtwo has 416 HP and 406 Special Attack.
         let m = try XCTUnwrap(StatCheck(pokemonID: 150, game: .gold, level: 100, nature: nil))
         XCTAssertEqual(m.value(0, iv: 15, ev: 65_535), 415)

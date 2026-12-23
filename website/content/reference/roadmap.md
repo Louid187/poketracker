@@ -136,6 +136,14 @@ Every form and gender, with a place of its own if you like. What's Missing for s
 Give your Spinda its own spots by dragging them into place, and see all your patterns on its page. [What's in it](changelog.md#v0.8.10)
 </div>
 
+<div class="tl done" markdown>
+<span class="tl-state">Released on iPhone and Mac</span>
+
+### 0.8.11 · More Dex tools
+
+Where to train every stat, a list of all abilities, and an IV Calculator that gets more exact with every level. [What's in it](changelog.md#v0.8.11)
+</div>
+
 <div class="tl next" markdown>
 <span class="tl-state">Next</span>
 

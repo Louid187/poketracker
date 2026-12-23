@@ -597,6 +597,7 @@ struct MultiSelectLink: View {
                                 HStack {
                                     (Game(rawValue: option.0)?.nameText ?? Text(option.1).foregroundStyle(Color.primary))
                                     Spacer()
+                                    if title == "Nature" { Nature.named(option.0)?.effectText }
                                     if selection.contains(option.0) {
                                         Image(systemName: "checkmark").foregroundStyle(.tint)
                                     }

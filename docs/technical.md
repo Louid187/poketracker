@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.8.10
+Up to date as of 0.8.11
 
 ## Architecture
 - SwiftUI, iOS 18+ (iPhone only, portrait) and macOS 15+. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -260,6 +260,15 @@ records, Random Shiny and sprite URLs.
   [Legends: Z-A](https://screenrant.com/pokemon-legends-za-home-transfers-new-games-problem/),
   [FireRed and LeafGreen on Switch](https://godisageek.com/2026/10/pokemon-home-4-1-0-firered-leafgreen-support/) and
   [the end of Pokémon Bank](https://kotaku.com/pokemon-bank-shut-down-pokemon-home-transfer-2000724123).
+
+## IV Calculator and EV Training (0.8.11)
+- `IVCheck` starts with every IV and removes what doesn't fit: each reading (stat formula of `StatCheck`), the rating, then the characteristic. The characteristic
+  names the highest IV and that IV modulo 5; no other IV may be higher. Ties are allowed, since the games pick one of the highest.
+- Sources: characteristics from the [PokeAPI CSVs](https://github.com/PokeAPI/pokeapi) (`characteristics.csv`, `characteristic_text.csv`), the rule also on
+  [Bulbapedia](https://bulbapedia.bulbagarden.net/wiki/Characteristic). Ratings (31, 30, 26–29, 16–25, 1–15, 0): [Game8](https://game8.co/games/Pokemon-Brilliant-Diamond-Shining-Pearl/archives/342351)
+  and others; one [guide](https://playerassist.com/pokemon-sword-shield-unlock-iv-checker/) gives different limits and stands alone.
+- `Training` uses the EV yield in `facts.json`, which is today's value for every game, and the encounter tables at their usual conditions, with the best time and season. Points per
+  battle = rate × points, times 5 for hordes. Each place appears once. Only repeatable ways count (grass, surfing, fishing, hordes, overworld), not swarms or gifts.
 
 ## Spinda's spots (0.8.10)
 `Models/SpindaSpots.swift` holds the pattern and paints it, `Features/Collection/SpindaViews.swift` shows and edits it. Nothing is downloaded for it except the

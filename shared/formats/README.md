@@ -274,6 +274,7 @@ change in `shared/data/` and before pushing**. `format`, `revision` (goes up wit
 
 ## Natures (`shared/data/natures.json`, 0.7.8)
 `natures[]`: `{id, name, up?, down?}`, `up`/`down` = index of the stat that is 10 % higher or lower (0 HP … 5 Speed), missing for neutral ones.
+Since 0.8.11 also `characteristics`: per stat (same order) five lines, by the highest IV modulo 5. Optional: apps must work without it.
 
 ## Forms (`shared/data/forms.json`, 0.8.9)
 Built by `tools/build_forms.py` from the PokeAPI CSVs and the sprites repo. Forms that only look different; regional forms and the like have Pokémon ids of

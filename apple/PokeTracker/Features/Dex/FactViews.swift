@@ -15,6 +15,11 @@ enum FactRoute: Hashable {
     case statCheck(PokemonEntry?, Game?)
     /// Every event, or one species' by Dex number.
     case events(Int?)
+    // Tools of the Dex (0.8.11).
+    case abilities, training, sandwich
+    case eggs(PokemonEntry)
+    /// Choose a Pokémon for a tool first.
+    case choose(PokemonTool)
     case event(EventList.Event)
 }
 
@@ -38,6 +43,11 @@ extension View {
             case .statCheck(let entry, let game): StatCheckView(pokemonID: entry?.id, game: game)
             case .events(let dex): EventsView(species: dex)
             case .event(let event): EventView(event: event)
+            case .abilities: AbilityListView()
+            case .training: TrainingView()
+            case .sandwich: SandwichView(types: [])
+            case .eggs(let entry): EggHelperView(entry: entry)
+            case .choose(let tool): PokemonToolList(tool: tool)
             }
         }
         .navigationDestination(for: RunningEvents.Item.self) { RunningEventView(item: $0) }
@@ -87,7 +97,7 @@ struct BattleSection: View {
             if !stats.isEmpty {
                 DisclosureGroup(isExpanded: $showStats) {
                     ForEach(stats.indices, id: \.self) { StatRow(name: Facts.statNames[$0], value: stats[$0]) }
-                    PaneLink(value: FactRoute.statCheck(entry, game)) { Text("Stat Check") }
+                    PaneLink(value: FactRoute.statCheck(entry, game)) { Text("IV Calculator") }
                 } label: {
                     LabeledContent("Stats") { Text("\(stats.reduce(0, +))").monospacedDigit() }
                 }
@@ -201,7 +211,11 @@ struct NaturesView: View {
         NavigationStack {
             List {
                 ForEach(Facts.statNames.indices.dropFirst(), id: \.self) { stat in
-                    Section("+\(Facts.statNames[stat])") { rows(Nature.all.filter { $0.up == stat && $0.up != $0.down }) }
+                    Section {
+                        rows(Nature.all.filter { $0.up == stat && $0.up != $0.down })
+                    } header: {
+                        Nature.upText(stat)
+                    }
                 }
                 Section("Neutral") { rows(Nature.all.filter { $0.up == nil || $0.up == $0.down }) }
             }
@@ -215,7 +229,7 @@ struct NaturesView: View {
     private func rows(_ list: [Nature]) -> some View {
         ForEach(list) { n in
             LabeledContent(n.name) {
-                if let down = n.down, n.down != n.up { Text("−\(Facts.statNames[down])") }
+                if let down = n.down, n.down != n.up { Nature.downText(down) }
             }
         }
     }

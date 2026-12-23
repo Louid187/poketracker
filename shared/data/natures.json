@@ -26,5 +26,14 @@
     {"id": "sassy", "name": "Sassy", "up": 4, "down": 5},
     {"id": "serious", "name": "Serious"},
     {"id": "timid", "name": "Timid", "up": 5, "down": 1}
+  ],
+  "characteristicsAbout": "The line in the summary since Generation 4: per stat (same order), by the highest IV modulo 5. Source: PokeAPI.",
+  "characteristics": [
+    ["Loves to eat", "Takes plenty of siestas", "Nods off a lot", "Scatters things often", "Likes to relax"],
+    ["Proud of its power", "Likes to thrash about", "A little quick tempered", "Likes to fight", "Quick tempered"],
+    ["Sturdy body", "Capable of taking hits", "Highly persistent", "Good endurance", "Good perseverance"],
+    ["Highly curious", "Mischievous", "Thoroughly cunning", "Often lost in thought", "Very finicky"],
+    ["Strong willed", "Somewhat vain", "Strongly defiant", "Hates to lose", "Somewhat stubborn"],
+    ["Likes to run", "Alert to sounds", "Impetuous and silly", "Somewhat of a clown", "Quick to flee"]
   ]
 }

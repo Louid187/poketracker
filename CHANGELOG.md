@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+## [0.8.11] – 2026-12-23
+
+### Added
+- **EV Training** in the Dex tools: choose a stat and a game to see the best places to train it, with the points per battle, and every wild Pokémon that gives them.
+- **Abilities** in the Dex tools: every ability to search, with what it does and who has it.
+- **IV Calculator**: enter the stats again at another level, the Pokémon's characteristic ("Likes to run") or the game's own rating ("Fantastic"), and fewer
+  IVs are left each time. It also shows the type of Hidden Power once that's certain (Generations 2 to 7).
+- **Catch Chance**, **Egg Helper** and **Sandwich** open from the Dex tools as well.
+
+### Changed
+- **Stat Check** is now called **IV Calculator**.
+- The Dex tools are sorted into three groups.
+- **Natures in color**, like in the games: the raised stat is red, the lowered one blue. On catches, in the IV Calculator, in the nature filter and on the Natures page.
+
 ## [0.8.10] – 2026-12-23
 
 ### Added

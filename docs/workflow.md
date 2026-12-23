@@ -1,6 +1,6 @@
 # Workflow
 
-Up to date as of 0.8.10. How work on PokeTracker is done, for any coding agent or person.
+Up to date as of 0.8.11. How work on PokeTracker is done, for any coding agent or person.
 Project facts, decisions and preferences are in `AGENTS.md`; the platform split is in
 `docs/dev-setup.md`. If something here and `AGENTS.md` disagree, `AGENTS.md` wins.
 

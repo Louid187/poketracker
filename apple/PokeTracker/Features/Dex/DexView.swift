@@ -38,11 +38,22 @@ struct DexView: View {
                 #endif
                 ToolbarItem(placement: .topBarLeading) {
                     Menu {
-                        Button("Type Check", systemImage: "shield.lefthalf.filled") { showingTypes = true }
-                        Button("Natures", systemImage: "leaf") { showingNatures = true }
-                        Button("Stat Check", systemImage: "chart.bar.xaxis") { path = NavigationPath([FactRoute.statCheck(nil, nil)]) }
-                        Button("Events", systemImage: "gift") { path = NavigationPath([FactRoute.events(nil)]) }
-                        Button("Odds Calculator", systemImage: "plus.forwardslash.minus") { showingCalculator = true }
+                        Section {
+                            Button("Type Check", systemImage: "shield.lefthalf.filled") { showingTypes = true }
+                            Button("Natures", systemImage: "leaf") { showingNatures = true }
+                            Button("Abilities", systemImage: "sparkles") { open(.abilities) }
+                            Button("IV Calculator", systemImage: "chart.bar.xaxis") { open(.statCheck(nil, nil)) }
+                            Button("EV Training", systemImage: "dumbbell") { open(.training) }
+                        }
+                        Section {
+                            Button("Catch Chance", systemImage: "circle.circle") { open(.choose(.catchChance)) }
+                            Button("Egg Helper", systemImage: "oval.portrait") { open(.choose(.eggs)) }
+                        }
+                        Section {
+                            Button("Odds Calculator", systemImage: "plus.forwardslash.minus") { showingCalculator = true }
+                            Button("Sandwich", systemImage: "fork.knife") { open(.sandwich) }
+                            Button("Events", systemImage: "gift") { open(.events(nil)) }
+                        }
                     } label: {
                         Label("Tools", systemImage: "wrench.and.screwdriver")
                     }
@@ -61,6 +72,8 @@ struct DexView: View {
             .appSheet(isPresented: $showingNatures) { NaturesView() }
         }
     }
+
+    private func open(_ route: FactRoute) { path = NavigationPath([route]) }
 
     private var modePicker: some View {
         Picker("Dex", selection: $modeRaw) {
