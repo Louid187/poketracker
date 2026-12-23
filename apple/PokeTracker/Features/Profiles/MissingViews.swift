@@ -43,6 +43,8 @@ struct MissingView: View {
     @AppStorage("missingKind") private var normalKind = Kind.places.rawValue
     @AppStorage("missingShinyKind") private var shinyKind = Kind.hunts.rawValue
     @State private var hunts: [HuntRow]?
+    /// Nearly every Pokémon of Sword and Shield has the same 1/100 there (0.8.12: here instead of on the Pokémon page).
+    @AppStorage("bestOddsHideDynamax") private var hideDynamax = false
     @AppStorage("missingPlacesMostFirst") private var mostFirst = true
     @State private var places: [(name: String, species: Set<Int>)]?
     @State private var other: MissingOther?
@@ -54,8 +56,9 @@ struct MissingView: View {
     /// A missing shiny and the best way to it in this game.
     struct HuntRow: Identifiable {
         let id: Int
-        let method: HuntMethod
-        let odds: Odds
+        let best: (method: HuntMethod, odds: Odds)
+        /// The best way without Dynamax Adventures; nil when there is no other.
+        let other: (method: HuntMethod, odds: Odds)?
     }
 
     var body: some View {
@@ -67,8 +70,11 @@ struct MissingView: View {
                         .task(id: OtherKey(missing: missing, loaded: store.file(profile.game) != nil)) {
                             await store.load(profile.game)
                             hunts = missing.compactMap { s in
-                                Pokedex.shared.entry(dex.pokemonID(s)).flatMap { BestOdds.best($0, in: profile.game) }
-                                    .map { HuntRow(id: s, method: $0.method, odds: $0.odds) }
+                                Pokedex.shared.entry(dex.pokemonID(s)).flatMap { e in
+                                    BestOdds.best(e, in: profile.game).map {
+                                        HuntRow(id: s, best: $0, other: BestOdds.best(e, in: profile.game, adventures: false))
+                                    }
+                                }
                             }
                         }
                 } else if kindRaw == Kind.evolve.rawValue {
@@ -128,16 +134,23 @@ struct MissingView: View {
             if hunts.isEmpty {
                 ContentUnavailableView("Nothing Left to Hunt", systemImage: "checkmark.circle")
             } else {
-                List(rows) { row in
-                    MissingLink(species: row.id, dex: dex, route: route) {
-                        HStack(spacing: 10) {
-                            SpriteView(id: dex.pokemonID(row.id), shiny: true).frame(width: 44, height: 44)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(Pokedex.shared.name(dex.pokemonID(row.id)))
-                                Text("\(row.method.name(in: profile.game)) · \(row.odds.label)").font(.caption).foregroundStyle(.secondary)
+                List {
+                    if hunts.contains(where: { $0.best.method == .dynamaxAdventure }) {
+                        Toggle("Hide Dynamax Adventures", isOn: $hideDynamax)
+                    }
+                    ForEach(rows) { row in
+                        if let way = hideDynamax ? row.other : row.best {
+                            MissingLink(species: row.id, dex: dex, route: route) {
+                                HStack(spacing: 10) {
+                                    SpriteView(id: dex.pokemonID(row.id), shiny: true).frame(width: 44, height: 44)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(Pokedex.shared.name(dex.pokemonID(row.id)))
+                                        Text("\(way.method.name(in: profile.game)) · \(way.odds.label)").font(.caption).foregroundStyle(.secondary)
+                                    }
+                                    Spacer()
+                                    HuntButton(pokemonID: dex.pokemonID(row.id), game: profile.game, method: way.method)
+                                }
                             }
-                            Spacer()
-                            HuntButton(pokemonID: dex.pokemonID(row.id), game: profile.game, method: row.method)
                         }
                     }
                 }
@@ -229,7 +242,7 @@ struct MissingView: View {
                                 text(row.detail)?.font(.caption).foregroundStyle(.secondary)
                             }
                             if route.shiny, let entry = Pokedex.shared.entry(dex.pokemonID(row.species)),
-                               let best = BestOdds.best(entry, in: game) {
+                               let best = BestOdds.best(entry, in: game, adventures: !hideDynamax) ?? BestOdds.best(entry, in: game) {
                                 Spacer()
                                 HuntButton(pokemonID: entry.id, game: game, method: best.method)
                             }

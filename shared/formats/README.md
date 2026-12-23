@@ -334,8 +334,7 @@ per serving.
 A game without an entry shows its `mascot`.
 
 ## Shiny locks (`shared/data/shiny-locks.json`, 0.5.0)
-Built by `tools/build_shiny_locks.py` from its hand-kept list (source: Serebii's shiny page; date in
-`checked`). `always`: Pokémon ids that can never be shiny. `games`: game id → `[{id, where}]`, the
+Hand-kept (first source: Serebii's shiny page; date of the last full check in `checked`), each list sorted by id. `always`: Pokémon ids that can never be shiny. `games`: game id → `[{id, where}]`, the
 shiny-locked encounters of that game. Apps warn when a hunt starts for a locked Pokémon (target) in
 that game, or for one in `always`; the user may start anyway (another encounter may not be locked).
 

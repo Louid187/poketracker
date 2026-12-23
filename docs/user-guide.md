@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.8.11
+Up to date as of 0.8.12
 
 ## Hunts
 
@@ -248,7 +248,7 @@ caught or has no shiny yet, and filters by generation, type, egg group, ability,
     game's encounter data (downloaded on first use, or all at once in Settings).
   - **Best Odds**, under the four buttons: every game and method it can be hunted with, best odds first; **Show All** opens the whole list (Shiny Charm and
     every bonus on, longest chain). Versions with the same method, odds and lock share a row (X · Y). A lock marks games where an encounter of it is shiny locked.
-    **Hide Dynamax Adventures** leaves those out. New Hunt has the same list under Method; a tap there fills in the game and method.
+    New Hunt has the same list under Method; a tap there fills in the game and method.
   - **Start Hunt** (top right) opens New Hunt with this Pokémon.
 - **Places**: pick a game (Gold/Silver to Legends: Z-A), then a location. Each method (walking,
   fishing, surfing…) has its table with rates and levels; choose time of day, season, swarm and
@@ -311,6 +311,7 @@ fine). If you already logged catches from that game, it offers to add them.
     have at all; bring them in from another game. Mark Box leaves them out.
 - **What's Missing** opens from the save file. In **Shiny** it lists the shinies you still need, without the ones that are always locked in the game:
   - **Hunts** (Shiny only): the best method in this game with its best odds. The target button starts the hunt; Places and Other have it too.
+    In Sword and Shield, **Hide Dynamax Adventures** shows the next best method instead and leaves out the Pokémon that only appear there.
   - **Places**: every location with something you still need, most first (or in the game's order). Tap one for methods, levels
     and rates. Rates are for the usual conditions; otherwise the row says what it needs, such as At night.
   - **Evolve**: missing Pokémon you can get by evolving a normal one you still have in the save, and how in that game. **You Have

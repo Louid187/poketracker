@@ -58,4 +58,15 @@ final class GoalTests: XCTestCase {
         XCTAssertNil(BestOdds.best(Pokedex.shared.entry(1007)!, in: .scarlet))
         XCTAssertEqual(BestOdds.best(Pokedex.shared.entry(906)!, in: .scarlet)?.method, .masuda)
     }
+
+    @MainActor func testBestWithoutDynamaxAdventures() async throws {
+        // Suicune only has adventures in Sword, Raichu can be bred too.
+        let store = EncounterStore.shared
+        guard store.file(.sword) != nil else { throw XCTSkip("needs the downloaded Sword data") }
+        let suicune = Pokedex.shared.entry(245)!, raichu = Pokedex.shared.entry(26)!
+        XCTAssertEqual(BestOdds.best(suicune, in: .sword)?.method, .dynamaxAdventure)
+        XCTAssertNil(BestOdds.best(suicune, in: .sword, adventures: false))
+        XCTAssertEqual(BestOdds.best(raichu, in: .sword)?.method, .dynamaxAdventure)
+        XCTAssertNotEqual(try XCTUnwrap(BestOdds.best(raichu, in: .sword, adventures: false)).method, .dynamaxAdventure)
+    }
 }

@@ -23,10 +23,10 @@ enum BestOdds {
     }
 
     /// The best way to hunt it in one game that isn't shiny locked; nil when there is none (0.8.9).
-    static func best(_ entry: PokemonEntry, in game: Game) -> (method: HuntMethod, odds: Odds)? {
+    static func best(_ entry: PokemonEntry, in game: Game, adventures: Bool = true) -> (method: HuntMethod, odds: Odds)? {
         guard !ShinyLocks.shared.neverShiny(entry.id) else { return nil }
         let locked = !ShinyLocks.shared.locks(entry.id, in: game).isEmpty
-        return methods(entry, in: game, .shared).filter { !locked || !ShinyLocks.applies(to: $0) }
+        return methods(entry, in: game, .shared).filter { (!locked || !ShinyLocks.applies(to: $0)) && (adventures || $0 != .dynamaxAdventure) }
             .map { ($0, OddsCalculator.bestOdds(game: game, method: $0)) }
             .max { $0.1.probability < $1.1.probability }
     }
@@ -58,17 +58,12 @@ struct BestOddsSection: View {
     let pick: (Game, HuntMethod) -> Void
     @State private var choosingGame: BestOdds.Row?
     @State private var showAll = false
-    @AppStorage("bestOddsHideDynamax") private var hideDynamax = false
 
     var body: some View {
-        let all = BestOdds.rows(entry)
-        let rows = hideDynamax ? all.filter { $0.method != .dynamaxAdventure } : all
+        let rows = BestOdds.rows(entry)
         let limit = limit ?? rows.count
-        if !all.isEmpty {
+        if !rows.isEmpty {
             Section("Best Odds") {
-                if all.contains(where: { $0.method == .dynamaxAdventure }) {
-                    Toggle("Hide Dynamax Adventures", isOn: $hideDynamax)
-                }
                 ForEach(showAll ? rows : Array(rows.prefix(limit)), id: \.self) { r in
                     Button {
                         if let game = r.games.count == 1 ? r.game : preferred.flatMap({ r.games.contains($0) ? $0 : nil }) {

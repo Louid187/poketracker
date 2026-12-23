@@ -87,6 +87,40 @@ final class Release078Tests: XCTestCase {
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: files.folder.path), ["versions.json"])
     }
 
+    /// An event published by mistake and taken back again is gone after the next start (0.8.12).
+    @MainActor func testTakenBackEventDisappears() async throws {
+        let own = DataFiles.shared.bundled
+        let real = try Data(contentsOf: data.appendingPathComponent("running.json"))
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: real) as? [String: Any])
+        var items = try XCTUnwrap(json["items"] as? [[String: Any]])
+        items.append(["id": "mistake", "title": "Mistake", "games": ["sword"], "how": "Code", "start": "2026-12-23T00:00:00Z",
+                      "end": "2099-01-01T00:00:00Z", "sources": ["https://example.com"]])
+        json["items"] = items
+        let wrong = try JSONSerialization.data(withJSONObject: json)
+        var published = wrong, revision = own.revision + 1
+        let fetch: (URL) async throws -> Data = { url in
+            guard url.lastPathComponent == "versions.json" else { return published }
+            var hashes = own.files
+            hashes["running.json"] = DataFiles.hash(published)
+            return try JSONEncoder().encode(DataFiles.Manifest(format: 1, revision: revision, date: "2026-12-23", files: hashes))
+        }
+        /// One start of the app: what it shows, then its check.
+        func start() async -> (shown: Bool, outcome: DataUpdater.Outcome) {
+            let files = DataFiles(folder: folder.appendingPathComponent("Data"))
+            let events = RunningEvents(data: files.url("running").flatMap { try? Data(contentsOf: $0) })
+            let updater = DataUpdater(files: files, encounters: EncounterStore(folder: folder.appendingPathComponent("E"), fetch: fetch),
+                                      gameData: GameDataStore(folder: folder.appendingPathComponent("G"), fetch: fetch), fetch: fetch)
+            return (events.all.contains { $0.id == "mistake" }, await updater.check())
+        }
+        var now = await start()
+        XCTAssertFalse(now.shown); XCTAssertEqual(now.outcome, .nextStart)
+        published = real; revision += 1
+        now = await start()
+        XCTAssertTrue(now.shown); XCTAssertEqual(now.outcome, .nextStart)
+        now = await start()
+        XCTAssertFalse(now.shown); XCTAssertEqual(now.outcome, .current)
+    }
+
     @MainActor func testOneCheckADayAndTheSwitch() async throws {
         let name = UUID().uuidString, defaults = try XCTUnwrap(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }

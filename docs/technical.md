@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.8.11
+Up to date as of 0.8.12
 
 ## Architecture
 - SwiftUI, iOS 18+ (iPhone only, portrait) and macOS 15+. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -174,7 +174,7 @@ records, Random Shiny and sprite URLs.
 - **Corrections** (0.7.8): `python3 -I tools/patch_encounters.py` adds the Bug-Catching Contest (Gen 2), Tornadus and Thundurus roaming in Black and
   White, and revived fossils in X/Y and ORAS; Serebii pages in its header.
 - **Order**: `build_encounters.py`, `build_oras.py`, `patch_encounters.py`, `build_availability.py`, `build_versions.py`.
-- **Shiny locks**: hand-kept in `tools/build_shiny_locks.py` from https://www.serebii.net/games/shiny.shtml
+- **Shiny locks**: hand-kept in `shared/data/shiny-locks.json`, first from https://www.serebii.net/games/shiny.shtml
   (read 2026-12-20). Serebii lists none for Gen 2–4 games. Its X/Y note says no legendary can be
   shiny there, which conflicts with its own X/Y list: the list is used.
 - **Best Odds** uses the best settings (charm and every bonus on, longest chain). With a game's

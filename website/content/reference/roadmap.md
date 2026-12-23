@@ -144,6 +144,14 @@ Give your Spinda its own spots by dragging them into place, and see all your pat
 Where to train every stat, a list of all abilities, and an IV Calculator that gets more exact with every level. [What's in it](changelog.md#v0.8.11)
 </div>
 
+<div class="tl done" markdown>
+<span class="tl-state">Released on iPhone and Mac</span>
+
+### 0.8.12 · Clearer missing shinies
+
+What's Missing can leave out Dynamax Adventures, so Sword and Shield show the next best way to hunt each shiny. [What's in it](changelog.md#v0.8.12)
+</div>
+
 <div class="tl next" markdown>
 <span class="tl-state">Next</span>
 

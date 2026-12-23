@@ -39,7 +39,7 @@ Let's Go, the Legends games, Colosseum and XD aren't covered.
 ### Reading Best Odds
 
 The odds are the best you can reach with that method. The line below says what they need, for example *Chain 40* or *Shiny Charm*. Tap a row to
-start that hunt. A lock means that an encounter of this Pokémon is shiny locked in the game. **Hide Dynamax Adventures** leaves those out.
+start that hunt. A lock means that an encounter of this Pokémon is shiny locked in the game.
 
 ## Places
 

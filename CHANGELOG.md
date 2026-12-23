@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.8.12] – 2026-12-23
+
+### Changed
+- **Hide Dynamax Adventures** moved from the Pokémon page to What's Missing → Hunts of Sword and Shield save files, where nearly every Pokémon showed the same 1/100.
+  With it on, each one shows its next best method; those that only appear in adventures are left out.
+
 ## [0.8.11] – 2026-12-23
 
 ### Added
