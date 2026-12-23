@@ -36,6 +36,8 @@ Android only release with major features (see `AGENTS.md`).
 
 ## Checks
 - **Unit tests always**, with small inline samples, no network.
+- **How often** (user, 2026-12-23): while working, only the tests of the part you change (`-only-testing:PokeTrackerTests/<Class>`). All of them once
+  before a release. Keep the tests that are there.
   - iOS (from `apple/`): build first, then run with a time limit (plain `xcodebuild test` can hang):
     ```bash
     xcodegen generate
@@ -82,7 +84,7 @@ Android only release with major features (see `AGENTS.md`).
   changelog are filled in from the project. `reference/roadmap.md` is by hand: move what shipped to Released. It publishes to the `gh-pages` branch, without GitHub Actions.
 
 ## Release (iOS, on the Mac)
-1. Fold in all pending requests; run the tests.
+1. Fold in all pending requests; run all tests once.
 2. Bump the version in `apple/project.yml`, `xcodegen generate`.
 3. `CHANGELOG.md` section, docs' "Up to date" lines, `README.md` features if they changed.
 4. IPA: `zsh tools/package_ios.sh` makes `ipas/<version>/PokeTracker-<version>.ipa` and checks bundle IDs, versions and entitlements. It carries no

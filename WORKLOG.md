@@ -40,6 +40,10 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [ ] Best Odds offers Poké Radar for cave-only Pokémon such as Unown: the encounter data needs to tell grass from caves.
 
 ## 2026-12-23 · Mac · Claude (Opus 5.6)
+- Planned for the next update: Spinda's spots, drawn by the app from one number per catch (`AGENTS.md`, plan of the next updates). Nothing for the PC yet.
+- User's rule on tests: only those of the part you change while working, all of them once before a release (`docs/workflow.md`).
+
+## 2026-12-23 · Mac · Claude (Opus 5.6)
 - **0.8.9 released** for iPhone and Mac: forms and genders, What's Missing for shinies, goals, events running now, move icon colors.
 - For the PC: port notes in `docs/port-0.5.0.md` section 3.27. Attach the builds for 0.8.7 to 0.8.9 to **`v0.8.9`**, now the latest release.
 - **Format**: optional Record field `form` ("Added in 0.8.9"). Protocol stays 4. Please keep it when a payload has none, and never write a slot id anywhere.

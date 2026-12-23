@@ -133,6 +133,7 @@ Every form and gender, with a place of its own if you like. What's Missing for s
 
 ### The next updates
 
+- **Spinda's spots**: drag them into place on your catch, and see all your patterns on Spinda's page
 - **Windows and Android** with everything since 0.8.6
 - **A server** that keeps your devices in sync
 - **Wild rates for Scarlet and Violet**, once there's a source to trust
