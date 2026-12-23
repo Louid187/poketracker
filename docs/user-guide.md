@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.8.6
+Up to date as of 0.8.7
 
 ## Hunts
 
@@ -85,7 +85,7 @@ Horde Encounters step by 5: odds are per Pokémon and a horde shows five.
   - **Show**: All, Caught, Missing, Needs Evolution or Evolved.
   - **Pokémon**: generations, types, egg groups, Include Forms.
   - **Caught**: Caught In, Currently In, and in Shiny also Found By and Method; **Flags** (Phase,
-    Shiny Charm, Has Nickname, No Date, No Duration; all ticked flags must match), **Ball**, **Gender**, **Tags**, **Has Notes** and,
+    Shiny Charm, Has Nickname, No Date, No Duration; all ticked flags must match), **Ball**, **Gender**, **Tags**, **Has Notes**, **Event** and,
     in the Collection, **Save File**. None or Not Set finds the catches without one.
   - **Battle Details**: Nature, Ability, Held Item, Moves, Level and **Perfect IVs** (how many are at the highest value). Ability, Held Item and Moves
     list what your catches have.
@@ -106,10 +106,12 @@ Horde Encounters step by 5: odds are per Pokémon and a horde shows five.
   method (Overworld, Mass Outbreak…) so its odds are right, but has no encounter count or hunt time.
   A **Hunt** with 0 encounters means you hunted but didn't count: it's left out of the encounter
   averages and Luckiest/Longest.
-- **Battle Details** (under More): level, nature, ability, held item, up to four moves and IVs. All optional. Swipe a move to remove it.
+- **Battle Details** (under More): level, nature, ability, held item, up to four moves and IVs. All optional. **Stat Check** works out the IVs from its stats; **Use These IVs** saves those where only one fits. Swipe a move to remove it.
 - **Collector Details** (under More): marks, Tera type, size, alpha and place; ribbons, OT, ID No. and language under its own **More**. Only what
   the catch's game has shows, and what the game it is in now adds. OT, ID No. and language come from the save file (**Edit Profile → Trainer**) and show
   in grey; fill them in only when the catch differs, for example after a trade.
+- **Event**: turn it on for a Pokémon you got at an event and choose which one. The list starts with the events of its species, the catch's game first. OT, ID No.,
+  level and ball are filled in where they are still empty and the event has only one. **Not in the List** just marks it as an event.
 - **Where Can It Go?** on a catch lists the games it can move to from where it is now, what you need for it, and whether it can come back.
   An orange date is the last day a way works.
 - **Evolved To**: pick what it has evolved into (only its own evolutions are offered; hidden for
@@ -214,7 +216,12 @@ caught or has no shiny yet, and filters by generation, type, egg group, ability,
   - **Battle**: **Stats**, **Weaknesses** (all matchups), **Abilities** and **Moves**. Opened from a save file, it shows the values of that
     game, otherwise today's. Tap an ability to see who else has it. Moves opens the list per game: by level, TM, egg, tutor and so on;
     the controller button switches the game.
-  - **Details**: catch rate, gender, egg groups, height, weight and EV yield. **Held in the Wild** lists the items it can hold, with the chance.
+  - **Catch Chance**: every ball of a game with its chance, best first, and how many you need on average. Set level, HP and status. **More** has what single balls
+    and games look at: turn, caught before, night or cave, water, your level, whether the Love Ball works, species caught (critical captures), Catching Charm, badges,
+    Capture Power and off guard. Opened from a save file, it starts with that game and its number of species. HP is worked out with average IVs. Let's Go, the Legends
+    games, Colosseum and XD are left out: how they work isn't known well enough.
+  - **Events**: the events that gave it away.
+  - **Details**: gender, egg groups, height, weight and EV yield. **Held in the Wild** lists the items it can hold, with the chance.
   - **Where to Find**: every game it appears in; tap one to unfold its locations, methods, levels and rates,
     outbreaks first. Tap a location to open its page. Needs the
     game's encounter data (downloaded on first use, or all at once in Settings).
@@ -235,6 +242,10 @@ caught or has no shiny yet, and filters by generation, type, egg group, ability,
 - **Type Check** (tools button, top left): choose an opponent, or one or two types, and the generation. **Attack With** hits hard, **Not Very
   Effective** doesn't, and **Avoid Against** lists the types its attacks are strong against.
 - **Natures** (tools button): the stat each nature raises and lowers.
+- **Stat Check** (tools button, on a Pokémon's page and in Battle Details): choose Pokémon, game, level and nature. Below each stat is its range from the worst to
+  the best IV. Type in the stats you see and the IVs that fit appear; green can be perfect. Enter EVs if it was trained. Not for Let's Go and the Legends games.
+- **Events** (tools button): Pokémon given away from Generation 2 to 9, newest games first. Search by Pokémon, event, trainer, ID No., game or language. A page shows what the
+  card gives, and **Add Catch** starts a catch with everything filled in. A green check means you have one from it. Generations 2 and 3 have only the names.
 
 **Newer games**: Brilliant Diamond/Shining Pearl have full rates, except the Grand Underground.
 Legends: Arceus, Scarlet/Violet and Legends: Z-A list what appears where with levels, but no spawn rates
@@ -309,6 +320,8 @@ For Scarlet/Violet: the **Sandwich** button on a wild hunt, or on a Pokémon's p
 - **Type** starts with your target's. The recipes give Sparkling, Encounter and Title Power Lv. 3 for that type;
   the easiest comes first. Make them in creative mode; the pieces listed must stay on the bread. Every recipe
   needs two Herba Mystica.
+- **Where to Get Herba Mystica** lists the five and six star Tera Raids that can drop it. Choose stars, kind and area; bosses that can give all five kinds come first.
+  The chance counts for each kind a raid has.
 - **Odds** compares hunting without and with the sandwich. In a hunt you can set its Sparkling Power right there.
 - **Timer**: 30 minutes, also shown on the hunt screen. Started from a hunt with a Pokémon of that type, it sets the hunt's
   Sparkling Power to Lv. 3 and puts it back when the time is over or you stop it. It turns orange when the sandwich is over. The app

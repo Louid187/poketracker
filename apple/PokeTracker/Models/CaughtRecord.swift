@@ -62,6 +62,8 @@ final class CaughtRecord {
     var clearedDetails: [String] = []
     /// JSON of `CollectorDetails` (0.8.5); read it through `collector`.
     var collectorData: Data = Data()
+    /// The event it was given away at (0.8.7); read it through `event`.
+    var eventRaw: String?
 
     init(pokemonID: Int, isShiny: Bool = true, game: Game, method: HuntMethod?, encounters: Int = 0,
          totalHuntEncounters: Int = 0, oddsLabel: String = "", date: Date = Date(), elapsedSeconds: Double = 0,

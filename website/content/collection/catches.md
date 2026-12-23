@@ -28,6 +28,7 @@ Tap **More** for the rest. What you fill in stays visible.
 | **No Date**, **No Duration** | You don't remember |
 | **Battle Details** | Level, nature, ability, held item, moves and IVs. Fill in as much as you like |
 | **Collector Details** | Marks, Tera type, size, alpha and place. See [Collector details](#collector-details) |
+| **Event** | It came from an event. Choose which one, or **Not in the List** |
 | **Ball**, **Gender**, **Tags**, **Nickname**, **Notes** | Whatever you'd like to keep |
 
 ## Collector details

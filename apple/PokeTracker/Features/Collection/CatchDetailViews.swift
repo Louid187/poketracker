@@ -82,6 +82,9 @@ struct CatchDetailsView: View {
                         number(Binding(get: { details.iv(stat) }, set: { details.setIV(stat, $0, max: most) }), Facts.statNames[stat])
                     }
                 }
+                if let pokemonID, StatCheck.covers(game) {
+                    NavigationLink("Stat Check") { StatCheckView(pokemonID: pokemonID, game: game, details: $details) }
+                }
                 if details.ivs.contains(where: { $0 >= 0 }) {
                     Button("Clear IVs", role: .destructive) { details.ivs = [] }
                 } else {

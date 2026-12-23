@@ -1,7 +1,7 @@
 # The Dex
 
 Four views, picked at the top of the tab: **Pokémon**, **Places**, **Moves** and **Items**. The tools button at the top left has the
-[Type Check](#type-check), the list of **Natures** and the [odds calculator](../hunting/tools.md#odds-calculator).
+[Type Check](#type-check), the list of **Natures**, the [Stat Check](#stat-check), the [events](#events) and the [odds calculator](../hunting/tools.md#odds-calculator).
 
 ## Pokémon
 
@@ -16,7 +16,8 @@ Each page has:
 - **Your Catches**
 - **Evolutions**, with how each step works, and **Forms**
 - **Battle**: stats, weaknesses, abilities and moves
-- **Details**: catch rate, gender, egg groups, size and EV yield, and the items it holds in the wild
+- **[Catch Chance](#catch-chance)** and the **[events](#events)** that gave it away
+- **Details**: gender, egg groups, size and EV yield, and the items it holds in the wild
 - **Where to Find**: every game it appears in. Tap a game for the places, methods, levels and rates, outbreaks first. Tap a place to open it
 
 ### Battle
@@ -24,6 +25,13 @@ Each page has:
 Open the page from a [save file](../collection/save-files.md) and you see the values of that game. Anywhere else, you see today's.
 Tap an ability to see which other Pokémon have it. **Moves** lists what the Pokémon learns, by level, TM, egg, tutor and more. The
 controller button at the top right switches to another game.
+
+### Catch Chance
+
+The chance of every ball, best first. Choose the game, the Pokémon's level, its HP and its status. **More** has everything single balls look at, such as
+the turn, the time of day, your own level or your badges. Below each chance is how many balls you need on average.
+
+Let's Go, the Legends games, Colosseum and XD aren't covered.
 
 ### Reading Best Odds
 
@@ -52,6 +60,19 @@ the top right shows only one game's items.
 
 Open it with the tools button at the top left. Choose an opponent, or one or two types, and the generation. **Attack With** lists the types that hit
 hard. **Avoid Against** lists the types you shouldn't bring.
+
+## Stat Check
+
+Open it with the tools button, from a Pokémon's page, or from a catch's **Battle Details**. Choose the level and nature, then type in the stats you
+see in the game. The app shows which IVs fit. The small range below each stat goes from the worst to the best IV.
+
+Trained it already? Enter its EVs as well. From a catch, **Use These IVs** saves the exact ones.
+
+## Events
+
+1,805 Pokémon that were given away at events, newest games first. Search by Pokémon, event, trainer or ID No. An event's page shows what it gave,
+and **Add Catch** starts a catch with the details filled in. Already have it? Turn on **Event** in the
+[catch](../collection/catches.md) and choose the event.
 
 ## Game data
 

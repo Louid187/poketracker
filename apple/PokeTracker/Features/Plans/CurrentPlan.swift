@@ -26,6 +26,8 @@ enum CurrentPlan {
 struct PlanBeside {
     /// The plans to choose from.
     let plans: [RoutePlan]
+    /// The save file it stands beside; nil = the Collection.
+    let profile: GameProfile?
     @Binding var chosen: String
     /// Shows a Pokémon's box in the Collection.
     let show: (BoxPlaceRoute) -> Void

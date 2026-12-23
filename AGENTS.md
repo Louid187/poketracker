@@ -276,6 +276,9 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - **0.8.6: shipped on iOS and Mac (2026-12-22)**: on the Mac, the current route plan stands beside the Collection and its save file (user's idea); clicking a
   Pokémon in it shows its box in the middle. Mac layout only, no format or protocol change. The PC ports 0.8.0 to 0.8.6 together and attaches its builds
   to `v0.8.6`.
+- **0.8.7: shipped on iOS and Mac (2026-12-23)**: catch chance per ball, event list with an event switch on catches, stat and IV check, where to get Herba Mystica,
+  and the plan click fix for save files. Wild rates for Scarlet/Violet were looked for and left out: no trustworthy source. Optional Record field `event`; sync protocol
+  unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.25.
 - **Plan of the next updates** (agreed with the user, 2026-12-22; public at `website/content/reference/roadmap.md`: update that page with
   every release and every change of plan, without dates for what's coming):
   - **0.8.0: Finish the Pokédex** (user, 2026-12-22; replaces "Stay up to date"). Windows and Android include this in 0.8.6.
@@ -300,7 +303,7 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
       - Data: optional Record field with the target (one Pokémon id); write `shared/formats/` first. It replaces `RoutePlan.evolvingKey`, whose
         existing keys must still be read.
   - **Mac app: shipped with 0.8.4** (2026-12-22, no version of its own; the iPhone build stayed as it was). Every later iOS version ships for the Mac too.
-  - **Next iOS version: not decided yet.** Candidates are the ideas rated Now (Ideas board, round 3) and the findings of the testers' bug round for 0.8.2
+  - **Next iOS version: not decided yet.** Everything rated Now has shipped. Candidates are the ideas rated Later (Ideas board, round 3) and the findings of the testers' bug round for 0.8.2
     (evolving, plans, filters in save files), which is still open. Ask the user what goes in.
   - **Events and gift codes: later, no version** (user, 2026-12-22, moved out of 0.8.0).
     - **Events are updated only when the user asks an agent to** (decided 2026-12-22: not needed that often). No schedule, no automation. Each event
@@ -319,9 +322,8 @@ https://claude.ai/artifact/Swkj6N9wf1gouPAvPxMjfS (read it with the artifacts to
 ball and gender, luck, Year in Shinies, odds curve, game profiles.
 - **Round 3** (rated by the user 2026-12-22, from the testers' feature list for 0.8.2; user notes in quotes). Shipped in 0.8.4: Best Odds higher,
   tappable places, what you own on place pages, hold menu and swipe on a hunt, more collection filters, tappable stats. Shipped in 0.8.5: collector details,
-  ball on the share card, ball on a wish. The rest has no version yet:
-  - **Now**: where to get Herba Mystica; catch chance per ball; event switch on a catch ("yes, get an event list and i can searcj for the events to link").
-  - **Next**: stat and IV check; wild rates for Scarlet/Violet.
+  ball on the share card, ball on a wish. Shipped in 0.8.7: Herba Mystica, catch chance, event switch, stat and IV check. The rest has no version yet:
+  - **Next**: wild rates for Scarlet/Violet, only once a trustworthy source exists (none on 2026-12-23, see `docs/technical.md`).
   - **Later**: egg move parents; Unown letters, Vivillon patterns, genders; What's Missing for shinies; a running timer in the hunt list.
   - **No**: ball goals, which box a catch is in, duplicates and a trade list.
 - Rounds 1 and 2: everything rated Now or Next shipped by 0.6.7, and four from Later in 0.7.4.

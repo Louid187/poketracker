@@ -7,19 +7,20 @@ struct BoxPlaceRoute: Hashable {
     /// nil = the Collection.
     let profileID: UUID?
 
-    /// The save file the plan adds the Pokémon to, if its Dex has a place for it.
+    /// The save file the plan adds the Pokémon to, if its Dex has a place for it; else the one that is open beside the plan.
     @MainActor
-    init(_ item: PlanItem, plan: RoutePlan, profiles: [GameProfile]) {
+    init(_ item: PlanItem, plan: RoutePlan, profiles: [GameProfile], open: GameProfile? = nil) {
         let game: Game? = switch item.target {
         case .planGame: plan.file.gameValue
         case .game(let g): g
         case .unknown: nil
         }
         let species = Pokedex.shared.entry(item.pokemon)?.dex
-        let profile = game.flatMap { plan.profile(for: $0, in: profiles) }
-        let hasPlace = profile?.dex?.sections.contains { s in species.map(s.species.contains) ?? false } ?? false
+        let linked = game.flatMap { plan.profile(for: $0, in: profiles) }
         pokemonID = item.pokemon
-        profileID = hasPlace ? profile?.id : nil
+        profileID = [linked, open].compactMap { $0 }.first { p in
+            p.dex?.sections.contains { s in species.map(s.species.contains) ?? false } ?? false
+        }?.id
     }
 }
 

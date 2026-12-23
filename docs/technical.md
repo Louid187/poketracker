@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.8.6
+Up to date as of 0.8.7
 
 ## Architecture
 - SwiftUI, iOS 18+ (iPhone only, portrait) and macOS 15+. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -260,6 +260,19 @@ records, Random Shiny and sprite URLs.
   [Legends: Z-A](https://screenrant.com/pokemon-legends-za-home-transfers-new-games-problem/),
   [FireRed and LeafGreen on Switch](https://godisageek.com/2026/10/pokemon-home-4-1-0-firered-leafgreen-support/) and
   [the end of Pokémon Bank](https://kotaku.com/pokemon-bank-shut-down-pokemon-home-transfer-2000724123).
+
+## Catch chance, stat check, events, Herba Mystica (0.8.7)
+- `Models/Catching.swift`: one formula per era, written after [The Cave of Dragonflies](https://www.dragonflycave.com/mechanics/), including the games' rounding to 1/4096.
+  Catch rates that changed between games are in `catching.json`. `Release087Tests` compares 112 random situations with values worked out separately.
+  Known game bugs are kept (Generation 2: Moon Ball never works, Love Ball wants the same gender, Fast Ball knows three Pokémon).
+- `Models/StatCheck.swift`: the stat formulas of Generation 2 and of 3 and later.
+- `Models/Events.swift`, `Features/Events/EventViews.swift`; `tools/build_events.py <checkout>` reads the card files and file names of
+  [Project Pokémon's Events Gallery](https://github.com/projectpokemon/EventsGallery). The cards have no dates. Only updated when the user asks.
+- `Models/Herba.swift`; `tools/build_raids.py` reads Serebii's lists of [five](https://www.serebii.net/scarletviolet/teraraidbattles/5star.shtml) and
+  [six star raids](https://www.serebii.net/scarletviolet/teraraidbattles/6star.shtml).
+- **Wild rates for Scarlet/Violet: left out.** Looked for on 2026-12-23: [Rotom Labs](https://rotomlabs.net/locations/scarlet-violet/south-province/area-one),
+  [Wild Zone](https://wildzone.com/zone/paldea-south-area-one/) and [Pokémon Database](https://pokemondb.net/location/paldea-south-province-area-one) contradict each
+  other, and none says where its numbers come from.
 
 ## Stats, moves, items (0.7.5)
 - **Build**: `python3 -I tools/build_facts.py <pokeapi-csv-dir>` writes `facts.json` (bundled) and `learnsets/<group>.json`; then

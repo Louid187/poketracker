@@ -102,6 +102,8 @@ struct CollectionFilter: Codable, Equatable {
     var teraTypes: Set<String> = []
     var sizes: Set<String> = []
     var isAlpha = false
+    /// From an event (0.8.7).
+    var isEvent = false
 
     /// Stands for "not set" in `balls` and `genders`, and "no tags" in `tags`.
     static let notSet = "none"
@@ -112,7 +114,7 @@ struct CollectionFilter: Codable, Equatable {
         case status, generations, includeForms, types, caughtIn, currentlyIn, foundBy, methods, flags
         case dateFrom, dateTo, minEncounters, maxEncounters, balls, genders, tags
         case eggGroups, profiles, natures, abilities, heldItems, moves, minLevel, maxLevel, perfectIVs, minMinutes, maxMinutes, hasNotes
-        case marks, ribbons, teraTypes, sizes, isAlpha
+        case marks, ribbons, teraTypes, sizes, isAlpha, isEvent
     }
 
     // Set iteration order differs between installations. Keep saved filters stable for sync.
@@ -151,6 +153,7 @@ struct CollectionFilter: Codable, Equatable {
         if !teraTypes.isEmpty { try c.encode(teraTypes.sorted(), forKey: .teraTypes) }
         if !sizes.isEmpty { try c.encode(sizes.sorted(), forKey: .sizes) }
         if isAlpha { try c.encode(true, forKey: .isAlpha) }
+        if isEvent { try c.encode(true, forKey: .isEvent) }
     }
 
     // Missing keys fall back to defaults, so saved filters survive new sections.
@@ -189,12 +192,13 @@ struct CollectionFilter: Codable, Equatable {
         teraTypes = try c.decodeIfPresent(Set<String>.self, forKey: .teraTypes) ?? []
         sizes = try c.decodeIfPresent(Set<String>.self, forKey: .sizes) ?? []
         isAlpha = try c.decodeIfPresent(Bool.self, forKey: .isAlpha) ?? false
+        isEvent = try c.decodeIfPresent(Bool.self, forKey: .isEvent) ?? false
     }
 
     var hasRecordFilters: Bool {
         !caughtIn.isEmpty || !currentlyIn.isEmpty || foundBy != .any || !methods.isEmpty || !flags.isEmpty
             || dateFrom != nil || dateTo != nil || minEncounters != nil || maxEncounters != nil
-            || !balls.isEmpty || !genders.isEmpty || !tags.isEmpty || !profiles.isEmpty || hasNotes || hasDetailFilters || hasCollectorFilters
+            || !balls.isEmpty || !genders.isEmpty || !tags.isEmpty || !profiles.isEmpty || hasNotes || isEvent || hasDetailFilters || hasCollectorFilters
             || minMinutes != nil || maxMinutes != nil
     }
 
@@ -213,7 +217,7 @@ struct CollectionFilter: Codable, Equatable {
          !balls.isEmpty, !genders.isEmpty, !tags.isEmpty, !eggGroups.isEmpty, !profiles.isEmpty, !natures.isEmpty,
          !abilities.isEmpty, !heldItems.isEmpty, !moves.isEmpty, minLevel != nil || maxLevel != nil, perfectIVs != nil,
          minMinutes != nil || maxMinutes != nil, hasNotes,
-         !marks.isEmpty, !ribbons.isEmpty, !teraTypes.isEmpty, !sizes.isEmpty, isAlpha]
+         !marks.isEmpty, !ribbons.isEmpty, !teraTypes.isEmpty, !sizes.isEmpty, isAlpha, isEvent]
             .filter { $0 }.count
     }
 
@@ -261,6 +265,7 @@ struct CollectionFilter: Codable, Equatable {
         }
         if !profiles.isEmpty && !profiles.contains(r.profileID?.uuidString ?? Self.notSet) { return false }
         if hasNotes && r.notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return false }
+        if isEvent && r.event == nil { return false }
         return (!hasDetailFilters || matchesDetails(r)) && (!hasCollectorFilters || matchesCollector(r.collector))
     }
 
@@ -467,6 +472,7 @@ struct FilterSheet: View {
                     MultiSelectLink(title: "Tags", selection: $filter.tags,
                                     groups: [("", [(CollectionFilter.notSet, "No Tags")] + tags.map { ($0, $0) })])
                     Toggle("Has Notes", isOn: $filter.hasNotes)
+                    Toggle("Event", isOn: $filter.isEvent)
                 }
                 Section("Battle Details") {
                     MultiSelectLink(title: "Nature", selection: $filter.natures,

@@ -8,6 +8,12 @@ enum FactRoute: Hashable {
     case ability(Int, Game?)
     case item(Int, Game?)
     case machines(UUID)
+    /// With the save file it was opened from (0.8.7).
+    case catchChance(PokemonEntry, UUID?)
+    case statCheck(PokemonEntry?, Game?)
+    /// Every event, or one species' by Dex number.
+    case events(Int?)
+    case event(EventList.Event)
 }
 
 extension View {
@@ -25,6 +31,10 @@ extension View {
             case .ability(let id, let game): AbilityView(id: id, game: game)
             case .item(let id, let game): ItemView(id: id, start: game)
             case .machines(let id): MachinesView(profileID: id)
+            case .catchChance(let entry, let id): CatchChanceView(entry: entry, profileID: id)
+            case .statCheck(let entry, let game): StatCheckView(pokemonID: entry?.id, game: game)
+            case .events(let dex): EventsView(species: dex)
+            case .event(let event): EventView(event: event)
             }
         }
         .navigationDestination(for: PlaceRoute.self) { LocationView(route: $0) }
@@ -73,6 +83,7 @@ struct BattleSection: View {
             if !stats.isEmpty {
                 DisclosureGroup(isExpanded: $showStats) {
                     ForEach(stats.indices, id: \.self) { StatRow(name: Facts.statNames[$0], value: stats[$0]) }
+                    PaneLink(value: FactRoute.statCheck(entry, game)) { Text("Stat Check") }
                 } label: {
                     LabeledContent("Stats") { Text("\(stats.reduce(0, +))").monospacedDigit() }
                 }
@@ -126,16 +137,20 @@ struct BattleSection: View {
 struct DetailsSection: View {
     let entry: PokemonEntry
     let game: Game?
+    var profileID: UUID?
     @AppStorage("detailsShown") private var shown = false
     @AppStorage("detailsHeld") private var showHeld = false
 
     var body: some View {
         let facts = Facts.shared
         if let d = facts.details(entry.id) {
-            let held = facts.heldItems(entry.id, in: game)
+            let held = facts.heldItems(entry.id, in: game), events = EventList.shared.events(species: entry.dex).count
             Section {
+                if !CatchChance.games(for: entry).isEmpty {
+                    PaneLink(value: FactRoute.catchChance(entry, profileID)) { LabeledContent("Catch Chance", value: "Rate \(d.catchRate)") }
+                }
                 DisclosureGroup(isExpanded: $shown) {
-                    LabeledContent("Catch Rate", value: "\(d.catchRate)")
+                    if CatchChance.games(for: entry).isEmpty { LabeledContent("Catch Rate", value: "\(d.catchRate)") }
                     LabeledContent("Gender", value: d.female.map(Self.gender) ?? "Genderless")
                     LabeledContent("Egg Groups", value: d.eggGroups.map(facts.eggGroupName).joined(separator: " · "))
                     LabeledContent("Height", value: "\(d.height.formatted()) m")
@@ -143,6 +158,9 @@ struct DetailsSection: View {
                     LabeledContent("EV Yield", value: d.effort.map { "\($0.points) \(Facts.statNames[$0.stat])" }.joined(separator: " · "))
                 } label: {
                     Text("Details")
+                }
+                if events > 0 {
+                    PaneLink(value: FactRoute.events(entry.dex)) { LabeledContent("Events", value: "\(events)") }
                 }
                 if !held.isEmpty {
                     DisclosureGroup(isExpanded: $showHeld) {

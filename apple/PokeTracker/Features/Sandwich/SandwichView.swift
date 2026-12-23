@@ -55,6 +55,9 @@ struct SandwichView: View {
                 }
             }
             oddsSection
+            Section {
+                NavigationLink("Where to Get Herba Mystica") { HerbaView(game: hunt?.game) }
+            }
             ForEach(Array(recipes.enumerated()), id: \.element) { i, r in
                 Section(i == 0 ? "Easiest Recipe" : "Recipe \(i + 1)") {
                     ForEach(r.fillings, id: \.self) { f in

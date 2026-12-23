@@ -62,6 +62,10 @@ Added in 0.7.8 (optional, omitted when not known): battle details of a Record. `
 Sp. Atk, Sp. Def, Speed (0–31, 0–15 in Generation 1 and 2), −1 = not known, omitted when none is known. Missing in a synced payload
 from an older app = keep the local value.
 
+Added in 0.8.7 (optional, omitted until used):
+- Record `event`: an event id from `events.json`, `other` = from an event that isn't in the list, `""` once taken out. A normal field in sync; missing in a
+  payload = keep the local value. Unknown ids are kept and shown as they are. Event ids never change, since catches point to them.
+
 Added in 0.8.5 (optional, omitted until used; each one a single field in sync, missing in a payload = keep the local value):
 - Record `collector`: an object, `{}` once everything was taken out again. Its keys, all optional: `marks` and `ribbons` (sorted ids from `ribbons.json`),
   `size` (`XXXS`, `XXS`, `XS`, `S`, `M`, `L`, `XL`, `XXL`, `XXXL`), `teraType` (a type or `stellar`), `alpha` (only `true`), `place` (text), and
@@ -203,6 +207,19 @@ The file per game (downloaded): `items`: item id → `{l, s}`, `machines`: name 
 `marks[]`: `{id, name, games}`, `games` = the games that give it. `ribbons[]`: `{id, name, generation}`, `generation` = the one it came with. Built by
 `tools/build_ribbons.py`. A catch is offered the marks of the game it was caught in and the one it is in now (all in Pokémon HOME), and the ribbons up to the
 newest generation it has been in; none in Generation 2 and Let's Go. Unknown ids show as they are.
+
+## Events (`shared/data/events.json`, 0.8.7)
+`games` = game ids; `events[]`: `id`, `p` Pokémon id, `g` indexes into `games`, `n` name ("" = none), and optional: `s` 1 = shiny, `e` 1 = egg, `o` trainer by language
+(`all` = the same everywhere), `i` ID numbers, `v` levels, `b` ball id, `l` languages (left out = all). Without `o` it gets your own name (Generation 2 and 3: not
+known). Sorted by generation, newest first, then Dex number. Built by `tools/build_events.py`.
+
+## Catch rates (`shared/data/catching.json`, 0.8.7)
+`eras` = groups of games, oldest first. `rates`: species → `[[last era, rate], …]`: the first entry whose era is the game's or later counts. Species or eras without an
+entry use the catch rate in `facts.json`.
+
+## Herba Mystica (`shared/data/herba.json`, 0.8.7)
+`kinds`; `chance` = percent per kind by stars; `raids[]`: `p` Pokémon id, `s` stars, `a` area (`paldea`, `kitakami`, `terarium`), `k` indexes into `kinds`, `g` only in this game.
+Built by `tools/build_raids.py`.
 
 ## Encounters (`shared/data/encounters/<game>.json`, 0.5.0)
 Where each Pokémon appears, per game. Built by `tools/build_encounters.py` from PokeAPI's CSVs

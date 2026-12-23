@@ -114,7 +114,10 @@ struct BallPicker: View {
         } label: {
             HStack {
                 Text("Ball")
+                #if os(macOS)
+                // iPhone shows it beside the chosen ball already.
                 if let b = Ball.named(ballID) { BallImage(ball: b).frame(width: 24, height: 24) }
+                #endif
             }
         }
         .pickerStyle(.navigationLink)

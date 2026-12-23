@@ -40,6 +40,8 @@ struct DexView: View {
                     Menu {
                         Button("Type Check", systemImage: "shield.lefthalf.filled") { showingTypes = true }
                         Button("Natures", systemImage: "leaf") { showingNatures = true }
+                        Button("Stat Check", systemImage: "chart.bar.xaxis") { path = NavigationPath([FactRoute.statCheck(nil, nil)]) }
+                        Button("Events", systemImage: "gift") { path = NavigationPath([FactRoute.events(nil)]) }
                         Button("Odds Calculator", systemImage: "plus.forwardslash.minus") { showingCalculator = true }
                     } label: {
                         Label("Tools", systemImage: "wrench.and.screwdriver")
@@ -177,7 +179,7 @@ struct PokemonPageView: View {
                 Section("Forms") { pokemonStrip(forms) }
             }
             BattleSection(entry: entry, profile: profile)
-            DetailsSection(entry: entry, game: profile?.game)
+            DetailsSection(entry: entry, game: profile?.game, profileID: profileID)
             whereSection
             if !EggData.shared.games(for: entry).isEmpty {
                 Section("Breeding") {

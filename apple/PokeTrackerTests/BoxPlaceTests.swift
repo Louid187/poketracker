@@ -26,6 +26,31 @@ final class BoxPlaceTests: XCTestCase {
         XCTAssertNil(place(251, "other"))
     }
 
+    /// Beside an open save file, a click stays there unless the plan adds the Pokémon to another one.
+    @MainActor
+    func testStaysInTheOpenSaveFile() throws {
+        let c = try ModelContainer(for: Schema(AppData.models), configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let soulSilver = GameProfile(game: .soulSilver, name: ""), heartGold = GameProfile(game: .heartGold, name: "")
+        soulSilver.goal = .national
+        let plan = RoutePlan(file: PlanFile(title: "P", game: "soulSilver", allowedGames: ["HeartGold"], steps: []))
+        [soulSilver, heartGold].forEach { c.mainContext.insert($0) }
+        c.mainContext.insert(plan)
+        let all = [soulSilver, heartGold]
+        func place(_ id: Int, _ game: String? = nil) -> UUID? {
+            BoxPlaceRoute(PlanItem(pokemon: id, game: game), plan: plan, profiles: all, open: soulSilver).profileID
+        }
+        for id in [1, 16, 152, 251] {                               // Gen 1 and Gen 2, not linked yet
+            XCTAssertEqual(place(id), soulSilver.id)
+            XCTAssertEqual(place(id, "HeartGold"), soulSilver.id)
+            XCTAssertEqual(place(id, "other"), soulSilver.id)
+        }
+        plan.link(heartGold.id, for: .heartGold, in: all)
+        XCTAssertEqual(place(16, "HeartGold"), heartGold.id)
+        XCTAssertEqual(place(16), soulSilver.id)
+        soulSilver.goal = .newOnly
+        XCTAssertNil(place(16))                                     // no place there: the Collection
+    }
+
     /// The Collection's own filter decides the boxes, unless it leaves the Pokémon out.
     func testPool() {
         var f = CollectionFilter()

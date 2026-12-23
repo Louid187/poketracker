@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.8.7] – 2026-12-23
+
+### Added
+- **Catch Chance** on every Pokémon's page: the chance of each ball, best first. Choose the game, level, HP and status; **More** has the turn, night,
+  water, your level, badges, Capture Power and the rest. Gold and Silver to Scarlet and Violet, without Let's Go and the Legends games.
+- **Where to Get Herba Mystica** in the Sandwich helper: the five and six star raids that can drop it, by kind and area, with the chance.
+- **Events**: a list of 1,805 event Pokémon from Generation 2 to 9, with OT, ID No., level and ball. Search it by Pokémon, event, trainer or ID No. from
+  the Dex tools or a Pokémon's page.
+- **Event** switch on a catch: link the event it came from. It fills in the trainer, ID No., level and ball that are still empty. The Collection and
+  save files can filter for events.
+- **Stat Check** in the Dex tools, on a Pokémon's page and in Battle Details: type in the stats you see to get the IVs, and see how high each
+  stat can go. In Battle Details, **Use These IVs** saves the exact ones.
+
+### Fixed
+- On the Mac, clicking a Pokémon in the plan beside a save file now shows its box in that save file. Before, it could open the Collection with the
+  Collection's filter instead.
+- On the iPhone, the chosen ball no longer shows its picture twice.
+
 ## [0.8.6] – 2026-12-22
 
 ### Mac

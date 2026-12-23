@@ -75,5 +75,6 @@ extension Backup.ShinyDTO {
                      ("heldItem", r.heldItemID != nil), ("moves", !r.moveIDs.isEmpty), ("ivs", !r.ivs.isEmpty)].filter(\.1).map(\.0)
         r.clearedDetails = gone.subtracting(known).sorted()
         if let collector { r.savedCollector = collector }
+        if let event { r.eventRaw = event }
     }
 }

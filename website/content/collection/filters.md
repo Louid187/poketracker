@@ -4,7 +4,7 @@ The filter button is at the top left of the collection. Its number shows how man
 
 - **Show**: all, caught, missing, needs evolution or evolved.
 - **Pokémon**: generation, type, egg group, with or without forms.
-- **Caught**: the game it's from, where it is now, the save file, the method, ball, gender, tags, notes and more.
+- **Caught**: the game it's from, where it is now, the save file, the method, ball, gender, tags, notes, events and more.
 - **Battle Details**: nature, ability, held item, moves, level and how many IVs are perfect.
 - **Collector Details**: marks, ribbons, Tera type, size and alpha.
 - **Date**, and for shinies **Encounters** and **Hunt Time**: from and to.

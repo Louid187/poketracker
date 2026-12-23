@@ -83,6 +83,8 @@ struct Backup: Codable {
         /// Added in 0.8.5; omitted until used. `collector` is `{}` once everything was cleared.
         var cleared: [String]?
         var collector: CollectorDetails?
+        /// Added in 0.8.7; omitted until used, "" once taken out.
+        var event: String?
     }
 
     /// 1 up to 0.1.6 (a hunt's shinies stored the whole hunt time), 2 from 0.2.0.
@@ -231,7 +233,8 @@ struct Backup: Codable {
                      oddsSoFar: $0.oddsSoFar, level: $0.level, nature: $0.natureRaw, ability: $0.abilityID,
                      heldItem: $0.heldItemID, moves: $0.moveIDs.isEmpty ? nil : $0.moveIDs,
                      ivs: $0.ivs.isEmpty ? nil : $0.ivs, evolvesTo: $0.evolutionTargetID,
-                     cleared: $0.clearedDetails.isEmpty ? nil : $0.clearedDetails, collector: $0.savedCollector)
+                     cleared: $0.clearedDetails.isEmpty ? nil : $0.clearedDetails, collector: $0.savedCollector,
+                     event: $0.eventRaw)
         }
     }
 
@@ -311,6 +314,7 @@ struct Backup: Codable {
                                      moves: s.moves ?? [], ivs: s.ivs ?? [])
             r.clearedDetails = s.cleared ?? []
             r.savedCollector = s.collector
+            r.eventRaw = s.event
             context.insert(r)
             newRecords.append(r)
             added += 1

@@ -26,6 +26,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Port iOS 0.7.1 in the same go (section 3.11).
 - [x] Ported 0.7.2 through 0.7.9 and the unified layout to Windows and Android.
 - [x] Ported 0.8.0 through 0.8.6, added daily Windows backups, and published both builds on `v0.8.6`.
+- [ ] Port 0.8.7 (section 3.25) and attach the builds to `v0.8.7`.
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -36,6 +37,11 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.4.0: device identity, signed membership, discovery, live sessions, Settings and conflict UI.
 - [ ] Physical device linking and LAN sync checks by the user.
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
+
+## 2026-12-23 · Mac · Claude (Opus 5.6)
+- **0.8.7 released** for iPhone and Mac: catch chance per ball, events with a switch on catches, stat and IV check, Herba Mystica raids, two fixes.
+- For the PC: port notes in `docs/port-0.5.0.md` section 3.25. **Format**: optional Record field `event` and filter key `isEvent` ("Added in 0.8.7"). Protocol stays 4.
+- New data files `catching.json`, `events.json`, `herba.json`, data revision 8. Tools: `tools/build_events.py`, `tools/build_raids.py`.
 
 ## 2026-12-22 · PC · Codex (GPT-6)
 - Published the Windows portable zip and signed Android APK on v0.8.6. Updated the release notes and checked both GitHub SHA-256 digests and Android signing continuity. What's New covers applicable changes since 0.7.9 and skips the Mac-only layout.

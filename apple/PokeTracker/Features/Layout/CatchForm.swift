@@ -28,6 +28,8 @@ struct CatchDraft: Equatable {
     var notes = ""
     var details = CatchDetails()
     var collector = CollectorDetails()
+    /// An id from the event list, or `EventList.other` (0.8.7).
+    var event: String?
 
     init(pokemonID: Int?, shiny: Bool, game: Game, profileID: UUID?) {
         self.pokemonID = pokemonID
@@ -44,6 +46,7 @@ struct CatchDraft: Equatable {
         evolvesTo = r.evolutionTargetID
         evolvedTo = r.evolvedToPokemonID; charm = r.shinyCharm; ball = r.ballRaw; gender = r.genderRaw
         tags = r.tags; nickname = r.nickname; notes = r.notes; details = r.details; collector = r.collector
+        event = r.event
     }
 
     /// Writes what differs, so an untouched catch stays untouched (sync).
@@ -76,6 +79,7 @@ struct CatchDraft: Equatable {
         if notes != old.notes { r.notes = notes }
         if details != old.details { r.details = details }
         if collector != old.collector { r.collector = collector }
+        if event != old.event { r.event = event }
     }
 
     /// A new record. Finds without a hunt have no encounters or hunt time.
@@ -103,6 +107,7 @@ struct CatchDraft: Equatable {
         r.tags = Tags.normalize(tags)
         r.details = details
         r.collector = collector
+        r.event = event
         if shiny, let method {
             r.oddsLabel = OddsCalculator.odds(game: game, method: method, settings: HuntSettings(shinyCharm: r.shinyCharm), chain: 0).label
         }
@@ -113,7 +118,7 @@ struct CatchDraft: Equatable {
 
     /// The fields under More, in order.
     enum Field: CaseIterable {
-        case profile, currentlyIn, time, ball, gender, details, collector, evolvedTo, tags, nickname, notes, noDate, phase, needsEvolution, charm
+        case profile, currentlyIn, time, ball, gender, event, details, collector, evolvedTo, tags, nickname, notes, noDate, phase, needsEvolution, charm
     }
 
     func applies(_ field: Field) -> Bool {
@@ -137,6 +142,7 @@ struct CatchDraft: Equatable {
         case .evolvedTo: evolvedTo != nil
         case .details: !details.isEmpty
         case .collector: !collector.isEmpty
+        case .event: event != nil
         case .tags: !tags.isEmpty
         case .nickname: !nickname.isEmpty
         case .notes: !notes.isEmpty
@@ -274,6 +280,16 @@ struct CatchFields: View {
             }
         case .ball: BallPicker(ballID: $draft.ball)
         case .gender: GenderPicker(pokemonID: draft.pokemonID, genderRaw: $draft.gender)
+        case .event:
+            Toggle("Event", isOn: Binding(get: { draft.event != nil }, set: { draft.change(event: $0 ? EventList.other : nil) }))
+            if let event = draft.event {
+                NavigationLink {
+                    EventPicker(pokemonID: draft.pokemonID, game: draft.game, shiny: draft.shiny,
+                                selection: Binding(get: { draft.event }, set: { draft.change(event: $0) }))
+                } label: {
+                    LabeledContent("Which Event", value: EventList.shared.title(event))
+                }
+            }
         case .details:
             CatchDetailsLink(details: $draft.details, pokemonID: draft.evolvedTo ?? draft.pokemonID, game: draft.game)
         case .collector:
@@ -326,8 +342,9 @@ struct CatchFormView: View {
     init(request: CatchRequest) {
         self.request = request
         let last = AppData.defaults.string(forKey: "lastGame").flatMap(Game.init(rawValue:)) ?? .scarlet
-        let draft = CatchDraft(pokemonID: request.pokemonID, shiny: request.shiny,
+        var draft = CatchDraft(pokemonID: request.pokemonID, shiny: request.shiny,
                                game: request.profile?.game ?? last, profileID: request.profile?.id)
+        if let event = request.event { draft.change(event: event) }
         _draft = State(initialValue: draft)
         _initial = State(initialValue: draft)
     }
@@ -343,6 +360,10 @@ struct CatchFormView: View {
     /// Outside a save file: a game that has the Pokémon, with its save file. Leaves a game chosen by hand alone.
     private func suggestGame() {
         guard request.profile == nil, draft.game == initial.game else { return }
+        guard request.event == nil else {
+            if draft.profileID == nil { draft.profileID = GameProfile.only(for: draft.game, in: profiles) }
+            return
+        }
         let game = Availability.shared.catchGame(for: draft.pokemonID, last: initial.game, saveFiles: profiles.map(\.game))
         draft.change(game: game, linked: false)
         draft.profileID = GameProfile.only(for: game, in: profiles)
@@ -396,7 +417,8 @@ struct CatchFormView: View {
 
     /// Asks first when the Pokémon can't be shiny or the game doesn't have it.
     private func check() {
-        gameWarning = draft.pokemonID.flatMap {
+        // Events give what a game doesn't have otherwise.
+        gameWarning = draft.event != nil ? nil : draft.pokemonID.flatMap {
             (draft.shiny ? ShinyLocks.shared.catchWarning($0, in: draft.game, method: draft.method) : nil) ??
             Availability.shared.huntWarning($0, in: draft.game, method: draft.method ?? .randomEncounter)
         }

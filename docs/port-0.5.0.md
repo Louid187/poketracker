@@ -1,6 +1,6 @@
 # Porting 0.5.0 and 0.6.0 to Windows and Android (on the PC)
 
-Up to date as of 0.8.6. For the coding agent on the Windows PC, and for you.
+Up to date as of 0.8.7. For the coding agent on the Windows PC, and for you.
 
 iOS 0.5.0 is released (`v0.5.0`, IPA attached). 0.5.0 is a major feature release, so Windows and
 Android get it too: port everything to the Flutter app in `flutter/`, then attach the Windows zip
@@ -281,6 +281,15 @@ No change to sync or the backup.
 
 ### 3.24 iOS and Mac 0.8.6 (builds go on `v0.8.6`)
 Mac layout only: nothing to port. The Windows and Android What's New leaves it out.
+
+### 3.25 iOS and Mac 0.8.7
+- **Catch Chance** (`Models/Catching.swift`, `Features/Dex/CatchChanceView.swift`): port the formulas with their rounding; the 112 cases in `Release087Tests.swift` must match.
+  Generation 8 and 9 round the power to a 32-bit float.
+- **Stat Check** (`Models/StatCheck.swift`, `Features/Dex/StatCheckView.swift`): Dex tools, Pokémon page (under Stats), Battle Details with **Use These IVs**.
+- **Events** (`Models/Events.swift`, `Features/Events/EventViews.swift`): list, page with Add Catch, row on the Pokémon page, **Event** switch in every catch form with
+  its picker, filter `isEvent`. `CatchDraft.change(event:)` says what gets filled in. New Record field `event` (`shared/formats/README.md`, "Added in 0.8.7").
+- **Herba Mystica** (`Features/Sandwich/HerbaView.swift`): row in the Sandwich helper.
+- New bundled data files: `catching.json`, `events.json`, `herba.json`. The two fixes in the changelog are for the Mac and the iPhone only.
 
 ## 4. Tests (offline only)
 Mirror the Swift tests in `apple/PokeTrackerTests/ProfileTests.swift` and the updated

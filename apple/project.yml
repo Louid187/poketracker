@@ -7,7 +7,7 @@ options:
   createIntermediateGroups: true
 settings:
   base:
-    MARKETING_VERSION: 0.8.6
+    MARKETING_VERSION: 0.8.7
     CURRENT_PROJECT_VERSION: 1
     SWIFT_VERSION: "5.0"
     DEVELOPMENT_TEAM: ""
@@ -50,6 +50,12 @@ targets:
       - path: ../shared/data/ribbons.json
         buildPhase: resources
       - path: ../shared/data/transfers.json
+        buildPhase: resources
+      - path: ../shared/data/catching.json
+        buildPhase: resources
+      - path: ../shared/data/herba.json
+        buildPhase: resources
+      - path: ../shared/data/events.json
         buildPhase: resources
       - path: ../shared/data/versions.json
         buildPhase: resources
@@ -123,6 +129,12 @@ targets:
       - path: ../shared/data/ribbons.json
         buildPhase: resources
       - path: ../shared/data/transfers.json
+        buildPhase: resources
+      - path: ../shared/data/catching.json
+        buildPhase: resources
+      - path: ../shared/data/herba.json
+        buildPhase: resources
+      - path: ../shared/data/events.json
         buildPhase: resources
       - path: ../shared/data/versions.json
         buildPhase: resources

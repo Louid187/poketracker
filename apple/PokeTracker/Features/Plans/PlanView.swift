@@ -342,7 +342,7 @@ struct PlanView: View {
     private func itemCheck(_ item: PlanItem, step: Int, stop: Int, index: Int, done: Bool, waiting: CaughtRecord?,
                            stages: [PokemonEntry]) -> some View {
         CheckRow(done: done, accessory: stageMenu(item, stages), open: {
-            let route = BoxPlaceRoute(item, plan: plan, profiles: profiles)
+            let route = BoxPlaceRoute(item, plan: plan, profiles: profiles, open: beside?.profile)
             if let beside { beside.show(route) } else { path.append(route) }
         }) {
             HStack(spacing: 10) {

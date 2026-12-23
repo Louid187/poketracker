@@ -59,6 +59,8 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 - **What's Missing** in game profiles: the places with Pokémon you still need, what you can get by evolving, and what you only get once, from eggs or by trading.
 - **Battle Details** per catch: level, nature, ability, held item, moves and IVs, all optional.
 - **Collector Details** per catch (0.8.5): marks, ribbons, Tera type, size, alpha, place, OT, ID and language, with filters.
+- **Events** (0.8.7): 1,805 event Pokémon to search, and a link from your catch to the event it came from.
+- **Catch Chance** (0.8.7): what every ball can do against a Pokémon in your game, HP and status included. **Stat Check** works out IVs from the stats you see.
 - **Where Can It Go?**: the games a Pokémon can move to, how, and whether it can come back.
 - **Fresh game data** without an app update.
 - **Filters in the Dex tab**: caught or not, generation, type, egg group, ability, games and forms.
@@ -81,7 +83,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 - **Trash with undo**: anything deleted can be restored for 30 days.
 - **Share card**: a picture of a catch, with its ball, to send around.
 - **Pokémon names** in eight more languages.
-- **Sandwich helper** for Scarlet/Violet with recipes, odds and a 30-minute timer.
+- **Sandwich helper** for Scarlet/Violet with recipes, odds, a 30-minute timer and the raids that drop Herba Mystica.
 
 ### Shiny hunts
 - **Every hunting method with accurate odds**, from Gold/Silver to Legends: Z-A: random encounters,

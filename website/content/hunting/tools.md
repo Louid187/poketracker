@@ -21,7 +21,7 @@ hour and what's left until 50 % and 90 %. **Add Box of 30 Eggs** counts a whole 
 ## Sandwich helper
 
 The **Sandwich** button on the counter of a wild hunt in Scarlet or Violet, or on a Pokémon's page. It lists recipes, compares the odds with and
-without a sandwich, and has a 30-minute timer.
+without a sandwich, and has a 30-minute timer. **Where to Get Herba Mystica** lists the Tera Raids that can drop it.
 
 Started from a hunt, the timer also switches the hunt's Sparkling Power on, and back when the time is over, if the sandwich fits your target.
 There is no notification, so keep the app open.

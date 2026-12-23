@@ -138,7 +138,7 @@ struct CollectionView: View {
         return CurrentPlan.pick(fitting, chosen: chosenPlan, caught: caught).map { plan in
             AnyView(PlanView(plan: plan, path: $path)
                 .id(plan.id)
-                .environment(\.planBeside, PlanBeside(plans: fitting, chosen: $chosenPlan) { route in
+                .environment(\.planBeside, PlanBeside(plans: fitting, profile: profile, chosen: $chosenPlan) { route in
                     AppRouter.shared.place = AppRouter.Place(route: route)
                 }))
         }

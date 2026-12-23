@@ -1,6 +1,6 @@
 # PokeTracker docs
 
-Docs last updated for: **0.8.6**
+Docs last updated for: **0.8.7**
 
 - [Docs site](https://louid187.github.io/poketracker/): the public pages for using the app, source in `website/`
 - [User guide](user-guide.md): what each screen and setting does

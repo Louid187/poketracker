@@ -104,6 +104,14 @@ Everything from the iPhone app with a sidebar, plus a floating counter and a cou
 Both apps include the updates since 0.7.9. Windows saves a dated backup each day it syncs. Find the folder in Settings → Backup. [What's in it](changelog.md#v0.8.6)
 </div>
 
+<div class="tl done" markdown>
+<span class="tl-state">Released on iPhone and Mac</span>
+
+### 0.8.7 · Catch chance, events and IVs
+
+The chance of every ball, a searchable list of event Pokémon with a link from your catches, a stat and IV check, and the raids that drop Herba Mystica. [What's in it](changelog.md#v0.8.7)
+</div>
+
 <div class="tl future" markdown>
 <span class="tl-state">Future</span>
 
@@ -111,7 +119,7 @@ Both apps include the updates since 0.7.9. Windows saves a dated backup each day
 
 Planned, but not for the next versions, and in no fixed order.
 
-- **Events and gift codes**, with their end dates
+- **Events that are running now**, with gift codes and end dates
 - **Playing a story**: your team, a story checklist, the next battle, and a Nuzlocke mode
 - **Your games**: a shelf of the games you own, linked to your save files
 - **Battling and training**: a team builder, a damage calculator, IV and EV training, a breeding planner, and Pokémon Champions

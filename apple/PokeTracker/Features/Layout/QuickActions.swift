@@ -45,6 +45,8 @@ struct CatchRequest: Identifiable {
     var pokemonID: Int?
     var shiny: Bool
     var profile: GameProfile?
+    /// An event to link (0.8.7).
+    var event: String?
     let id = UUID()
 }
 
