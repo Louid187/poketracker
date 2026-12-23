@@ -64,8 +64,11 @@ def main(folder):
 
     with open(os.path.join(DATA, "pokedex.json"), encoding="utf-8") as f:
         dex = {e["id"]: e["dex"] for e in json.load(f)}
+    known = {str(i) for i in dex}
+    # Mega and the like: stats and abilities, but the moves of their Pokémon.
+    with open(os.path.join(DATA, "dex-forms.json"), encoding="utf-8") as f:
+        dex.update({e["id"]: e["dex"] for e in json.load(f)["forms"] if "sprite" not in e})
     ids = list(dex)
-    known = {str(i) for i in ids}
     with open(os.path.join(ROOT, "tools", "move_texts.json"), encoding="utf-8") as f:
         own_texts = json.load(f)
 
@@ -129,7 +132,7 @@ def main(folder):
         s = species[str(dex[int(i)])]
         p.update({"c": int(s["capture_rate"]), "f": int(s["gender_rate"]), "e": sorted(egg_groups[s["id"]]),
                   "h": int(size[i]["height"]), "w": int(size[i]["weight"]), "y": effort[i],
-                  "x": int(size[i]["base_experience"]), "r": int(s["growth_rate_id"]), "k": category[s["id"]]})
+                  **({"x": int(size[i]["base_experience"])} if size[i]["base_experience"] else {}), "r": int(s["growth_rate_id"]), "k": category[s["id"]]})
         if held[i]:
             p["i"] = [[item, percent, sorted(games)] for (item, percent), games in sorted(held[i].items(), key=lambda x: (min(x[1]), -x[0][1]))]
 

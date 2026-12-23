@@ -18,7 +18,7 @@ final class MovingSpriteTests: XCTestCase {
         XCTAssertFalse(list.hasSprite(list.slot(133, form: nil, gender: .female), style: .blackWhiteMoving))
         XCTAssertTrue(list.hasSprite(133, style: .blackWhiteMoving))
         XCTAssertTrue(list.allSlots.allSatisfy { list.hasSprite($0, style: .blackWhite) })
-        XCTAssertEqual(SpriteStyle.blackWhiteMoving.fileCount, SpriteStyle.blackWhite.fileCount * 2 - 2)
+        XCTAssertEqual(SpriteStyle.blackWhiteMoving.fileCount, SpriteStyle.blackWhite.fileCount * 2 - 4) // Eevee, and one file for both Xerneas
         XCTAssertEqual(SpriteStyle.blackWhiteMoving.still, .blackWhite)
         XCTAssertEqual(SpriteStyle.home.still, .home)
     }

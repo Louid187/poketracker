@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.8.14
+Up to date as of 0.8.15
 
 ## Architecture
 - SwiftUI, iOS 18+ (iPhone only, portrait) and macOS 15+. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -64,12 +64,19 @@ Up to date as of 0.8.14
    `pokemon_form_names`, `pokemon_types`, `types` CSVs from https://github.com/PokeAPI/pokeapi `data/v2/csv`.
 3. `python3 -I tools/build_pokedex.py <csv dir> <sprites clone> shared/data`
 
-It keeps every default species plus non-default forms that aren't battle-only (no Mega,
-Gigantamax, Totem, cap Pikachu, etc.) and that have normal and shiny sprites in both HOME and pixel
-folders. Each entry also gets `from` (the species it evolves from, `evolves_from_species_id`);
+It keeps every default species plus every form that can be owned and has normal and shiny sprites in both HOME and pixel
+folders (HOME has no shiny Pikachu in a cap, so that one is excused). Left out because they look exactly like the usual form: totem Pokémon, Own Tempo
+Rockruff, Battle Bond Greninja, Power Construct Zygarde, Minior's meteors, the Let's Go partners. `evolves: false` marks forms that are only given away. Each entry also gets `from` (the species it evolves from, `evolves_from_species_id`);
 `Pokedex.evolutions(of:)` walks these links for the Evolved To picker, so every form of a later
 species is offered (Pikachu → Raichu and Alolan Raichu). Each entry has its current `types`
-(for the type filter). Result: 1,144 entries (119 forms), 108 KB.
+(for the type filter). Result: 1,158 entries (133 forms).
+
+Forms for a while (0.8.15): `python3 -I tools/build_dex_forms.py <csv dir>` builds `shared/data/dex-forms.json` (162: 97 Mega, 2 Primal, 33 Gigantamax, 24 other, 6 Cosplay
+Pikachu) with ids of their own; their stats are in `facts.json`, their full names in `names.json`. Order: `build_pokedex`, `build_dex_forms`, `build_forms`, `build_facts`, `build_names`,
+`build_evolutions`, `build_availability`, `build_versions`. `Models/DexForms.swift` reads them; they never reach the Collection, hunts or totals. Koraidon's and Miraidon's
+riding forms have no sprites anywhere and are left out. PokeAPI has no abilities yet for Mega Zygarde, Darkrai, Magearna (both) and Zeraora: the row is hidden.
+HOME has no picture of Cosplay Pikachu, and no real shiny one of Pikachu in a cap and Stellar Terapagos: `FormList.usesPixel` takes the pixel sprite.
+`FormList.stillShinies`: seven moving shinies that are a copy of the normal file.
 
 ## Sprites
 - Not bundled. `SpriteStore` downloads `https://raw.githubusercontent.com/PokeAPI/sprites/master/<folder>/<id>.png`

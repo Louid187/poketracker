@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.8.14
+Up to date as of 0.8.15
 
 ## Hunts
 
@@ -236,7 +236,9 @@ caught or has no shiny yet, and filters by generation, type, egg group, ability,
     side says what it is. With the moving Black/White sprites, **Moving** switches to the still ones and back; males and females move differently, so they are easier
     to compare standing still. It opens the way you left it.
   - **Your Catches**: how many shiny and normal ones you have; tap to see them.
-  - **Evolutions**, with how each step works, and **Forms**: tap one to open its page.
+  - **Evolutions**, with how each step works.
+  - **Forms** at the top: every form of the Pokémon, with Mega, Primal, Gigantamax and other battle forms at the end. Tap one to switch the page to it. Normal and
+    Shiny work for all of them, also for those that can never be shiny. Catches, hunts, odds and moves of a battle form are those of its Pokémon.
   - **Battle**: **Stats**, **Weaknesses** (all matchups), **Abilities** and **Moves**. Opened from a save file, it shows the values of that
     game, otherwise today's. Tap an ability to see who else has it. Moves opens the list per game: by level, TM, egg, tutor and so on;
     the controller button switches the game. Open an egg move there to see its **Possible Parents** in that game: who can pass it on, and how each

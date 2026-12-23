@@ -91,12 +91,12 @@ final class Release083Tests: XCTestCase {
         c.mainContext.insert(victini)
         let f = CollectionFilter(), all = Pokedex.shared.entries
         let never = all.filter { ShinyLocks.shared.neverShiny($0.id) }.count
-        XCTAssertEqual(never, 26)
+        XCTAssertEqual(never, 37)
         XCTAssertEqual(f.progress(byPokemon: [:]).total, all.count)
-        XCTAssertEqual(f.progress(byPokemon: [:], shiny: true).total, all.count - 26)
+        XCTAssertEqual(f.progress(byPokemon: [:], shiny: true).total, all.count - never)
         XCTAssertFalse(f.entries(all, byPokemon: [:], shiny: true).contains { $0.id == 494 })
         // One that was saved anyway stays.
-        XCTAssertEqual(f.progress(byPokemon: [494: [victini]], shiny: true).total, all.count - 25)
+        XCTAssertEqual(f.progress(byPokemon: [494: [victini]], shiny: true).total, all.count - never + 1)
         XCTAssertTrue(f.entries(all, byPokemon: [494: [victini]], shiny: true).contains { $0.id == 494 })
 
         let dex = try XCTUnwrap(RegionalDexes.shared.dex(for: .black))

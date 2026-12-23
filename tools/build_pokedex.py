@@ -24,14 +24,16 @@ import sys
 ENGLISH = "9"
 
 # Alternate (non-default) Pokémon worth listing as their own dex entry.
-# Battle-only forms (Mega, Gigantamax, Primal, Zen mode, …) and totems are left out.
-SKIP_WORDS = ("-totem", "-gmax", "-mega", "-primal", "-cap", "-starter", "-eternamax",
+# Forms for a while (Mega, Gigantamax, Primal, Zen mode, …) are in dex-forms.json (tools/build_dex_forms.py). Left out everywhere:
+# totems and others that look exactly like the usual form.
+SKIP_WORDS = ("-totem", "-gmax", "-mega", "-primal", "-starter", "-eternamax",
               "-busted", "-zen", "-school", "-crowned", "-complete", "-ash", "-battle-bond",
               "-power-construct", "-own-tempo", "-blade", "-pirouette", "-ultra",
               "-stellar", "-terastal", "-noice", "-hangry", "-gulping", "-gorging",
-              "-meteor", "-unbound", "-low-key-gmax", "-amped-gmax", "-hero", "-eternal",
-              "-roaming", "-family-of-three", "-three-segment", "-mode", "-build",
-              "-totem-", "-original")
+              "-meteor", "-low-key-gmax", "-amped-gmax", "-hero", "-mode", "-build", "-totem-")
+# Only given away: they don't evolve, nothing evolves into them and no egg hatches them.
+GIFTS = ("-cap", "floette-eternal")
+FORM_LABELS = {"hoopa-unbound": "Unbound"}
 
 # Every listed Pokémon must have normal and shiny sprites in each of these folders.
 REQUIRED_SPRITE_DIRS = ("sprites/pokemon/other/home", "sprites/pokemon/other/home/shiny",
@@ -75,12 +77,14 @@ def main(csv_dir, repo, out_dir):
                 continue
             if any(w in ident for w in SKIP_WORDS):
                 continue
-        if not all(f"{pid}.png" in files for files in available):
+        gift = any(w in ident for w in GIFTS)
+        # Pikachu in a cap is never shiny, so HOME has no shiny picture of it (the apps show the pixel one).
+        if not all(f"{pid}.png" in files for i, files in enumerate(available) if not (gift and i == 1)):
             continue
         form_label = None
         if p["is_default"] != "1":
             fn = form_names.get(default_form_of[p["id"]]["id"], {})
-            form_label = fn.get("form_name") or default_form_of[p["id"]]["form_identifier"].replace("-", " ").title()
+            form_label = FORM_LABELS.get(ident) or fn.get("form_name") or default_form_of[p["id"]]["form_identifier"].replace("-", " ").title()
         entries.append({
             "id": pid,
             "dex": int(sid),
@@ -99,7 +103,9 @@ def main(csv_dir, repo, out_dir):
             gender = "m"
         if gender:
             entries[-1]["gender"] = gender
-        if sp["evolves_from_species_id"]:
+        if gift:
+            entries[-1]["evolves"] = False
+        elif sp["evolves_from_species_id"]:
             # Species it evolves from (national dex number), for the Evolved To picker.
             entries[-1]["from"] = int(sp["evolves_from_species_id"])
 
@@ -124,7 +130,7 @@ def main(csv_dir, repo, out_dir):
     # Eggs never hatch these: Ditto (breeds others only) and Manaphy (its eggs hatch Phione).
     never_hatched = {132, 490}
     for e in entries:
-        if root(e["dex"]) not in breedable_roots or e["dex"] in never_hatched:
+        if root(e["dex"]) not in breedable_roots or e["dex"] in never_hatched or e.get("evolves") is False:
             e["eggs"] = False
         else:
             # Egg cycles of the species that hatches (the start of the line), for the egg helper.

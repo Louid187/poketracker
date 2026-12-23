@@ -96,6 +96,7 @@ final class FormList {
 
     /// Where a slot's sprite is: the stored file's name, and its path below the style's folder.
     func sprite(_ slot: Int, style: SpriteStyle) -> (file: String, path: String) {
+        if let own = DexForms.shared.entry(slot)?.sprite { return (own, own) }
         let pick = pick(slot), id = String(pick.pokemonID)
         if pick.gender == .female { return ("\(id)-female", "female/\(id)") }
         let form = form(pick.form, of: pick.pokemonID)
@@ -113,9 +114,22 @@ final class FormList {
         return !(pick.pokemonID == 133 && pick.gender == .female)
     }
 
+    /// Pikachu in a cap or costume and Stellar Terapagos: without a HOME picture, or with a "shiny" one that is the normal one.
+    /// They show the pixel sprite.
+    static func usesPixel(_ slot: Int, shiny: Bool) -> Bool {
+        switch slot {
+        case 10080...10085: true
+        case 10094...10099, 10148, 10160, 10277: shiny
+        default: false
+        }
+    }
+
+    /// Moving sprites whose shiny file is the normal one: the still shiny is shown instead.
+    static let stillShinies: Set<Int> = [493, 675, 679, 687, 774, 10013, 10220]
+
     /// Every sprite there is, the forms included.
     var allSlots: [Int] {
-        Pokedex.shared.entries.flatMap { [$0.id] + extras(of: $0).map(\.id) }
+        Pokedex.shared.entries.flatMap { [$0.id] + extras(of: $0).map(\.id) } + DexForms.shared.all.map(\.id)
     }
 }
 

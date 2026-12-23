@@ -82,7 +82,10 @@ struct MatchupRows: View {
 
 /// Stats, abilities, weaknesses and moves of a Pokémon, folded; with the values of the save file's game.
 struct BattleSection: View {
+    /// Whose moves and IVs these are.
     let entry: PokemonEntry
+    /// Whose stats, types and abilities: the Pokémon, or its Mega and the like.
+    let form: PokemonEntry
     let profile: GameProfile?
     @AppStorage("battleStats") private var showStats = false
     @AppStorage("battleWeak") private var showWeak = false
@@ -91,9 +94,9 @@ struct BattleSection: View {
     var body: some View {
         let facts = Facts.shared, game = profile?.game
         let generation = game?.generation
-        let stats = facts.stats(entry.id, generation: generation)
-        let types = facts.types(entry, generation: generation)
-        let abilities = game.map(Facts.hasAbilities) ?? true ? facts.abilities(entry.id, generation: generation) : []
+        let stats = facts.stats(form.id, generation: generation)
+        let types = facts.types(form, generation: generation)
+        let abilities = game.map(Facts.hasAbilities) ?? true ? facts.abilities(form.id, generation: generation) : []
         Section {
             if !stats.isEmpty {
                 DisclosureGroup(isExpanded: $showStats) {
@@ -151,6 +154,8 @@ struct BattleSection: View {
 /// Catching, breeding and training, and what it holds in the wild (0.8.0).
 struct DetailsSection: View {
     let entry: PokemonEntry
+    /// Whose size, experience and EVs.
+    let form: PokemonEntry
     let game: Game?
     var profileID: UUID?
     @AppStorage("detailsShown") private var shown = false
@@ -159,7 +164,7 @@ struct DetailsSection: View {
 
     var body: some View {
         let facts = Facts.shared
-        if let d = facts.details(entry.id) {
+        if let d = facts.details(form.id) {
             let held = facts.heldItems(entry.id, in: game), events = EventList.shared.events(species: entry.dex).count
             Section {
                 if !CatchChance.games(for: entry).isEmpty {
@@ -167,7 +172,7 @@ struct DetailsSection: View {
                 }
                 DisclosureGroup(isExpanded: $shown) {
                     if let category = PokemonNames.shared.category(entry.dex) ?? d.category { LabeledContent("Category", value: category) }
-                    LabeledContent("Generation", value: "\(entry.generation)")
+                    LabeledContent("Generation", value: "\(form.gen ?? entry.generation)")
                     if CatchChance.games(for: entry).isEmpty { LabeledContent("Catch Rate", value: "\(d.catchRate)") }
                     LabeledContent("Gender", value: d.female.map(Self.gender) ?? "Genderless")
                     LabeledContent("Egg Groups", value: d.eggGroups.map(facts.eggGroupName).joined(separator: " · "))

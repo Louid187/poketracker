@@ -91,19 +91,21 @@ struct DexView: View {
     }
 
     private var pokemonList: some View {
-        let shown = filter.wrappedValue.entries(Pokedex.shared.search(search), caught: Set(records.map(\.currentPokemonID)),
+        let found = Pokedex.shared.search(search) + Pokedex.shared.search(search, in: DexForms.shared.all)
+        let shown = filter.wrappedValue.entries(found, caught: Set(records.map(\.currentPokemonID)),
                                                 shiny: Set(records.filter(\.isShiny).map(\.currentPokemonID)))
-        return List(shown) { e in
+        return List(DexRow.rows(shown)) { row in
+            let e = row.entry
             PaneLink(value: e) {
                 HStack(spacing: 12) {
                     SpriteView(id: e.id, shiny: false).frame(width: 44, height: 44)
                     VStack(alignment: .leading) {
                         Text(e.displayName)
-                        Text(e.dexLabel).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                        Text(row.forms > 1 ? "\(e.dexLabel) · \(row.forms) Forms" : e.dexLabel).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                     }
                 }
             }
-            .quickMenu(e.id)
+            .quickMenu(e.of ?? e.id)
             .themedPlainRow()
         }
         .modifier(QuickActionHost())
@@ -129,9 +131,10 @@ private struct DexDestinations: ViewModifier {
 
 // MARK: - Pokémon page
 
-/// One Pokémon: sprite, types, catches, evolutions, forms, where to find it, best odds, Start Hunt.
+/// One Pokémon with all its forms: sprite, types, catches, evolutions, where to find it, best odds, Start Hunt.
 struct PokemonPageView: View {
-    let entry: PokemonEntry
+    /// The Pokémon that catches, hunts and places are about; of a Mega the one that Mega Evolves.
+    @State private var entry: PokemonEntry
     /// The save file it was opened from.
     var profileID: UUID?
     /// Which sprite comes first; nil = shiny when you have one.
@@ -150,12 +153,12 @@ struct PokemonPageView: View {
     @State private var placesGame: Game?
     @State private var unfolded: Set<Game> = []
     private let store = EncounterStore.shared
-    /// The form or gender shown: its slot.
+    /// The form or gender shown: its slot, or a form for a while.
     @State private var look: Int
 
     /// Of a form's slot: the Pokémon, with that form shown first.
     init(entry: PokemonEntry, profileID: UUID? = nil, startShiny: Bool? = nil) {
-        self.entry = Pokedex.shared.entry(entry.sourceID) ?? entry
+        _entry = State(initialValue: Pokedex.shared.owned(entry))
         self.profileID = profileID
         self.startShiny = startShiny
         _look = State(initialValue: entry.id)
@@ -163,17 +166,27 @@ struct PokemonPageView: View {
 
     /// Every form and gender, when there is more than one.
     private var looks: [PokemonEntry] {
-        let extras = FormList.shared.extras(of: entry)
-        return extras.isEmpty ? [] : [entry] + extras
+        let all = Pokedex.shared.looks(of: entry.dex)
+        return all.count > 1 ? all : []
+    }
+
+    /// What the page shows: its sprite, types, stats, abilities and size.
+    private var shown: PokemonEntry { Pokedex.shared.entry(look) ?? entry }
+    /// The form for a while that is shown, or else the Pokémon.
+    private var figure: PokemonEntry { shown.isPassing ? shown : entry }
+
+    private func select(_ e: PokemonEntry) {
+        look = e.id
+        entry = Pokedex.shared.owned(e)
     }
 
     private func lookName(_ e: PokemonEntry) -> String {
-        if e.id != entry.id { return e.form ?? "" }
-        return FormList.shared.forms(of: e.id).first?.name.replacingOccurrences(of: "Type: ", with: "") ?? "Male"
+        if let form = PokemonNames.shared.form(e) { return form }
+        if let first = FormList.shared.forms(of: e.id).first { return first.name.replacingOccurrences(of: "Type: ", with: "") }
+        return FormList.shared.genders.contains(e.id) || looks.contains { $0.form == "Female" } ? "Male" : e.displayName
     }
 
     var body: some View {
-        let dex = Pokedex.shared
         List {
             Section {
                 VStack(spacing: 8) {
@@ -199,7 +212,7 @@ struct PokemonPageView: View {
                     .frame(width: 200)
                     HStack(spacing: 6) {
                         Text(entry.dexLabel).monospacedDigit()
-                        ForEach(entry.types, id: \.self) { TypeBadge(type: $0) }
+                        ForEach(shown.types, id: \.self) { TypeBadge(type: $0) }
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -220,19 +233,15 @@ struct PokemonPageView: View {
             if entry.id == SpindaSpots.pokemonID { SpotsGallery(records: records) }
             catchesSection
             let chain = evolutionChain
-            if chain.count > 1 {
+            if chain.count > 1, entry.evolves != false {
                 Section("Evolutions") {
-                    pokemonStrip(chain)
+                    pokemonStrip(chain.map(sameForm))
                     EvolutionSteps(family: chain, game: profile?.game)
                 }
             }
-            let forms = dex.entries.filter { $0.dex == entry.dex && $0.id != entry.id }
-            if !forms.isEmpty {
-                Section("Forms") { pokemonStrip(forms) }
-            }
             DexEntrySection(entry: entry, game: profile?.game)
-            BattleSection(entry: entry, profile: profile)
-            DetailsSection(entry: entry, game: profile?.game, profileID: profileID)
+            BattleSection(entry: entry, form: figure, profile: profile)
+            DetailsSection(entry: entry, form: figure, game: profile?.game, profileID: profileID)
             whereSection
             if !EggData.shared.games(for: entry).isEmpty {
                 Section("Breeding") {
@@ -246,12 +255,12 @@ struct PokemonPageView: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background { TypeBackground(types: (looks.first { $0.id == look } ?? entry).types) }
-        .pageTitle(entry.displayName)
+        .background { TypeBackground(types: shown.types) }
+        .pageTitle(figure.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .appSheet(item: $adding) { CatchFormView(request: $0) }
         .appSheet(item: $prefill) { NewHuntView(prefill: $0) }
-        .appSheet(isPresented: $enlarged) { SpriteViewer(entry: dex.entry(look) ?? entry, shiny: shiny) }
+        .appSheet(isPresented: $enlarged) { SpriteViewer(entry: shown, shiny: shiny) }
         .modifier(WishCheck(pokemonID: $wishing))
         .onAppear {
             guard !opened else { return }
@@ -273,7 +282,7 @@ struct PokemonPageView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 8) {
                     ForEach(looks) { e in
-                        Button { look = e.id } label: {
+                        Button { select(e) } label: {
                             VStack(spacing: 2) {
                                 SpriteView(id: e.id, shiny: shiny).frame(width: 52, height: 52)
                                 Text(lookName(e)).font(.caption2).lineLimit(1)
@@ -296,10 +305,11 @@ struct PokemonPageView: View {
 
     private var actionRow: some View {
         let wished = wishes.contains { $0.pokemonID == entry.id }
+        let slot = shown.isPassing ? entry.id : look
         return Section {
             HStack(spacing: 8) {
-                action("Add Catch", "plus") { adding = CatchRequest(pokemonID: look, shiny: false, profile: profile) }
-                action("Add Shiny", "sparkles") { adding = CatchRequest(pokemonID: look, shiny: true, profile: profile) }
+                action("Add Catch", "plus") { adding = CatchRequest(pokemonID: slot, shiny: false, profile: profile) }
+                action("Add Shiny", "sparkles") { adding = CatchRequest(pokemonID: slot, shiny: true, profile: profile) }
                 action("Start Hunt", "scope") { prefill = HuntPrefill(pokemonID: entry.id, game: profile?.game ?? placesGame) }
                 action("Wishlist", wished ? "star.fill" : "star") {
                     WishActions.toggle(entry.id, in: context) { wishing = $0 }
@@ -379,6 +389,11 @@ struct PokemonPageView: View {
         guard let base = dex.base(of: root) else { return [] }
         let family = Set([root] + dex.evolutions(of: base.id).map(\.dex))
         return family.sorted().compactMap { dex.base(of: $0) }
+    }
+
+    /// Another stage in the form shown, where it has it: Alolan Ninetales beside Alolan Vulpix.
+    private func sameForm(_ e: PokemonEntry) -> PokemonEntry {
+        e.dex == entry.dex ? entry : Pokedex.shared.forms(of: e.dex).first { $0.form != nil && $0.form == entry.form } ?? e
     }
 
     private func pokemonStrip(_ list: [PokemonEntry]) -> some View {

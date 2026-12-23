@@ -16,6 +16,23 @@ struct PokemonEntry: Codable, Identifiable, Hashable {
     var eggs: Bool? = nil
     /// Egg cycles of the species that hatches; nil = can't be bred.
     var cycles: Int? = nil
+    /// false = only given away: it doesn't evolve and nothing evolves into it (Pikachu in a cap, Eternal Floette).
+    var evolves: Bool? = nil
+
+    // Only of forms for a while (`DexForms`).
+    enum Kind: String, Codable { case mega, primal, gmax, battle, costume }
+    var kind: Kind? = nil
+    /// The full English name: "Mega Charizard X".
+    var title: String? = nil
+    /// The Pokémon it is a form of.
+    var of: Int? = nil
+    /// The generation that brought the form.
+    var gen: Int? = nil
+    /// Its sprite file, if that isn't named after the id.
+    var sprite: String? = nil
+
+    /// A form for a while, which can't be caught or kept.
+    var isPassing: Bool { of != nil }
 
     /// The genders this Pokémon can have.
     var genders: [Gender] {
@@ -32,6 +49,7 @@ struct PokemonEntry: Codable, Identifiable, Hashable {
 
     /// The English name, for plan requests and searching.
     var englishName: String {
+        if let title { return title }
         guard let form else { return name }
         return "\(name) (\(Self.shortForm(form)))"
     }
@@ -80,7 +98,7 @@ final class Pokedex {
 
     /// Also of a form's slot (`FormList`).
     func entry(_ id: Int) -> PokemonEntry? {
-        guard FormList.isExtra(id) else { return byID[id] }
+        guard FormList.isExtra(id) else { return byID[id] ?? DexForms.shared.entry(id) }
         return byID[FormList.source(id)].flatMap { FormList.shared.entry(id, of: $0) }
     }
 
@@ -101,8 +119,10 @@ final class Pokedex {
 
     /// Every Pokémon (all forms) that the given one can evolve into, directly or later.
     func evolutions(of id: Int) -> [PokemonEntry] {
-        guard let start = byID[id]?.dex, childrenOf[start] != nil else { return [] }
+        guard let from = byID[id], from.evolves != false, childrenOf[from.dex] != nil else { return [] }
+        let start = from.dex
         return entries.filter { e in
+            if e.evolves == false { return false }
             var dex = parentOf[e.dex]
             while let d = dex {
                 if d == start { return true }
@@ -114,11 +134,11 @@ final class Pokedex {
 
     /// The earlier stages of a Pokémon, first stage first; in its own form where that exists.
     func earlierStages(of id: Int) -> [PokemonEntry] {
-        guard let target = byID[id] else { return [] }
+        guard let target = byID[id], target.evolves != false else { return [] }
         var out: [PokemonEntry] = []
         var dex = parentOf[target.dex]
         while let d = dex {
-            let stage = entries.filter { $0.dex == d }
+            let stage = entries.filter { $0.dex == d && $0.evolves != false }
             if let e = stage.first(where: { $0.form == target.form }) ?? stage.first { out.insert(e, at: 0) }
             dex = parentOf[d]
         }

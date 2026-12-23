@@ -6,7 +6,7 @@ extension Evolutions {
     /// Everything it can evolve into, now or later, nearest stage first. `game` = nil: in any game.
     func targets(of id: Int, gender: Gender? = nil, in game: Game?, pokedex: Pokedex = .shared,
                  availability: Availability = .shared) -> [PokemonEntry] {
-        guard let start = pokedex.entry(id) else { return [] }
+        guard let start = pokedex.entry(id), start.evolves != false else { return [] }
         var out: [PokemonEntry] = []
         var stage = [start]
         while !stage.isEmpty {
@@ -52,7 +52,7 @@ extension Evolutions {
 
     private func forms(of species: Int, from source: PokemonEntry, gender: Gender?, game: Game?, _ pokedex: Pokedex,
                        _ availability: Availability) -> [PokemonEntry] {
-        var list = pokedex.forms(of: species).filter { !Self.neverEvolved.contains($0.id) }
+        var list = pokedex.forms(of: species).filter { !Self.neverEvolved.contains($0.id) && $0.evolves != false }
         let own = list.filter { $0.form == source.form }
         if source.form != nil, !own.isEmpty { return own }
         // A form the source has too is only for that form (Alolan Raticate from Alolan Rattata).

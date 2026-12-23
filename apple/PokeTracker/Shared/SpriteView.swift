@@ -42,7 +42,8 @@ enum SpriteStyle: String, CaseIterable, Identifiable {
     }
 
     func remoteURL(id: Int, shiny: Bool) -> URL {
-        URL(string: "https://raw.githubusercontent.com/PokeAPI/sprites/master/\(remoteFolder(shiny: shiny))/\(FormList.shared.sprite(id, style: self).path).\(fileExtension)")!
+        let folder = (self == .home && FormList.usesPixel(id, shiny: shiny) ? .pixel : self).remoteFolder(shiny: shiny)
+        return URL(string: "https://raw.githubusercontent.com/PokeAPI/sprites/master/\(folder)/\(FormList.shared.sprite(id, style: self).path).\(fileExtension)")!
     }
 
     /// HOME renders are 512 px; they're stored at this size to save space. Pixel sprites are kept as they are.
@@ -97,7 +98,7 @@ final class SpriteStore {
     func animation(id: Int, shiny: Bool) async -> SpriteAnimation? {
         let style = SpriteStyle.blackWhiteMoving, key = key(id, shiny, style)
         if let a = animations.object(forKey: key) { return a }
-        guard FormList.shared.hasSprite(id, style: style), (try? await download(id: id, shiny: shiny, style: style)) == true, !Task.isCancelled,
+        guard FormList.shared.hasSprite(id, style: style), !(shiny && FormList.stillShinies.contains(id)), (try? await download(id: id, shiny: shiny, style: style)) == true, !Task.isCancelled,
               let data = try? Data(contentsOf: localURL(id: id, shiny: shiny, style: style)), let a = SpriteAnimation(data: data) else { return nil }
         animations.setObject(a, forKey: key, cost: a.cost)
         return a

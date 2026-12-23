@@ -322,7 +322,7 @@ struct PlanRequest: Codable {
     static func make(game: Game, generations: Set<Int>, includeForms: Bool, caught: Set<Int>,
                      allowed: [Game] = []) -> PlanRequest {
         let pool = Pokedex.shared.entries.filter {
-            generations.contains($0.generation) && (includeForms || $0.form == nil)
+            generations.contains($0.generation) && (includeForms || $0.form == nil) && $0.evolves != false
         }
         let mon = { (e: PokemonEntry) in Mon(id: e.id, name: e.englishName) }
         let gens = generations.sorted()

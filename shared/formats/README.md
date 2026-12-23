@@ -277,6 +277,12 @@ change in `shared/data/` and before pushing**. `format`, `revision` (goes up wit
 `natures[]`: `{id, name, up?, down?}`, `up`/`down` = index of the stat that is 10 % higher or lower (0 HP … 5 Speed), missing for neutral ones.
 Since 0.8.11 also `characteristics`: per stat (same order) five lines, by the highest IV modulo 5. Optional: apps must work without it.
 
+## Forms for a while (`shared/data/dex-forms.json`, 0.8.15)
+Built by `tools/build_dex_forms.py`. Mega, Primal, Gigantamax and other battle forms, and Cosplay Pikachu. Only for the Pokémon page: never a catch, slot, hunt or part of a total,
+and never written to backups or sync. `forms`: list with the fields of `pokedex.json` plus `kind` (`mega`, `primal`, `gmax`, `battle`, `costume`), `title` (full English name),
+`form` (short name), `of` (the Pokémon id it belongs to), `gen` (generation that brought it) and, where the sprite file isn't named after the id, `sprite`. Those have made-up
+ids from 100000 on, and use the facts of `of`. Stats and abilities are in `facts.json` by id; moves are those of `of`. `names.json` has their full names under `forms`.
+
 ## Forms (`shared/data/forms.json`, 0.8.9)
 Built by `tools/build_forms.py` from the PokeAPI CSVs and the sprites repo. Forms that only look different; regional forms and the like have Pokémon ids of
 their own in `pokedex.json`. `forms`: Pokémon id → list of `{id, name, gen?, home?, pixel?}`, the first one being what the Pokémon's own sprite shows. `gen` =
@@ -341,6 +347,7 @@ shiny-locked encounters of that game. Apps warn when a hunt starts for a locked 
 that game, or for one in `always`; the user may start anyway (another encounter may not be locked).
 
 ## Pokédex (`shared/data/pokedex.json`)
+`evolves: false` (optional, 0.8.15): only given away, neither evolves nor is evolved into.
 Built by `tools/build_pokedex.py`. One entry per huntable Pokémon or form: `id` (PokeAPI id, also the
 sprite file name), `dex`, `name`, `form`, `generation`, `types`, optional `from` (species it evolves
 from), `gender` ("m"/"f"/"n"; absent = both) and, since 0.5.0, `eggs: false` for families that can't

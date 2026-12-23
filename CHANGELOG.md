@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## [0.8.15] – 2026-12-23
+
+### Added
+- **Every form in the Dex**: all Mega Evolutions, Gigantamax forms, Primal Kyogre and Groudon, and the other forms from battle, such as Zen Mode Darmanitan or
+  Ash-Greninja, plus Cosplay Pikachu. Each has its own sprite (normal and shiny), types, stats, abilities, height and weight.
+- **14 more forms to collect**: Pikachu's eight caps, Hoopa Unbound, original color Magearna, Eternal Flower Floette, three-segment Dudunsparce, the Maushold family of three
+  and Roaming Form Gimmighoul.
+
+### Changed
+- **One Dex entry per Pokémon**: its forms are grouped on its page. Tap one at the top to switch the whole page to it. In the Dex list, a search or filter that only
+  fits a form shows that form.
+- A Dunsparce or Tandemaus waiting to evolve now asks which form it will become.
+
+### Fixed
+- The moving shiny sprites of Arceus, Pangoro, Honedge, Malamar and Minior showed the normal colors.
+
 ## [0.8.14] – 2026-12-23
 
 ### Changed

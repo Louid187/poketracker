@@ -54,6 +54,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
   filling as you catch, with lines and a full-card win.
 - **Odds calculator** for any game, method and bonuses, without a hunt.
 - **Battle facts** on every Pokémon page: stats, weaknesses, abilities and moves, with the values of the game you're in.
+- **Every form** (0.8.15): Mega, Primal, Gigantamax and other battle forms, grouped on the page of their Pokémon.
 - **Dex entries** (0.8.13) from every game, in 11 languages.
 - **Black/White sprites** (0.8.13), still or moving, besides Pokémon HOME and Pixel.
 - **Large sprites** (0.8.8): normal and shiny, or male and female, side by side with a line to drag. **Possible Parents** for every egg move.

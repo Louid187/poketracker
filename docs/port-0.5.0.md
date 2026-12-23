@@ -1,6 +1,6 @@
 # Porting 0.5.0 and 0.6.0 to Windows and Android (on the PC)
 
-Up to date as of 0.8.14. For the coding agent on the Windows PC, and for you.
+Up to date as of 0.8.15. For the coding agent on the Windows PC, and for you.
 
 iOS 0.5.0 is released (`v0.5.0`, IPA attached). 0.5.0 is a major feature release, so Windows and
 Android get it too: port everything to the Flutter app in `flutter/`, then attach the Windows zip
@@ -347,6 +347,17 @@ Mac layout only: nothing to port. The Windows and Android What's New leaves it o
   genders. The compared pair's switch is hidden meanwhile and keeps its last side. `SpriteChoice` has the rules, `SpriteChoiceTests` the
   expected results. Tags over both sides name them. **Moving** (only with the moving style) shows the still
   Black/White sprites instead. Device settings `spriteCompare`, `spriteCompareGenders` and `spriteViewerMoving`.
+
+### 3.33 iOS and Mac 0.8.15
+- **New data file** `dex-forms.json`, and new optional keys: `evolves` in `pokedex.json`. Formats: `shared/formats/README.md`. Sync protocol unchanged (4).
+- `pokedex.json` has 14 more forms, so totals rise: 1,158 entries. `flutter/assets` still has the old files: copy all changed ones.
+- **`evolves: false`**: no evolutions, no earlier stages, never a target or a plan request's missing Pokémon, no Evolutions section.
+- **Dex list** (`DexRow`): one row per species with "N Forms" (genders not counted). It shows the usual form, or the first one that fits the search and filter, and opens it.
+  Battle forms fit search, type, generation and ability filters, but never Caught, Not Caught, No Shiny or a game.
+- **Pokémon page**: one strip with every form and gender (`Pokedex.looks`), battle forms last. Choosing one switches sprite, types, colors, title, stats, abilities, size and EV yield.
+  For a form with a Pokémon id, also catches, Best Odds, places and buttons. For a battle form those stay with `of`. The Forms section is gone. Evolutions show the same regional form.
+- Abilities list the battle forms too (from `gen` on). Sprites: `FormList.usesPixel` and `FormList.stillShinies`. Normal and Shiny are offered for every form, also never-shiny ones
+  (user, 2026-12-23). Tests: `DexFormTests`.
 
 ## 4. Tests (offline only)
 Mirror the Swift tests in `apple/PokeTrackerTests/ProfileTests.swift` and the updated

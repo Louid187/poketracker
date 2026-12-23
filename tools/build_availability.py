@@ -23,6 +23,8 @@ NEWEST = {"brilliantDiamond": 4, "shiningPearl": 4}
 DEX_ONLY = {"legendsArceus", "legendsZA"}
 # Evolutions whose item is only in the other version.
 BLOCKED = {"violet": {936}, "scarlet": {937}}
+# Forms that come out by chance when evolving: three-segment Dudunsparce, family of three Maushold.
+RARE = {10255, 10257}
 # A regional form reached by evolving a normal-form Pokémon only in its own region's games.
 REGIONAL = {"sun": "Alolan", "moon": "Alolan", "ultraSun": "Alolan", "ultraMoon": "Alolan",
             "sword": "Galarian", "shield": "Galarian",
@@ -59,6 +61,8 @@ def main():
             return False  # evolves into its Hisuian form there
         if c["generation"] > generation:
             return False
+        if child in RARE:
+            return True
         if c.get("form") and not by_id[parent].get("form"):
             return REGIONAL.get(game, "-") in c["form"]
         return True

@@ -157,7 +157,7 @@ final class Facts {
 
     /// HP, Attack, Defense, Sp. Atk, Sp. Def, Speed in a generation (nil = today).
     func stats(_ id: Int, generation: Int? = nil) -> [Int] {
-        guard let p = pokemon[id] else { return [] }
+        guard let p = raw(id) else { return [] }
         var out = p.s
         for old in past(p, generation) {
             for (i, v) in old.s ?? [:] { if let i = Int(i), out.indices.contains(i) { out[i] = v } }
@@ -166,13 +166,13 @@ final class Facts {
     }
 
     func types(_ entry: PokemonEntry, generation: Int? = nil) -> [String] {
-        guard let p = pokemon[entry.id] else { return entry.types }
+        guard let p = raw(entry.id) else { return entry.types }
         return past(p, generation).compactMap(\.t).last ?? entry.types
     }
 
     /// Abilities in slot order; none before Generation 3.
     func abilities(_ id: Int, generation: Int? = nil) -> [AbilitySlot] {
-        guard let p = pokemon[id], (generation ?? 9) >= 3 else { return [] }
+        guard let p = raw(id), (generation ?? 9) >= 3 else { return [] }
         var slots = p.a
         for old in past(p, generation) { slots.merge(old.a ?? [:]) { $1 } }
         var out: [AbilitySlot] = []
@@ -217,7 +217,7 @@ final class Facts {
     }
 
     func details(_ id: Int) -> Details? {
-        guard let p = pokemon[id], let c = p.c, let f = p.f, let h = p.h, let w = p.w else { return nil }
+        guard let p = raw(id), let c = p.c, let f = p.f, let h = p.h, let w = p.w else { return nil }
         return Details(catchRate: c, female: f < 0 ? nil : Double(f) * 12.5, eggGroups: p.e ?? [], height: Double(h) / 10, weight: Double(w) / 10,
                        effort: (p.y ?? [:]).compactMap { k, v in Int(k).map { (stat: $0, points: v) } }.sorted { $0.stat < $1.stat },
                        experience: p.x, growth: p.r.flatMap { growthRates[String($0)] }, category: p.k)
@@ -251,9 +251,14 @@ final class Facts {
 
     /// Pokémon that can have the ability.
     func pokemon(withAbility id: Int, generation: Int? = nil) -> [PokemonEntry] {
-        Pokedex.shared.entries.filter { e in
-            e.generation <= generation ?? 9 && abilities(e.id, generation: generation).contains { $0.id == id }
+        (Pokedex.shared.entries + DexForms.shared.all).sorted { $0.dex < $1.dex }.filter { e in
+            (e.gen ?? e.generation) <= generation ?? 9 && abilities(e.id, generation: generation).contains { $0.id == id }
         }
+    }
+
+    /// Sunshine Cherrim and Active Xerneas have what their Pokémon has.
+    private func raw(_ id: Int) -> RawPokemon? {
+        pokemon[id] ?? DexForms.shared.entry(id)?.of.flatMap { pokemon[$0] }
     }
 
     /// What was different then, newest change first: the oldest that applies is written last.
@@ -329,6 +334,7 @@ final class Facts {
 
     /// The Pokémon whose moves count for this one: forms without their own use the base form's.
     func learnsetID(_ entry: PokemonEntry) -> Int {
+        let entry = entry.isPassing ? Pokedex.shared.owned(entry) : entry
         if !(pokemon[entry.id]?.l ?? []).isEmpty { return entry.id }
         return Pokedex.shared.base(of: entry.dex)?.id ?? entry.id
     }

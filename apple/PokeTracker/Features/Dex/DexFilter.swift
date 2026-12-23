@@ -56,6 +56,8 @@ struct DexFilter: Codable, Equatable {
             if !eggGroups.isEmpty && eggGroups.isDisjoint(with: Facts.shared.details(e.id)?.eggGroups ?? []) { return false }
             if !abilities.isEmpty && !Facts.shared.abilities(e.id).contains(where: { abilities.contains($0.id) }) { return false }
             if !includeForms && e.form != nil { return false }
+            // Nobody has a Mega: only what can be owned is caught, missing or in a game.
+            if e.isPassing && (status != .all || !games.isEmpty) { return false }
             if !games.isEmpty && !available.contains(e.id) { return false }
             switch status {
             case .all: return true

@@ -7,7 +7,7 @@ options:
   createIntermediateGroups: true
 settings:
   base:
-    MARKETING_VERSION: 0.8.14
+    MARKETING_VERSION: 0.8.15
     CURRENT_PROJECT_VERSION: 1
     SWIFT_VERSION: "5.0"
     DEVELOPMENT_TEAM: ""
@@ -59,6 +59,8 @@ targets:
       - path: ../shared/data/events.json
         buildPhase: resources
       - path: ../shared/data/forms.json
+        buildPhase: resources
+      - path: ../shared/data/dex-forms.json
         buildPhase: resources
       - path: ../shared/data/running.json
         buildPhase: resources
@@ -176,6 +178,8 @@ targets:
       - path: ../shared/data/events.json
         buildPhase: resources
       - path: ../shared/data/forms.json
+        buildPhase: resources
+      - path: ../shared/data/dex-forms.json
         buildPhase: resources
       - path: ../shared/data/running.json
         buildPhase: resources

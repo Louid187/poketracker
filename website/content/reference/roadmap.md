@@ -170,6 +170,14 @@ The large sprite view compares normal with shiny, or male with female, and says 
 Windows and Android include the changes since 0.8.6. Android also gets a [Home Screen hunt widget](../hunting/widgets.md).
 </div>
 
+<div class="tl done" markdown>
+<span class="tl-state">Released</span>
+
+### 0.8.15 · Every form in the Dex
+
+Mega, Primal, Gigantamax and other battle forms, grouped on the page of their Pokémon, and 14 more forms to collect. [What's in it](changelog.md#v0.8.15)
+</div>
+
 <div class="tl next" markdown>
 <span class="tl-state">Next</span>
 

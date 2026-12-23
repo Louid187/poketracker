@@ -27,6 +27,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Ported 0.7.2 through 0.7.9 and the unified layout to Windows and Android.
 - [x] Ported 0.8.0 through 0.8.6, added daily Windows backups, and published both builds on `v0.8.6`.
 - [x] Ported 0.8.7 to 0.8.14 (sections 3.25 to 3.32) and attached the builds to `v0.8.14`.
+- [ ] Port 0.8.15 (section 3.33) and attach the builds to `v0.8.15`.
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -38,6 +39,13 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [ ] Physical device linking and LAN sync checks by the user.
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
 - [ ] Best Odds offers Poké Radar for cave-only Pokémon such as Unown: the encounter data needs to tell grass from caves.
+
+## 2026-12-23 · Mac · Claude (Opus 5.6)
+- **0.8.15 released** for iPhone and Mac: every form in the Dex, grouped under one entry per Pokémon, and 14 more forms to collect.
+- For the PC: port notes in `docs/port-0.5.0.md` section 3.33. Attach the builds to **`v0.8.15`**, now the latest release.
+- **Data** (revision 15): new file `dex-forms.json`, new key `evolves` in `pokedex.json`, 14 new entries there. Until 0.8.15 is ported, Windows and Android download the new
+  `pokedex.json` as well: they show the 14 forms, and may offer Eternal Floette and Pikachu in a cap as evolutions. Sync protocol stays 4.
+- Global search is back on the ideas list, not rated yet.
 
 ## 2026-12-23 · PC · Codex (GPT-6)
 - Published Windows and Android on `v0.8.14` with What's New since 0.8.6. Updated notes and checked both GitHub SHA-256 digests, archive contents and signing continuity.

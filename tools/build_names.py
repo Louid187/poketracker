@@ -29,6 +29,8 @@ def read(folder, name):
 def main(folder):
     with open(os.path.join(ROOT, "shared/data/pokedex.json"), encoding="utf-8") as f:
         dex = json.load(f)
+    with open(os.path.join(ROOT, "shared/data/dex-forms.json"), encoding="utf-8") as f:
+        extra = json.load(f)["forms"]
     species = {(r["local_language_id"], int(r["pokemon_species_id"])): r["name"]
                for r in read(folder, "pokemon_species_names.csv")}
     genus = {(r["local_language_id"], int(r["pokemon_species_id"])): r["genus"]
@@ -36,6 +38,9 @@ def main(folder):
     form_of = {int(r["pokemon_id"]): r["id"] for r in read(folder, "pokemon_forms.csv") if r["is_default"] == "1"}
     forms = {(r["local_language_id"], r["pokemon_form_id"]): r["form_name"]
              for r in read(folder, "pokemon_form_names.csv")}
+    titles = {(r["local_language_id"], r["pokemon_form_id"]): r["pokemon_name"]
+              for r in read(folder, "pokemon_form_names.csv")}
+    ident = {r["identifier"]: r["id"] for r in read(folder, "pokemon_forms.csv")}
     out = []
     for code, (name, *ids) in LANGUAGES.items():
         pick = lambda table, key: next((table[(i, key)] for i in ids if table.get((i, key))), None)
@@ -44,6 +49,8 @@ def main(folder):
         if missing:
             sys.exit(f"{code}: no name for {missing}")
         local = {str(e["id"]): pick(forms, form_of[e["id"]]) for e in dex if e["form"]}
+        # Forms for a while: their full name.
+        local.update({str(e["id"]): pick(titles, form_of.get(e["id"]) or ident[e["name"].lower() + "-" + e["form"].lower()]) for e in extra})
         gaps = [k for k, v in local.items() if not v]
         print(f"{code}: {len(names)} names, {len(local) - len(gaps)} of {len(local)} forms")
         out.append({"code": code, "name": name, "species": names, "forms": {k: v for k, v in local.items() if v},

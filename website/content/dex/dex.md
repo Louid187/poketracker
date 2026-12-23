@@ -12,11 +12,11 @@ Each page has:
 
 - the sprite, with a **Normal / Shiny** switch, and the types. Tap the sprite to see it large. There, **Compare** shows normal and shiny, or male
   and female, with a line to drag
-- its forms, and male and female where they look different. Tap one to see it
+- all its forms, with Mega, Primal, Gigantamax and other battle forms, and male and female where they look different. Tap one to see it
 - **Add Catch**, **Add Shiny**, **Start Hunt** and **Wishlist**
 - **Best Odds**: every way to hunt it, best odds first
 - **Your Catches**
-- **Evolutions**, with how each step works, and **Forms**
+- **Evolutions**, with how each step works
 - **Battle**: stats, weaknesses, abilities and moves
 - **[Catch Chance](#catch-chance)** and the **[events](#events)** that gave it away
 - **Dex Entry**: tap it for the entries of every game. The globe button switches between 11 languages

@@ -48,10 +48,17 @@ final class PokemonNames {
         [("English", e.name)] + languages.compactMap { l in l.species[String(e.dex)].map { (l.name, $0) } }
     }
 
+    /// "Alolan" in the chosen language.
+    func form(_ e: PokemonEntry) -> String? {
+        (e.isPassing ? nil : current?.forms[String(e.id)]) ?? e.form.map(PokemonEntry.shortForm)
+    }
+
     /// The Pokémon's name in the chosen language, or nil in English.
     func name(_ e: PokemonEntry) -> String? {
         guard let current, let species = current.species[String(e.dex)] else { return nil }
         guard let form = e.form else { return species }
+        // Forms for a while are stored with their full name.
+        if e.isPassing, let full = current.forms[String(e.id)] { return full }
         return "\(species) (\(current.forms[String(e.id)] ?? PokemonEntry.shortForm(form)))"
     }
 }
