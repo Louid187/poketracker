@@ -68,6 +68,16 @@
       "start": "2026-12-04T00:00:00Z",
       "end": "2027-01-07T23:59:00Z",
       "sources": ["https://www.serebii.net/news/2026/December.shtml", "https://nintendosoup.com/pokemon-scarlet-violet-walking-wake-and-iron-leaves-december-2026-tera-raid-event-now-live/"]
+    },
+    {
+      "id": "testball-sword-2026-12-23",
+      "title": "TestBall",
+      "games": ["sword"],
+      "how": "Mystery Gift, Get with Code",
+      "code": "TESThall0",
+      "start": "2026-12-23T00:00:00Z",
+      "end": "2027-01-06T23:59:00Z",
+      "sources": ["http://google.de"]
     }
   ]
 }
