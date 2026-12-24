@@ -18,6 +18,7 @@ class HuntWidget : AppWidgetProvider() {
             if (ids.isEmpty()) return
             val prefs = context.getSharedPreferences("hunt_widget", Context.MODE_PRIVATE)
             val view = RemoteViews(context.packageName, R.layout.hunt_widget)
+            view.setInt(R.id.huntRoot, "setBackgroundColor", prefs.getString("background", null)?.toLongOrNull()?.toInt() ?: 0xff171d2c.toInt())
             view.setTextViewText(R.id.huntTitle, prefs.getString("title", "PokeTracker"))
             view.setTextViewText(R.id.huntCount, prefs.getString("count", ""))
             view.setTextViewText(R.id.huntGame, prefs.getString("game", ""))

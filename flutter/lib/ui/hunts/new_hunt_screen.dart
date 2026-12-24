@@ -168,6 +168,13 @@ class _NewHuntScreenState extends State<NewHuntScreen> {
               ],
               const Divider(),
             ],
+            Wrap(
+              spacing: 6,
+              children: [
+                for (final g in {game, ...AppScope.of(context).hunts.map((h) => h.game)}.take(5))
+                  ActionChip(label: gameText(g), onPressed: () => _setGame(g)),
+              ],
+            ),
             GamePicker(game: game, onChanged: _setGame),
             profileChoice(context, game, extra, () => setState(() {})),
             LabeledRow(
@@ -175,7 +182,7 @@ class _NewHuntScreenState extends State<NewHuntScreen> {
               child: GroupedDropdown<HuntMethod>(
                 value: method,
                 groups: [
-                  ('', [for (final m in game.methods) (m, m.nameIn(game))]),
+                  ('', [for (final m in rankedMethods(game, settings)) (m, rankedLabel(game, m, settings))]),
                 ],
                 onChanged: (m) => setState(() => method = m),
               ),

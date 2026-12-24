@@ -1,5 +1,8 @@
 // Opens every screen once with real data, so layout errors show up in tests and not in the app.
 import 'dart:io';
+
+import 'package:poketracker/main.dart' show RootView;
+
 import 'dart:convert';
 
 import 'package:poketracker/models/catalog.dart';
@@ -84,11 +87,20 @@ void main() {
   for (final size in const [Size(1280, 800), Size(360, 740)]) {
     group('${size.width.toInt()}x${size.height.toInt()}', () {
       setUp(() => screenSize = size);
+      testWidgets('Adaptive tabs', (t) async {
+        await show(t, RootView(downloader: SpriteDownloader(SpriteStore.shared)));
+        await t.tap(find.text('Dex').last);
+        await t.pumpAndSettle();
+        expect(find.text('Places'), findsOneWidget);
+      });
       testWidgets('Dex and Places', (t) async {
         await show(t, const DexScreen());
         await t.tap(find.text('Places'));
         await t.pump();
       });
+      testWidgets('Donuts', (t) async => show(t, donutPage()));
+      testWidgets('Effectiveness', (t) async => show(t, effectiveness()));
+      testWidgets('Battle form', (t) async => show(t, const PokemonPage(10033, game: Game.gold)));
       testWidgets('Pokemon', (t) async => show(t, const PokemonPage(25, game: Game.gold)));
       testWidgets('Location', (t) async {
         final data = jsonDecode(Encounters(store.folder).file(Game.gold).readAsStringSync());

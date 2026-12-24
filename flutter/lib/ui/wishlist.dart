@@ -4,6 +4,9 @@ const priorities = {'high': 'High', 'medium': 'Medium', 'low': 'Low'};
 Future<void> wishEditor(BuildContext context, {int? target, Data? existing}) async {
   final s = AppScope.of(context);
   final row = <String, dynamic>{...fresh(), 'priority': 'medium', 'notes': '', 'pokemonID': ?target, ...?existing};
+  final selected = wishNames(s);
+  final memberships = <String>{...?((row['lists'] as List?)?.cast<String>())};
+  if (existing == null && selected.contains(s.local('wishFilter'))) memberships.add(s.local('wishFilter'));
   final save = await showDialog<bool>(
     context: context,
     barrierDismissible: false,
@@ -35,6 +38,18 @@ Future<void> wishEditor(BuildContext context, {int? target, Data? existing}) asy
                     if (row['ball'] == null && existing?['ball'] != null) row['ball'] = '';
                   }),
                 ),
+                for (final name in selected)
+                  CheckboxListTile(
+                    title: Text(name),
+                    value: memberships.contains(name),
+                    onChanged: (v) => set(() {
+                      if (v == true) {
+                        memberships.add(name);
+                      } else {
+                        memberships.remove(name);
+                      }
+                    }),
+                  ),
                 choice('Priority', row['priority'], priorities, (v) => set(() => row['priority'] = v)),
                 TextFormField(
                   initialValue: row['notes'],
@@ -53,6 +68,7 @@ Future<void> wishEditor(BuildContext context, {int? target, Data? existing}) asy
     ),
   );
   if (save == true) {
+    if (memberships.isNotEmpty || row.containsKey('lists')) row['lists'] = memberships.toList()..sort();
     if (locks['always']?.contains(row['pokemonID']) == true &&
         context.mounted &&
         await confirm(context, 'This Pokémon can never be shiny.', ['Add Anyway']) == null) {
@@ -105,13 +121,37 @@ class _WishState extends State<Wishlist> {
         s.data.cards.where((v) => v['id'] == s.local('card')).firstOrNull ??
         s.data.cards.lastOrNull ??
         <String, dynamic>{};
-    final wishes = [...s.data.wishes]
-      ..sort(
-        (a, b) =>
-            priorities.keys.toList().indexOf(a['priority']).compareTo(priorities.keys.toList().indexOf(b['priority'])),
+    final names = wishNames(s);
+    final current = names.contains(s.local('wishFilter')) ? s.local('wishFilter') : '';
+    final wishes =
+        [
+          for (final w in s.data.wishes)
+            if (current == '' || w['lists']?.contains(current) == true) w,
+        ]..sort(
+          (a, b) => priorities.keys
+              .toList()
+              .indexOf(a['priority'])
+              .compareTo(priorities.keys.toList().indexOf(b['priority'])),
+        );
+    final top = wishes.where((w) => !fulfilled(w, s.records)).firstOrNull;
+    (Game, HuntMethod, Odds)? best(Data w) {
+      final e = Pokedex.shared.entry(w['pokemonID']);
+      if (e == null) return null;
+      return ranking(encounters(context), e, only: Game.fromRaw(w['game'])).firstOrNull;
+    }
+
+    final offer = bingo || top == null ? null : best(top);
+    void start(Data w) {
+      final row = best(w);
+      startHunt(
+        context,
+        NewHuntScreen(target: w['pokemonID'], initialGame: row?.$1 ?? Game.fromRaw(w['game']), initialMethod: row?.$2),
       );
+    }
+
     return Scaffold(
       appBar: AppBar(
+        flexibleSpace: facets(context, Colors.amber),
         title: const Text('Wishlist'),
         actions: [
           IconButton(
@@ -122,6 +162,26 @@ class _WishState extends State<Wishlist> {
       ),
       body: ListView(
         children: [
+          if (!bingo)
+            Wrap(
+              spacing: 6,
+              children: [
+                for (final n in ['', ...names])
+                  GestureDetector(
+                    onLongPress: n.isEmpty ? null : () => editList(context, n),
+                    child: ChoiceChip(
+                      label: Text(n.isEmpty ? 'All' : n),
+                      selected: n == current,
+                      onSelected: (_) => s.setLocal('wishFilter', n),
+                    ),
+                  ),
+                IconButton(
+                  tooltip: 'New List',
+                  icon: const Icon(Icons.playlist_add),
+                  onPressed: () => editList(context, ''),
+                ),
+              ],
+            ),
           Padding(
             padding: const EdgeInsets.all(14),
             child: SegmentedButton<bool>(
@@ -133,6 +193,25 @@ class _WishState extends State<Wishlist> {
               onSelectionChanged: (v) => s.setLocal('wishlistMode', v.first ? 'bingo' : 'list'),
             ),
           ),
+          if (!bingo && top != null)
+            coloredPanel(
+              context,
+              typeColor(Pokedex.shared.entry(top['pokemonID'])?.types.firstOrNull),
+              Center(
+                child: Column(
+                  children: [
+                    SpriteView(id: top['pokemonID'], size: 108),
+                    Text(Pokedex.shared.name(top['pokemonID']), style: Theme.of(context).textTheme.headlineSmall),
+                    if (offer != null) ...[
+                      gameText(offer.$1),
+                      Text('${offer.$2.nameIn(offer.$1)} · ${offer.$3.label}'),
+                    ],
+                    FilledButton(onPressed: () => start(top), child: const Text('Start Hunt')),
+                    const SizedBox(height: 10),
+                  ],
+                ),
+              ),
+            ),
           if (!bingo && wishes.isEmpty) ListTile(title: const Text('Add Wish'), onTap: () => wishEditor(context)),
           if (!bingo)
             for (final priority in priorities.keys)
@@ -162,10 +241,7 @@ class _WishState extends State<Wishlist> {
                         IconButton(
                           tooltip: 'Start Hunt',
                           icon: const Icon(Icons.track_changes),
-                          onPressed: () => startHunt(
-                            context,
-                            NewHuntScreen(target: w['pokemonID'], initialGame: Game.fromRaw(w['game'])),
-                          ),
+                          onPressed: () => start(w),
                         ),
                         IconButton(
                           tooltip: 'Delete',

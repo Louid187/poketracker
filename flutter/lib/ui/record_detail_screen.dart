@@ -1,4 +1,5 @@
 import 'features.dart';
+import 'pokemon_records_screen.dart' show SectionHeader;
 import '../models/catalog.dart';
 
 // Port of RecordDetailView, AddPokemonView and MassEditView
@@ -24,6 +25,7 @@ class RecordDetailScreen extends StatefulWidget {
 }
 
 class _RecordDetailScreenState extends State<RecordDetailScreen> {
+  bool editing = false;
   void _edit(CaughtRecord r, void Function() change) {
     change();
     AppScope.of(context).save();
@@ -38,10 +40,11 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        flexibleSpace: facets(context, typeColor(Pokedex.shared.entry(r.currentPokemonID)?.types.firstOrNull)),
         title: Text(r.displayName),
         centerTitle: true,
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Done')),
+          TextButton(onPressed: () => setState(() => editing = !editing), child: Text(editing ? 'Done' : 'Edit')),
           IconButton(tooltip: "Share Card", icon: const Icon(Icons.share), onPressed: () => shareCard(context, r)),
         ],
       ),
@@ -49,128 +52,154 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
         children: [
           if (r.huntID != null) timeline(context, r.huntID!),
           Center(
-            child: SpriteView(id: r.pokemonID, shiny: r.isShiny, size: 160),
+            child: SpriteView(id: recordSlot(r), shiny: r.isShiny, size: 160),
           ),
-          ValueRow(title: 'Pokémon', value: r.pokemonName),
-          GamePicker(
-            game: r.game,
-            onChanged: (g) => _edit(r, () {
-              r.game = g;
-              defaultSave(store, r.extra, g);
-            }),
-          ),
-          LocationPicker(raw: r.currentlyInRaw, onChanged: (v) => _edit(r, () => r.currentlyIn = Location.fromRaw(v))),
-          if (r.isShiny) ...[
-            if (r.huntID == null) ...[
-              FoundByPicker(
-                chance: r.isChance,
-                onChanged: (chance) => _edit(r, () {
-                  r.foundByChance = chance;
-                  if (chance) {
-                    r.encounters = 0;
-                    r.totalHuntEncounters = 0;
-                    r.elapsedSeconds = 0;
-                  } else if (r.method == null) {
-                    r.methodRaw = r.game.methods.first.raw;
-                  }
-                }),
-              ),
-              MethodPicker(
-                game: r.game,
-                method: r.method,
-                allowNone: r.isChance,
-                onChanged: (m) => _edit(r, () => r.methodRaw = m?.raw),
-              ),
-            ] else if (r.methodName != null)
-              ValueRow(title: 'Method', value: r.methodName!),
-            if (!r.isChance && (r.encounters > 0 || r.huntID == null))
-              NumberRow(
-                key: ValueKey('enc-${r.id}'),
-                title: 'Encounters',
-                value: r.encounters,
-                onChanged: (v) => _edit(r, () => r.encounters = v ?? 0),
-              ),
-            if (r.totalHuntEncounters > r.encounters)
-              ValueRow(title: 'Hunt Total', value: Format.number(r.totalHuntEncounters)),
+          if (!editing) ...[
+            Center(child: Text(r.displayName, style: Theme.of(context).textTheme.headlineMedium)),
+            Center(child: gameText(r.game)),
+            const SectionHeader('Catch'),
+            if (!r.dateUnknown) ValueRow(title: 'Date', value: Format.date(r.date)),
+            if (r.encounters > 0) ValueRow(title: 'Encounters', value: Format.number(r.encounters)),
             if (r.oddsLabel.isNotEmpty) ValueRow(title: 'Odds', value: oddsText(r)),
-            if (!r.isChance)
-              SwitchRow(
-                title: 'No Duration',
-                value: r.durationUnknown,
-                onChanged: (v) => _edit(r, () => r.durationUnknown = v),
+            if (r.knownDuration != null) ValueRow(title: 'Time', value: Format.duration(r.knownDuration!)),
+            if (r.notes.isNotEmpty) ListTile(title: Text(r.notes)),
+            for (final group in ['Battle', 'Collector'])
+              ExpansionTile(
+                title: Text(group),
+                children: [
+                  if (group == 'Battle') catchStats(context, r),
+                  for (final e in r.extra.entries)
+                    if ((group == 'Battle') == battleKeys.contains(e.key) &&
+                        !['profileID', 'cleared', 'oddsSoFar'].contains(e.key))
+                      ListTile(title: Text(e.key), subtitle: Text('${e.value}')),
+                ],
               ),
-            if (!r.durationUnknown && !r.isChance)
-              if (r.huntID == null)
-                DurationField(
-                  key: ValueKey('dur-${r.id}'),
-                  title: 'Hunt Time',
-                  seconds: r.elapsedSeconds,
-                  onChanged: (s) => _edit(r, () => r.elapsedSeconds = s),
-                )
-              else if (r.elapsedSeconds > 0)
-                ValueRow(title: 'Time', value: Format.duration(r.elapsedSeconds)),
-          ],
-          SwitchRow(title: 'No Date', value: r.dateUnknown, onChanged: (v) => _edit(r, () => r.dateUnknown = v)),
-          if (!r.dateUnknown) DateField(title: 'Date', date: r.date, onChanged: (d) => _edit(r, () => r.date = d)),
-          const Divider(),
-          SwitchRow(title: 'Shiny', value: r.isShiny, onChanged: (v) => _edit(r, () => r.isShiny = v)),
-          ExpansionTile(
-            title: const Text('More'),
-            initiallyExpanded:
-                r.isPhase || r.waiting || r.evolvedToPokemonID != null || r.nickname.isNotEmpty || r.notes.isNotEmpty,
-            children: [
-              if (r.isShiny) ...[
-                SwitchRow(title: 'Phase', value: r.isPhase, onChanged: (v) => _edit(r, () => r.isPhase = v)),
-                if (r.isPhase)
-                  OptionalPokemonPicker(
-                    title: 'Phase Of',
-                    pokemonID: r.phaseOfPokemonID,
-                    onChanged: (id) => _edit(r, () => r.phaseOfPokemonID = id),
-                  ),
-              ],
-              ...evolutionPicker(
-                r.currentPokemonID,
-                r.extra,
-                r.location.raw,
-                r.needsEvolution,
-                (v) => _edit(r, () => r.needsEvolution = v),
-                () => _edit(r, () {}),
-              ),
-              if (evolutions.isNotEmpty || r.evolvedToPokemonID != null)
-                OptionalPokemonPicker(
-                  title: 'Evolved To',
-                  pokemonID: r.evolvedToPokemonID,
-                  choices: evolutions,
-                  onChanged: (id) => _edit(r, () {
-                    r.evolvedToPokemonID = id;
-                    if (!r.canEvolve || id == r.extra['evolvesTo'] && id != null) r.needsEvolution = false;
+          ] else ...[
+            ValueRow(title: 'Pokémon', value: r.pokemonName),
+            GamePicker(
+              game: r.game,
+              onChanged: (g) => _edit(r, () {
+                r.game = g;
+                defaultSave(store, r.extra, g);
+              }),
+            ),
+            LocationPicker(
+              raw: r.currentlyInRaw,
+              onChanged: (v) => _edit(r, () => r.currentlyIn = Location.fromRaw(v)),
+            ),
+            if (r.isShiny) ...[
+              if (r.huntID == null) ...[
+                FoundByPicker(
+                  chance: r.isChance,
+                  onChanged: (chance) => _edit(r, () {
+                    r.foundByChance = chance;
+                    if (chance) {
+                      r.encounters = 0;
+                      r.totalHuntEncounters = 0;
+                      r.elapsedSeconds = 0;
+                    } else if (r.method == null) {
+                      r.methodRaw = r.game.methods.first.raw;
+                    }
                   }),
                 ),
-              if (r.isShiny && r.game.hasShinyCharm)
-                SwitchRow(
-                  title: 'Shiny Charm',
-                  value: r.shinyCharm,
-                  onChanged: (v) => _edit(r, () => r.shinyCharm = v),
+                MethodPicker(
+                  game: r.game,
+                  method: r.method,
+                  allowNone: r.isChance,
+                  onChanged: (m) => _edit(r, () => r.methodRaw = m?.raw),
                 ),
-              const Divider(),
-              TextRow(hint: 'Nickname', value: r.nickname, onChanged: (v) => _edit(r, () => r.nickname = v)),
-              TextRow(hint: 'Notes', value: r.notes, multiline: true, onChanged: (v) => _edit(r, () => r.notes = v)),
+              ] else if (r.methodName != null)
+                ValueRow(title: 'Method', value: r.methodName!),
+              if (!r.isChance && (r.encounters > 0 || r.huntID == null))
+                NumberRow(
+                  key: ValueKey('enc-${r.id}'),
+                  title: 'Encounters',
+                  value: r.encounters,
+                  onChanged: (v) => _edit(r, () => r.encounters = v ?? 0),
+                ),
+              if (r.totalHuntEncounters > r.encounters)
+                ValueRow(title: 'Hunt Total', value: Format.number(r.totalHuntEncounters)),
+              if (r.oddsLabel.isNotEmpty) ValueRow(title: 'Odds', value: oddsText(r)),
+              if (!r.isChance)
+                SwitchRow(
+                  title: 'No Duration',
+                  value: r.durationUnknown,
+                  onChanged: (v) => _edit(r, () => r.durationUnknown = v),
+                ),
+              if (!r.durationUnknown && !r.isChance)
+                if (r.huntID == null)
+                  DurationField(
+                    key: ValueKey('dur-${r.id}'),
+                    title: 'Hunt Time',
+                    seconds: r.elapsedSeconds,
+                    onChanged: (s) => _edit(r, () => r.elapsedSeconds = s),
+                  )
+                else if (r.elapsedSeconds > 0)
+                  ValueRow(title: 'Time', value: Format.duration(r.elapsedSeconds)),
             ],
-          ),
-          profileChoice(context, r.game, r.extra, () => _edit(r, () {})),
-          transferPanel(r),
-          ...catchExtras(context, r.extra, r.game, r.currentPokemonID, () => _edit(r, () {})),
-          battleEditor(r.extra, r.game, r.pokemonID, () => _edit(r, () {})),
-          collector(context, r.extra, r.game, () => _edit(r, () {}), location: r.currentlyInRaw),
-          ...details(r.extra, r.pokemonID, () => _edit(r, () {})),
-          if (luck(r) != null) ListTile(title: Text(luckLabel(luck(r)!))),
+            SwitchRow(title: 'No Date', value: r.dateUnknown, onChanged: (v) => _edit(r, () => r.dateUnknown = v)),
+            if (!r.dateUnknown) DateField(title: 'Date', date: r.date, onChanged: (d) => _edit(r, () => r.date = d)),
+            const Divider(),
+            SwitchRow(title: 'Shiny', value: r.isShiny, onChanged: (v) => _edit(r, () => r.isShiny = v)),
+            ExpansionTile(
+              title: const Text('More'),
+              initiallyExpanded:
+                  r.isPhase || r.waiting || r.evolvedToPokemonID != null || r.nickname.isNotEmpty || r.notes.isNotEmpty,
+              children: [
+                if (r.isShiny) ...[
+                  SwitchRow(title: 'Phase', value: r.isPhase, onChanged: (v) => _edit(r, () => r.isPhase = v)),
+                  if (r.isPhase)
+                    OptionalPokemonPicker(
+                      title: 'Phase Of',
+                      pokemonID: r.phaseOfPokemonID,
+                      onChanged: (id) => _edit(r, () => r.phaseOfPokemonID = id),
+                    ),
+                ],
+                ...evolutionPicker(
+                  r.currentPokemonID,
+                  r.extra,
+                  r.location.raw,
+                  r.needsEvolution,
+                  (v) => _edit(r, () => r.needsEvolution = v),
+                  () => _edit(r, () {}),
+                ),
+                if (evolutions.isNotEmpty || r.evolvedToPokemonID != null)
+                  OptionalPokemonPicker(
+                    title: 'Evolved To',
+                    pokemonID: r.evolvedToPokemonID,
+                    choices: evolutions,
+                    onChanged: (id) => _edit(r, () {
+                      r.evolvedToPokemonID = id;
+                      if (!r.canEvolve || id == r.extra['evolvesTo'] && id != null) r.needsEvolution = false;
+                    }),
+                  ),
+                if (r.isShiny && r.game.hasShinyCharm)
+                  SwitchRow(
+                    title: 'Shiny Charm',
+                    value: r.shinyCharm,
+                    onChanged: (v) => _edit(r, () => r.shinyCharm = v),
+                  ),
+                const Divider(),
+                TextRow(hint: 'Nickname', value: r.nickname, onChanged: (v) => _edit(r, () => r.nickname = v)),
+                TextRow(hint: 'Notes', value: r.notes, multiline: true, onChanged: (v) => _edit(r, () => r.notes = v)),
+              ],
+            ),
+            profileChoice(context, r.game, r.extra, () => _edit(r, () {})),
 
-          const Divider(),
-          ListTile(
-            title: const Text('Delete', style: TextStyle(color: Colors.red)),
-            onTap: () => _confirmDelete(context, r),
-          ),
-          const SizedBox(height: 24),
+            ...catchExtras(context, r.extra, r.game, r.currentPokemonID, () => _edit(r, () {})),
+            catchStats(context, r),
+            battleEditor(r.extra, r.game, r.pokemonID, () => _edit(r, () {})),
+            collector(context, r.extra, r.game, () => _edit(r, () {}), location: r.currentlyInRaw),
+            ...details(r.extra, r.pokemonID, () => _edit(r, () {})),
+            if (luck(r) != null) ListTile(title: Text(luckLabel(luck(r)!))),
+
+            const Divider(),
+            ListTile(
+              title: const Text('Delete', style: TextStyle(color: Colors.red)),
+              onTap: () => _confirmDelete(context, r),
+            ),
+            const SizedBox(height: 24),
+          ],
         ],
       ),
     );
@@ -484,7 +513,7 @@ class MassEditScreen extends StatefulWidget {
 class _MassEditScreenState extends State<MassEditScreen> {
   String tag = '';
   final extra = <String, dynamic>{};
-  MassEditField field = MassEditField.caught;
+  final fields = <MassEditField>{};
   bool caught = true;
   Game game = Game.scarlet;
   bool needsEvolution = true;
@@ -516,8 +545,8 @@ class _MassEditScreenState extends State<MassEditScreen> {
           TextButton(
             onPressed: () async {
               // Removing shinies deletes their records: confirm first.
-              if (widget.isShiny && field == MassEditField.caught && !caught && selected.isNotEmpty) {
-                final ok = await confirm(context, 'Delete ${selected.length} shiny records?', ['Delete']);
+              if (fields.contains(MassEditField.caught) && !caught && selected.isNotEmpty) {
+                final ok = await confirm(context, 'Delete ${selected.length} records?', ['Delete']);
                 if (ok == null) return;
               }
               await _apply(selected);
@@ -531,59 +560,66 @@ class _MassEditScreenState extends State<MassEditScreen> {
           ValueRow(title: 'Selected', value: '${widget.pokemonIDs.length}'),
           ValueRow(title: 'Caught', value: '${caughtIDs.length}'),
           const Divider(),
-          LabeledRow(
-            title: 'Change',
-            child: DropdownButton<MassEditField>(
-              isExpanded: true,
-              alignment: AlignmentDirectional.centerEnd,
-              value: field,
-              underline: const SizedBox(),
-              items: [for (final f in MassEditField.values) DropdownMenuItem(value: f, child: Text(f.displayName))],
-              onChanged: (f) => setState(() => field = f!),
+          for (final field in MassEditField.values) ...[
+            SwitchListTile(
+              title: Text(field.displayName),
+              subtitle: Text(fields.contains(field) ? 'Set' : 'Keep'),
+              value: fields.contains(field),
+              onChanged: (v) => setState(() {
+                if (v) {
+                  fields.add(field);
+                } else {
+                  fields.remove(field);
+                }
+              }),
             ),
-          ),
-          ...switch (field) {
-            MassEditField.ball => [ballChoice(extra, () => setState(() {}))],
-            MassEditField.gender => [genderChoice(extra, null, () => setState(() {}))],
-            MassEditField.profile => [
-              choice('Profile', extra['profileID'] ?? '', {
-                '': 'None',
-                for (final p in store.data.profiles)
-                  if (selected.any((r) => r.gameRaw == p['game'])) p['id']: "${p['name']} (${p['game']})",
-              }, (v) => setState(() => put(extra, 'profileID', v))),
-            ],
-            MassEditField.addTag ||
-            MassEditField.removeTag => [TextRow(hint: 'Tag', value: tag, onChanged: (v) => tag = v)],
-            MassEditField.caught => [
-              ListTile(
-                title: SegmentedButton<bool>(
-                  segments: const [
-                    ButtonSegment(value: true, label: Text('Caught')),
-                    ButtonSegment(value: false, label: Text('Not Caught')),
-                  ],
-                  selected: {caught},
-                  showSelectedIcon: false,
-                  onSelectionChanged: (s) => setState(() => caught = s.first),
-                ),
-              ),
-              if (caught) GamePicker(game: game, onChanged: (g) => setState(() => game = g)),
-            ],
-            MassEditField.game => [GamePicker(game: game, onChanged: (g) => setState(() => game = g))],
-            MassEditField.currentlyIn => [
-              LocationPicker(raw: location, onChanged: (v) => setState(() => location = v)),
-            ],
-            MassEditField.needsEvolution => [
-              SwitchRow(
-                title: 'Needs Evolution',
-                value: needsEvolution,
-                onChanged: (v) => setState(() => needsEvolution = v),
-              ),
-            ],
-            MassEditField.date => [
-              SwitchRow(title: 'No Date', value: noDate, onChanged: (v) => setState(() => noDate = v)),
-              if (!noDate) DateField(title: 'Date', date: date, onChanged: (d) => setState(() => date = d)),
-            ],
-          },
+            if (fields.contains(field))
+              ...switch (field) {
+                MassEditField.ball => [ballChoice(extra, () => setState(() {}))],
+                MassEditField.gender => [genderChoice(extra, null, () => setState(() {}))],
+                MassEditField.profile => [
+                  choice('Profile', extra['profileID'] ?? '', {
+                    '': 'None',
+                    for (final p in store.data.profiles)
+                      if (fields.contains(MassEditField.game)
+                          ? game.raw == p['game']
+                          : selected.any((r) => r.gameRaw == p['game']))
+                        p['id']: "${p['name']} (${p['game']})",
+                  }, (v) => setState(() => put(extra, 'profileID', v))),
+                ],
+                MassEditField.addTag ||
+                MassEditField.removeTag => [TextRow(hint: 'Tag', value: tag, onChanged: (v) => tag = v)],
+                MassEditField.caught => [
+                  ListTile(
+                    title: SegmentedButton<bool>(
+                      segments: const [
+                        ButtonSegment(value: true, label: Text('Caught')),
+                        ButtonSegment(value: false, label: Text('Not Caught')),
+                      ],
+                      selected: {caught},
+                      showSelectedIcon: false,
+                      onSelectionChanged: (s) => setState(() => caught = s.first),
+                    ),
+                  ),
+                  if (caught) GamePicker(game: game, onChanged: (g) => setState(() => game = g)),
+                ],
+                MassEditField.game => [GamePicker(game: game, onChanged: (g) => setState(() => game = g))],
+                MassEditField.currentlyIn => [
+                  LocationPicker(raw: location, onChanged: (v) => setState(() => location = v)),
+                ],
+                MassEditField.needsEvolution => [
+                  SwitchRow(
+                    title: 'Needs Evolution',
+                    value: needsEvolution,
+                    onChanged: (v) => setState(() => needsEvolution = v),
+                  ),
+                ],
+                MassEditField.date => [
+                  SwitchRow(title: 'No Date', value: noDate, onChanged: (v) => setState(() => noDate = v)),
+                  if (!noDate) DateField(title: 'Date', date: date, onChanged: (d) => setState(() => date = d)),
+                ],
+              },
+          ],
         ],
       ),
     );
@@ -591,65 +627,75 @@ class _MassEditScreenState extends State<MassEditScreen> {
 
   Future<void> _apply(List<CaughtRecord> selected) async {
     final s = AppScope.of(context);
-    switch (field) {
-      case MassEditField.ball:
-      case MassEditField.gender:
-      case MassEditField.profile:
-        final k = field == MassEditField.profile ? 'profileID' : field.name;
-        for (final r in selected) {
-          final value = extra[k] ?? '';
-          if (k == 'profileID' &&
-              value != '' &&
-              !s.data.profiles.any((p) => p['id'] == value && p['game'] == r.gameRaw)) {
-            continue;
+    for (final field in [
+      MassEditField.caught,
+      MassEditField.game,
+      ...MassEditField.values.where((f) => f != MassEditField.caught && f != MassEditField.game),
+    ]) {
+      if (!fields.contains(field)) continue;
+      switch (field) {
+        case MassEditField.ball:
+        case MassEditField.gender:
+        case MassEditField.profile:
+          final k = field == MassEditField.profile ? 'profileID' : field.name;
+          for (final r in selected) {
+            final value = extra[k] ?? '';
+            if (k == 'profileID' &&
+                value != '' &&
+                !s.data.profiles.any((p) => p['id'] == value && p['game'] == r.gameRaw)) {
+              continue;
+            }
+            if (k == 'gender' && value != '' && !genders(r.pokemonID).contains(value)) continue;
+            put(r.extra, k, value);
           }
-          if (k == 'gender' && value != '' && !genders(r.pokemonID).contains(value)) continue;
-          put(r.extra, k, value);
-        }
-      case MassEditField.addTag:
-      case MassEditField.removeTag:
-        for (final r in selected) {
-          final tags = cleanTags([...r.extra['tags'] ?? [], if (field == MassEditField.addTag) tag]);
-          if (field == MassEditField.removeTag) tags.removeWhere((v) => v.toLowerCase() == tag.trim().toLowerCase());
-          if (tags.isEmpty) {
-            r.extra.remove('tags');
-          } else {
-            r.extra['tags'] = tags;
+        case MassEditField.addTag:
+        case MassEditField.removeTag:
+          for (final r in selected) {
+            final tags = cleanTags([...r.extra['tags'] ?? [], if (field == MassEditField.addTag) tag]);
+            if (field == MassEditField.removeTag) tags.removeWhere((v) => v.toLowerCase() == tag.trim().toLowerCase());
+            if (tags.isEmpty) {
+              r.extra.remove('tags');
+            } else {
+              r.extra['tags'] = tags;
+            }
           }
-        }
-      case MassEditField.caught:
-        if (caught) {
-          s.records.addAll(
-            MassEdit.markCaught(
+        case MassEditField.caught:
+          if (caught) {
+            final created = MassEdit.markCaught(
               widget.pokemonIDs,
               isShiny: widget.isShiny,
               game: game,
               existing: selected,
               slot: (r) => recordSlot(r, s),
-            ),
-          );
-          s.lastGame = game;
-        } else {
-          final ids = {for (final r in selected) r.id};
-          s.records.removeWhere((r) => ids.contains(r.id));
-        }
-      case MassEditField.game:
-        for (final r in selected) {
-          r.game = game;
-        }
-      case MassEditField.currentlyIn:
-        for (final r in selected) {
-          r.currentlyInRaw = location == r.game.raw ? null : location;
-        }
-      case MassEditField.needsEvolution:
-        for (final r in selected) {
-          if (!needsEvolution || r.canEvolve) r.needsEvolution = needsEvolution;
-        }
-      case MassEditField.date:
-        for (final r in selected) {
-          r.dateUnknown = noDate;
-          if (!noDate) r.date = date;
-        }
+            );
+            s.records.addAll(created);
+            selected.addAll(created);
+            s.lastGame = game;
+          } else {
+            final ids = {for (final r in selected) r.id};
+            s.records.removeWhere((r) => ids.contains(r.id));
+          }
+        case MassEditField.game:
+          for (final r in selected) {
+            r.game = game;
+            if (!s.data.profiles.any((p) => p['id'] == r.extra['profileID'] && p['game'] == game.raw)) {
+              r.extra.remove('profileID');
+            }
+          }
+        case MassEditField.currentlyIn:
+          for (final r in selected) {
+            r.currentlyInRaw = location == r.game.raw ? null : location;
+          }
+        case MassEditField.needsEvolution:
+          for (final r in selected) {
+            if (!needsEvolution || r.canEvolve) r.needsEvolution = needsEvolution;
+          }
+        case MassEditField.date:
+          for (final r in selected) {
+            r.dateUnknown = noDate;
+            if (!noDate) r.date = date;
+          }
+      }
     }
     await s.save();
     if (mounted) Navigator.of(context).pop(true);

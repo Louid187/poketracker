@@ -87,9 +87,29 @@ class PokeTrackerApp extends StatelessWidget {
       child: ListenableBuilder(
         listenable: store,
         builder: (context, _) {
-          final color =
-              themeColor(store.local('appTheme'), store.hunts.where((h) => h.isActive && !h.isOnHold).firstOrNull) ??
-              Colors.blue;
+          final colored = store.local('colorLook') != 'off';
+          ThemeData look(Brightness brightness) {
+            final scheme = ColorScheme.fromSeed(seedColor: const Color(0xff438aec), brightness: brightness);
+            return ThemeData(
+              useMaterial3: true,
+              colorScheme: colored
+                  ? scheme.copyWith(surface: const Color(0xff17181b), primary: Colors.white, onPrimary: Colors.black)
+                  : scheme,
+              scaffoldBackgroundColor: colored ? const Color(0xff090909) : null,
+              appBarTheme: const AppBarTheme(
+                centerTitle: false,
+                titleTextStyle: null,
+                elevation: 0,
+                scrolledUnderElevation: 0,
+              ),
+              listTileTheme: ListTileThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+              inputDecorationTheme: InputDecorationTheme(
+                filled: true,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+              ),
+            );
+          }
+
           return MaterialApp(
             builder: (c, child) => store.testing
                 ? Column(
@@ -115,8 +135,9 @@ class PokeTrackerApp extends StatelessWidget {
                 : child!,
             title: 'PokeTracker',
             debugShowCheckedModeBanner: false,
-            theme: ThemeData(colorSchemeSeed: color, useMaterial3: true),
-            darkTheme: ThemeData(colorSchemeSeed: color, brightness: Brightness.dark, useMaterial3: true),
+            themeMode: colored ? ThemeMode.dark : ThemeMode.system,
+            theme: look(Brightness.light),
+            darkTheme: look(Brightness.dark),
             home: RootView(downloader: downloader),
           );
         },
@@ -136,7 +157,14 @@ class RootView extends StatefulWidget {
 }
 
 class _RootViewState extends State<RootView> {
+  final sideTab = ValueNotifier(0);
   int _tab = 0;
+  @override
+  void dispose() {
+    sideTab.dispose();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -170,31 +198,89 @@ class _RootViewState extends State<RootView> {
 
   @override
   Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= 850;
+    final colored = AppScope.of(context).local('colorLook') != 'off';
+    final accent = [Colors.orange, Colors.teal, Colors.blue, Colors.deepPurple][_tab];
+    final stack = IndexedStack(
+      index: _tab,
+      children: [
+        HuntsScreen(downloader: widget.downloader),
+        const CollectionScreen(),
+        const DexScreen(),
+        const StatsScreen(),
+      ],
+    );
     return Scaffold(
-      body: IndexedStack(
-        index: _tab,
+      body: Row(
         children: [
-          HuntsScreen(downloader: widget.downloader),
-          const CollectionScreen(),
-          const DexScreen(),
-          const StatsScreen(),
+          if (wide)
+            NavigationRail(
+              extended: true,
+              backgroundColor: colored
+                  ? Color.alphaBlend(accent.withValues(alpha: .21), const Color(0xff090909))
+                  : null,
+              leading: const Padding(
+                padding: EdgeInsets.symmetric(vertical: 32),
+                child: Text('PokeTracker', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+              ),
+              selectedIndex: _tab,
+              onDestinationSelected: (i) {
+                detailNav.currentState?.popUntil((r) => r.isFirst);
+                sideTab.value = i;
+                setState(() => _tab = i);
+              },
+              destinations: const [
+                NavigationRailDestination(icon: Icon(Icons.track_changes), label: Text('Hunts')),
+                NavigationRailDestination(icon: Icon(Icons.auto_awesome), label: Text('Collection')),
+                NavigationRailDestination(icon: Icon(Icons.menu_book), label: Text('Dex')),
+                NavigationRailDestination(icon: Icon(Icons.bar_chart), label: Text('Stats')),
+              ],
+            ),
+          Expanded(child: stack),
+          if (MediaQuery.sizeOf(context).width >= 1160)
+            Expanded(
+              child: Navigator(
+                key: detailNav,
+                onGenerateRoute: (_) => MaterialPageRoute(
+                  builder: (c) => Scaffold(
+                    body: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        ValueListenableBuilder<int>(
+                          valueListenable: sideTab,
+                          builder: (c, i, _) =>
+                              facets(c, [Colors.orange, Colors.teal, Colors.blue, Colors.deepPurple][i]),
+                        ),
+                        const Center(child: Icon(Icons.catching_pokemon, size: 96, color: Colors.white24)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
-      bottomNavigationBar: ValueListenableBuilder<bool>(
-        valueListenable: tabBarHidden,
-        builder: (context, hidden, _) => hidden
-            ? const SizedBox.shrink()
-            : NavigationBar(
-                selectedIndex: _tab,
-                onDestinationSelected: (i) => setState(() => _tab = i),
-                destinations: const [
-                  NavigationDestination(icon: Icon(Icons.track_changes), label: 'Hunts'),
-                  NavigationDestination(icon: Icon(Icons.auto_awesome), label: 'Collection'),
-                  NavigationDestination(icon: Icon(Icons.menu_book), label: 'Dex'),
-                  NavigationDestination(icon: Icon(Icons.bar_chart), label: 'Stats'),
-                ],
-              ),
-      ),
+      bottomNavigationBar: wide
+          ? null
+          : ValueListenableBuilder<bool>(
+              valueListenable: tabBarHidden,
+              builder: (context, hidden, _) => hidden
+                  ? const SizedBox.shrink()
+                  : NavigationBar(
+                      selectedIndex: _tab,
+                      onDestinationSelected: (i) {
+                        detailNav.currentState?.popUntil((r) => r.isFirst);
+                        sideTab.value = i;
+                        setState(() => _tab = i);
+                      },
+                      destinations: const [
+                        NavigationDestination(icon: Icon(Icons.track_changes), label: 'Hunts'),
+                        NavigationDestination(icon: Icon(Icons.auto_awesome), label: 'Collection'),
+                        NavigationDestination(icon: Icon(Icons.menu_book), label: 'Dex'),
+                        NavigationDestination(icon: Icon(Icons.bar_chart), label: 'Stats'),
+                      ],
+                    ),
+            ),
     );
   }
 }

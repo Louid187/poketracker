@@ -5,6 +5,8 @@ Future<void> createProfile(BuildContext context) async {
   final games = Game.values.where((g) => regions.containsKey(g.raw));
   Game game = games.contains(store.lastGame) ? store.lastGame : games.first;
   String name = '';
+  bool region = false;
+  int cover = 0;
   final trainer = <String, dynamic>{};
   String goal = 'regional';
   final ok = await showDialog<bool>(
@@ -24,6 +26,18 @@ Future<void> createProfile(BuildContext context) async {
                 game = Game.fromRaw(v)!;
                 goal = 'regional';
               }),
+            ),
+            SwitchListTile(
+              title: Text('Show As · ${regionOf(game)}'),
+              value: region,
+              onChanged: (v) => set(() => region = v),
+            ),
+            ListTile(
+              title: Text(cover == 0 ? 'Choose Cover' : Pokedex.shared.name(cover)),
+              onTap: () async {
+                final id = await pickPokemon(c);
+                if (c.mounted && id != null) set(() => cover = id);
+              },
             ),
             const SectionHeader('Trainer'),
             ...trainerFields(trainer, () => set(() {})),
@@ -46,6 +60,8 @@ Future<void> createProfile(BuildContext context) async {
     ...fresh(),
     'game': game.raw,
     if (trainer.isNotEmpty) 'trainer': trainer,
+    if (region) 'asRegion': true,
+    if (cover != 0) 'cover': cover,
     'name': name.isEmpty ? game.displayName : name,
     'goal': goal,
     'newOnly': goal == 'new',
@@ -115,8 +131,8 @@ Widget playing(BuildContext c) {
       if (p != null)
         Card(
           child: ListTile(
-            leading: gameImage(Game.fromRaw(p['game'])!),
-            title: Text(p['name']),
+            leading: profileCover(p, Game.fromRaw(p['game'])!),
+            title: Text(profileTitle(p)),
             subtitle: Text(Progress(p, s.records).label),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => openPage(c, ProfilePage(p['id'])),
@@ -146,7 +162,7 @@ class _ProfileState extends State<ProfilePage> {
     return Scaffold(
       appBar: AppBar(
         leading: widget.embedded ? profilesMenu(context) : null,
-        title: Text(p['name']),
+        title: Text(profileTitle(p)),
         actions: [
           IconButton(
             icon: Icon(saveFilter(s).isEmpty ? Icons.filter_alt_outlined : Icons.filter_alt),
@@ -156,7 +172,23 @@ class _ProfileState extends State<ProfilePage> {
             itemBuilder: (_) => [
               const PopupMenuItem(value: 'slots', child: Text('Own Slots')),
               CheckedPopupMenuItem(value: 'boxes', checked: boxes, child: const Text('Boxes')),
-              CheckedPopupMenuItem(value: 'grid', checked: !boxes, child: const Text('Grid')),
+              CheckedPopupMenuItem(
+                value: 'list',
+                checked: s.local('profileBoxes') == 'list',
+                child: const Text('List'),
+              ),
+              CheckedPopupMenuItem(
+                value: 'grid',
+                checked: !boxes && s.local('profileBoxes') != 'list',
+                child: const Text('Grid'),
+              ),
+              CheckedPopupMenuItem(
+                value: 'region',
+                checked: p['asRegion'] == true,
+                child: Text('Show As · ${regionOf(game)}'),
+              ),
+              const PopupMenuItem(value: 'cover', child: Text('Choose Cover')),
+              const PopupMenuItem(value: 'resetCover', child: Text('Reset Cover')),
               const PopupMenuItem(value: 'gen', child: Text('Edit Profile')),
               const PopupMenuItem(value: 'places', child: Text("What's Missing")),
               const PopupMenuItem(value: 'tm', child: Text('TM Checklist')),
@@ -166,7 +198,21 @@ class _ProfileState extends State<ProfilePage> {
               const PopupMenuItem(value: 'delete', child: Text('Delete')),
             ],
             onSelected: (v) async {
+              if (v == 'region') {
+                p['asRegion'] = p['asRegion'] != true;
+                await s.save();
+                return;
+              }
+              if (v == 'cover' || v == 'resetCover') {
+                final id = v == 'cover' ? await pickPokemon(context) : 0;
+                if (id != null) {
+                  p['cover'] = id;
+                  await s.save();
+                }
+                return;
+              }
               if (v == 'slots') slotOptions(context);
+              if (v == 'list') s.setLocal('profileBoxes', 'list');
               if (v == 'boxes' || v == 'grid') s.setLocal('profileBoxes', v == 'boxes' ? '1' : '');
               if (v == 'places') openPage(context, MissingPage(p));
               if (v == 'tm') openPage(context, MachinePage(p));
@@ -232,7 +278,7 @@ class _ProfileState extends State<ProfilePage> {
       body: Column(
         children: [
           ListTile(
-            leading: gameImage(game),
+            leading: profileCover(p, game),
             title: gameText(game, text: '${game.displayName} · ${progress.label}'),
             subtitle: Text(
               'Owned ${progress.owned.intersection(progress.total).length} · Registered ${progress.registered.intersection(progress.total).length}',

@@ -1,3 +1,5 @@
+import '../models/donuts.dart';
+
 import 'dart:math' as math;
 import 'dart:async';
 import 'dart:typed_data' show Float32List;
@@ -50,6 +52,7 @@ part 'training.dart';
 part 'profiles.dart';
 part 'wishlist.dart';
 part 'dex.dart';
+part 'open.dart';
 part 'charts.dart';
 part 'tools.dart';
 part 'activity.dart';
@@ -61,7 +64,16 @@ part 'unified.dart';
 Future<void> Function(bool, bool)? switchMode;
 
 typedef Data = Map<String, dynamic>;
-Future<T?> openPage<T>(BuildContext c, Widget w) => Navigator.push<T>(c, MaterialPageRoute<T>(builder: (_) => w));
+final detailNav = GlobalKey<NavigatorState>();
+Future<T?> openPage<T>(BuildContext c, Widget w) {
+  final pane = detailNav.currentState;
+  final route = MaterialPageRoute<T>(builder: (_) => w);
+  if (pane != null && w is PokemonPage && Navigator.of(c) != pane && ModalRoute.of(c)?.isFirst == true) {
+    return pane.pushAndRemoveUntil(route, (r) => r.isFirst);
+  }
+  return Navigator.of(c).push(route);
+}
+
 Future<void> startHunt(BuildContext c, NewHuntScreen form) async {
   final h = await openPage<Hunt>(c, form);
   if (h != null && c.mounted) await openPage(c, HuntCounterScreen(huntID: h.id));
@@ -213,7 +225,7 @@ const themes = {
   'pink': 'Pink',
 };
 Color? huntColor(BuildContext c, Hunt h) {
-  final key = AppScope.of(c).local('huntTheme');
+  final key = AppScope.of(c).local('colorLook') == 'off' ? '' : 'type';
   return themeColor(key, h);
 }
 

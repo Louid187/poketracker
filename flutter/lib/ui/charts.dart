@@ -57,8 +57,11 @@ List<Widget> curve(BuildContext c, Odds odds, int now, [Hunt? h]) => [
       ValueRow(title: 'Within Next ${Format.number(n)}', value: Format.percent(h?.forecast(n).$1 ?? odds.chance(n))),
     ListTile(title: const Text('Luck'), subtitle: Text(luckLabel(1 - (h?.chance(now) ?? odds.chance(now))))),
   ],
-  for (final n in [50, 90, 99])
-    ValueRow(title: '$n % At', value: Format.number(h?.threshold(n / 100) ?? odds.encountersForChance(n / 100))),
+  for (final n in [50, 75, 90, 99])
+    ValueRow(
+      title: '$n % · Left',
+      value: Format.number(math.max(0, (h?.threshold(n / 100) ?? odds.encountersForChance(n / 100)) - now)),
+    ),
 ];
 
 class Calculator extends StatefulWidget {
@@ -108,6 +111,16 @@ class _CalculatorState extends State<Calculator> {
             ),
           ValueRow(title: 'Expected Encounters', value: Format.number(preview.forecast(0).$2.round())),
           ...curve(context, odds, 0, preview),
+          const SectionHeader('All Methods'),
+          for (final m in rankedMethods(game, settings))
+            ListTile(
+              selected: method == m,
+              title: Text(rankedLabel(game, m, settings)),
+              onTap: () => setState(() {
+                method = m;
+                chain = 0;
+              }),
+            ),
         ],
       ),
     );
@@ -158,7 +171,17 @@ class _RecapState extends State<Recap> {
       onTap: () => openPage(context, RecordDetailScreen(recordID: r.id)),
     );
     return Scaffold(
-      appBar: AppBar(title: const Text('Year in Shinies')),
+      appBar: AppBar(
+        title: const Text('Year in Shinies'),
+        actions: [
+          if (current != null)
+            IconButton(
+              icon: const Icon(Icons.share),
+              tooltip: 'Share Poster',
+              onPressed: () => sharePoster(context, current, list),
+            ),
+        ],
+      ),
       body: ListView(
         children: [
           if (list.isEmpty)

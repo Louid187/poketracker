@@ -132,9 +132,10 @@ class Activity extends StatefulWidget {
 
 class _Activity extends State<Activity> {
   late DateTime date = widget.start ?? DateTime.now();
+  bool year = false;
   @override
   Widget build(BuildContext context) {
-    final s = AppScope.of(context), key = dayKey(date), year = widget.calendar;
+    final s = AppScope.of(context), key = dayKey(date);
     final logged = <String, int>{}, stars = <String>{};
     final days = s.liveDays;
     for (final v in days) {
@@ -145,72 +146,93 @@ class _Activity extends State<Activity> {
     }
     final rows = days.where((d) => d['day'] == key),
         catches = s.records.where((r) => !r.dateUnknown && dayKey(r.date) == key);
-    void step(int n) =>
-        setState(() => date = year ? DateTime(date.year + n) : DateTime(date.year, date.month, date.day + n));
+    void step(int n) => setState(() => date = year ? DateTime(date.year + n) : DateTime(date.year, date.month + n, 1));
     return Scaffold(
-      appBar: AppBar(title: Text(year ? 'Hunting Calendar' : 'Done Today')),
+      appBar: AppBar(
+        title: const Text('Hunting Calendar'),
+        actions: [TextButton(onPressed: () => setState(() => year = !year), child: Text(year ? 'Month' : 'Year'))],
+      ),
       body: ListView(
         children: [
+          if (year)
+            ExpansionTile(
+              title: const Text('Best Days'),
+              children: [
+                for (final e
+                    in (logged.entries.where((e) => e.key.startsWith('${date.year}-')).toList()
+                          ..sort((a, b) => b.value.compareTo(a.value)))
+                        .take(10))
+                  ValueRow(title: e.key, value: '${e.value}'),
+              ],
+            ),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               IconButton(onPressed: () => step(-1), icon: const Icon(Icons.chevron_left)),
               Text(year ? '${date.year}' : key),
               IconButton(
-                onPressed: (year ? date.year < DateTime.now().year : key != dayKey(DateTime.now()))
+                onPressed:
+                    (year
+                        ? date.year < DateTime.now().year
+                        : DateTime(date.year, date.month).isBefore(DateTime(DateTime.now().year, DateTime.now().month)))
                     ? () => step(1)
                     : null,
                 icon: const Icon(Icons.chevron_right),
               ),
             ],
           ),
-          if (year) ...[
+          ...[
             const Center(child: Text('Logged encounters · ★ Shiny')),
-            for (int m = 1; m <= 12; m++) ...[
-              SectionHeader(
-                const [
-                  'January',
-                  'February',
-                  'March',
-                  'April',
-                  'May',
-                  'June',
-                  'July',
-                  'August',
-                  'September',
-                  'October',
-                  'November',
-                  'December',
-                ][m - 1],
-              ),
-              Wrap(
-                spacing: 3,
-                runSpacing: 3,
-                children: [
-                  for (int i = 1; i <= DateTime(date.year, m + 1, 0).day; i++)
-                    Builder(
-                      builder: (c) {
-                        final t = DateTime(date.year, m, i), k = dayKey(t), n = logged[k] ?? 0;
-                        return Tooltip(
-                          message: '$k · $n',
-                          child: InkWell(
-                            onTap: () => openPage(context, Activity(start: t)),
-                            child: Container(
-                              alignment: Alignment.center,
-                              width: 42,
-                              height: 36,
-                              color: Theme.of(c).colorScheme.primary
-                                  .withAlpha(n == 0 ? 12 : math.min(195, 40 + (math.log(n + 1) * 20).round())),
-                              child: Text('$i${stars.contains(k) ? "★" : ""}'),
+            for (int m = 1; m <= 12; m++)
+              if (year || date.month == m) ...[
+                SectionHeader(
+                  const [
+                    'January',
+                    'February',
+                    'March',
+                    'April',
+                    'May',
+                    'June',
+                    'July',
+                    'August',
+                    'September',
+                    'October',
+                    'November',
+                    'December',
+                  ][m - 1],
+                ),
+                Wrap(
+                  spacing: 3,
+                  runSpacing: 3,
+                  children: [
+                    for (int i = 1; i <= DateTime(date.year, m + 1, 0).day; i++)
+                      Builder(
+                        builder: (c) {
+                          final t = DateTime(date.year, m, i), k = dayKey(t), n = logged[k] ?? 0;
+                          return Tooltip(
+                            message: '$k · $n',
+                            child: InkWell(
+                              onTap: () => setState(() {
+                                date = t;
+                                year = false;
+                              }),
+                              child: Container(
+                                alignment: Alignment.center,
+                                width: 42,
+                                height: 36,
+                                color: Theme.of(c).colorScheme.primary
+                                    .withAlpha(n == 0 ? 12 : math.min(195, 40 + (math.log(n + 1) * 20).round())),
+                                child: Text('$i${stars.contains(k) ? "★" : ""}'),
+                              ),
                             ),
-                          ),
-                        );
-                      },
-                    ),
-                ],
-              ),
-            ],
-          ] else ...[
+                          );
+                        },
+                      ),
+                  ],
+                ),
+              ],
+          ],
+          if (!year) ...[
             ValueRow(title: 'Logged encounters', value: '${logged[key] ?? 0}'),
             ValueRow(title: 'Time', value: Format.duration(rows.fold<double>(0, (n, v) => n + v['seconds']))),
             ValueRow(title: 'Shinies', value: '${catches.where((r) => r.isShiny).length}'),

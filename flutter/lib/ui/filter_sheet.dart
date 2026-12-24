@@ -102,6 +102,18 @@ class _FilterSheetState extends State<FilterSheet> {
       ),
       body: ListView(
         children: [
+          if (!filter.isEmpty)
+            Wrap(
+              spacing: 6,
+              children: [
+                for (final e in filter.toJson().entries)
+                  if (e.value.toString() != CollectionFilter().toJson()[e.key].toString())
+                    InputChip(
+                      label: Text('${e.key} · ${e.value}', overflow: TextOverflow.ellipsis),
+                      onDeleted: () => _replace(CollectionFilter.fromJson(filter.toJson()..remove(e.key))),
+                    ),
+              ],
+            ),
           const _Header('Saved Filters'),
           for (final s in saved)
             Dismissible(

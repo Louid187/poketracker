@@ -1,4 +1,7 @@
 import 'dart:convert';
+
+import 'package:flutter/foundation.dart' show kReleaseMode;
+
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -34,9 +37,14 @@ Uri? release(Map data, bool windows) {
 }
 
 Future<void> notices(BuildContext context, AppStore store) async {
-  if (store.seen != appVersion) {
+  final finished = kReleaseMode && !const bool.fromEnvironment('LOCAL_TEST');
+  final previous = store.local('lastSeenRelease');
+  final news = store.seen.isEmpty
+      ? store.hunts.isNotEmpty || store.records.isNotEmpty || store.data.profiles.isNotEmpty
+      : newer(appVersion, store.seen) || finished && store.seen == appVersion && previous != appVersion;
+  if (news) {
     final text = await rootBundle.loadString('assets/CHANGELOG.md');
-    final section = whatsNew(text, store.seen);
+    final section = whatsNew(text, store.seen == appVersion ? (previous.isEmpty ? '0.8.14' : previous) : store.seen);
     if (!context.mounted) return;
     await showDialog<void>(
       context: context,
@@ -47,8 +55,9 @@ Future<void> notices(BuildContext context, AppStore store) async {
         actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Done'))],
       ),
     );
-    await store.markSeen(appVersion);
   }
+  if (finished) store.setLocal('lastSeenRelease', appVersion);
+  await store.markSeen(appVersion);
   if (!store.checks) return;
   try {
     final res = await http
@@ -240,6 +249,31 @@ class SyncScreen extends StatelessWidget {
               ],
               if (s.group != null) ...[
                 const Divider(),
+                Center(
+                  child: Column(
+                    children: [
+                      Icon(Platform.isWindows ? Icons.computer : Icons.phone_android, size: 44),
+                      const Text('This Device'),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        children: [
+                          for (final m in s.active)
+                            if (m['deviceId'] != s.id)
+                              Column(
+                                children: [
+                                  Container(
+                                    width: 3,
+                                    height: 30,
+                                    color: s.online.containsKey(m['deviceId']) ? Colors.green : Colors.grey,
+                                  ),
+                                  Chip(label: Text(m['name'])),
+                                ],
+                              ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
                 const ListTile(title: Text('Linked Devices')),
                 for (final m in s.active)
                   if (m['deviceId'] != s.id)
@@ -391,6 +425,11 @@ String whatsNew(String text, [String previous = '0.7.1']) {
         .first
         .trim();
     body = body.replaceFirst(RegExp(r'### Changed\s*$'), '');
+    if (version == '0.9.0') {
+      body = body
+          .replaceAll(RegExp(r'- \*\*More widgets[^\n]*(?:\n  [^\n]*)?'), '')
+          .replaceAll('plain look of iOS', 'system look');
+    }
     if (version == '0.8.7') body = body.split('### Fixed').first;
     if (version == '0.8.8') {
       body = body.replaceFirst(RegExp(r'- \*\*Home Screen widget[\s\S]*?(?=- \*\*Hunt presets)'), '');

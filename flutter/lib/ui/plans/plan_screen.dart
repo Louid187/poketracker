@@ -34,34 +34,8 @@ class PlanScreen extends StatefulWidget {
   State<PlanScreen> createState() => _PlanState();
 }
 
-class PlanTicks {
-  Set<String>? settled;
-  final due = <String, DateTime>{};
-  void update(Set<String> done, DateTime now) {
-    settled ??= {...done};
-    settled!.retainAll(done);
-    due.removeWhere((k, v) => !done.contains(k));
-    for (final k in done.difference(settled!)) {
-      final time = due.putIfAbsent(k, () => now.add(const Duration(seconds: 10)));
-      if (!time.isAfter(now)) {
-        settled!.add(k);
-        due.remove(k);
-      }
-    }
-  }
-}
-
 class _PlanState extends State<PlanScreen> {
   String get planID => widget.planID;
-  final ticks = PlanTicks();
-  Timer? timer;
-  final undo = <int, VoidCallback>{};
-  @override
-  void dispose() {
-    timer?.cancel();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final store = AppScope.of(context);
@@ -71,59 +45,52 @@ class _PlanState extends State<PlanScreen> {
     final progress = PlanProgress(file: file, checked: plan.checked, caught: normalCaught(store.records));
     final secondary = TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant);
 
-    final done = <String>{};
+    final line = store.local('planLine') == '1';
+    var opened = false;
+    final rows = <Widget>[];
     for (final (i, step) in file.steps.indexed) {
+      final children = <Widget>[];
+      final remaining = step.stops.asMap().keys.any((j) => !progress.isStopDone(i, j));
       for (final (j, stop) in step.stops.indexed) {
-        for (final (k, item) in stop.items.indexed) {
-          if (progress.isItemDone(item, i, j, k)) done.add('$i.$j.i$k');
-        }
-        for (final k in stop.tasks.asMap().keys) {
-          final key = RoutePlan.taskKey(i, j, k);
-          if (plan.checked.contains(key)) done.add(key);
+        final complete = progress.isStopDone(i, j);
+        final items = _stopRows(context, plan, stop, i, j, progress, secondary);
+        if (complete) {
+          children.add(
+            ExpansionTile(
+              key: ValueKey('done-$i-$j'),
+              leading: const Icon(Icons.check_circle, color: Colors.green),
+              title: Text('Completed · ${stop.title}'),
+              children: items,
+            ),
+          );
+        } else {
+          children.addAll(items);
         }
       }
-    }
-    final now = DateTime.now();
-    ticks.update(done, now);
-    timer?.cancel();
-    if (ticks.due.isNotEmpty) {
-      final next = ticks.due.values.reduce((a, b) => a.isBefore(b) ? a : b);
-      timer = Timer(next.difference(now), () {
-        if (mounted) setState(() {});
-      });
-    }
-    List<Widget> section(bool completed) {
-      final rows = <Widget>[];
-      for (final (i, step) in file.steps.indexed) {
-        final hasRows = step.stops.any((s) => s.items.isNotEmpty || s.tasks.isNotEmpty);
-        final children = [
-          for (final (j, stop) in step.stops.indexed)
-            ..._stopRows(context, plan, stop, i, j, progress, secondary, completed),
-        ];
-        if (children.isEmpty && (completed || step.stops.isNotEmpty)) continue;
-        if (!completed &&
-            hasRows &&
-            step.stops.asMap().entries.every((entry) {
-              final stop = entry.value, j = entry.key;
-              return stop.items.asMap().keys.every((k) => ticks.settled!.contains('$i.$j.i$k')) &&
-                  stop.tasks.asMap().keys.every((k) => ticks.settled!.contains(RoutePlan.taskKey(i, j, k)));
-            })) {
-          continue;
-        }
-        rows.addAll([
-          _stepHeader(context, step, progress.count(i)),
-          if (step.note != null) Padding(padding: const EdgeInsets.all(12), child: Text(step.note!)),
-          ...children,
-        ]);
+      if (line) {
+        rows.addAll(children);
+      } else {
+        rows.add(
+          ExpansionTile(
+            key: ValueKey((i, remaining && !opened)),
+            initiallyExpanded: remaining && !opened,
+            title: _stepHeader(context, step, progress.count(i)),
+            children: [if (step.note != null) Text(step.note!), ...children],
+          ),
+        );
       }
-      return rows;
+      if (remaining) opened = true;
     }
-
     return Scaffold(
       appBar: AppBar(
         title: Text(file.title),
         centerTitle: true,
         actions: [
+          IconButton(
+            tooltip: 'Whole Route',
+            icon: Icon(line ? Icons.view_agenda : Icons.timeline),
+            onPressed: () => store.setLocal('planLine', line ? '' : '1'),
+          ),
           PopupMenuButton<String>(
             tooltip: 'More',
             icon: const Icon(Icons.more_horiz),
@@ -171,9 +138,7 @@ class _PlanState extends State<PlanScreen> {
                 for (final p in store.data.profiles)
                   if (p['game'] == game.raw) p['id']: p['name'],
               }, (v) => link(context, store, plan, game, v)),
-          ...section(false),
-          if (ticks.settled!.isNotEmpty)
-            ExpansionTile(title: Text('Completed (${ticks.settled!.length})'), children: section(true)),
+          ...rows,
         ],
       ),
     );
@@ -269,15 +234,8 @@ class _PlanState extends State<PlanScreen> {
     int j,
     PlanProgress progress,
     TextStyle secondary,
-    bool completed,
   ) {
     final done = progress.isStopDone(step, j);
-    bool show(String key) => ticks.settled!.contains(key) == completed;
-    if (!stop.items.asMap().keys.any((k) => show('$step.$j.i$k')) &&
-        !stop.tasks.asMap().keys.any((k) => show(RoutePlan.taskKey(step, j, k))) &&
-        (completed || stop.items.isNotEmpty || stop.tasks.isNotEmpty)) {
-      return [];
-    }
     return [
       ListTile(
         leading: Icon(done ? Icons.check_circle : Icons.circle_outlined, color: done ? Colors.green : secondary.color),
@@ -316,18 +274,16 @@ class _PlanState extends State<PlanScreen> {
               ),
       ),
       for (var k = 0; k < stop.items.length; k++)
-        if (show('$step.$j.i$k'))
-          _itemRow(context, plan, stop.items[k], step, j, k, progress.isItemDone(stop.items[k], step, j, k), secondary),
+        _itemRow(context, plan, stop.items[k], step, j, k, progress.isItemDone(stop.items[k], step, j, k), secondary),
       for (var k = 0; k < stop.tasks.length; k++)
-        if (show(RoutePlan.taskKey(step, j, k)))
-          CheckRow(
-            done: plan.checked.contains(RoutePlan.taskKey(step, j, k)),
-            onToggle: () {
-              plan.toggle(RoutePlan.taskKey(step, j, k));
-              AppScope.of(context).save();
-            },
-            child: Text(stop.tasks[k]),
-          ),
+        CheckRow(
+          done: plan.checked.contains(RoutePlan.taskKey(step, j, k)),
+          onToggle: () {
+            plan.toggle(RoutePlan.taskKey(step, j, k));
+            AppScope.of(context).save();
+          },
+          child: Text(stop.tasks[k]),
+        ),
     ];
   }
 
@@ -432,26 +388,18 @@ class _PlanState extends State<PlanScreen> {
     final store = AppScope.of(context);
     final pending = evolving(store, plan, item.pokemon);
     if (!done && !item.isHelper && pending != null) {
-      final action = await evolveCatch(
+      await evolveCatch(
         context,
         item.pokemon,
         store.records.where((r) => !r.isShiny && r.targetID == item.pokemon).toList(),
       );
-      if (action != null) undo[item.pokemon] = action;
+
       return;
     }
     if (item.isHelper) {
       plan.toggle(RoutePlan.helperKey(step, stop, index));
       await store.save();
     } else if (done) {
-      if (ticks.due.containsKey('$step.$stop.i$index')) {
-        final revert = undo.remove(item.pokemon);
-        if (revert != null) {
-          revert();
-          return;
-        }
-        // A tick from another device has no local undo action. Confirm before removing it.
-      }
       final ok = await confirm(context, 'Remove ${Pokedex.shared.name(item.pokemon)} from your Normal collection?', [
         'Remove from Collection',
       ]);
@@ -545,9 +493,6 @@ class _PlanState extends State<PlanScreen> {
       extra: {'evolvesTo': ?target, 'profileID': ?linked(store, plan, game)},
     );
     if (target != null) plan.checked.add('e$target.${r.id}');
-    undo[id] = () {
-      if (store.records.contains(r)) store.delete(r);
-    };
     addRecord(c, r);
   }
 

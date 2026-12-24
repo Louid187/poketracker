@@ -115,49 +115,61 @@ class _HuntCounterScreenState extends State<HuntCounterScreen> {
             ),
           ],
         ),
-        body: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: color == null
-                ? null
-                : LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [color.withAlpha(97), color.withAlpha(15)],
-                  ),
-          ),
-          child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  if (hunt.isArea) ...[
-                    _areaStatsRow(hunt, odds),
-                    const SizedBox(height: 16),
-                    _counter(hunt),
-                    const SizedBox(height: 16),
-                    Expanded(child: _areaGrid(hunt)),
-                    if (label != null) ...[const SizedBox(height: 12), _chainRow(hunt, label)],
-                  ] else ...[
-                    Flexible(
-                      flex: 5,
-                      child: FittedBox(fit: BoxFit.scaleDown, child: _header(hunt)),
+        body: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: hunt.isArea || !hunt.isActive || hunt.isOnHold
+              ? null
+              : () {
+                  _change(() {
+                    hunt.addEncounters(hunt.increment);
+                    hunt.startTimer();
+                  });
+                  HapticFeedback.lightImpact();
+                },
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: color == null
+                  ? null
+                  : LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [color.withAlpha(175), color.withAlpha(38)],
                     ),
+            ),
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    if (hunt.isArea) ...[
+                      _areaStatsRow(hunt, odds),
+                      const SizedBox(height: 16),
+                      _counter(hunt),
+                      const SizedBox(height: 16),
+                      Expanded(child: _areaGrid(hunt)),
+                      if (label != null) ...[const SizedBox(height: 12), _chainRow(hunt, label)],
+                    ] else ...[
+                      Flexible(
+                        flex: 5,
+                        child: FittedBox(fit: BoxFit.scaleDown, child: _header(hunt)),
+                      ),
+                      const SizedBox(height: 16),
+                      _statsRow(hunt, odds),
+                      const SizedBox(height: 8),
+                      _counter(hunt),
+                      const Spacer(),
+                      if (label != null) ...[const SizedBox(height: 12), _chainRow(hunt, label)],
+                      const SizedBox(height: 8),
+                    ],
                     const SizedBox(height: 16),
-                    _statsRow(hunt, odds),
-                    const SizedBox(height: 8),
-                    _counter(hunt),
-                    const Spacer(),
-                    if (label != null) ...[const SizedBox(height: 12), _chainRow(hunt, label)],
-                    const SizedBox(height: 8),
+                    if (!hunt.isActive)
+                      _completedBanner(hunt)
+                    else if (hunt.isOnHold)
+                      _onHoldBanner(hunt)
+                    else
+                      _controls(hunt),
                   ],
-                  const SizedBox(height: 16),
-                  if (!hunt.isActive)
-                    _completedBanner(hunt)
-                  else if (hunt.isOnHold)
-                    _onHoldBanner(hunt)
-                  else
-                    _controls(hunt),
-                ],
+                ),
               ),
             ),
           ),

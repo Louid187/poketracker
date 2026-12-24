@@ -64,7 +64,6 @@ class _Boxes extends State<Boxes> {
       final forms = s.local('ownForms') == '1', gens = s.local('splitGen') == '1';
       for (final form in [false, if (forms) true]) {
         for (final e in d.entries) {
-          if (mode == 'Shiny' && neverShiny(e.id) && !owned.containsKey(e.id)) continue;
           if (filter.status != FilterStatus.all && filter.entries([e], owned).isEmpty) continue;
           if (!search.contains(e.id) || !filter.matchesEntry(e) || forms && form != (e.id != e.dex)) continue;
           final key = '${form ? "Forms" : "Dex"}${gens ? " · Gen ${e.generation}" : ""}';
@@ -76,7 +75,7 @@ class _Boxes extends State<Boxes> {
         final ids = List<int>.from(section['species']);
         for (final (i, n) in ids.indexed) {
           final int id = section['forms']?['$n'] ?? n;
-          if (mode == 'Shiny' && neverShiny(id) && !owned.containsKey(n)) continue;
+
           if (!filter.isEmpty) {
             final entry = d.entry(id);
             if (entry == null ||
@@ -163,6 +162,8 @@ class _Boxes extends State<Boxes> {
             decoration: BoxDecoration(
               color: selected.contains(id)
                   ? Theme.of(context).colorScheme.primaryContainer
+                  : colorful(context)
+                  ? typeColor(d.entry(sourceID(id))?.types.firstOrNull).withValues(alpha: caught ? .52 : .12)
                   : Theme.of(context).colorScheme.surfaceContainerLow,
               borderRadius: BorderRadius.circular(8),
               border: widget.focus != null && key(widget.focus!) == key(id)
@@ -194,6 +195,8 @@ class _Boxes extends State<Boxes> {
                     !inGame(id, Game.fromRaw(p['game'])!) &&
                     exclusive(Game.fromRaw(p['game'])!, dex(id)) == null)
                   const Positioned(top: 2, left: 2, child: Icon(Icons.block, size: 12)),
+                if (neverShiny(sourceID(id)))
+                  const Positioned(top: 2, right: 3, child: Icon(Icons.lock_outline, size: 13)),
                 if (selected.contains(id))
                   const Icon(Icons.check_circle)
                 else if (progress?.registered.contains(n) == true)
@@ -221,6 +224,12 @@ class _Boxes extends State<Boxes> {
       children: [
         if (waiting.isNotEmpty) Text('${waiting.length} To Evolve'),
         if (!filling && widget.focus == null) Center(child: modePicker(s)),
+        if (!widget.grid && !filling && widget.focus == null)
+          SwitchListTile(
+            title: const Text('One Box at a Time'),
+            value: s.local('oneBox') != 'off',
+            onChanged: (v) => s.setLocal('oneBox', v ? '1' : 'off'),
+          ),
         if (p == null && !filling)
           ExpansionTile(
             title: const Text('Box Options'),
@@ -239,11 +248,30 @@ class _Boxes extends State<Boxes> {
           ),
         if (pages.isEmpty)
           const Center(child: Text('No matches'))
-        else if (widget.grid) ...[
-          for (final (i, chunk) in pages.indexed) ...[
-            if (i == 0 || pages[i - 1].$1 != chunk.$1) SectionHeader(chunk.$1),
-            grid(chunk.$2),
-          ],
+        else if (!widget.grid && !filling && widget.focus == null && s.local('oneBox') == 'off') ...[
+          for (final (i, chunk) in pages.indexed) ...[SectionHeader('Box ${i + 1} · ${chunk.$1}'), grid(chunk.$2)],
+        ] else if (widget.grid) ...[
+          for (final group in groups.entries)
+            ExpansionTile(
+              key: PageStorageKey(group.key),
+              initiallyExpanded: s.local('fold-${group.key}') != '1',
+              onExpansionChanged: (v) => s.setLocal('fold-${group.key}', v ? '' : '1'),
+              title: Text(group.key),
+              children: [
+                if (s.local('profileBoxes') == 'list')
+                  for (final (id, no) in group.value)
+                    ListTile(
+                      leading: SpriteView(id: id, shiny: owned[key(id)]?.any((r) => r.isShiny) == true, size: 44),
+                      title: Text(slotLabel(id)),
+                      subtitle: Text('#$no'),
+                      trailing: owned.containsKey(key(id)) ? const Icon(Icons.check) : null,
+                      onTap: () => actions(id, false),
+                      onLongPress: () => actions(id, true),
+                    )
+                else
+                  grid(group.value),
+              ],
+            ),
         ] else ...[
           Row(
             children: [
@@ -274,7 +302,14 @@ class _Boxes extends State<Boxes> {
             ],
           ),
           Center(
-            child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 600), child: grid(cells)),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 600),
+              child: GestureDetector(
+                onHorizontalDragEnd: (d) =>
+                    setState(() => page = (page + ((d.primaryVelocity ?? 0) < 0 ? 1 : -1)).clamp(0, pages.length - 1)),
+                child: grid(cells),
+              ),
+            ),
           ),
           if (!filling)
             TextButton(

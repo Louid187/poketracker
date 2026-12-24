@@ -55,7 +55,7 @@ class _HuntEditScreenState extends State<HuntEditScreen> {
             child: GroupedDropdown<HuntMethod>(
               value: hunt.method,
               groups: [
-                ('', [for (final m in hunt.game.methods) (m, m.nameIn(hunt.game))]),
+                ('', [for (final m in rankedMethods(hunt.game, settings)) (m, rankedLabel(hunt.game, m, settings))]),
               ],
               onChanged: (m) => _change(() {
                 hunt.settle();

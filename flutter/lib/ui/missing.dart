@@ -127,6 +127,7 @@ class MissingPage extends StatefulWidget {
 
 class _Missing extends State<MissingPage> {
   String tab = 'Places';
+  bool byPokemon = false;
   late final game = Game.fromRaw(widget.profile['game'])!;
   late Future<void> request;
   @override
@@ -178,7 +179,19 @@ class _Missing extends State<MissingPage> {
     ways.sort((a, b) => b.$4.compareTo(a.$4));
     final files = encounters(c);
     return Scaffold(
-      appBar: AppBar(title: const Text("What's Missing")),
+      appBar: AppBar(
+        title: const Text("What's Missing"),
+        actions: [
+          IconButton(
+            tooltip: 'By Pokémon',
+            icon: Icon(byPokemon ? Icons.map : Icons.list),
+            onPressed: () => setState(() {
+              byPokemon = !byPokemon;
+              tab = 'Places';
+            }),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           SegmentedButton<String>(
@@ -225,6 +238,7 @@ class _Missing extends State<MissingPage> {
                               )
                             : const Center(child: CircularProgressIndicator());
                       }
+                      final best = <int, String>{};
                       final once = <int, String>{}, regular = <int>{}, rows = <Widget>[];
                       for (final Data loc in data['locations']) {
                         final entries = <(int, Data, Data)>[];
@@ -249,6 +263,7 @@ class _Missing extends State<MissingPage> {
                                 once[n] ??= "${loc['name']} · ${data['methods'][table['method']]['name']}";
                               } else {
                                 regular.add(n);
+                                best[n] ??= loc['name'];
                               }
                               if (missing.contains(n)) entries.add((id, area, table));
                             }
@@ -273,6 +288,23 @@ class _Missing extends State<MissingPage> {
                             ),
                           );
                         }
+                      }
+                      if (byPokemon && tab == 'Places') {
+                        return ListView(
+                          children: [
+                            for (final n in missing)
+                              missingLink(
+                                c,
+                                p,
+                                n,
+                                best[n] ??
+                                    once[n] ??
+                                    ways.where((w) => w.$1 == n).firstOrNull?.$3 ??
+                                    exclusive(game, n) ??
+                                    'Other',
+                              ),
+                          ],
+                        );
                       }
                       if (tab == 'Other') {
                         final groups = <String, List<Widget>>{};

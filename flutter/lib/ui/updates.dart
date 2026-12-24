@@ -26,6 +26,12 @@ Future<void> syncWidget(BuildContext c, AppStore s) async {
       if (h != null) ...{
         'id': h.id,
         'title': h.title,
+        'background':
+            (s.local('colorLook') == 'off'
+                    ? const Color(0xff171d2c)
+                    : Color.alphaBlend((themeColor('type', h) ?? Colors.blue).withValues(alpha: .5), Colors.black))
+                .toARGB32()
+                .toString(),
         'count': '${h.isActive ? "" : "✦ "}${Format.number(h.encounters)}',
         'game': h.game.displayName,
         'color': (0xff000000 | int.parse(h.game.table['color'].substring(1), radix: 16)).toString(),

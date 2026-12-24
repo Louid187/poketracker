@@ -11,14 +11,18 @@ import '../pokemon_records_screen.dart';
 import '../scope.dart';
 import '../sprite_view.dart';
 
-AppBar _bar(BuildContext context, {required bool canSave, required VoidCallback onSave}) => AppBar(
-  title: const Text('Found a Shiny!'),
-  centerTitle: true,
-  automaticallyImplyLeading: false,
-  leadingWidth: 90,
-  leading: TextButton(onPressed: () => discard(context), child: const Text('Cancel')),
-  actions: [TextButton(onPressed: canSave ? onSave : null, child: const Text('Done'))],
-);
+AppBar _bar(BuildContext context, {required bool canSave, required VoidCallback share, required VoidCallback onSave}) =>
+    AppBar(
+      title: const Text('Found a Shiny!'),
+      centerTitle: true,
+      automaticallyImplyLeading: false,
+      leadingWidth: 90,
+      leading: TextButton(onPressed: () => discard(context), child: const Text('Cancel')),
+      actions: [
+        IconButton(icon: const Icon(Icons.share), onPressed: canSave ? share : null),
+        TextButton(onPressed: canSave ? onSave : null, child: const Text('Done')),
+      ],
+    );
 
 /// Records a shiny found during a hunt: the target (ends the hunt) or a phase (another shiny; the hunt goes on).
 class FoundShinyScreen extends StatefulWidget {
@@ -50,7 +54,12 @@ class _FoundShinyScreenState extends State<FoundShinyScreen> {
 
     return GuardForm(
       child: Scaffold(
-        appBar: _bar(context, canSave: isTarget || phasePokemonID != null, onSave: () => _save(hunt, shownID)),
+        appBar: _bar(
+          context,
+          canSave: isTarget || phasePokemonID != null,
+          share: () => _save(hunt, shownID, preview: true),
+          onSave: () => _save(hunt, shownID),
+        ),
         body: ListView(
           children: [
             ListTile(
@@ -98,8 +107,9 @@ class _FoundShinyScreenState extends State<FoundShinyScreen> {
     );
   }
 
-  void _save(Hunt hunt, int shownID) {
+  void _save(Hunt hunt, int shownID, {bool preview = false}) {
     final before = Hunt.fromJson(hunt.toJson(store: true));
+    if (preview) hunt = before;
     final record = hunt.recordShiny(
       pokemonID: shownID,
       isTarget: isTarget,
@@ -110,6 +120,10 @@ class _FoundShinyScreenState extends State<FoundShinyScreen> {
       ...extra,
       ...hunt.extra.containsKey('profileID') ? {'profileID': hunt.extra['profileID']} : <String, dynamic>{},
     }, record.pokemonID);
+    if (preview) {
+      shareCard(context, record);
+      return;
+    }
     addRecord(context, record, before: before);
     Navigator.of(context).pop();
   }
@@ -156,7 +170,7 @@ class _AreaFoundShinyScreenState extends State<AreaFoundShinyScreen> {
 
     return GuardForm(
       child: Scaffold(
-        appBar: _bar(context, canSave: id != null, onSave: () => _save(hunt)),
+        appBar: _bar(context, canSave: id != null, share: () => _save(hunt, preview: true), onSave: () => _save(hunt)),
         body: ListView(
           children: [
             const SectionHeader('Which one is shiny?'),
@@ -235,7 +249,7 @@ class _AreaFoundShinyScreenState extends State<AreaFoundShinyScreen> {
     );
   }
 
-  void _save(Hunt hunt) {
+  void _save(Hunt hunt, {bool preview = false}) {
     final id = pokemonID;
     if (wishID != id) {
       wishID = id;
@@ -243,6 +257,7 @@ class _AreaFoundShinyScreenState extends State<AreaFoundShinyScreen> {
     }
     if (id == null) return;
     final before = Hunt.fromJson(hunt.toJson(store: true));
+    if (preview) hunt = before;
     if (!hunt.slots.any((s) => s.pokemonID == id)) hunt.addSlot(id);
     final record = hunt.recordShiny(
       pokemonID: id,
@@ -255,6 +270,10 @@ class _AreaFoundShinyScreenState extends State<AreaFoundShinyScreen> {
       ...extra,
       ...hunt.extra.containsKey('profileID') ? {'profileID': hunt.extra['profileID']} : <String, dynamic>{},
     }, record.pokemonID);
+    if (preview) {
+      shareCard(context, record);
+      return;
+    }
     addRecord(context, record, before: before);
     Navigator.of(context).pop();
   }

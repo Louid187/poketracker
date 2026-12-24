@@ -41,30 +41,7 @@ List<Widget> extraSettings(BuildContext c) {
     ListTile(
       title: const Text('Trash'),
       subtitle: const Text('Deleted items stay here for 30 days.'),
-      onTap: () => openPage(
-        c,
-        Builder(
-          builder: (ctx) {
-            final store = AppScope.of(ctx);
-            return Scaffold(
-              appBar: AppBar(title: const Text('Trash')),
-              body: ListView(
-                children: [
-                  if (store.trash.isEmpty) const ListTile(title: Text('Trash is empty')),
-                  for (final v in store.trash)
-                    ListTile(
-                      title: Text(
-                        "${v['kind']} · ${v['item']['name'] ?? Pokedex.shared.name(v['item']['pokemonID'] ?? 0)}",
-                      ),
-                      subtitle: Text(Format.date(DateTime.parse(v['deleted']).toLocal())),
-                      trailing: TextButton(onPressed: () => store.undo(v), child: const Text('Restore')),
-                    ),
-                ],
-              ),
-            );
-          },
-        ),
-      ),
+      onTap: () => openPage(c, trashPage()),
     ),
     SwitchListTile(
       title: const Text('Test Mode'),
@@ -408,4 +385,58 @@ List<Widget> helpers(BuildContext c, int id, [Hunt? h]) {
         ],
       ),
   ];
+}
+
+Future<void> sharePoster(BuildContext c, int year, List<CaughtRecord> list) {
+  final key = GlobalKey();
+  return showDialog<void>(
+    context: c,
+    builder: (ctx) => AlertDialog(
+      scrollable: true,
+      content: RepaintBoundary(
+        key: key,
+        child: Container(
+          width: 360,
+          padding: const EdgeInsets.all(14),
+          color: const Color(0xff171629),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '$year  ·  ${list.length} Shinies',
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 23),
+              ),
+              Wrap(
+                children: [
+                  for (final r in list) SpriteView(id: recordSlot(r), shiny: true, size: list.length > 120 ? 26 : 44),
+                ],
+              ),
+              const Text('PokeTracker', style: TextStyle(color: Colors.white70)),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close')),
+        FilledButton(
+          onPressed: () async {
+            final image = await (key.currentContext!.findRenderObject() as RenderRepaintBoundary).toImage(
+              pixelRatio: list.length > 500 ? 1 : 2,
+            );
+            final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+            image.dispose();
+            if (bytes != null) {
+              await exportBytes(
+                'PokeTracker-$year.png',
+                bytes.buffer.asUint8List(),
+                mimeType: 'image/png',
+                extension: 'png',
+              );
+            }
+          },
+          child: const Text('Share'),
+        ),
+      ],
+    ),
+  );
 }

@@ -101,6 +101,10 @@ class HuntsScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
+        flexibleSpace: facets(
+          context,
+          active.isEmpty ? Colors.orange : huntColor(context, active.first) ?? Colors.orange,
+        ),
         title: const Text('Hunts'),
         centerTitle: true,
         leading: IconButton(
@@ -175,7 +179,8 @@ class HuntsScreen extends StatelessWidget {
                 wishlistCard(context),
                 if (active.isNotEmpty) ...[
                   const SectionHeader('Active'),
-                  for (final h in active) _holdable(context, h, HuntRow(hunt: h, onTap: () => _openHunt(context, h))),
+                  for (final h in active)
+                    _holdable(context, h, liveHunt(context, h, h == active.first, () => _openHunt(context, h))),
                 ],
                 if (openPlans.isNotEmpty) ...[
                   const SectionHeader('Plans'),
@@ -203,7 +208,7 @@ class HuntsScreen extends StatelessWidget {
     );
   }
 
-  /// Swipe right (or right-click) to hold or resume, as the iOS leading swipe action.
+  /// Long press or right-click for hunt actions.
   Widget _holdable(BuildContext context, Hunt hunt, Widget row) {
     final store = AppScope.of(context);
     void toggle() {
@@ -219,6 +224,8 @@ class HuntsScreen extends StatelessWidget {
           if (canWidget(context)) const PopupMenuItem(value: 'widget', child: Text('Show in Widget')),
           if (!hunt.isOnHold) ...[
             const PopupMenuItem(value: 'count', child: Text('+1')),
+            if (hunt.phaseEncounters > 0 && (!hunt.isArea || store.areaTaps(hunt).isNotEmpty))
+              const PopupMenuItem(value: 'undo', child: Text('Undo')),
             PopupMenuItem(value: 'timer', child: Text(hunt.isTimerRunning ? 'Pause Timer' : 'Start Timer')),
           ],
           PopupMenuItem(
@@ -232,6 +239,15 @@ class HuntsScreen extends StatelessWidget {
       );
       if (!context.mounted) return;
       if (v == 'widget') store.setLocal('widgetHunt', hunt.id);
+      if (v == 'undo' && hunt.phaseEncounters > 0) {
+        if (hunt.isArea) {
+          store.areaTap(hunt, null);
+        } else {
+          hunt.addEncounters(-hunt.increment.clamp(1, hunt.phaseEncounters));
+        }
+        await store.save();
+        return;
+      }
       if (v == 'hold') toggle();
       if (v == 'timer') {
         hunt.isTimerRunning ? hunt.pauseTimer() : hunt.startTimer();
@@ -266,27 +282,7 @@ class HuntsScreen extends StatelessWidget {
     return GestureDetector(
       onLongPressStart: (d) => menu(d.globalPosition),
       onSecondaryTapUp: (d) => menu(d.globalPosition),
-      child: Dismissible(
-        key: ValueKey('hold-${hunt.id}-${hunt.isOnHold}'),
-        direction: DismissDirection.horizontal,
-        confirmDismiss: (_) async {
-          toggle();
-          return false;
-        },
-        background: Container(
-          color: hunt.isOnHold ? Colors.green : Colors.grey,
-          alignment: Alignment.centerLeft,
-          padding: const EdgeInsets.only(left: 20),
-          child: Row(
-            children: [
-              Icon(hunt.isOnHold ? Icons.play_arrow : Icons.pause, color: Colors.white),
-              const SizedBox(width: 6),
-              Text(hunt.isOnHold ? 'Resume' : 'Hold', style: const TextStyle(color: Colors.white)),
-            ],
-          ),
-        ),
-        child: row,
-      ),
+      child: row,
     );
   }
 }

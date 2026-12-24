@@ -248,6 +248,12 @@ Widget battleEditor(Data extra, Game game, int? id, VoidCallback changed) {
   }
 
   final gen = game.generation, cap = gen <= 2 ? 15 : 31;
+  final ev = List<int>.from(extra['evs'] ?? List.filled(6, -1));
+  final evCap = game.generation <= 2
+      ? 65535
+      : game.generation <= 5
+      ? 255
+      : 252;
   final iv = List<int>.from(extra['ivs'] ?? List.filled(6, -1)), moves = List<int>.from(extra['moves'] ?? []);
   Widget picker(String key, String title, Map<int, String> names) => Builder(
     builder: (c) => ListTile(
@@ -321,6 +327,25 @@ Widget battleEditor(Data extra, Game game, int? id, VoidCallback changed) {
             },
           ),
         ),
+      if (![Game.letsGoPikachu, Game.letsGoEevee, Game.legendsArceus].contains(game)) ...[
+        SectionHeader(game.generation <= 2 ? 'Stat Experience' : 'EVs'),
+        for (final (i, label) in statNames.indexed)
+          TextFormField(
+            initialValue: ev[i] < 0 ? '' : '${ev[i]}',
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: InputDecoration(labelText: label, hintText: '0–$evCap'),
+            onChanged: (v) {
+              ev[i] = (int.tryParse(v) ?? -1).clamp(-1, evCap);
+              if (ev.every((x) => x < 0)) {
+                extra.remove('evs');
+              } else {
+                extra['evs'] = ev;
+              }
+              change();
+            },
+          ),
+      ],
       const SectionHeader('IVs'),
       if (id != null)
         Builder(

@@ -8,7 +8,8 @@ import 'package:poketracker/models/collection_filter.dart';
 import 'package:poketracker/models/hunt.dart';
 import 'package:poketracker/models/game.dart';
 import 'package:poketracker/models/pokedex.dart';
-import 'package:poketracker/ui/plans/plan_screen.dart';
+import 'package:poketracker/models/route_plan.dart';
+
 import 'package:poketracker/ui/sync_screen.dart';
 
 import 'live_sync_test.dart' show Device;
@@ -70,15 +71,25 @@ void main() {
     r.evolvedToPokemonID = 192;
     expect(r.waiting, isFalse);
   });
-  test('waiting rows move after ten seconds and unticking clears the deadline', () {
-    final ticks = PlanTicks(), now = DateTime(2026);
-    ticks.update({'a'}, now);
-    ticks.update({'a', 'b', 'c'}, now);
-    expect(ticks.settled, {'a'});
-    ticks.update({'a', 'b'}, now.add(const Duration(seconds: 9)));
-    expect(ticks.due.keys, ['b']);
-    ticks.update({'a', 'b'}, now.add(const Duration(seconds: 10)));
-    expect(ticks.settled, {'a', 'b'});
+  test('stop progress follows a tick and undo without waiting', () {
+    final file = PlanFile.fromJson({
+      'steps': [
+        {
+          'stops': [
+            {
+              'tasks': ['Go'],
+            },
+          ],
+        },
+      ],
+    });
+    final checked = <String>{};
+    final progress = PlanProgress(file: file, checked: checked, caught: {});
+    expect(progress.isStopDone(0, 0), isFalse);
+    checked.add(RoutePlan.taskKey(0, 0, 0));
+    expect(progress.isStopDone(0, 0), isTrue);
+    checked.clear();
+    expect(progress.isStopDone(0, 0), isFalse);
   });
   test('daily backup writes once per date, leaves Test Mode isolated', () async {
     final s = AppStore(dir);

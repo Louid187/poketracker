@@ -192,6 +192,14 @@ Widget spotEditor(String? text, Game g) {
   return StatefulBuilder(
     builder: (c, set) {
       final code = spotText(hexSpots(value), g);
+      Widget arrow(IconData icon, int shift, int amount) => IconButton(
+        icon: Icon(icon),
+        onPressed: () => set(() {
+          final index = active * 8 + shift;
+          final next = (((value >> index) & 15) + amount).clamp(0, 15);
+          value = (value & ~(15 << index)) | (next << index);
+        }),
+      );
       return Scaffold(
         appBar: AppBar(
           title: const Text('Spots'),
@@ -219,6 +227,26 @@ Widget spotEditor(String? text, Game g) {
                 }),
                 child: pattern(value, shiny, 288),
               ),
+            ),
+            Center(
+              child: Wrap(
+                children: [
+                  for (int i = 0; i < 4; i++)
+                    ChoiceChip(
+                      label: Text('Spot ${i + 1}'),
+                      selected: i == active,
+                      onSelected: (_) => set(() => active = i),
+                    ),
+                ],
+              ),
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                arrow(Icons.arrow_back, 0, -1),
+                Column(children: [arrow(Icons.arrow_upward, 4, -1), arrow(Icons.arrow_downward, 4, 1)]),
+                arrow(Icons.arrow_forward, 0, 1),
+              ],
             ),
             SwitchRow(title: 'Shiny', value: shiny, onChanged: (v) => set(() => shiny = v)),
             ListTile(
@@ -310,6 +338,6 @@ Widget versionLabel(String name) {
 bool validSpot(dynamic text) => text is String && RegExp(r'^[A-Fa-f0-9]{8}$').hasMatch(text);
 String slotLabel(int id) {
   final d = Pokedex.shared, e = d.entry(sourceID(id));
-  if (e == null || id == e.id) return d.name(id);
+  if (e == null || id == e.id) return battleForms[id]?['title'] ?? d.name(id);
   return extras(e).where((v) => v.id == id).firstOrNull?.displayName ?? e.displayName;
 }

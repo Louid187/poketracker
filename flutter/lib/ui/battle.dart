@@ -8,7 +8,7 @@ Data battleFacts(int id, int gen) {
   final raw = facts['pokemon']['$id'] ?? facts['pokemon']['${dex(id)}'];
   if (raw == null) return {};
   final stats = List<int>.from(raw['s']), slots = Map.of(raw['a'] ?? {});
-  var types = Pokedex.shared.entry(id)?.types ?? [];
+  var types = Pokedex.shared.entry(id)?.types ?? List<String>.from(battleForms[id]?['types'] ?? []);
   for (final old in (raw['past'] as List? ?? []).reversed) {
     if (gen > old['g']) continue;
     for (final k in (old['s'] ?? {}).keys) {
@@ -187,6 +187,20 @@ Widget movePage(int id, Game? initial, {int? child}) {
     (g) {
       final m = moveInfo(id, g);
       return [
+        if (m['c'] != 'status')
+          for (final factor in [2.0, .5, 0.0])
+            if ((facts['types'] as Map).keys.any(
+              (t) => facts['types'][t] <= g.generation && damage(m['t'], [t], g.generation) == factor,
+            ))
+              ListTile(
+                title: Text('$factor×'),
+                subtitle: Text(
+                  [
+                    for (final t in facts['types'].keys)
+                      if (facts['types'][t] <= g.generation && damage(m['t'], [t], g.generation) == factor) t,
+                  ].join(' · '),
+                ),
+              ),
         ListTile(title: Text("${m['t']} · ${m['c']}"), subtitle: Text(m['d'] ?? '')),
         for (final (label, key) in [
           ('Power', 'p'),
@@ -209,7 +223,15 @@ Widget movePage(int id, Game? initial, {int? child}) {
                 if (e.value == id)
                   DownloadPanel(
                     'items/${g.raw}.json',
-                    (items) => ListTile(title: Text(e.key), subtitle: Text(placesText(items['machines']?[e.key]))),
+                    (items) => ListTile(
+                      title: Text(e.key),
+                      subtitle: Text(
+                        [
+                          placesText(items['machines']?[e.key]),
+                          costText(g, e.key),
+                        ].where((s) => s.isNotEmpty).join(' · '),
+                      ),
+                    ),
                   ),
               const SectionHeader('Who Learns It'),
               for (final e in (file['pokemon'] as Map).entries)
@@ -246,7 +268,7 @@ Widget itemPage(Data item, Game? initial) {
     games,
     initial,
     (g) => [
-      ListTile(title: Text(item['d'] ?? '')),
+      ListTile(title: Text(item['d'] ?? ''), subtitle: Text(costText(g, item['id']))),
       DownloadPanel(
         'items/${g.raw}.json',
         (file) => ListTile(title: Text(placesText(file['items']?['${item['id']}']))),
@@ -264,10 +286,21 @@ Widget itemPage(Data item, Game? initial) {
   );
 }
 
+Widget itemPicture(Data e) {
+  final slug = e['n'].toString().toLowerCase().replaceAll('é', 'e').replaceAll(RegExp('[^a-z0-9]+'), '-');
+  return FutureBuilder(
+    future: SpriteStore.shared.ball({'id': "item-${e['id']}", 'sprite': 'sprites/items/$slug.png'}),
+    builder: (c, s) => s.data == null
+        ? const Icon(Icons.inventory_2_outlined)
+        : Image.memory(s.data!, width: 38, height: 38, filterQuality: FilterQuality.none),
+  );
+}
+
 Widget referenceList(bool moves) {
   String query = '', kind = '', type = '';
   return StatefulBuilder(
     builder: (c, set) {
+      final store = AppScope.of(c), tiles = !moves && store.local('itemTiles') == '1';
       final entries = moves
           ? [
               for (final e in (facts['moves'] as Map).entries) {...e.value as Data, 'id': int.parse(e.key)},
@@ -298,6 +331,11 @@ Widget referenceList(bool moves) {
                   for (final e in entries) e[key]: e[key],
                 }, (v) => set(() => kind = v)),
               ),
+              if (!moves)
+                IconButton(
+                  icon: Icon(tiles ? Icons.list : Icons.grid_view),
+                  onPressed: () => store.setLocal('itemTiles', tiles ? '' : '1'),
+                ),
               if (moves)
                 Expanded(
                   child: choice('Type', type, {
@@ -308,17 +346,47 @@ Widget referenceList(bool moves) {
             ],
           ),
           Expanded(
-            child: ListView.builder(
-              itemCount: rows.length,
-              itemBuilder: (ctx, i) {
-                final e = rows[i];
-                return ListTile(
-                  title: Text(e['n']),
-                  subtitle: Text([?e['t'], e[key]].join(' · ')),
-                  onTap: () => openPage(ctx, moves ? movePage(e['id'], null) : itemPage(e, null)),
-                );
-              },
-            ),
+            child: tiles
+                ? GridView.builder(
+                    gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                      maxCrossAxisExtent: 160,
+                      mainAxisExtent: 130,
+                    ),
+                    itemCount: rows.length,
+                    itemBuilder: (ctx, i) {
+                      final e = rows[i];
+                      return Card(
+                        child: InkWell(
+                          onTap: () => openPage(ctx, itemPage(e, null)),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              itemPicture(e),
+                              Text(e['n'], maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  )
+                : ListView.builder(
+                    itemCount: rows.length,
+                    itemBuilder: (ctx, i) {
+                      final e = rows[i];
+                      return ListTile(
+                        leading: moves
+                            ? CircleAvatar(
+                                backgroundColor: typeColor(e['t']),
+                                child: Text(e['t'].toString().substring(0, 1).toUpperCase()),
+                              )
+                            : itemPicture(e),
+                        title: Text(e['n']),
+                        trailing: moves ? Text("${e['p'] ?? '–'}  /  ${e['a'] ?? '–'}  /  ${e['pp'] ?? '–'}") : null,
+                        subtitle: Text([?e['t'], e[key]].join(' · ')),
+                        onTap: () => openPage(ctx, moves ? movePage(e['id'], null) : itemPage(e, null)),
+                      );
+                    },
+                  ),
           ),
         ],
       );
@@ -334,10 +402,11 @@ Widget factsPanel(int id, Game? initial) {
       final f = battleFacts(id, g.generation);
       if (f.isEmpty) return const SizedBox.shrink();
       return ExpansionTile(
+        initiallyExpanded: true,
         title: const Text('Battle & Moves'),
         children: [
           choice('Game', g.raw, gameNames(games), (v) => set(() => g = Game.fromRaw(v)!)),
-          for (final (i, label) in statNames.indexed) ValueRow(title: label, value: '${f['s'][i]}'),
+          statDisplay(c, List<int>.from(f['s'])),
           if (hasAbilities(g))
             for (final e in (f['a'] as Map).entries)
               ListTile(
@@ -408,15 +477,32 @@ Widget factsPanel(int id, Game? initial) {
   );
 }
 
-class MachinePage extends StatelessWidget {
+class MachinePage extends StatefulWidget {
   const MachinePage(this.profile, {super.key});
   final Data profile;
+  @override
+  State<MachinePage> createState() => _Machines();
+}
+
+class _Machines extends State<MachinePage> {
+  String query = '', filter = 'All';
+  bool byPlace = false;
+  Data get profile => widget.profile;
   @override
   Widget build(BuildContext c) {
     final s = AppScope.of(c), p = s.data.profiles.where((v) => v['id'] == profile['id']).firstOrNull ?? profile;
     final g = Game.fromRaw(p['game'])!, checked = Set<String>.from(p['machines'] ?? []);
     return Scaffold(
-      appBar: AppBar(title: const Text('TM Checklist')),
+      appBar: AppBar(
+        title: const Text('TM Checklist'),
+        actions: [
+          IconButton(
+            tooltip: 'By Place',
+            icon: Icon(byPlace ? Icons.list : Icons.map),
+            onPressed: () => setState(() => byPlace = !byPlace),
+          ),
+        ],
+      ),
       body: ListView(
         children: [
           DownloadPanel(
@@ -430,24 +516,48 @@ class MachinePage extends StatelessWidget {
               return Column(
                 children: [
                   SectionHeader('${checked.length} / ${machines.length}'),
-                  for (final k in (machines.keys.toList()..sort()))
-                    ListTile(
-                      leading: Checkbox(
-                        value: checked.contains(k),
-                        onChanged: (v) {
-                          if (v == true) {
-                            checked.add(k);
-                          } else {
-                            checked.remove(k);
-                          }
-                          p['machines'] = checked.toList()..sort();
-                          s.save();
-                        },
+                  TextField(
+                    decoration: const InputDecoration(hintText: 'TM, move or place'),
+                    onChanged: (v) => setState(() => query = v),
+                  ),
+                  Wrap(
+                    children: [
+                      for (final k in ['All', 'Missing', 'Got'])
+                        ChoiceChip(
+                          selected: filter == k,
+                          label: Text(k),
+                          onSelected: (_) => setState(() => filter = k),
+                        ),
+                    ],
+                  ),
+                  for (final k
+                      in (machines.keys.toList()..sort(
+                        (a, b) => byPlace
+                            ? placesText(data['machines']?[a]).compareTo(placesText(data['machines']?[b]))
+                            : a.compareTo(b),
+                      )))
+                    if ((filter == 'All' || checked.contains(k) == (filter == 'Got')) &&
+                        "$k ${facts['moves']['${machines[k]}']?['n']} ${placesText(data['machines']?[k])}"
+                            .matchesSearch(query))
+                      ListTile(
+                        leading: Checkbox(
+                          value: checked.contains(k),
+                          onChanged: (v) {
+                            if (v == true) {
+                              checked.add(k);
+                            } else {
+                              checked.remove(k);
+                            }
+                            p['machines'] = checked.toList()..sort();
+                            s.save();
+                          },
+                        ),
+                        title: Text("$k · ${facts['moves']['${machines[k]}']?['n'] ?? ''}"),
+                        subtitle: Text(
+                          [placesText(data['machines']?[k]), costText(g, k)].where((s) => s.isNotEmpty).join(' · '),
+                        ),
+                        onTap: () => openPage(c, movePage(machines[k]!, g)),
                       ),
-                      title: Text("$k · ${facts['moves']['${machines[k]}']?['n'] ?? ''}"),
-                      subtitle: Text(placesText(data['machines']?[k])),
-                      onTap: () => openPage(c, movePage(machines[k]!, g)),
-                    ),
                 ],
               );
             }),

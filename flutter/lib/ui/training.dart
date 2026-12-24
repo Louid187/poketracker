@@ -151,6 +151,7 @@ Widget ivPage(int id, Game initial, {Data? extra}) {
               title: Text(Pokedex.shared.name(id)),
               leading: SpriteView(id: id, shiny: false, size: 48),
             ),
+            statDisplay(c, base, suggest: false),
             choice('Game', game.raw, gameNames(games), (v) => set(() => game = Game.fromRaw(v)!)),
             if (gen >= 3) natureSelect(nature, (v) => set(() => nature = v)),
             if (gen >= 4 && characteristics.isNotEmpty)
@@ -233,7 +234,7 @@ Widget ivPage(int id, Game initial, {Data? extra}) {
 }
 
 Widget abilityPage() {
-  var query = '';
+  var query = '', kind = '';
   return StatefulBuilder(
     builder: (c, set) => Scaffold(
       appBar: AppBar(title: const Text('Abilities')),
@@ -243,17 +244,22 @@ Widget abilityPage() {
             onChanged: (v) => set(() => query = v),
             decoration: const InputDecoration(hintText: 'Search abilities'),
           ),
+          choice('Kind', kind, {'': 'All', for (final String k in abilityKinds.keys) k: k}, (v) => set(() => kind = v)),
           for (final e in (facts['abilities'] as Map).entries)
-            if (e.value['n'].toString().matchesSearch(query))
-              ExpansionTile(
-                title: Text(e.value['n']),
-                subtitle: Text(e.value['d'] ?? ''),
-                children: [
-                  for (final p in Pokedex.shared.entries)
-                    if (facts['pokemon']['${p.id}']?['a']?.containsValue(int.parse(e.key)) == true)
-                      pokemonLink(p.id, Game.scarlet),
-                ],
-              ),
+            if (kind == '' || abilityKinds[kind].contains(int.parse(e.key)))
+              if (e.value['n'].toString().matchesSearch(query))
+                ExpansionTile(
+                  title: Text(e.value['n']),
+                  subtitle: Text(e.value['d'] ?? ''),
+                  children: [
+                    for (final p in Pokedex.shared.entries)
+                      if (facts['pokemon']['${p.id}']?['a']?.containsValue(int.parse(e.key)) == true)
+                        pokemonLink(p.id, Game.scarlet),
+                    for (final f in battleForms.values)
+                      if (facts['pokemon']['${f['id']}']?['a']?.containsValue(int.parse(e.key)) == true)
+                        ListTile(title: Text(f['title']), onTap: () => openPage(c, PokemonPage(f['id']))),
+                  ],
+                ),
         ],
       ),
     ),
@@ -364,7 +370,7 @@ List<(double, String, List<int>)> training(Data file, int stat) {
 }
 
 Widget trainingPage() {
-  var g = Game.scarlet, i = 0;
+  var g = Game.scarlet, i = 0, goal = 252;
   return StatefulBuilder(
     builder: (c, set) => Scaffold(
       appBar: AppBar(title: const Text('EV Training')),
@@ -380,6 +386,7 @@ Widget trainingPage() {
             ),
             (v) => set(() => g = Game.fromRaw(v)!),
           ),
+          NumberRow(title: 'EVs needed', value: goal, onChanged: (v) => set(() => goal = (v ?? 0).clamp(0, 255))),
           choice('Stat', '$i', {for (final (j, t) in statNames.indexed) '$j': t}, (v) => set(() => i = int.parse(v))),
           DownloadPanel('encounters/${g.raw}.json', (file) {
             final ids = <int>{
@@ -408,7 +415,9 @@ Widget trainingPage() {
                 for (final (points, label, list) in training(file, i))
                   ExpansionTile(
                     title: Text(label),
-                    subtitle: Text('${points.toStringAsFixed(2)} EVs per battle'),
+                    subtitle: Text(
+                      '${points.toStringAsFixed(2)} EVs per battle · ${points > 0 ? (goal / points).ceil() : 0} battles',
+                    ),
                     children: [for (final id in list) pokemonLink(id, g)],
                   ),
                 const SectionHeader('Wild Pokémon'),

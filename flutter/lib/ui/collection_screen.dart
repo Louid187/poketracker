@@ -26,7 +26,7 @@ final tabBarHidden = ValueNotifier<bool>(false);
 
 class _CollectionScreenState extends State<CollectionScreen> {
   String _search = '';
-  bool _selecting = false;
+  bool _selecting = false, waitingOnly = false;
   final Set<int> _selection = {};
   CollectionMode? _lastMode;
 
@@ -64,7 +64,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
       withSlots(
         Pokedex.shared.search(_search),
         store,
-      ).where((e) => combined || !mode.isShiny || !neverShiny(sourceID(e.id)) || byPokemon.containsKey(e.id)).toList(),
+      ).where((e) => !waitingOnly || byPokemon[e.id]?.any((r) => r.waiting) == true).toList(),
       byPokemon,
     );
     final waitingIDs = {for (final r in records) ?r.targetID};
@@ -74,6 +74,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        flexibleSpace: facets(context, Colors.teal),
         leadingWidth: 96,
         leading: Row(
           children: [
@@ -164,6 +165,30 @@ class _CollectionScreenState extends State<CollectionScreen> {
           : CustomScrollView(
               key: ValueKey((_search, mode, active)),
               slivers: [
+                SliverToBoxAdapter(
+                  child: coloredPanel(
+                    context,
+                    Colors.teal,
+                    Padding(
+                      padding: const EdgeInsets.all(18),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          for (final pair in [
+                            ('Caught', store.records.length),
+                            ('Shiny', store.records.where((r) => r.isShiny).length),
+                          ])
+                            Column(
+                              children: [
+                                Text('${pair.$2}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 32)),
+                                Text(pair.$1),
+                              ],
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
                 SliverToBoxAdapter(child: Center(child: modePicker(store))),
                 SliverToBoxAdapter(child: _progress(filter, byPokemon, mode, combined)),
                 if (isList)
@@ -180,7 +205,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
                         onQuickAdd: () => _quickAdd(e, mode),
                         selecting: _selecting,
                       );
-                      if (!_selecting) return row;
+                      if (!_selecting) return coloredPanel(context, typeColor(e.types.firstOrNull), row);
                       return Row(
                         children: [
                           Checkbox(
@@ -194,30 +219,54 @@ class _CollectionScreenState extends State<CollectionScreen> {
                     },
                   )
                 else
-                  SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    sliver: SliverGrid.builder(
-                      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                        maxCrossAxisExtent: 92,
-                        mainAxisSpacing: 8,
-                        crossAxisSpacing: 8,
-                        mainAxisExtent: 100,
+                  for (final gen in entries.map((e) => e.generation).toSet()) ...[
+                    SliverToBoxAdapter(
+                      child: ListTile(
+                        title: Text(
+                          const [
+                            '',
+                            'Kanto',
+                            'Johto',
+                            'Hoenn',
+                            'Sinnoh',
+                            'Unova',
+                            'Kalos',
+                            'Alola',
+                            'Galar',
+                            'Paldea',
+                          ][gen],
+                        ),
+                        trailing: Icon(store.local('fold$gen') == '1' ? Icons.expand_more : Icons.expand_less),
+                        onTap: () => store.setLocal('fold$gen', store.local('fold$gen') == '1' ? '' : '1'),
                       ),
-                      itemCount: entries.length,
-                      itemBuilder: (context, i) {
-                        final e = entries[i];
-                        final recs = byPokemon[e.id] ?? const <CaughtRecord>[];
-                        return DexCell(
-                          entry: e,
-                          waiting: waitingIDs.contains(e.id),
-                          shiny: combined ? recs.any((r) => r.isShiny) : mode.isShiny,
-                          isCaught: recs.isNotEmpty,
-                          needsEvolution: recs.any((r) => r.waiting),
-                          onTap: () => _open(e, mode),
-                        );
-                      },
                     ),
-                  ),
+                    if (store.local('fold$gen') != '1')
+                      for (final group in [entries.where((e) => e.generation == gen).toList()])
+                        SliverPadding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          sliver: SliverGrid.builder(
+                            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                              maxCrossAxisExtent: 92,
+                              mainAxisSpacing: 8,
+                              crossAxisSpacing: 8,
+                              mainAxisExtent: 100,
+                            ),
+                            itemCount: group.length,
+                            itemBuilder: (context, i) {
+                              final e = group[i];
+                              final recs = byPokemon[e.id] ?? const <CaughtRecord>[];
+                              return DexCell(
+                                entry: e,
+                                waiting: waitingIDs.contains(e.id),
+                                shiny: combined ? recs.any((r) => r.isShiny) : mode.isShiny,
+                                isCaught: recs.isNotEmpty,
+                                needsEvolution: recs.any((r) => r.waiting),
+                                onTap: () => _open(e, mode),
+                              );
+                            },
+                          ),
+                        ),
+                  ],
                 const SliverToBoxAdapter(child: SizedBox(height: 16)),
               ],
             ),
@@ -278,8 +327,14 @@ class _CollectionScreenState extends State<CollectionScreen> {
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
+          if (waiting > 0 || waitingOnly)
+            FilterChip(
+              label: Text('$waiting To Evolve'),
+              selected: waitingOnly,
+              onSelected: (v) => setState(() => waitingOnly = v),
+            ),
           Text(
-            '$have / $total${waiting > 0 ? ' · $waiting To Evolve' : ''}',
+            '$have / $total',
             style: Theme.of(context).textTheme.titleLarge
                 ?.copyWith(fontWeight: FontWeight.bold, fontFeatures: const [FontFeature.tabularFigures()]),
           ),
@@ -321,7 +376,7 @@ class DexCell extends StatelessWidget {
         ? (shiny ? Colors.amber : Colors.green).withValues(alpha: 0.15)
         : scheme.surfaceContainerHighest.withValues(alpha: 0.5);
     return Material(
-      color: bg,
+      color: colorful(context) ? typeColor(entry.types.firstOrNull).withValues(alpha: isCaught ? .55 : .13) : bg,
       shape: RoundedRectangleBorder(
         side: waiting ? const BorderSide(color: Colors.orange, width: 2) : BorderSide.none,
         borderRadius: BorderRadius.circular(12),
@@ -353,6 +408,8 @@ class DexCell extends StatelessWidget {
                   ],
                 ),
               ),
+              if (neverShiny(sourceID(entry.id)))
+                const Positioned(top: 2, right: 3, child: Icon(Icons.lock_outline, size: 13)),
               if (needsEvolution)
                 const Positioned(top: 4, right: 4, child: Icon(Icons.arrow_circle_up, color: Colors.orange, size: 18)),
             ],

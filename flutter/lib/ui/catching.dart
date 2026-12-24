@@ -259,6 +259,7 @@ Widget catchPage(int id, Game initial) {
               (v) => set(() => g = Game.fromRaw(v)!),
             ),
             number('level', 'Level', 100, 1),
+            if (groupIndex(g) >= 0) risks(id, g, s['level']),
             opts('hp', 'HP', {'one': '1 HP', 'full': 'Full', 'half': 'Half', 'quarter': 'Quarter'}),
             opts('status', 'Status', {
               'none': 'None',

@@ -56,7 +56,7 @@ class StatsScreen extends StatelessWidget {
     final unluckiest = s.unluckiest;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Stats'), centerTitle: true),
+      appBar: AppBar(flexibleSpace: facets(context, Colors.deepPurple), title: const Text('Stats')),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
