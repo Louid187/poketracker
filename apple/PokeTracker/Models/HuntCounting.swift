@@ -19,4 +19,22 @@ enum HuntCounting {
         }
         hunt.startTimer()
     }
+
+    private static func taps(_ defaults: UserDefaults) -> AreaTaps {
+        FilterStore.decode(defaults.string(forKey: AreaTaps.key) ?? "", as: AreaTaps.self) ?? AreaTaps()
+    }
+
+    static func canTakeBack(from hunt: Hunt, defaults: UserDefaults = AppData.defaults) -> Bool {
+        hunt.isActive && !hunt.isOnHold && (hunt.isArea ? taps(defaults).last(hunt) != nil : hunt.phaseEncounters > 0)
+    }
+
+    /// Undoes the last count: one step, or the last Pokémon tapped in an Area Hunt.
+    static func takeBack(from hunt: Hunt, defaults: UserDefaults = AppData.defaults) {
+        guard canTakeBack(from: hunt, defaults: defaults) else { return }
+        guard hunt.isArea else { return hunt.addEncounters(-hunt.increment) }
+        var all = taps(defaults)
+        guard let last = all.takeBack(in: hunt) else { return }
+        defaults.set(FilterStore.encode(all), forKey: AreaTaps.key)
+        hunt.tap(last.pokemonID, by: -last.count)
+    }
 }

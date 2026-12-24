@@ -103,21 +103,26 @@ enum ReadableColor {
 
 struct TypeBadge: View {
     let type: String
+    /// Bigger, for the weaknesses on a Pokémon's page.
+    var large = false
 
     var body: some View {
         Text(type.capitalized)
-            .font(.caption.bold())
+            .font(large ? .subheadline.bold() : .caption.bold())
             .foregroundStyle(PokemonType.textColor(type))
-            .padding(.horizontal, 8)
-            .padding(.vertical, 2)
+            .padding(.horizontal, large ? 11 : 8)
+            .padding(.vertical, large ? 0 : 2)
+            .frame(minHeight: large ? 28 : nil)
             .background(Capsule().fill(PokemonType.color(type)))
     }
 }
 
 extension PokemonType {
-    /// Black on the light type colors, white on the others.
-    static func textColor(_ type: String) -> Color {
-        ReadableColor.luminance(ReadableColor.components(hex(type))) > 0.4 ? .black : .white
+    /// Black on the type colors where it reads better than white; white stays on Fighting, Poison, Ghost, Dragon and Dark.
+    static func textColor(_ type: String) -> Color { isBright(type) ? .black : .white }
+
+    static func isBright(_ type: String) -> Bool {
+        ReadableColor.luminance(ReadableColor.components(hex(type))) > 0.18
     }
 }
 

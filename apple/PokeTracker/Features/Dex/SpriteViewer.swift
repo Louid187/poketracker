@@ -85,79 +85,217 @@ struct SpriteChoice: Equatable {
 struct SpriteViewer: View {
     let entry: PokemonEntry
     @State private var choice: SpriteChoice
+    /// Where the line is, as a part of the whole width.
     @State private var split = 0.5
+    @State private var scroll = EntryScroll()
     @AppStorage("spriteCompare") private var prefersCompare = true
     @AppStorage("spriteCompareGenders") private var prefersGenders = false
     @AppStorage(SpriteStyle.storageKey) private var styleRaw = SpriteStyle.home.rawValue
     @AppStorage("spriteViewerMoving") private var moving = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorScheme) private var scheme
     @State private var opened = false
     @Environment(\.dismiss) private var dismiss
     private let shiny: Bool
-
     init(entry: PokemonEntry, shiny: Bool) {
         self.entry = entry
         self.shiny = shiny
         _choice = State(initialValue: SpriteChoice(entry: entry, shiny: shiny))
     }
 
+    private typealias Sprite = (id: Int, shiny: Bool)
+
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 24) {
-                Spacer(minLength: 0)
-                let sprites = choice.sprites
-                if sprites.count == 2 {
-                    compare(sprites[0], sprites[1])
-                } else {
-                    sprite(sprites[0]).aspectRatio(1, contentMode: .fit)
+        GeometryReader { g in
+            let sprites = choice.sprites, two = sprites.count == 2, x = two ? g.size.width * split : g.size.width
+            ZStack {
+                backdrop(x, g.size.width, two)
+                VStack(spacing: 20) {
+                    ZStack {
+                        side(sprites[0], second: false, room: two ? x : nil).mask { cut(0, x) }
+                        if two {
+                            side(sprites[1], second: true, room: g.size.width - x).mask { cut(x, g.size.width) }
+                                .accessibilityHidden(true)
+                            handle(x, g.size.width)
+                        }
+                    }
+                    tiles.padding(.horizontal, 20)
                 }
-                Spacer(minLength: 0)
-                VStack(spacing: 16) {
-                    HStack(spacing: 12) {
-                        if choice.pair != nil, choice.compared != .genders {
-                            sides("Gender", "Male", "Female", Binding { choice.gender } set: { side in change { $0.setGender(side) } })
-                        }
-                        if choice.compared != .colors {
-                            sides("Sprite", "Normal", "Shiny", Binding { choice.color } set: { side in change { $0.setColor(side) } })
-                        }
-                    }
-                    .frame(minHeight: 32)
-                    HStack(spacing: 12) {
-                        compareButton
-                        if style == .blackWhiteMoving, !reduceMotion {
-                            Button { moving.toggle() } label: { Label("Moving", systemImage: moving ? "pause.fill" : "play.fill") }
-                                .buttonStyle(.bordered)
-                                .tint(moving ? .accentColor : .primary)
-                                .fixedSize()
-                                .accessibilityAddTraits(moving ? .isSelected : [])
-                        }
-                    }
+                .padding(.vertical, 20)
+            }
+            .coordinateSpace(.named("viewer"))
+        }
+        .look(.dark)
+        .onAppear {
+            guard !opened else { return }
+            opened = true
+            choice = SpriteChoice(entry: entry, shiny: shiny, compare: prefersCompare, compareGenders: prefersGenders)
+        }
+    }
+
+    // MARK: Behind the sprite
+
+    /// The part of the width from `a` to `b`.
+    private func cut(_ a: CGFloat, _ b: CGFloat) -> some View {
+        Rectangle().frame(width: max(0, b - a)).offset(x: a).frame(maxWidth: .infinity, alignment: .leading).ignoresSafeArea()
+    }
+
+    @ViewBuilder private func backdrop(_ x: CGFloat, _ width: CGFloat, _ two: Bool) -> some View {
+        let first = entry.types.first ?? "normal"
+        ZStack {
+            EntryBackground(types: [first], scroll: scroll)
+            if two {
+                (AppLook.shared.colored ? Color(white: 0.05).opacity(0.86) : .card).mask { cut(x, width) }
+                Rectangle().fill(.tint).frame(width: 3).offset(x: x - 1.5).frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .ignoresSafeArea()
+        // The colors end above the buttons.
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { scroll.top = $0 * 0.85 - 16 }
+    }
+
+    // MARK: The sprite and its two sides
+
+    /// Name, label and sprite of one side. Both sides are laid out the same, and the line cuts them.
+    /// `room`: how wide the side is; nil when nothing is compared.
+    private func side(_ s: Sprite, second: Bool, room: CGFloat?) -> some View {
+        let onColor = !second && AppLook.shared.colored && PokemonType.isBright(entry.types.first ?? "normal")
+        return column {
+            header
+        } label: {
+            if let room { label(second: second, room: room) }
+        } stage: {
+            LargeSprite(id: s.id, shiny: s.shiny, style: moving ? style : style.still)
+        }
+        .look(onColor ? .light : .dark)
+        .foregroundStyle(onColor ? .black : Color.ink)
+    }
+
+    private func column<H: View, L: View, S: View>(@ViewBuilder header: () -> H, @ViewBuilder label: () -> L, @ViewBuilder stage: () -> S) -> some View {
+        VStack(spacing: 14) {
+            header().padding(.horizontal, 20)
+            Spacer(minLength: 0)
+            label().frame(maxWidth: .infinity).frame(height: 36)
+            Color.clear.aspectRatio(1, contentMode: .fit).overlay { stage() }.padding(.horizontal, 20)
+            Color.clear.frame(height: 44)
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var header: some View {
+        HStack {
+            Text((choice.pair.flatMap { Pokedex.shared.entry($0.male) } ?? entry).displayName)
+                .font(.largeTitle.bold())
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .accessibilityAddTraits(.isHeader)
+            Spacer()
+            Button { dismiss() } label: {
+                Image(systemName: "xmark")
+                    .font(.body.weight(.semibold))
+                    .frame(width: 44, height: 44)
+                    .background(.primary.opacity(0.14), in: .circle)
+                    .contentShape(.circle)
+            }
+            .buttonStyle(.plain)
+            .keyboardShortcut(.cancelAction)
+            .accessibilityLabel("Done")
+        }
+    }
+
+    /// Says what a side of the line shows; gone once the side is too narrow for it.
+    @ViewBuilder private func label(second: Bool, room: CGFloat) -> some View {
+        let genders = choice.compared == .genders
+        let text = genders ? (second ? "Female ♀" : "♂ Male") : (second ? "Shiny ✨" : "Normal")
+        Text(text)
+            .font(.title2.bold())
+            .foregroundStyle(second ? (genders ? Gender.female.color : Color.gold) : .primary)
+            .fixedSize()
+            .opacity(room > 120 ? 1 : 0)
+            .frame(width: max(room, 0))
+            .frame(maxWidth: .infinity, alignment: second ? .trailing : .leading)
+    }
+
+    /// What moves the line: the sprite and the handle below it.
+    private func handle(_ x: CGFloat, _ width: CGFloat) -> some View {
+        let genders = choice.compared == .genders
+        return VStack(spacing: 14) {
+            header.hidden().padding(.horizontal, 20)
+            Spacer(minLength: 0)
+            Color.clear.frame(height: 36)
+            VStack(spacing: 14) {
+                Color.clear.aspectRatio(1, contentMode: .fit).padding(.horizontal, 20)
+                Color.clear.frame(height: 44)
+            }
+            .frame(maxWidth: .infinity)
+            .overlay(alignment: .bottomLeading) {
+                Image(systemName: "arrow.left.and.right")
+                    .font(.headline)
+                    .foregroundStyle(.black)
+                    .frame(width: 44, height: 44)
+                    .background(.tint, in: .circle)
+                    .offset(x: x - 22)
+            }
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .named("viewer"))
+                .onChanged { split = min(max($0.location.x / max(width, 1), 0), 1) })
+            .accessibilityElement()
+            .accessibilityLabel(genders ? "Male and Female" : "Normal and Shiny")
+            .accessibilityValue("\(Int(split * 100)) % \(genders ? "male" : "normal")")
+            .accessibilityAdjustableAction { split = min(max(split + ($0 == .increment ? 0.1 : -0.1), 0), 1) }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    // MARK: Buttons
+
+    /// Always in the same place. What is being compared can't be switched, so its button is dimmed.
+    private var tiles: some View {
+        HStack(spacing: 8) {
+            toggle("Shiny", .symbol("sparkles"), on: choice.color == .second, off: choice.compared == .colors) {
+                change { $0.setColor($0.color == .second ? .first : .second) }
+            }
+            if choice.pair != nil {
+                toggle("Female", .text("♀"), on: choice.gender == .second, off: choice.compared == .genders) {
+                    change { $0.setGender($0.gender == .second ? .first : .second) }
                 }
             }
-            .padding()
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .pageTitle((choice.pair.flatMap { Pokedex.shared.entry($0.male) } ?? entry).displayName)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
-            .onAppear {
-                guard !opened else { return }
-                opened = true
-                choice = SpriteChoice(entry: entry, shiny: shiny, compare: prefersCompare, compareGenders: prefersGenders)
+            compareButton
+            if style == .blackWhiteMoving, !reduceMotion {
+                toggle(moving ? "Pause" : "Play", .symbol(moving ? "pause.fill" : "play.fill"), on: false, off: false) { moving.toggle() }
             }
         }
     }
 
-    /// Remembers how it was left. Without two genders there's nothing to learn about comparing them.
-    private func change(_ edit: (inout SpriteChoice) -> Void) {
-        edit(&choice)
-        prefersCompare = choice.compared != nil
-        if let pair = choice.compared, choice.pair != nil { prefersGenders = pair == .genders }
+    private func toggle(_ title: String, _ icon: EntryFact.Icon, on: Bool, off: Bool, _ run: @escaping () -> Void) -> some View {
+        Button(action: run) { tile(title, icon, on: on) }
+            .buttonStyle(.plain)
+            .disabled(off)
+            .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private func tile(_ title: String, _ icon: EntryFact.Icon, on: Bool) -> some View {
+        VStack(spacing: 6) {
+            Group {
+                switch icon {
+                case .symbol(let name): Image(systemName: name).font(.title3)
+                case .text(let sign): Text(verbatim: sign).font(.title2)
+                }
+            }
+            .frame(height: 24)
+            Text(title).font(.caption).lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .foregroundStyle(on ? AnyShapeStyle(.black) : AnyShapeStyle(.tint))
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 10)
+        .background(on ? AnyShapeStyle(.tint) : AnyShapeStyle(AppLook.shared.colored ? Color(white: 0.11) : .card), in: RoundedRectangle(cornerRadius: 14))
+        .contentShape(.rect)
     }
 
     /// Asks which pair only when there are two.
     @ViewBuilder private var compareButton: some View {
-        let label = Label("Compare", systemImage: "square.split.2x1")
+        let label = tile("Compare", .symbol("square.split.2x1"), on: choice.compared != nil)
         Group {
             if choice.pair == nil {
                 Button { change { $0.compared = $0.compared == nil ? .colors : nil } } label: { label }
@@ -171,80 +309,22 @@ struct SpriteViewer: View {
                     .pickerStyle(.inline)
                     .labelsHidden()
                 } label: { label }
+                .menuStyle(.button)
+                .menuIndicator(.hidden)
             }
         }
-        .buttonStyle(.bordered)
-        .tint(choice.compared == nil ? .primary : .accentColor)
-        .fixedSize()
+        .buttonStyle(.plain)
         .accessibilityAddTraits(choice.compared == nil ? [] : .isSelected)
     }
 
-    private func sides(_ title: String, _ first: String, _ second: String, _ side: Binding<SpriteChoice.Side>) -> some View {
-        Picker(title, selection: side) {
-            Text(first).tag(SpriteChoice.Side.first)
-            Text(second).tag(SpriteChoice.Side.second)
-        }
-        .segmented()
+    /// Remembers how it was left. Without two genders there's nothing to learn about comparing them.
+    private func change(_ edit: (inout SpriteChoice) -> Void) {
+        edit(&choice)
+        prefersCompare = choice.compared != nil
+        if let pair = choice.compared, choice.pair != nil { prefersGenders = pair == .genders }
     }
 
     private var style: SpriteStyle { SpriteStyle(rawValue: styleRaw) ?? .home }
-
-    private func sprite(_ s: (id: Int, shiny: Bool)) -> some View {
-        LargeSprite(id: s.id, shiny: s.shiny, style: moving ? style : style.still)
-    }
-
-    /// Says what a side of the line shows; fades once that side is dragged away.
-    private func tag(_ text: String, _ color: Color, shown: Bool) -> some View {
-        Text(text)
-            .font(.headline)
-            .foregroundStyle(color)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 6)
-            .background(color.opacity(0.18), in: .capsule)
-            .opacity(shown ? 1 : 0.25)
-    }
-
-    private func compare(_ left: (id: Int, shiny: Bool), _ right: (id: Int, shiny: Bool)) -> some View {
-        let genders = choice.gender == .compare
-        return VStack(spacing: 12) {
-            HStack {
-                if genders {
-                    tag("♂ Male", Gender.male.color, shown: split > 0.05)
-                    Spacer()
-                    tag("Female ♀", Gender.female.color, shown: split < 0.95)
-                } else {
-                    tag("Normal", .primary, shown: split > 0.05)
-                    Spacer()
-                    tag("Shiny ✨", scheme == .dark ? .yellow : .orange, shown: split < 0.95)
-                }
-            }
-            .accessibilityHidden(true)
-            slider(left, right, genders)
-        }
-    }
-
-    private func slider(_ left: (id: Int, shiny: Bool), _ right: (id: Int, shiny: Bool), _ genders: Bool) -> some View {
-        GeometryReader { g in
-            let x = g.size.width * split
-            ZStack(alignment: .topLeading) {
-                sprite(left).mask(alignment: .leading) { Rectangle().frame(width: x) }
-                sprite(right).mask(alignment: .trailing) { Rectangle().frame(width: g.size.width - x) }
-                Rectangle().fill(.tint).frame(width: 2).offset(x: x - 1)
-                Image(systemName: "arrow.left.and.right.circle.fill")
-                    .font(.largeTitle)
-                    .symbolRenderingMode(.palette)
-                    .foregroundStyle(.white, .tint)
-                    .position(x: x, y: g.size.height - 18)
-            }
-            .contentShape(Rectangle())
-            .gesture(DragGesture(minimumDistance: 0).onChanged { split = min(max($0.location.x / max(g.size.width, 1), 0), 1) })
-        }
-        .aspectRatio(1, contentMode: .fit)
-        .accessibilityElement()
-        .accessibilityLabel(genders ? "Male and Female" : "Normal and Shiny")
-        .accessibilityValue("\(Int(split * 100)) % \(genders ? "male" : "normal")")
-        .accessibilityAdjustableAction { split = min(max(split + ($0 == .increment ? 0.1 : -0.1), 0), 1) }
-    }
 }
 
 /// The stored sprite at once, then the full-size one.

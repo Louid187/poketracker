@@ -64,6 +64,8 @@ final class Release062Tests: XCTestCase {
         let b = hunt.recordShiny(pokemonID: 25, isTarget: true, nickname: "", notes: "")
         let other = CaughtRecord(pokemonID: 1, game: .scarlet, method: nil)
         let steps = PhaseStep.steps(huntID: hunt.id, records: [b, other, a])
+        XCTAssertEqual(PhaseStep.perShiny(steps), Int((Double(steps[1].total) / 2).rounded()))
+        XCTAssertNil(PhaseStep.perShiny([]))
         XCTAssertEqual(steps.map(\.record.pokemonID), [16, 25])
         XCTAssertEqual(steps.map(\.record.encounters), [300, 1200])
         XCTAssertEqual(steps.map(\.total), [300, 1500])
@@ -204,6 +206,27 @@ final class Release062Tests: XCTestCase {
         XCTAssertEqual(UIImage(contentsOfFile: url.path)?.size, CGSize(width: 1080, height: 1350))
     }
 
+    @MainActor func testSpriteWithoutMargins() {
+        let f = UIGraphicsImageRendererFormat()
+        f.scale = 1
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 96, height: 96), format: f).image {
+            UIColor.red.setFill()
+            $0.fill(CGRect(x: 30, y: 50, width: 20, height: 12))
+        }
+        XCTAssertEqual(image.withoutMargins.size, CGSize(width: 20, height: 12))
+        // Nothing drawn: stays as it is.
+        XCTAssertEqual(UIGraphicsImageRenderer(size: CGSize(width: 9, height: 9), format: f).image { _ in }.withoutMargins.size, CGSize(width: 9, height: 9))
+    }
+
+    @MainActor func testBallGroups() {
+        let groups = BallGrid.groups(.scarlet, search: "")
+        XCTAssertEqual(groups.map(\.name), ["In Scarlet", "Other Balls"])
+        XCTAssertEqual(Set(groups.flatMap(\.balls)), Set(Ball.all))
+        XCTAssertEqual(groups.flatMap(\.balls).count, Ball.all.count)
+        XCTAssertEqual(BallGrid.groups(nil, search: "luxury").map(\.balls), [[Ball.named("luxury")!]])
+        XCTAssertTrue(BallGrid.groups(.scarlet, search: "xyz").isEmpty)
+    }
+
     // MARK: Names
 
     func testNames() throws {
@@ -286,5 +309,23 @@ final class Release062Tests: XCTestCase {
         XCTAssertNil(logos.remoteURL(.scarlet))
         XCTAssertEqual(logos.remoteURL(.gold)?.absoluteString,
                        "https://commons.wikimedia.org/wiki/Special:FilePath/Pok%C3%A9mon%20Gold%20logo.png?width=330")
+    }
+
+    func testMonthsAndBusiestDays() {
+        func day(_ key: String, _ n: Int) -> HuntDay { let d = HuntDay(day: key, huntID: UUID(), pokemonID: 1); d.encounters = n; return d }
+        let y = HuntingYear(year: 2026, days: [day("2026-11-30", 50), day("2026-12-01", 10), day("2026-12-01", 5), day("2026-12-24", 90)], records: [])
+        XCTAssertEqual(y.total(month: 12).encounters, 105)
+        XCTAssertEqual(y.total(month: 12).days, 2)
+        XCTAssertEqual(y.total(month: 1).days, 0)
+        XCTAssertEqual(y.busiest(2), ["2026-12-24", "2026-11-30"])
+        XCTAssertEqual(HuntDay.date("2026-12-24").map { HuntDay.key($0) }, "2026-12-24")
+        XCTAssertNil(HuntDay.date("today"))
+    }
+
+    func testNextUpAndPosterColumns() {
+        func a(_ id: String, _ value: Int) -> Achievement { Achievement(id: id, title: id, symbol: "star", goals: [10, 100], value: value) { $0 } }
+        // 5 of 10, done, 90 of 100, 5 of 10.
+        XCTAssertEqual(Achievements.nextUp([a("a", 5), a("b", 100), a("c", 90), a("d", 5)]).map(\.id), ["c", "a", "d"])
+        for n in 1...YearPoster.most { XCTAssertLessThanOrEqual((n + YearPoster.columns(n) - 1) / YearPoster.columns(n), 12) }
     }
 }

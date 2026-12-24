@@ -33,14 +33,17 @@ import SwiftUI
 
 extension View {
     /// Adds a Done button above the keyboard and lets a downward scroll close it.
-    func keyboardDismissable() -> some View {
+    /// `next` adds a button that goes to the next field.
+    func keyboardDismissable(next: (() -> Void)? = nil) -> some View {
         #if os(macOS)
         return self
         #else
         return self
             .scrollDismissesKeyboard(.interactively)
+            .modifier(KeyboardButtonRoom())
             .toolbar {
                 ToolbarItemGroup(placement: .keyboard) {
+                    if let next { Button("Next", action: next) }
                     Spacer()
                     Button("Done") {
                         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
@@ -52,3 +55,17 @@ extension View {
         #endif
     }
 }
+
+#if os(iOS)
+/// Keeps the field being edited above the keyboard's Done button, which floats over the page.
+private struct KeyboardButtonRoom: ViewModifier {
+    @State private var shown = false
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaPadding(.bottom, shown ? 52 : 0)
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in shown = true }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in shown = false }
+    }
+}
+#endif

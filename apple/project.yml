@@ -7,7 +7,7 @@ options:
   createIntermediateGroups: true
 settings:
   base:
-    MARKETING_VERSION: 0.8.15
+    MARKETING_VERSION: 0.9.0
     CURRENT_PROJECT_VERSION: 1
     SWIFT_VERSION: "5.0"
     DEVELOPMENT_TEAM: ""
@@ -38,6 +38,10 @@ targets:
         buildPhase: resources
       - path: ../shared/data/items.json
         buildPhase: resources
+      - path: ../shared/data/ability-kinds.json
+      - path: ../shared/data/donuts.json
+      - path: ../shared/data/prices.json
+        buildPhase: resources
       - path: ../shared/data/names.json
         buildPhase: resources
       - path: ../shared/data/eggs.json
@@ -50,7 +54,6 @@ targets:
         buildPhase: resources
       - path: ../shared/data/ribbons.json
         buildPhase: resources
-      - path: ../shared/data/transfers.json
         buildPhase: resources
       - path: ../shared/data/catching.json
         buildPhase: resources
@@ -157,6 +160,10 @@ targets:
         buildPhase: resources
       - path: ../shared/data/items.json
         buildPhase: resources
+      - path: ../shared/data/ability-kinds.json
+      - path: ../shared/data/donuts.json
+      - path: ../shared/data/prices.json
+        buildPhase: resources
       - path: ../shared/data/names.json
         buildPhase: resources
       - path: ../shared/data/eggs.json
@@ -169,7 +176,6 @@ targets:
         buildPhase: resources
       - path: ../shared/data/ribbons.json
         buildPhase: resources
-      - path: ../shared/data/transfers.json
         buildPhase: resources
       - path: ../shared/data/catching.json
         buildPhase: resources

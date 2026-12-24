@@ -119,13 +119,16 @@ struct RootView: View {
         .onChange(of: AppRouter.shared.visit?.id) { _, id in if id != nil { show(.collection) } }
         .achievementPrompts(sync.defaults)
         .updatePrompts()
-        .modifier(AppThemeModifier())
         // A widget, or a plan JSON opened from Files or the share sheet.
         .onOpenURL { url in
             if url.scheme == WidgetFile.scheme {
                 let id = WidgetFile.huntID(from: url)
                 if let id, let hunt = try? context.fetch(FetchDescriptor<Hunt>(predicate: #Predicate { $0.id == id })).first {
+                    #if os(iOS)
+                    OpenSheets.close { AppRouter.shared.open(hunt) }
+                    #else
                     AppRouter.shared.open(hunt)
+                    #endif
                 }
                 return
             }

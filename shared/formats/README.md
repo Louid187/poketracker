@@ -12,10 +12,10 @@ Written and read by Settings → Backup. Source: `Backup.swift`.
 | `version` | int | currently 2 |
 | `exportedAt` | date | |
 | `hunts` | [Hunt] | id, pokemonID, game, method, settings, encounters, phaseStartEncounters, chain, increment, startedAt, lastEncounterAt?, elapsedSeconds, completedAt?, notes, lastShinyElapsed?, areaName?, slots?, onHoldSince?, profileID? |
-| `shinies` | [Record] | every caught Pokémon, shiny or not (`isShiny`); id, pokemonID, game, method?, encounters, totalHuntEncounters, oddsLabel, date, elapsedSeconds, huntID?, isPhase, nickname, notes, needsEvolution?, dateUnknown?, durationUnknown?, phaseOfPokemonID?, shinyCharm?, evolvedToPokemonID?, currentlyIn?, foundByChance?, speciesEncounters?, profileID?, ball?, gender?, tags?, oddsSoFar?, level?, nature?, ability?, heldItem?, moves?, ivs?, evolvesTo? |
+| `shinies` | [Record] | every caught Pokémon, shiny or not (`isShiny`); id, pokemonID, game, method?, encounters, totalHuntEncounters, oddsLabel, date, elapsedSeconds, huntID?, isPhase, nickname, notes, needsEvolution?, dateUnknown?, durationUnknown?, phaseOfPokemonID?, shinyCharm?, evolvedToPokemonID?, currentlyIn?, foundByChance?, speciesEncounters?, profileID?, ball?, gender?, tags?, oddsSoFar?, level?, nature?, ability?, heldItem?, moves?, ivs?, evs?, evolvesTo? |
 | `plans` | [Plan]? | id, file (a plan file, below), importedAt, checked (tick keys), profileIDs? ([UUID], 0.7.9) |
-| `profiles` | [Profile]? | game profiles (0.5.0): id, game, name, createdAt, registered ([Int], species ids), newOnly?, goal?, machines? ([String]), trainer? |
-| `wishes` | [Wish]? | wishlist (0.6.0): id, pokemonID, game?, priority, notes, createdAt, ball? |
+| `profiles` | [Profile]? | game profiles (0.5.0): id, game, name, createdAt, registered ([Int], species ids), newOnly?, goal?, machines? ([String]), trainer?, asRegion?, cover? |
+| `wishes` | [Wish]? | wishlist (0.6.0): id, pokemonID, game?, priority, notes, createdAt, ball?, lists? |
 | `bingoCards` | [BingoCard]? | bingo cards (0.6.0): id, name, size, cells, game?, countFrom?, createdAt |
 | `huntDays` | [HuntDay]? | day log for Done Today (0.6.1): `day` ("YYYY-MM-DD", device calendar), `huntID`, `pokemonID`, `encounters`, `seconds`; at most one per day and hunt |
 
@@ -53,6 +53,14 @@ chooses. Missing in a payload = keep the local value.
 Added in 0.7.5 (optional): Profile `machines`: the TMs, TRs and HMs ticked in this save file, sorted, named as in the game's `machines` (`TM01`, `TM001`
 in Scarlet/Violet and Legends: Z-A). Omitted until the first tick; `[]` once all are unticked. Missing in a payload = keep the local value.
 
+Added in 0.9.0 (optional): Record `evs`: six numbers in the order of `ivs`, −1 = not known, omitted when none is known (0–252 each, 0–255 in Generation 3 to 5; stat experience 0–65535 in
+Generation 1 and 2). Never for Let's Go and Legends: Arceus. Missing in a payload = keep the local value; `cleared` can hold `evs`.
+
+Added in 0.9.0 (optional): Profile `asRegion`: true = the save file is shown as its game's region (Johto with Celebi) instead of the game (SoulSilver with
+Lugia). Only its name while `name` is empty, and its picture; Dex, goal and catches stay. Omitted until chosen. Missing in a payload = keep the local value.
+`cover`: the Pokédex id shown at the top of the save file, chosen by the user; 0 = back to the usual one (the game's box art or the region's Mythical). Omitted until
+chosen. Missing in a payload = keep the local value.
+
 Added in 0.7.9: a Plan's `profileIDs`, the save files its catches go into, at most one per game. Omitted until chosen, `[]` when unlinked; an id without a
 profile counts as none. `checked` can hold `e<pokemon>.<record id>`: that catch is an earlier stage meant to become this Pokémon of the plan. It counts only
 while the catch has `needsEvolution`. Keep keys you don't know.
@@ -81,7 +89,7 @@ Added in 0.8.5 (optional, omitted until used; each one a single field in sync, m
 - Record `collector`: an object, `{}` once everything was taken out again. Its keys, all optional: `marks` and `ribbons` (sorted ids from `ribbons.json`),
   `size` (`XXXS`, `XXS`, `XS`, `S`, `M`, `L`, `XL`, `XXL`, `XXXL`), `teraType` (a type or `stellar`), `alpha` (only `true`), `place` (text), and
   `trainer`, `trainerID`, `language` where they differ from the save file's. IDs are digits as text (up to 6), because they can start with 0.
-- Record `cleared`: battle details that were taken out again, as sorted payload keys (`level`, `nature`, `ability`, `heldItem`, `moves`, `ivs`).
+- Record `cleared`: battle details that were taken out again, as sorted payload keys (`level`, `nature`, `ability`, `heldItem`, `moves`, `ivs`, `evs`).
   Reading a payload: a value it has wins; without a value, a key in `cleared` empties the field; otherwise keep the local value. Take a key out of
   the list when the field gets a value.
 - Profile `trainer`: `{name?, id?, language?}`, `{}` once cleared. Its catches show these; they are never copied onto a catch.
@@ -212,6 +220,18 @@ Egg moves belong to the first stage of a line.
 `items.json` (bundled): `games` and `items`: `[{id, n name, k kind, d text, g}]`, `g` = indexes into `games` that have places for it.
 The file per game (downloaded): `items`: item id → `{l, s}`, `machines`: name → `{m move id, l, s}`; `l` = places, `s` = shops or crafting cost, both lists of text and optional.
 
+## Prices (`shared/data/prices.json`, 0.9.0)
+Bundled. Game group (the id in `facts.json`) → item id or machine name → list of prices: a number is money, a text has its currency (`"48 BP"`, `"7,500 Coins"`,
+`"10,000–20,000 ₽"` where shops differ and none is the usual one). No entry = not sold, or not known. Colosseum and XD have theirs in the places of `items/<game>.json`.
+
+## Ability kinds (`shared/data/ability-kinds.json`, 0.9.0)
+Bundled, edited by hand. Kind (`weather`, `damage`, `stats`, `protection`, `status`, `healing`, `items`, `forms`, `switching`, `other`) → ability ids of `facts.json`.
+Every ability is in one kind, by its main effect; one that needs weather or terrain is in `weather`. An id in none counts as `other`: add new abilities here.
+
+## Donuts (`shared/data/donuts.json`, 0.9.0)
+Bundled. `flavors` in the order used everywhere, `stars`: flavor score for each star. `berries[]`: `n` name, `f` the five flavors, `l` levels, `c` calories. `recipes`: power → number of
+berries → berry name → count; a missing number of berries can't give that power. `Models/Donuts.swift` is the reference for the chances.
+
 ## Balls (`shared/data/balls.json`)
 `balls[]`: `id`, `name`, `sprite` (path in github.com/PokeAPI/sprites, downloaded with the sprites), in picker order. Ids are stored on records; unknown ids show as the raw id.
 
@@ -309,6 +329,10 @@ and back" when a way back exists. Pokémon HOME is three places, because Pokémo
   It shows as **Caught** once a shiny record exists with `pokemonID` or `evolvedToPokemonID` equal to
   the wish's Pokémon, `date` later than `createdAt`, not `dateUnknown`, and (if set) the same game.
   Nothing about it is stored: it's derived every time.
+- Wish `lists` (0.9.0, optional): names of the user's lists it is on, cleaned up like `tags` (trimmed, no duplicates ignoring case, sorted). Omitted
+  until it was on one, `[]` once off all of them; missing in a payload = keep the local value. A wish exists once, whichever lists show it, and
+  "All" shows every wish. The lists themselves aren't stored anywhere else: a list without a wish is kept on the device only. Renaming or
+  deleting a list changes its wishes; deleting it keeps them.
 - **BingoCard**: `id`, `name`, `size` (3, 4 or 5), `cells` (size × size Pokédex ids, row by row;
   `0` = free cell), `game` (optional: only shinies from that game count), `countFrom` (optional date:
   only shinies dated on or after it count, `dateUnknown` ones never; absent = all shinies), `createdAt`.

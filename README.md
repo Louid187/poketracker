@@ -42,7 +42,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 ### Pokédex (0.5.0)
 - **Dex tab**: a page for every Pokémon with shiny and normal sprites, types, evolutions, forms,
   your catches and **where to find it** in each game, with rates and levels.
-- **Places**: a game's locations and their encounter tables (time, season, swarm…), with
+- **Places**: a region's locations, versions together, and their encounter tables (time, season, swarm…), with
   **Start Area Hunt** prefilled. Encounter data for every game from Gold/Silver to Legends: Z-A
   (no wild spawn rates for Legends: Arceus, Scarlet/Violet and Z-A), downloaded per game.
 - **Best Odds**: every game and method a Pokémon can be hunted with, best first.
@@ -58,11 +58,11 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 - **Dex entries** (0.8.13) from every game, in 11 languages.
 - **Black/White sprites** (0.8.13), still or moving, besides Pokémon HOME and Pixel.
 - **Large sprites** (0.8.8): normal and shiny, or male and female, side by side with a line to drag. **Possible Parents** for every egg move.
-- **Moves and items**: what a move or item does in each game, who learns it and where to get it.
-- **TM checklist** in game profiles, and a **Type Check** for any opponent and generation.
+- **Moves and items**: what a move or item does in each game, who learns it, what it costs and where to get it.
+- **TM checklist** in game profiles, and the whole **type chart** for any generation.
 - **What's Missing for shinies** (0.8.9): every shiny a save file still needs, with the best method and one tap to start the hunt.
 - **What's Missing** in game profiles: the places with Pokémon you still need, what you can get by evolving, and what you only get once, from eggs or by trading.
-- **Battle Details** per catch: level, nature, ability, held item, moves and IVs, all optional.
+- **Battle Details** per catch: level, nature, ability, held item, moves, IVs and EVs, all optional.
 - **Collector Details** per catch (0.8.5): marks, ribbons, Tera type, size, alpha, place, OT, ID and language, with filters.
 - **Events** (0.8.7): 1,805 event Pokémon to search, and a link from your catch to the event it came from.
 - **Forms and genders** (0.8.9): choose the form of every catch, and give each one its own slot in the grid, list and boxes if you like.
@@ -71,7 +71,6 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 - **Goals** (0.8.9): starters, every type, Unown letters, living Dexes and more, with what's missing. Pin them to Stats.
 - **Catch Chance** (0.8.7): what every ball can do against a Pokémon in your game, HP and status included. **IV Calculator** works out IVs from the stats you see, over several levels.
 - **EV Training** (0.8.11): the best places to train a stat in your game. **Abilities**: what each one does and who has it.
-- **Where Can It Go?**: the games a Pokémon can move to, how, and whether it can come back.
 - **Fresh game data** without an app update.
 - **Filters in the Dex tab**: caught or not, generation, type, egg group, ability, games and forms.
 - **Waiting to evolve** (0.8.0): mark a catch and its evolution lights up everywhere, with an **Evolve** button.
@@ -80,7 +79,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 - **Places that know what you own** (0.8.4): caught and shiny marks on every place page, opened from Where to Find with a tap.
 - **See where it goes** (0.8.3): tap a Pokémon in a route plan to see its place in your boxes.
 - **Version exclusive hints** in game profiles: what your version can't get and who has it.
-- **Tags** on catches, with a filter. **Themes** for the whole app and the hunt screen: the hunt's type colour or your pick.
+- **Tags** on catches, with a filter. **Color or No Color** (0.9.0): every screen in the Pokémon's colours, or the same layouts in the plain look of iOS.
 
 ### Achievements, milestones and Done Today (0.6.1)
 - **Achievements** with medals in several tiers, confetti and haptics.
@@ -93,6 +92,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 - **Trash with undo**: anything deleted can be restored for 30 days.
 - **Share card**: a picture of a catch, with its ball, to send around.
 - **Pokémon names** in eight more languages.
+- **Donuts** for Legends: Z-A (0.9.0): best recipes for shinies, Alphas and more, or your own mix with exact chances.
 - **Sandwich helper** for Scarlet/Violet with recipes, odds, a 30-minute timer and the raids that drop Herba Mystica.
 
 ### Shiny hunts
@@ -109,7 +109,8 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
   star your targets, enter encounter rates and see your odds of hitting a target. One timer for the
   whole hunt, and you can carry over encounters and time from another counter app.
 - **On hold**: pause hunts you're not working on; they move to a greyed-out section.
-- **Widgets** show a hunt with its sprite and encounters on the iPhone and Android Home Screen. The iPhone Lock Screen shows the current hunt’s outline.
+- **Widgets** show a hunt with its sprite and encounters on the iPhone and Android Home Screen. On the iPhone there are five for the Home Screen, with your chance or three hunts at once,
+  and three for the Lock Screen with the current hunt’s outline.
 - **Presets** (0.8.8): save a game, method and bonuses, and start the next hunt from them.
 - **Hold a hunt** in the list to count, run the timer or put it on hold without opening it.
 - **Odds curve**: chance by each encounter count, where you are now and the chance within the next

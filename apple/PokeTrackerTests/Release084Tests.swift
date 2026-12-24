@@ -178,6 +178,14 @@ final class Release084Tests: XCTestCase {
         let taps = FilterStore.decode(defaults.string(forKey: AreaTaps.key) ?? "", as: AreaTaps.self)
         XCTAssertEqual(taps?.last(area)?.pokemonID, 26, "Undo in the hunt takes it back")
 
+        HuntCounting.takeBack(from: area, defaults: defaults)
+        XCTAssertEqual(area.encounters, 0, "and Undo in the hold menu")
+        XCTAssertFalse(HuntCounting.canTakeBack(from: area, defaults: defaults))
+        HuntCounting.takeBack(from: single, defaults: defaults)
+        XCTAssertEqual(single.encounters, 0)
+        XCTAssertFalse(HuntCounting.canTakeBack(from: single, defaults: defaults))
+        HuntCounting.add(to: single, in: context, defaults: defaults)
+
         single.setOnHold(true)
         HuntCounting.add(to: single, in: context, defaults: defaults)
         XCTAssertEqual(single.encounters, single.increment, "on hold, nothing counts")

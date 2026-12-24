@@ -40,7 +40,7 @@ struct OwnedMarks: View {
     var body: some View {
         HStack(spacing: 4) {
             if mark.shiny {
-                Image(systemName: "sparkles").foregroundStyle(.yellow).accessibilityLabel("Shiny caught")
+                Image(systemName: "sparkles").foregroundStyle(Color.gold).accessibilityLabel("Shiny caught")
             }
             if mark.caught {
                 Image(systemName: "checkmark.circle.fill").foregroundStyle(.green).accessibilityLabel("Caught")

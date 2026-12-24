@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The Tera Raids that can give Herba Mystica (0.8.7).
+/// Tera Raids that can give Herba Mystica (0.8.7).
 struct HerbaView: View {
     var game: Game?
     @State private var kind: Int?
@@ -10,46 +10,40 @@ struct HerbaView: View {
     var body: some View {
         let herba = Herba.shared
         let raids = herba.raids(kind: kind, stars: stars, area: area, game: game)
-        List {
-            Section {
-                Picker("Stars", selection: $stars) {
-                    Text("5 Stars").tag(5)
-                    Text("6 Stars").tag(6)
-                }
-                .segmented()
-                Picker("Herba Mystica", selection: $kind) {
-                    Text("Any").tag(Int?.none)
-                    ForEach(herba.kinds.indices, id: \.self) { Text(herba.kinds[$0]).tag(Optional($0)) }
-                }
-                Picker("Area", selection: $area) {
-                    Text("All").tag(String?.none)
-                    Text("Paldea").tag(Optional("paldea"))
-                    Text("Kitakami").tag(Optional("kitakami"))
-                    Text("Blueberry Academy").tag(Optional("terarium"))
-                }
-                LabeledContent("Chance per Kind", value: "\(herba.chance(stars: stars).formatted()) %")
+        OpenPage(title: "Herba Mystica", types: ["grass"]) {
+            VStack(alignment: .leading, spacing: 8) {
+                OpenTitle("Herba Mystica")
+                OpenChip { Text("\(herba.chance(stars: stars).formatted()) % per Kind").monospacedDigit() }
             }
-            Section("Tera Raids (\(raids.count))") {
-                ForEach(raids, id: \.self) { r in
-                    HStack(spacing: 12) {
-                        SpriteView(id: r.p, shiny: false).frame(width: 44, height: 44)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(Pokedex.shared.name(r.p))
-                            Text(r.k.count == herba.kinds.count ? "All five" : r.k.map { herba.kinds[$0] }.joined(separator: " · "))
-                                .font(.subheadline)
-                            HStack(spacing: 4) {
-                                Text(r.area)
-                                if let g = r.game { Text("·"); g.nameText }
-                            }
-                            .font(.caption).foregroundStyle(.secondary)
+            .padding(.bottom, 34)
+        } content: {
+            // Below the lowest point of the colors.
+            Color.clear.frame(height: 14)
+            VStack(alignment: .leading, spacing: 10) {
+                OpenSegments(options: [(5, "5 Stars"), (6, "6 Stars")], shown: $stars)
+                OpenChoice(options: [(id: Int?.none, name: "Any", count: nil)] + herba.kinds.enumerated().map { (id: Optional($0), name: $1.replacingOccurrences(of: " Herba Mystica", with: ""), count: nil) },
+                           shown: kind, wraps: true) { kind = $0 }
+                OpenChoice(options: [(id: String?.none, name: "Everywhere", count: nil), (id: "paldea", name: "Paldea", count: nil),
+                                     (id: "kitakami", name: "Kitakami", count: nil), (id: "terarium", name: "Blueberry Academy", count: nil)],
+                           shown: area, wraps: true) { area = $0 }
+            }
+            DexHeading(title: Text("Tera Raids"), count: raids.count)
+            ForEach(raids, id: \.self) { r in
+                HStack(spacing: 12) {
+                    SpriteView(id: r.p, shiny: false).frame(width: 52, height: 52)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(Pokedex.shared.name(r.p)).font(.headline)
+                        Text(r.k.count == herba.kinds.count ? "All five" : r.k.map { herba.kinds[$0] }.joined(separator: " · ")).font(.subheadline)
+                        HStack(spacing: 4) {
+                            Text(r.area)
+                            if let g = r.game { Text("·"); g.nameText }
                         }
+                        .font(.caption).foregroundStyle(.secondary)
                     }
-                    .accessibilityElement(children: .combine)
                 }
+                .openRow()
+                .accessibilityElement(children: .combine)
             }
-        }
-        .themed()
-        .pageTitle("Herba Mystica")
-        .navigationBarTitleDisplayMode(.inline)
+        } actions: { EmptyView() }
     }
 }

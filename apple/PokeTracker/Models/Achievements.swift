@@ -107,6 +107,12 @@ enum Achievements {
         return groups.values.filter { $0.count > 1 }
     }
 
+    /// The unfinished ones, the closest to its next tier first.
+    static func nextUp(_ list: [Achievement]) -> [Achievement] {
+        list.enumerated().filter { !$0.element.isComplete }
+            .sorted { ($1.element.progress, $0.offset) < ($0.element.progress, $1.offset) }.map(\.element)
+    }
+
     // MARK: Celebrated tiers
 
     static let storageKey = "achievementTiers"

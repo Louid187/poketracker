@@ -50,7 +50,7 @@ enum AppData {
 
     /// Settings about this device rather than the collection; copied so test mode looks the same.
     static let copiedSettings = [
-        SpriteStyle.storageKey, AppTheme.storageKey, HuntTheme.storageKey, GameLogos.enabledKey,
+        SpriteStyle.storageKey, AppLook.storageKey, GameLogos.enabledKey,
         HuntMilestone.enabledKey, UpdateCheck.enabledKey, UpdateCheck.lastSeenVersionKey, "collectionLayout"
     ]
 
@@ -84,6 +84,7 @@ final class TestMode {
         if on { AppData.copySettings() }
         UserDefaults.standard.set(on, forKey: AppData.testKey)
         isOn = on
+        AppLook.shared.reload()
     }
 
     /// Deletes everything in test mode, its sync link included.
@@ -93,6 +94,7 @@ final class TestMode {
         try AppData.erase(AppData.testContainer.mainContext)
         AppData.testDefaults.removePersistentDomain(forName: AppData.testSuite)
         AppData.copySettings()
+        AppLook.shared.reload()
         generation += 1
     }
 }
@@ -109,7 +111,7 @@ struct TestModeStrip: View {
     }
 }
 
-struct TestModeSection: View {
+struct TestModeSwitch: View {
     let sync: SyncService
     /// Closes Settings.
     let close: () -> Void
@@ -117,8 +119,8 @@ struct TestModeSection: View {
     private let mode = TestMode.shared
 
     var body: some View {
-        Section {
-            Toggle("Test Mode", isOn: Binding(get: { mode.isOn }, set: { on in
+        VStack(spacing: 6) {
+            SettingSwitch("Test Mode", isOn: Binding(get: { mode.isOn }, set: { on in
                 // The app starts over on the other data: let Settings close first.
                 close()
                 Task {
@@ -128,7 +130,11 @@ struct TestModeSection: View {
                 }
             }))
             if mode.isOn {
-                Button("Delete Test Data", systemImage: "trash", role: .destructive) { confirming = true }
+                Button(role: .destructive) { confirming = true } label: {
+                    Label("Delete Test Data", systemImage: "trash").font(.headline).foregroundStyle(.red)
+                        .frame(maxWidth: .infinity, minHeight: 46).background(Color.box(0.12), in: .capsule)
+                }
+                .buttonStyle(OpenRowStyle())
             }
         }
         .confirmationDialog("Delete everything in Test Mode? Your real data isn't touched.", isPresented: $confirming,

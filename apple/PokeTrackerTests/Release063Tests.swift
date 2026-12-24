@@ -42,7 +42,7 @@ final class BoxTests: XCTestCase {
     }
 }
 
-final class AppThemeTests: XCTestCase {
+final class AppLookTests: XCTestCase {
     private func hunt(_ id: Int, last: TimeInterval) -> Hunt {
         let h = Hunt(pokemonID: id, game: .scarlet, method: .randomEncounter, settings: HuntSettings())
         h.lastEncounterAt = Date(timeIntervalSince1970: last)
@@ -53,25 +53,30 @@ final class AppThemeTests: XCTestCase {
         let old = hunt(4, last: 100), new = hunt(7, last: 200), held = hunt(1, last: 300), done = hunt(25, last: 400)
         held.onHoldSince = Date()
         done.completedAt = Date()
-        XCTAssertEqual(AppTheme.currentHunt(in: [old, new, held, done])?.pokemonID, 7)
+        XCTAssertEqual(Hunt.current(in: [old, new, held, done])?.pokemonID, 7)
         old.timerStartedAt = Date()
-        XCTAssertEqual(AppTheme.currentHunt(in: [old, new, held, done])?.pokemonID, 4)
-        XCTAssertNil(AppTheme.currentHunt(in: [held, done]))
-        XCTAssertNil(AppTheme.currentHunt.color(hunts: [held, done]))
+        XCTAssertEqual(Hunt.current(in: [old, new, held, done])?.pokemonID, 4)
+        XCTAssertNil(Hunt.current(in: [held, done]))
     }
 
-    func testHuntScreenFollowsTheAppUnlessItHasItsOwnTheme() {
-        let fire = hunt(4, last: 1)
-        XCTAssertNil(HuntTheme.standard.screenColor(for: fire, app: .standard, appColor: nil))
-        XCTAssertEqual(HuntTheme.standard.screenColor(for: fire, app: .blue, appColor: .blue), .blue)
-        XCTAssertEqual(HuntTheme.standard.screenColor(for: fire, app: .currentHunt, appColor: .blue), PokemonType.color("fire"))
-        XCTAssertEqual(HuntTheme.green.screenColor(for: fire, app: .blue, appColor: .blue), .green)
+    func testColorIsOnUntilItIsTurnedOff() throws {
+        let name = UUID().uuidString, d = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { d.removePersistentDomain(forName: name) }
+        XCTAssertTrue(AppLook(defaults: d).colored)
+        d.set(false, forKey: AppLook.storageKey)
+        XCTAssertFalse(AppLook(defaults: d).colored)
     }
 
-    func testEveryColourThemeHasAColour() {
-        for t in AppTheme.allCases where t != .standard && t != .currentHunt {
-            XCTAssertNotNil(t.color(hunts: []), t.rawValue)
-        }
-        XCTAssertNil(AppTheme.standard.color(hunts: []))
+    func testNoColorHasNoDarkTextOnColors() {
+        let old = AppLook.shared.colored
+        defer { AppLook.shared.colored = old }
+        AppLook.shared.colored = true
+        XCTAssertTrue(HuntBackground(types: ["fire"]).isBright)
+        XCTAssertFalse(HuntBackground(types: ["ghost"]).isBright)
+        XCTAssertEqual(Color.ink, .white)
+        AppLook.shared.colored = false
+        XCTAssertFalse(HuntBackground(types: ["fire"]).isBright)
+        XCTAssertEqual(Color.ink, .primary)
+        XCTAssertEqual(TypeShade.tile("fire"), .card)
     }
 }

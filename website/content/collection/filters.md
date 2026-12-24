@@ -1,23 +1,26 @@
 # Filters and tags
 
-The filter button is at the top left of the collection. Its number shows how many filters are on.
+The filter button is beside the collection's search. It is yellow while a filter is on.
 
-- **Show**: all, caught, missing, needs evolution or evolved.
-- **Pokémon**: generation, type, egg group, with or without forms.
-- **Caught**: the game it's from, where it is now, the save file, the method, ball, gender, tags, notes, events and more.
+- At the top, choose **All**, **Caught** or **Missing**.
+- What you chose shows below it. Tap the ✕ to take something out.
+- Tap **types**, **generations** and **games** right on the page.
+- **Add Filter** has the rest: ball, gender, tags, where it is now, save file, date, egg group, needs evolution, notes, events and more. For shinies also the
+  method, **Encounters** and hunt time.
 - **Battle Details**: nature, ability, held item, moves, level and how many IVs are perfect.
 - **Collector Details**: marks, ribbons, Tera type, size and alpha.
-- **Date**, and for shinies **Encounters** and **Hunt Time**: from and to.
+
+The yellow button shows how many Pokémon match.
 
 Several choices in one group mean *any of them*. Different groups must *all* match. For example, Water and Ice plus Generation 4 shows every Water
 or Ice Pokémon of Generation 4.
 
-**Save Current Filter** keeps a filter for later. Tap a saved one to use it, swipe to delete it. **Reset All** clears everything. Shiny
+**Save** keeps a filter for later. Tap a saved one to use it, hold it to delete it. **Reset** clears everything. Shiny
 and Normal each remember their own filter.
 
 **None** or **Not Set** finds the catches where something is missing, for example every catch without a ball.
 
-[Save files](save-files.md) have the same filters, also at the top left. They share one filter, separate from the collection's.
+[Save files](save-files.md) have the same filters, beside the search. They share one filter, separate from the collection's.
 
 ## Tags
 

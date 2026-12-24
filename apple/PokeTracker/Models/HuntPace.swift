@@ -35,6 +35,12 @@ struct PhaseStep: Identifiable {
     let total: Int
     var id: UUID { record.id }
 
+    /// Encounters per shiny up to the last one; nil without counted ones.
+    static func perShiny(_ steps: [PhaseStep]) -> Int? {
+        guard let last = steps.last, last.total > 0 else { return nil }
+        return Int((Double(last.total) / Double(steps.count)).rounded())
+    }
+
     static func steps(huntID: UUID, records: [CaughtRecord]) -> [PhaseStep] {
         var sum = 0
         return records.filter { $0.huntID == huntID && $0.isShiny }
@@ -71,6 +77,18 @@ struct HuntingYear {
         guard let n = encounters[key], !sorted.isEmpty else { return 0 }
         let rank = sorted.lastIndex(of: n)! + 1
         return max(1, Int((Double(rank) / Double(sorted.count) * 4).rounded(.up)))
+    }
+
+    /// What happened in one month.
+    func total(month: Int) -> (encounters: Int, days: Int, shinies: Int) {
+        let prefix = String(format: "%04d-%02d-", year, month)
+        let hunted = encounters.filter { $0.key.hasPrefix(prefix) }
+        return (hunted.values.reduce(0, +), hunted.count, shinies.filter { $0.key.hasPrefix(prefix) }.values.reduce(0, +))
+    }
+
+    /// The days with the most encounters, the busiest first.
+    func busiest(_ count: Int) -> [String] {
+        encounters.sorted { ($0.value, $0.key) > ($1.value, $1.key) }.prefix(count).map(\.key)
     }
 
     /// The years with something to show, up to the current one.

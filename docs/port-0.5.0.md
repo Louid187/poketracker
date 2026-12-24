@@ -1,6 +1,6 @@
 # Porting 0.5.0 and 0.6.0 to Windows and Android (on the PC)
 
-Up to date as of 0.8.15. For the coding agent on the Windows PC, and for you.
+Up to date as of 0.9.0. For the coding agent on the Windows PC, and for you.
 
 iOS 0.5.0 is released (`v0.5.0`, IPA attached). 0.5.0 is a major feature release, so Windows and
 Android get it too: port everything to the Flutter app in `flutter/`, then attach the Windows zip
@@ -139,7 +139,7 @@ instead (one release with everything; `v0.5.0` then stays iOS-only).
   outbreaks; `nil` where the file has no outbreak table) and `HuntMethod.from`. Tables without
   `s`/`r` show no rates. `availability.json` has new content: bundle it again.
 - **Milestones**: `Models/Milestone.swift`, `MilestoneBanner` in `HuntCounterView.swift`, setting (default on).
-- **Done Today**: `Models/HuntDay.swift`, `Features/Stats/DoneTodayView.swift`, opened by a
+- **Done Today** (part of the Hunting Calendar since 0.9.0): `Models/HuntDay.swift`, opened by a
   button beside the + on Hunts and from Stats. Local log, never synced; backup
   key `huntDays` (`shared/formats/README.md`).
 - **Achievements**: `Models/Achievements.swift` (ids, goals and rules must stay the same),
@@ -247,9 +247,9 @@ No change to sync or the backup.
 - Expected values: `testNothingLeftToEvolve` and `testSearchForgivesSpelling` in `Release080Tests.swift`.
 
 ### 3.20 iOS 0.8.2 (port together with 0.8.0 to 0.8.6)
-- **Plans**: ticked rows go grey, then to a folded Completed section after 10 seconds: `Models/PlanTicks.swift` (`PlanTicks`, `PlanRows`), `PlanView`.
+- **Replaced in 0.9.0, see section 3.34: don't port.** Ticked rows go grey, then to a folded Completed section after 10 seconds: `PlanTicks`, `PlanView`.
   A second tap on a grey Pokémon undoes its catch or evolution without asking (`TrashUndo.Added`). What is done when the plan opens is in Completed
-  at once. Nothing is saved or synced. Expected values: `PlanTicksTests.swift`.
+  at once. Nothing is saved or synced.
 
 ### 3.21 iOS 0.8.3 (port together with 0.8.0 to 0.8.6)
 - **Plan → box**: a tap on a Pokémon's row opens its box (`Features/Plans/BoxPlace.swift`); only the checkbox ticks. Save file of the item's game if
@@ -358,6 +358,69 @@ Mac layout only: nothing to port. The Windows and Android What's New leaves it o
   For a form with a Pokémon id, also catches, Best Odds, places and buttons. For a battle form those stay with `of`. The Forms section is gone. Evolutions show the same regional form.
 - Abilities list the battle forms too (from `gen` on). Sprites: `FormList.usesPixel` and `FormList.stillShinies`. Normal and Shiny are offered for every form, also never-shiny ones
   (user, 2026-12-23). Tests: `DexFormTests`.
+
+### 3.34 iOS and Mac 0.9.0 (the redesign)
+Almost every screen is new. The 0.9.0 section of `CHANGELOG.md` is the full list; this section says how things work. Port from the Swift views, side by side with the app, and in
+this order: data and formats, look and page parts, then tab by tab. Sync protocol unchanged (4).
+
+**Data and formats** (`shared/formats/README.md`, `sync.md`)
+- New optional fields: Record `evs` (also in `cleared`), Profile `asRegion` and `cover`, Wish `lists`. Missing = keep the local value; one that only one side has is never a conflict.
+- New bundled files: `prices.json`, `ability-kinds.json`, `donuts.json`. Copy every changed file of `shared/data` into `flutter/assets` as well.
+- `transfers.json` isn't used any more: **Where Can It Go?** and **Type Check** are gone. Keep the file in the repo for older versions.
+- Data check: a build made before its data is on `main` compares only files with the same hash in `versions.json` (`DataUpdater.check`).
+- Update notice and What's New: beside `lastSeenVersion` there is `lastSeenRelease`, written only by finished builds, so a device that ran a debug build of the same version still gets
+  both (`hasNews`, `announce` in `Updates.swift`; `testWhatsNewAfterDebugBuilds`).
+
+**Look**
+- **Color / No Color** (`AppLook.swift`, per device, key `colorLook`, default on). It replaces both kinds of themes: ignore and drop `appTheme` and `huntTheme`. Color: type or game colors in facets
+  at the top, near black below, also in light mode. No Color: the same layouts in system colors, light or dark. Draw only with `ink`, `box`, `track`, `dim`, `chosen`, `mark`, `gold`,
+  `page`, `card`, `wash`.
+- Text on type colors is dark, except on Fighting, Poison, Ghost, Dragon and Dark (`TypeShade`). Stats: HP green, Attack yellow, Defense orange, Sp. Atk turquoise, Sp. Def blue, Speed purple,
+  everywhere (`StatColor`). Natures: red up, blue down. Effectiveness: 2× and 4× red, ½× and ¼× green, 0× white.
+- One frame for nearly every page: `OpenPage` (colored top, content, buttons) with `DexHeading`, `OpenSegments`, `OpenChoice`, `OpenChip`, `OpenSearch`. Lists to choose from: `ChoicePage`.
+- Tiles, list and folding are remembered per device, never synced.
+- **Back inside a sheet** goes back one page; only the first page closes the sheet. Typed input asks before it's thrown away.
+
+**Hunts**
+- `HuntsView`, `HuntCards`: the current hunt is the running one, else the last counted. +1, timer and area buttons work right there. Undo and On Hold are in the hold menu, no swipes.
+- `HuntCounterView`: a tap anywhere counts; in an area hunt only the Pokémon do. A setting turns its colors off (`HuntingSettings`).
+- `NewHuntView`, `HuntEditView`, `HuntFormParts`: all methods with their odds, best first. A chosen preset folds the settings into its card. Presets as cards or tiles.
+- `FoundShinyView`: Share makes a card of the catch as it would be saved, without saving. `PaceAndPhases`: phases on a line; the odds curve starts at 0.
+- Phone widgets (`HuntWidgets.swift`): Hunt, Big Number, Chance, wide Hunt and Three Hunts, in the hunt's colors. Android follows with its own; a tap closes open pages first.
+
+**Collection and save files**
+- `CollectionView`, `CollectionTiles`: numbers on top, grid by region (`DexRegion`), list, scrolling boxes and **One Box at a Time**, all of them in save files too.
+- `SaveFileView`, `DexPart`: grid in the game's sections. **Show As** (`asRegion`) changes only name and picture, never Dex, goal or catches (`Region.mythical`). `cover` 0 = the usual one.
+- `ProfileForm`, `MissingViews` (by place or by Pokémon), `MachinesView` (TMs by place, with prices).
+- `CatchTimeline` (only the last catch is open at first), `CatchPage`, `CatchFormView` (one form to add and edit), EVs in Battle Details, `StatHexagon`.
+- `FilterSheet`, `MassEditView` (each field kept or set, all catches at once; a new game also clears a save file that doesn't fit), `PokemonPickerView`, `CollectorViews`, `BallAndFormPages`.
+- Share card, saving right in the boxes, Spinda's arrows as a D-pad.
+- `WishlistView`: several lists (`lists`), the most wanted first, bingo in colors.
+
+**Route plans**
+- `PlanView`, `PlanRows`: two looks (key `planLine`). A tick counts right away; the 10 seconds of grey and `PlanTicks` from 0.8.2 are gone. Finished stops share a Completed row where they stand.
+- `PlanRequestView`: Plan Request and Paste Plan.
+
+**Dex**
+- `DexView`, `DexPage`: four tabs with their own colors. Places by region: versions with the same places are one list (`Region.sets`, `VersionPlaces`). Location page: one way at a time, each row
+  with what it needs (`PlaceNeed`), shiny locks per row, those needing something else below.
+- Items by kind and the page of an item (`ItemPages`), prices, moves as a table (`MoveTable`), the page of a move with effectiveness (`MovePage`), abilities by kind (`AbilityPages`), Dex entries
+  on their games' colors, the filter on one page (`DexFilter`).
+- The Pokémon page: big name, no cards, stats as bars or hexagon, suggested natures (`Nature.suggested`). Large sprite view: one row of buttons, the line through the whole screen.
+- The moving Silicobra sprite shows Sandaconda: `FormList` keeps it still.
+
+**Dex tools**: Effectiveness (new), IV Calculator with hexagon, EV Training with the number of battles, Natures as a chart, Catch Chance with warnings for risky moves (`Catching.swift`), Egg
+Helper as a box, Odds Calculator with all methods of a game, Sandwich and Herba Mystica, Events by game, Donuts (new, `Models/Donuts.swift` is the reference for the chances).
+
+**Stats, Settings and Sync**
+- `StatsView`, `StatsParts`, `GoalsView`, `AchievementViews`, `HuntingCalendarView` (month, year and Done Today in one), `YearRecapView` with a poster.
+- `SettingsView`, `SettingsPages`: six tiles. Downloads has every sprite style with its own button; styles wait for each other. `SyncSettings`: this device in the middle. `TrashView`: tiles.
+
+**Windows** follows the Mac's arrangement where it's wide: the sidebar and an empty side page take the tab's colors, the big name stands on the page and moves into the title bar when scrolled,
+sheets have their buttons on the page itself (`SheetBar.swift`), and the floating counter is in the hunt's colors.
+
+Tests: `CatchPageTests`, `CollectionRegionTests`, `EntryLookTests`, `FilterAndMassEditTests`, `PlanRowsTests`, `RegionTests`, `SaveFileTests`, plus the changed `WishlistTests`, `CollectionTests` and
+`ToolTests`. `PlanTicksTests` is gone.
 
 ## 4. Tests (offline only)
 Mirror the Swift tests in `apple/PokeTrackerTests/ProfileTests.swift` and the updated

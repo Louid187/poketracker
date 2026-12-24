@@ -26,6 +26,33 @@ final class Release088Tests: XCTestCase {
         XCTAssertEqual(WidgetChoice.home([few, many], chosen: nil)?.id, many.id)
     }
 
+    func testThreeHuntsStartWithTheChosenOne() {
+        let few = hunt(10), many = hunt(500), some = hunt(100), held = hunt(9_000, on: true), done = hunt(20, done: true)
+        let all = [few, held, many, some, done]
+        XCTAssertEqual(WidgetChoice.three(all, chosen: nil).map(\.id), [many.id, some.id, few.id])
+        XCTAssertEqual(WidgetChoice.three(all, chosen: done.id.uuidString).map(\.id), [done.id, many.id, some.id])
+        XCTAssertEqual(WidgetChoice.three(all, chosen: some.id.uuidString).map(\.id), [some.id, many.id, few.id])
+        XCTAssertTrue(WidgetChoice.three([held, done], chosen: nil).isEmpty)
+    }
+
+    func testWidgetsReadAFileFromAnOlderVersion() throws {
+        let old = #"{"home":{"id":"6F9619FF-8B86-D011-B42D-00C04FC964FF","encounters":5,"game":"X","lightColor":0,"darkColor":0,"isCompleted":false}}"#
+        let file = try JSONDecoder().decode(WidgetFile.self, from: Data(old.utf8))
+        XCTAssertEqual(file.home?.encounters, 5)
+        XCTAssertNil(file.hunts)
+    }
+
+    #if os(iOS)
+    func testWidgetColorsFollowTheSwitch() {
+        let h = hunt(100)
+        let colored = WidgetUpdater.shown(h, [], true)
+        XCTAssertEqual(colored.colors?.count, 1)
+        XCTAssertEqual(colored.name, h.title)
+        XCTAssertNotEqual(colored.colors?.first, 0)
+        XCTAssertNil(WidgetUpdater.shown(h, [], false).colors)
+    }
+    #endif
+
     func testWidgetLinkFindsItsHunt() {
         let id = UUID()
         let shown = WidgetFile.Shown(id: id, encounters: 1, game: "X", lightColor: 0, darkColor: 0, isCompleted: false)
@@ -56,6 +83,12 @@ final class Release088Tests: XCTestCase {
         XCTAssertNil(start.pokemonID)
         XCTAssertTrue(start.slots.isEmpty)
         XCTAssertEqual(HuntPreset.list("broken"), [])
+        var other = HuntSettings()
+        other.shinyCharm = true
+        other.lure = true // only in Let's Go
+        let radar = HuntPreset(name: "", game: .brilliantDiamond, method: .pokeRadar, settings: other)
+        XCTAssertEqual(radar.bonusNames, ["Shiny Charm"])
+        XCTAssertEqual([radar.odds.start.label, radar.odds.best?.label], ["1/4096", "1/99"])
     }
 
     func testEditedPresetKeepsItsPlace() {

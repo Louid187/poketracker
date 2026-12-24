@@ -222,3 +222,40 @@ final class Release070Tests: XCTestCase {
         XCTAssertTrue(area.isActive && area.slots.allSatisfy { !$0.found })
     }
 }
+
+/// New Hunt and Found a Shiny in the 0.9 look.
+@MainActor final class HuntFormTests: XCTestCase {
+    /// The share card's catch has the same numbers as the saved one, and making it changes nothing.
+    func testPreviewLeavesTheHuntAlone() {
+        let h = Hunt(pokemonID: 327, game: .brilliantDiamond, method: .randomEncounter, settings: HuntSettings())
+        h.encounters = 840
+        h.elapsedSeconds = 600
+        let preview = h.shinyRecord(pokemonID: 16, isTarget: false, nickname: "", notes: "", now: h.elapsed())
+        XCTAssertTrue(h.isActive)
+        XCTAssertEqual(h.phaseEncounters, 840)
+        XCTAssertEqual(h.lastShinyElapsed, 0)
+        let saved = h.recordShiny(pokemonID: 16, isTarget: false, nickname: "", notes: "")
+        XCTAssertEqual([preview.encounters, saved.encounters], [840, 840])
+        XCTAssertEqual(preview.oddsLabel, saved.oddsLabel)
+        XCTAssertEqual(preview.isPhase, saved.isPhase)
+        XCTAssertEqual(h.phaseEncounters, 0)
+    }
+
+    func testMethodsBestFirst() {
+        for g in Game.allCases {
+            let rows = MethodList.rows(game: g, settings: HuntSettings())
+            XCTAssertEqual(Set(rows.map(\.method)), Set(g.methods))
+            XCTAssertEqual(rows.map(\.top), rows.map(\.top).sorted(by: >))
+        }
+        let radar = MethodList.rows(game: .brilliantDiamond, settings: HuntSettings()).first
+        XCTAssertEqual(radar?.method, .pokeRadar)
+        XCTAssertEqual(radar?.best?.label, "1/99")
+    }
+
+    func testQuickGamesAndBalls() {
+        XCTAssertEqual(GameTiles.quick(.soulSilver, last: [.scarlet, .soulSilver, .scarlet]), [.soulSilver, .scarlet, .heartGold])
+        let r = CaughtRecord(pokemonID: 25, game: .soulSilver, method: nil)
+        r.ballRaw = "dusk"
+        XCTAssertEqual(FoundShinyView.quickBalls(.soulSilver, wished: "moon", records: [r]).map(\.id), ["moon", "dusk", "poke", "great", "ultra"])
+    }
+}

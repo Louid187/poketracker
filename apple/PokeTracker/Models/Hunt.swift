@@ -283,11 +283,8 @@ final class Hunt {
         recordShiny(pokemonID: pokemonID, isTarget: isTarget, complete: isTarget, nickname: nickname, notes: notes)
     }
 
-    /// Record a shiny found during this hunt. Non-targets are phases. `complete` ends the hunt;
-    /// otherwise it goes on and the next shiny's encounters and time start from here.
-    func recordShiny(pokemonID: Int, isTarget: Bool, complete: Bool, nickname: String, notes: String) -> CaughtRecord {
-        if complete { pauseTimer() }
-        let now = elapsed()
+    /// The catch of a shiny found now. The hunt stays as it is.
+    func shinyRecord(pokemonID: Int, isTarget: Bool, nickname: String, notes: String, now: Double) -> CaughtRecord {
         let speciesCount = slots.first(where: { $0.pokemonID == pokemonID })?.count ?? 0
         let record = CaughtRecord(
             pokemonID: pokemonID, game: game, method: method,
@@ -303,6 +300,15 @@ final class Hunt {
         }
         record.shinyCharm = settings.shinyCharm && game.hasShinyCharm
         record.profileID = profileID
+        return record
+    }
+
+    /// Record a shiny found during this hunt. Non-targets are phases. `complete` ends the hunt;
+    /// otherwise it goes on and the next shiny's encounters and time start from here.
+    func recordShiny(pokemonID: Int, isTarget: Bool, complete: Bool, nickname: String, notes: String) -> CaughtRecord {
+        if complete { pauseTimer() }
+        let now = elapsed()
+        let record = shinyRecord(pokemonID: pokemonID, isTarget: isTarget, nickname: nickname, notes: notes, now: now)
         lastShinyElapsed = now
         if isTarget && isArea {
             var s = slots

@@ -43,6 +43,6 @@ Every version is on the [Releases page](https://github.com/Louid187/poketracker/
 ## First launch
 
 Pokémon pictures are not part of the app. They download as you scroll and then stay on the device. To use the app offline,
-get them all at once with **Settings → Sprites → Download All**: about 50 MB in Pokémon HOME style, about 12 MB in Pixel style.
+get them all at once with **Settings → Downloads → Download All**: about 50 MB in Pokémon HOME style, about 12 MB in Pixel style.
 
 Next: the [quick start](quick-start.md).

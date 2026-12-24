@@ -28,16 +28,24 @@ struct HuntsView: View {
     @Query private var wishes: [Wish]
     @Query(sort: \BingoCard.createdAt) private var bingoCards: [BingoCard]
     @AppStorage("huntsProfileCard") private var cardProfileRaw = ""
+    /// The hunt at the top. Chosen when the screen opens, so nothing moves while counting on the cards.
+    @State private var currentID: UUID?
+    @AppStorage(HuntMilestone.enabledKey) private var milestonesOn = true
+    @State private var milestone: HuntMilestone?
+    @State private var milestoneCount = 0
+    @Environment(\.scenePhase) private var scenePhase
     @AppStorage("collectionMode") private var modeRaw = CollectionMode.shiny.rawValue
 
     private var active: [Hunt] { open.filter { !$0.isOnHold } }
 
-    /// The profile shown on the Playing card: the chosen one, else the newest; none when hidden.
+    private var current: Hunt? { active.first { $0.id == currentID } ?? Hunt.current(in: active) }
+
+    /// The profile shown on its tile: the chosen one, else the newest; none when hidden.
     private var cardProfile: GameProfile? {
         guard cardProfileRaw != "hidden" else { return nil }
         return profiles.first { $0.id.uuidString == cardProfileRaw } ?? profiles.last
     }
-    /// Games with a save file, a hunt or a catch: only their events are worth a row.
+    /// Games with a save file, a hunt or a catch: only their events are worth a tile.
     private var playedGames: Set<Game> {
         Set(profiles.map(\.game)).union(open.map(\.game)).union(allRecords.map(\.game))
     }
@@ -50,117 +58,62 @@ struct HuntsView: View {
         let openPlans = planState.filter { !$0.1 }.map(\.0)
         let donePlans = planState.filter { $0.1 }.map(\.0)
         PaneStack(tab: .hunts, path: $path, destinations: HuntsDestinations(path: $path, mode: CollectionMode(rawValue: modeRaw) ?? .shiny)) {
-            List {
-                if open.isEmpty && completed.isEmpty && plans.isEmpty {
-                    ContentUnavailableView {
-                        Label("No Hunts", systemImage: "scope")
-                    } actions: {
-                        Button("Start a Hunt") { showingNew = true }
-                            .buttonStyle(.borderedProminent)
+            let current = current
+            let others = active.filter { $0.id != current?.id }
+            OpenPage(title: "Hunts", types: current.flatMap { Pokedex.shared.entry($0.pokemonID)?.types } ?? ["psychic"], leading: settingsButton) {
+                if let current {
+                    CurrentHuntTop(hunt: current, count: { count(current, $0) }) {
+                        if current.isTimerRunning { current.pauseTimer() } else { current.startTimer() }
+                        try? context.save()
                     }
-                    .listRowBackground(Color.clear)
+                    .contextMenu { huntMenu(current) }
+                } else {
+                    OpenTitle("Hunts").padding(.bottom, 34)
                 }
-                if let p = cardProfile {
-                    Section {
-                        PaneLink(value: p) { ProfileCard(profile: p) }
-                    } header: {
-                        HStack {
-                            Text("Playing")
-                            Spacer()
-                            Menu {
-                                Picker("Profile", selection: $cardProfileRaw) {
-                                    ForEach(profiles) { Text($0.displayName).tag($0.id.uuidString) }
-                                }
-                                Button("Hide", systemImage: "eye.slash") { cardProfileRaw = "hidden" }
-                            } label: {
-                                Image(systemName: "chevron.up.chevron.down")
-                            }
-                            .menuIndicator(.hidden)
-                            .fixedSize()
+            } content: {
+                // Below the lowest point of the colors.
+                Color.clear.frame(height: 14)
+                if active.isEmpty { OpenButton("Start a Hunt", systemImage: "scope") { showingNew = true }.padding(.bottom, 14) }
+                if !others.isEmpty {
+                    VStack(spacing: 10) {
+                        ForEach(others) { hunt in
+                            HuntCard(hunt: hunt) { count(hunt, $0) }.contextMenu { huntMenu(hunt) }
                         }
                     }
+                    .padding(.bottom, 14)
                 }
-                RunningEventSection(records: allRecords, games: playedGames)
-                if !wishes.isEmpty || !bingoCards.isEmpty {
-                    Section {
-                        PaneLink(value: WishlistRoute.list) {
-                            WishlistCard(wishes: wishes, cards: bingoCards, records: allRecords)
-                        }
-                    }
-                }
-                if !active.isEmpty {
-                    Section("Active") {
-                        ForEach(active) { hunt in
-                            PaneLink(value: hunt) { HuntRow(hunt: hunt) }
-                                .swipeActions(edge: .leading) { holdButton(hunt) }
-                                .swipeActions(edge: .trailing) { holdButton(hunt) }
-                                .contextMenu { huntMenu(hunt) }
-                        }
-                    }
-                }
+                HuntTiles(profile: cardProfile, profiles: profiles, records: allRecords, games: playedGames, wishes: wishes, cards: bingoCards)
                 if !openPlans.isEmpty {
-                    Section("Plans") {
-                        ForEach(openPlans) { plan in
-                            PaneLink(value: plan) { PlanRow(plan: plan, caught: caught) }
-                        }
-                    }
+                    DexHeading(title: Text("Plans"))
+                    ForEach(openPlans) { row($0, caught) }
                 }
                 if !completed.isEmpty || !donePlans.isEmpty {
-                    Section("Completed") {
-                        ForEach(donePlans) { plan in
-                            PaneLink(value: plan) { PlanRow(plan: plan, caught: caught) }
-                        }
-                        ForEach(completed) { hunt in
-                            PaneLink(value: hunt) { HuntRow(hunt: hunt) }
-                        }
-                    }
+                    DexHeading(title: Text("Completed"), count: completed.count + donePlans.count)
+                    ForEach(donePlans) { row($0, caught) }
+                    ForEach(completed) { row($0) }
                 }
                 if !onHold.isEmpty {
-                    Section("On Hold") {
-                        ForEach(onHold) { hunt in
-                            PaneLink(value: hunt) { HuntRow(hunt: hunt).opacity(0.45) }
-                                .swipeActions(edge: .leading) { holdButton(hunt) }
-                                .swipeActions(edge: .trailing) { holdButton(hunt) }
-                                .contextMenu { huntMenu(hunt) }
-                        }
-                    }
+                    DexHeading(title: Text("On Hold"), count: onHold.count)
+                    ForEach(onHold) { hunt in row(hunt).opacity(0.45).contextMenu { huntMenu(hunt) } }
                 }
+            } actions: {
+                Button { show(DayRoute.today) } label: { Label("Done Today", systemImage: "checkmark.seal") }
+                addMenu
             }
-            .themed()
-            .pageTitle("Hunts")
+            .overlay(alignment: .top) {
+                if let milestone { MilestoneBanner(milestone: milestone).id(milestoneCount) }
+            }
+            .task(id: milestoneCount) {
+                guard milestone != nil else { return }
+                try? await Task.sleep(for: .seconds(3))
+                if !Task.isCancelled { withAnimation { milestone = nil } }
+            }
+            .sensoryFeedback(.success, trigger: milestoneCount)
+            .onAppear { chooseCurrent() }
+            .onChange(of: path.isEmpty) { if path.isEmpty { chooseCurrent() } }
+            .onChange(of: open.count) { chooseCurrent() }
+            .onChange(of: scenePhase) { if scenePhase == .active { chooseCurrent() } }
             .sensoryFeedback(.impact(weight: .light), trigger: counted)
-            .toolbar {
-                #if os(iOS)
-                ToolbarItem(placement: .topBarLeading) {
-                    Button { showingSettings = true } label: { Label("Settings", systemImage: "gearshape") }
-                        .badge(conflicts.count)
-                    .accessibilityValue(conflicts.isEmpty ? "" : "Sync conflicts")
-                }
-                #endif
-                ToolbarItem(placement: .primaryAction) {
-                    Button { show(DayRoute.today) } label: { Label("Done Today", systemImage: "checkmark.seal") }
-                }
-                ToolbarItem(placement: .primaryAction) {
-                    Menu {
-                        Button("New Hunt", systemImage: "scope") { showingNew = true }
-                        let presets = HuntPreset.list(presetsRaw)
-                        if !presets.isEmpty {
-                            Menu("Presets", systemImage: "square.stack") {
-                                ForEach(presets) { p in Button(p.name) { prefill = HuntPrefill(p) } }
-                                Divider()
-                                Button("Edit Presets", systemImage: "pencil") { editingPresets = true }
-                            }
-                        }
-                        Button("Wishlist & Bingo", systemImage: "star") { show(WishlistRoute.list) }
-                        Divider()
-                        Button("Paste Plan", systemImage: "doc.on.clipboard") { showingPaste = true }
-                        Button("Import Plan File", systemImage: "square.and.arrow.down") { importingPlan = true }
-                        Button("Plan Request", systemImage: "square.and.arrow.up") { showingRequest = true }
-                    } label: {
-                        Label("Add", systemImage: "plus")
-                    }
-                }
-            }
             .appSheet(isPresented: $showingSettings) { SettingsView() }
             .appSheet(isPresented: $showingRequest) { PlanRequestView() }
             .appSheet(isPresented: $showingPaste) {
@@ -178,8 +131,7 @@ struct HuntsView: View {
             .appSheet(item: $prefill) { NewHuntView(prefill: $0) }
             .appSheet(isPresented: $editingPresets) {
                 NavigationStack {
-                    PresetListView()
-                        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { editingPresets = false } } }
+                    PresetListView(done: { editingPresets = false })
                 }
             }
             .fileImporter(isPresented: $importingPlan, allowedContentTypes: [.json, .plainText]) { result in
@@ -205,6 +157,43 @@ struct HuntsView: View {
         }
     }
 
+    private func chooseCurrent() { currentID = Hunt.current(in: active)?.id }
+
+    private var settingsButton: AnyView {
+        AnyView(Button { showingSettings = true } label: { Label("Settings", systemImage: "gearshape") }
+            .badge(conflicts.count)
+            .accessibilityValue(conflicts.isEmpty ? "" : "Sync conflicts"))
+    }
+
+    private var addMenu: some View {
+        Menu {
+            Button("New Hunt", systemImage: "scope") { showingNew = true }
+            let presets = HuntPreset.list(presetsRaw)
+            if !presets.isEmpty {
+                Menu("Presets", systemImage: "square.stack") {
+                    ForEach(presets) { p in Button(p.name) { prefill = HuntPrefill(p) } }
+                    Divider()
+                    Button("Edit Presets", systemImage: "pencil") { editingPresets = true }
+                }
+            }
+            Button("Wishlist & Bingo", systemImage: "star") { show(WishlistRoute.list) }
+            Divider()
+            Button("Paste Plan", systemImage: "doc.on.clipboard") { showingPaste = true }
+            Button("Import Plan File", systemImage: "square.and.arrow.down") { importingPlan = true }
+            Button("Plan Request", systemImage: "square.and.arrow.up") { showingRequest = true }
+        } label: {
+            Label("Add", systemImage: "plus")
+        }
+    }
+
+    private func row(_ hunt: Hunt) -> some View {
+        PaneLink(value: hunt) { HuntRow(hunt: hunt) }.buttonStyle(OpenRowStyle())
+    }
+
+    private func row(_ plan: RoutePlan, _ caught: Set<Int>) -> some View {
+        PaneLink(value: plan) { PlanRow(plan: plan, caught: caught).openRow() }.buttonStyle(OpenRowStyle())
+    }
+
     /// Opens a page from the list itself, in place of what is open.
     private func show<V: Hashable>(_ value: V) {
         var new = NavigationPath()
@@ -224,6 +213,11 @@ struct HuntsView: View {
                 } else {
                     Button("+\(hunt.increment)", systemImage: "plus") { count(hunt) }
                 }
+                Button("Undo", systemImage: "arrow.uturn.backward") {
+                    withAnimation(.snappy) { HuntCounting.takeBack(from: hunt) }
+                    try? context.save()
+                }
+                .disabled(!HuntCounting.canTakeBack(from: hunt))
                 Button(hunt.isTimerRunning ? "Pause Timer" : "Start Timer", systemImage: hunt.isTimerRunning ? "pause" : "play") {
                     if hunt.isTimerRunning { hunt.pauseTimer() } else { hunt.startTimer() }
                     try? context.save()
@@ -240,20 +234,16 @@ struct HuntsView: View {
     }
 
     private func count(_ hunt: Hunt, _ pokemonID: Int? = nil) {
+        let before = hunt.milestones
         withAnimation(.snappy) { HuntCounting.add(to: hunt, pokemonID: pokemonID, in: context) }
         counted += 1
+        let new = hunt.milestones.subtracting(before)
+        if milestonesOn, let top = HuntMilestone.all.last(where: new.contains) {
+            withAnimation(.bouncy) { milestone = top }
+            milestoneCount += 1
+        }
         try? context.save()
         NotificationCenter.default.post(name: Achievements.checkNotification, object: nil)
-    }
-
-    private func holdButton(_ hunt: Hunt) -> some View {
-        Button {
-            hunt.setOnHold(!hunt.isOnHold)
-            try? context.save()
-        } label: {
-            Label(hunt.isOnHold ? "Resume" : "Hold", systemImage: hunt.isOnHold ? "play" : "pause")
-        }
-        .tint(hunt.isOnHold ? .green : .gray)
     }
 }
 
@@ -264,18 +254,16 @@ private struct HuntsDestinations: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .navigationDestination(for: Hunt.self) { HuntCounterView(hunt: $0) }
+            .navigationDestination(for: Hunt.self) { HuntCounterView(hunt: $0).id($0.id) }
             .navigationDestination(for: RoutePlan.self) { PlanView(plan: $0, path: $path) }
+            .navigationDestination(for: PlanStepRoute.self) { PlanView(plan: $0.plan, step: $0.step, path: $path) }
             .navigationDestination(for: BoxPlaceRoute.self) { BoxPlaceView(route: $0, path: $path) }
-            .navigationDestination(for: DayRoute.self) { _ in DoneTodayView() }
+            .navigationDestination(for: DayRoute.self) { _ in HuntingCalendarView(today: true) }
             .factDestinations()
             .missingDestinations()
             .navigationDestination(for: WishlistRoute.self) { _ in WishlistView() }
             .navigationDestination(for: GameProfile.self) { p in
-                ProfileDexView(profile: p, chosenMode: mode, path: $path)
-                    .themed()
-                    .pageTitle(p.displayName)
-                    .navigationBarTitleDisplayMode(.inline)
+                ProfileDexView(profile: p, path: $path) { path = NavigationPath() }
             }
             .navigationDestination(for: PokemonRoute.self) { PokemonPageView(entry: $0.entry, profileID: $0.profileID) }
             .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
@@ -322,31 +310,7 @@ struct HuntRow: View {
                     }
                     .font(.caption)
                 } else {
-                    Image(systemName: "sparkles").foregroundStyle(.yellow)
-                }
-            }
-        }
-        .padding(.vertical, 4)
-    }
-}
-
-/// A game profile's regional Dex progress, shown on the Hunts screen.
-struct ProfileCard: View {
-    let profile: GameProfile
-    @Query private var allRecords: [CaughtRecord]
-
-    var body: some View {
-        let records = allRecords.filter { $0.profileID == profile.id }
-        HStack(spacing: 12) {
-            GameImage(game: profile.game).frame(width: 44, height: 44)
-            VStack(alignment: .leading, spacing: 4) {
-                profile.nameText.font(.headline)
-                if let dex = profile.dex {
-                    let p = ProfileProgress(dex: dex, records: records, manual: profile.registered)
-                    ProgressView(value: Double(p.done), total: Double(max(p.total, 1))).tint(.green)
-                    Text((profile.goal == .regional ? "" : "\(profile.goal.name(in: profile.game)) · ") + "\(p.done) / \(p.total) · \(p.ownedCount) Owned")
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                    Image(systemName: "sparkles").foregroundStyle(Color.gold)
                 }
             }
         }

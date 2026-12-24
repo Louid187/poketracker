@@ -437,6 +437,10 @@ final class RoutePlanTests: XCTestCase {
         XCTAssertEqual(r.missing.count + r.owned.count, 251)
         XCTAssertEqual(r.owned.map(\.id), [1, 4])
         XCTAssertEqual(r.scope, "Gen 1–2")
+        let each = PlanRequest.missing(includeForms: false, caught: [1, 4])
+        XCTAssertEqual([each[1], each[2], each[3]], [149, 100, 135])
+        XCTAssertEqual(AllowedGameTiles.shown([.heartGold], main: .soulSilver, last: []).first, .heartGold)
+        XCTAssertEqual(AllowedGameTiles.shown([], main: .soulSilver, last: []).count, 3)
         XCTAssertFalse(r.missing.contains { $0.id == 1 })
     }
 
@@ -547,10 +551,25 @@ final class UpdateTests: XCTestCase {
     }
 
     func testAnnouncesOnlyNewerFullReleasesWithAnIPA() {
-        XCTAssertNotNil(UpdateCheck.announce(release("v0.4.0", assets: [Self.ownFile("0.4.0")]), current: "0.3.3"))
-        XCTAssertNil(UpdateCheck.announce(release("v0.3.3", assets: [Self.ownFile("0.3.3")]), current: "0.3.3"))
-        XCTAssertNil(UpdateCheck.announce(release("v0.4.0", assets: ["PokeTracker-Windows-0.4.0.zip"]), current: "0.3.3"))
-        XCTAssertNil(UpdateCheck.announce(release("v0.4.0", assets: [Self.ownFile("0.4.0")], pre: true), current: "0.3.3"))
+        XCTAssertNotNil(UpdateCheck.announce(release("v0.4.0", assets: [Self.ownFile("0.4.0")]), current: "0.3.3", debug: false))
+        XCTAssertNil(UpdateCheck.announce(release("v0.3.3", assets: [Self.ownFile("0.3.3")]), current: "0.3.3", debug: false))
+        XCTAssertNil(UpdateCheck.announce(release("v0.4.0", assets: ["PokeTracker-Windows-0.4.0.zip"]), current: "0.3.3", debug: false))
+        XCTAssertNil(UpdateCheck.announce(release("v0.4.0", assets: [Self.ownFile("0.4.0")], pre: true), current: "0.3.3", debug: false))
+        // A debug build hears of the finished version with its own number, not of older ones.
+        XCTAssertNotNil(UpdateCheck.announce(release("v0.9.0", assets: [Self.ownFile("0.9.0")]), current: "0.9.0", debug: true))
+        XCTAssertNil(UpdateCheck.announce(release("v0.8.15", assets: [Self.ownFile("0.8.15")]), current: "0.9.0", debug: true))
+    }
+
+    func testWhatsNewAfterDebugBuilds() {
+        func news(_ seen: String, _ release: String, data: Bool = true, debug: Bool = false) -> Bool {
+            UpdateCheck.hasNews(current: "0.9.0", lastSeen: seen, lastRelease: release, hasData: data, debug: debug)
+        }
+        XCTAssertTrue(news("0.9.0", ""), "first real build after debug ones")
+        XCTAssertFalse(news("0.9.0", "0.9.0"), "seen already")
+        XCTAssertFalse(news("0.9.0", "", debug: true))
+        XCTAssertTrue(news("0.8.15", ""))
+        XCTAssertTrue(news("0.8.15", "0.8.15"))
+        XCTAssertFalse(news("", "", data: false), "new on this device")
     }
 
     func testDecodesGitHubRelease() throws {

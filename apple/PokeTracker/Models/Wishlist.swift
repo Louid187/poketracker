@@ -36,6 +36,8 @@ final class Wish {
     var priorityRaw: String = Priority.medium.rawValue
     /// Only shinies in this ball count, when set (0.8.5). nil = never chosen, "" = taken out again.
     var ballRaw: String?
+    /// Names of the lists it is on. nil = never on one, [] = taken off again.
+    var listsRaw: [String]?
     var notes: String = ""
     var createdAt: Date = Date()
 
@@ -57,6 +59,22 @@ final class Wish {
         set { if newValue != ball { ballRaw = newValue ?? "" } }
     }
 
+    /// The user's lists this wish is on. The wish exists once, whichever lists show it.
+    var lists: [String] {
+        get { listsRaw ?? [] }
+        set {
+            let new = Tags.normalize(newValue)
+            if new != lists { listsRaw = new }
+        }
+    }
+
+    func isOn(_ list: String) -> Bool { lists.contains { $0.caseInsensitiveCompare(list) == .orderedSame } }
+
+    func set(_ list: String, _ on: Bool) {
+        let others = lists.filter { $0.caseInsensitiveCompare(list) != .orderedSame }
+        lists = on ? others + [list] : others
+    }
+
     var priority: Priority {
         get { Priority(rawValue: priorityRaw) ?? .medium }
         set { priorityRaw = newValue.rawValue }
@@ -75,6 +93,36 @@ final class Wish {
                 && (r.pokemonID == pokemonID || r.evolvedToPokemonID == pokemonID)
                 && (gameRaw == nil || r.gameRaw == gameRaw) && (ball == nil || r.ballRaw == ball)
         }.min { $0.date < $1.date }
+    }
+}
+
+/// The names of the wishlists. A list lives on its wishes, like a tag; a new one without a wish is kept on this device until it gets one.
+enum WishLists {
+    static let emptyKey = "emptyWishLists"
+
+    static func parse(_ stored: String) -> [String] { Tags.normalize(stored.components(separatedBy: "\n")) }
+
+    static func names(_ wishes: [Wish], empty stored: String) -> [String] {
+        Tags.normalize(wishes.flatMap(\.lists) + parse(stored))
+    }
+
+    /// The name as it is written already, or a clean new one; nil when there is nothing in it.
+    static func clean(_ name: String, among names: [String]) -> String? {
+        guard let new = Tags.normalize([name.replacingOccurrences(of: "\n", with: " ")]).first else { return nil }
+        return names.first { $0.caseInsensitiveCompare(new) == .orderedSame } ?? new
+    }
+
+    /// The lists of these wishes that no other wish is on.
+    static func losing(_ leaving: [Wish], of all: [Wish]) -> [String] {
+        let ids = Set(leaving.map(\.id)), rest = all.filter { !ids.contains($0.id) }
+        return Tags.normalize(leaving.flatMap(\.lists)).filter { list in !rest.contains { $0.isOn(list) } }
+    }
+
+    static func rename(_ old: String, to new: String, wishes: [Wish]) {
+        for w in wishes where w.isOn(old) {
+            w.set(old, false)
+            w.set(new, true)
+        }
     }
 }
 

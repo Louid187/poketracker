@@ -22,7 +22,7 @@ struct DexEntrySection: View {
     var body: some View {
         let entries = store.entries(entry.dex)
         let row = entries.flatMap { e in e.language(DexEntryLanguage.wanted(language)).flatMap { e.row($0, game: game) } }
-        Section("Dex Entry") {
+        EntrySection("Dex Entry") {
             if let row {
                 PaneLink(value: DexEntriesRoute(entry: entry, game: game)) { DexEntryRow(row: row) }
             } else if entries != nil {
@@ -55,7 +55,7 @@ struct DexEntryRow: View {
     }
 }
 
-/// Every Dex entry in one language, newest game first.
+/// Every Dex entry in one language, newest game first, each on its game's color (user, 2026-12-24: idea 3, "Game Colors").
 struct DexEntriesView: View {
     let route: DexEntriesRoute
     @AppStorage(DexEntryLanguage.key) private var language = ""
@@ -64,26 +64,34 @@ struct DexEntriesView: View {
     var body: some View {
         let entries = store.entries(route.entry.dex)
         let shown = entries?.language(DexEntryLanguage.wanted(language))
-        List {
+        OpenPage(title: route.entry.displayName, types: route.entry.types) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    OpenTitle(route.entry.displayName)
+                    Text("Dex Entries").font(.headline)
+                }
+                Spacer()
+                SpriteView(id: route.entry.id, shiny: false).frame(width: 96, height: 96)
+            }
+            .padding(.bottom, 34)
+        } content: {
+            // Below the lowest point of the colors.
+            Color.clear.frame(height: 14)
             if let entries, let shown {
-                Section { ForEach(entries.rows(shown)) { DexEntryRow(row: $0).textSelection(.enabled) } }
-            } else if entries == nil {
+                ForEach(entries.rows(shown)) { DexEntryCard(row: $0).padding(.bottom, 10) }
+            } else if entries != nil {
+                ContentUnavailableView("No Entries", systemImage: "text.book.closed")
+            } else {
                 DownloadState(failed: store.failed.contains(route.entry.dex)) { await store.load(route.entry.dex) }
             }
-        }
-        .themed()
-        .pageTitle("Dex Entries")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
+        } actions: {
             if let entries, let shown {
-                ToolbarItem(placement: .primaryAction) {
-                    Menu {
-                        Picker("Language", selection: Binding(get: { shown }, set: { language = $0 })) {
-                            ForEach(entries.languages, id: \.code) { Text($0.name).tag($0.code) }
-                        }
-                    } label: {
-                        Label("Language", systemImage: "globe")
+                Menu {
+                    Picker("Language", selection: Binding(get: { shown }, set: { language = $0 })) {
+                        ForEach(entries.languages, id: \.code) { Text($0.name).tag($0.code) }
                     }
+                } label: {
+                    Label("Language", systemImage: "globe")
                 }
             }
         }
@@ -91,37 +99,39 @@ struct DexEntriesView: View {
     }
 }
 
-/// The colors of a Pokémon's types behind its whole page, strongest at the top.
-struct TypeBackground: View {
-    let types: [String]
-    @Environment(\.colorScheme) private var scheme
+/// One text on the colors of its games, with the box Pokémon of the newest one: the cards are sorted by it.
+private struct DexEntryCard: View {
+    let row: DexEntries.Row
 
     var body: some View {
-        let first = PokemonType.color(types.first ?? "normal"), last = PokemonType.color(types.last ?? "normal")
-        ZStack {
-            Color(.systemGroupedBackground)
-            GeometryReader { g in
-                let w = g.size.width, h = g.size.height
-                ZStack {
-                    LinearGradient(colors: [first, last], startPoint: .topLeading, endPoint: .bottomTrailing)
-                    facet([(0, 0), (0.75, 0), (0, 0.36)], w, h).fill(.white.opacity(0.12))
-                    facet([(1, 0.10), (0.30, 0.46), (1, 0.62)], w, h).fill(.black.opacity(0.10))
-                    facet([(0, 0.48), (0.80, 1), (0, 1)], w, h).fill(.white.opacity(0.07))
-                }
-                .mask {
-                    LinearGradient(colors: [.black.opacity(scheme == .dark ? 0.85 : 0.75), .black.opacity(scheme == .dark ? 0.35 : 0.3)],
-                                   startPoint: .top, endPoint: .bottom)
+        let games = row.versions.compactMap(DexEntries.game)
+        // Of a pair such as Sword · Shield the first.
+        let main = games.first { $0.generation == games.last?.generation }
+        let corner = games.last == main ? games.first : games.last
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 6) {
+                DexEntryRow.games(row.versions).font(.headline)
+                Text(row.text).textSelection(.enabled)
+            }
+            Spacer(minLength: 0)
+            Group {
+                if let main {
+                    GameImage(game: main)
+                } else if let id = DexEntries.boxPokemon[row.versions.first ?? ""] {
+                    SpriteView(id: id, shiny: false)
                 }
             }
+            .frame(width: 60, height: 60)
+            .accessibilityHidden(true)
         }
-        .ignoresSafeArea()
-        .accessibilityHidden(true)
-    }
-
-    private func facet(_ points: [(Double, Double)], _ w: Double, _ h: Double) -> Path {
-        Path { p in
-            p.addLines(points.map { CGPoint(x: $0.0 * w, y: $0.1 * h) })
-            p.closeSubpath()
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            Color.wash(main?.color ?? .gray, 0.22)
+            CornerFill((corner?.color ?? .gray).opacity(0.16))
         }
+        .clipShape(.rect(cornerRadius: 16))
+        .accessibilityElement(children: .combine)
     }
 }
+

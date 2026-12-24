@@ -4,11 +4,21 @@ A **profile** is one save file of one game. It shows that game's regional Dex in
 
 ## Create one
 
-1. In **Collection**, tap the game controller at the top left and choose **New Profile**.
+1. In **Collection**, tap **All Games** at the top and choose **New Profile**.
 2. Pick the game and, if you like, a name. You can have several per game.
 3. If you already have catches from that game, the app offers to add them.
 
-The same menu switches between your save files and **Global**, your whole collection. Colosseum and XD have no regional Dex, so they have no profile.
+The same menu switches between your save files and **All Games**, your whole collection. Colosseum and XD have no regional Dex, so they have no profile.
+
+## Show it as a region
+
+Collecting the Johto Dex, and SoulSilver is only where you do it? Open **⋯ → Show As** and choose **Johto**. The save file is then called Johto, with Celebi at
+the top. Your catches and your goal stay the same.
+
+## Choose its Pokémon
+
+Tap **Change Pokémon** at the top of **⋯ → Edit Profile** to show any Pokémon in the save file, in its colors. You can also choose it when you create the
+profile. **Reset** brings the usual one back.
 
 ## Owned and registered
 
@@ -25,7 +35,7 @@ their [collector details](catches.md#collector-details).
 
 ## Choose a goal
 
-**Goal** decides what the save file shows and counts. Set it when you create the profile, or later in **⋯ → Edit Profile**. Your other
+**Goal** decides what the save file shows and counts. Set it when you create the profile, or later in the **⋯** menu. Your other
 catches stay saved. Each game only offers the goals that make a difference there.
 
 | Goal | What counts |
@@ -40,7 +50,7 @@ With a National Dex, a crossed circle marks Pokémon the game doesn't have at al
 
 ## Filter
 
-The filter button at the top left has the same choices as [the collection](filters.md), for example only what **Needs Evolution**. In boxes, everything else fades.
+The filter button beside the search has the same choices as [the collection](filters.md), for example only what **Needs Evolution**. In boxes, everything else fades.
 
 ## What's Missing
 
@@ -48,8 +58,8 @@ Tap **What's Missing** in a save file. In the **Shiny** view it shows the shinie
 
 - **Hunts**, only for shinies, lists the best method for each one with its best odds. Tap the target to start the hunt.
   In Sword and Shield you can hide **Dynamax Adventures** to see the next best method instead.
-- **Places** lists the locations where you still need something, most first. Tap one to see how to find each Pokémon. The arrows at the top right
-  switch to the game's order.
+- **Places** opens with the **Best Place**: where you find the most of what you still need, with the rates. The other locations are below, most first. Tap one to
+  see how to find each Pokémon. The arrows beside the search switch to the game's order, and the list button shows every missing Pokémon in the Dex's order.
 - **Evolve** lists the missing Pokémon you can get by evolving one you already have in that save, and how. The ones you have more than one of
   come first. Catches you marked **Needs Evolution** are at the top, with an [Evolve](catches.md#waiting-to-evolve) button on their page.
 - **Other** lists what you can't simply catch again: Pokémon you get **Only Once**, from eggs, by evolving something you don't have yet, or by
@@ -58,7 +68,7 @@ Tap **What's Missing** in a save file. In the **Shiny** view it shows the shinie
 ## TMs
 
 **TMs** in a save file is a checklist of every TM in that game, with the place to get it. Tap the circle to tick one off, or the row to see the move.
-The filter at the top right hides the ones you have.
+The buttons at the top show all, the missing ones or those you have. Beside the search you can sort by place and switch to tiles.
 
 ## How it fits with your collection
 

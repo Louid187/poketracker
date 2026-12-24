@@ -107,9 +107,10 @@ final class FormList {
         return (own, own)
     }
 
-    /// Whether there is a file for a slot. Only the moving female Eevee is missing.
+    /// Whether there is a right file for a slot. The moving female Eevee is missing, and the moving Silicobra shows Sandaconda.
     func hasSprite(_ slot: Int, style: SpriteStyle) -> Bool {
         guard style == .blackWhiteMoving else { return true }
+        if slot == 843 { return false }
         let pick = pick(slot)
         return !(pick.pokemonID == 133 && pick.gender == .female)
     }
@@ -220,57 +221,5 @@ struct FormSlotMenu: View {
                 Toggle("After the Main Dex", systemImage: "arrow.down.to.line", isOn: settings.$after)
             }
         }
-    }
-}
-
-/// The form of a catch, by picture. Nothing for a Pokémon with only one.
-struct FormPicker: View {
-    let pokemonID: Int?
-    @Binding var form: String?
-    var shiny = true
-
-    var body: some View {
-        if let pokemonID, !FormList.shared.forms(of: pokemonID).isEmpty {
-            NavigationLink {
-                FormGrid(pokemonID: pokemonID, form: $form, shiny: shiny)
-            } label: {
-                LabeledContent("Form", value: FormList.shared.form(form, of: pokemonID)?.name ?? "None")
-            }
-        }
-    }
-}
-
-private struct FormGrid: View {
-    let pokemonID: Int
-    @Binding var form: String?
-    let shiny: Bool
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        ScrollView {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 10)], spacing: 10) {
-                ForEach(FormList.shared.forms(of: pokemonID)) { f in
-                    let chosen = form == f.id
-                    Button {
-                        form = chosen ? nil : f.id
-                        if !chosen { dismiss() }
-                    } label: {
-                        VStack(spacing: 4) {
-                            SpriteView(id: FormList.shared.slot(pokemonID, form: f.id, gender: nil), shiny: shiny).frame(width: 72, height: 72)
-                            Text(f.name).font(.caption).multilineTextAlignment(.center).lineLimit(2, reservesSpace: true)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(6)
-                        .background(chosen ? AnyShapeStyle(.tint.opacity(0.2)) : AnyShapeStyle(.fill.quaternary), in: RoundedRectangle(cornerRadius: 12))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(chosen ? .isSelected : [])
-                }
-            }
-            .padding()
-        }
-        .themed()
-        .pageTitle("Form")
-        .navigationBarTitleDisplayMode(.inline)
     }
 }

@@ -11,7 +11,7 @@ An area hunt counts everything you meet in one place. Use it when you'd be happy
 
 !!! tip "Let the Dex fill it in"
 
-    In **Dex → Places**, pick a game and a location, then tap **Start Area Hunt**. Every Pokémon and its rate is filled in.
+    In **Dex → Places**, pick a region and a location, then tap **Start Area Hunt**. Where versions share a location, choose your game. Every Pokémon and its rate is filled in.
 
 ## Count
 

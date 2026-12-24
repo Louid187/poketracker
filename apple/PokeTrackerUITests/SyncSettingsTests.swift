@@ -10,7 +10,7 @@ final class SyncSettingsTests: XCTestCase {
         let settings = app.buttons["Settings"].firstMatch
         XCTAssertTrue(settings.waitForExistence(timeout: 10))
         settings.tap()
-        let sync = app.buttons["Sync"].firstMatch
+        let sync = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Sync,")).firstMatch
         XCTAssertTrue(sync.waitForExistence(timeout: 5))
         if !sync.isHittable { app.swipeUp() }
         sync.tap()

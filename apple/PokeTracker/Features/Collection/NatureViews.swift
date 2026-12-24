@@ -15,49 +15,43 @@ extension Nature {
     }
 }
 
-/// The nature row of a form, with a list to choose from.
-struct NaturePicker: View {
+/// The nature of a catch, from the chart.
+struct NatureList: View {
+    var types: [String] = ["grass"]
     @Binding var selection: String?
+    @Environment(\.dismiss) private var dismiss
+    @State private var up: Int?
+    @State private var down: Int?
 
     var body: some View {
-        NavigationLink {
-            NatureList(selection: $selection)
-        } label: {
-            LabeledContent("Nature") {
-                let nature = Nature.named(selection)
-                if let nature, let effect = nature.effectText { Text("\(nature.name) \(effect)") } else { Text(nature?.name ?? "None") }
+        ChoicePage(title: "Nature", types: types) {
+            NatureChart(up: $up, down: $down, chosen: Set([selection].compactMap { $0 })) { u, d in
+                selection = NatureChart.nature(up: u, down: d)?.id
+                dismiss()
             }
+        } actions: {
+            Button("Clear") { selection = nil; dismiss() }.disabled(selection == nil)
         }
     }
 }
 
-private struct NatureList: View {
-    @Binding var selection: String?
-    @Environment(\.dismiss) private var dismiss
+/// Several natures, for the filter.
+struct NatureChoice: View {
+    let types: [String]
+    @Binding var selection: Set<String>
+    @State private var up: Int?
+    @State private var down: Int?
 
     var body: some View {
-        List {
-            row(nil)
-            ForEach(Nature.all) { row($0) }
-        }
-        .themed()
-        .pageTitle("Nature")
-        .navigationBarTitleDisplayMode(.inline)
-    }
-
-    private func row(_ n: Nature?) -> some View {
-        Button {
-            selection = n?.id
-            dismiss()
-        } label: {
-            HStack {
-                Text(n?.name ?? "None").foregroundStyle(Color.primary)
-                Spacer()
-                n?.effectText
-                Image(systemName: "checkmark").foregroundStyle(.tint).opacity(selection == n?.id ? 1 : 0)
+        ChoicePage(title: "Nature", types: types) {
+            NatureChart(up: $up, down: $down, chosen: selection) { u, d in
+                if let id = NatureChart.nature(up: u, down: d)?.id { selection.formSymmetricDifference([id]) }
             }
+            OpenToggle("Not Set", isOn: Binding(get: { selection.contains(CollectionFilter.notSet) },
+                                                set: { _ in selection.formSymmetricDifference([CollectionFilter.notSet]) }))
+                .padding(.top, 14)
+        } actions: {
+            Button("Clear") { selection = [] }.disabled(selection.isEmpty)
         }
-        .rowButton()
-        .accessibilityAddTraits(selection == n?.id ? .isSelected : [])
     }
 }

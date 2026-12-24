@@ -98,6 +98,52 @@ struct ItemPlaces: Decodable {
     var machineNames: [String] { machines.keys.sorted { MachineName($0) < MachineName($1) } }
 }
 
+/// What items and TMs cost (shared/data/prices.json, built by tools/build_prices.py).
+final class Prices {
+    static let shared = Prices()
+
+    /// Money, or a text with its currency ("48 BP").
+    private enum Price: Decodable {
+        case money(Int), other(String)
+        init(from decoder: Decoder) throws {
+            let c = try decoder.singleValueContainer()
+            if let n = try? c.decode(Int.self) { self = .money(n) } else { self = .other(try c.decode(String.self)) }
+        }
+        var label: String {
+            switch self {
+            case .money(let n): n.formatted(.number.locale(Locale(identifier: "en_US"))) + " ₽"
+            case .other(let s): s
+            }
+        }
+    }
+
+    private let groups: [String: [String: [Price]]]
+    var isEmpty: Bool { groups.isEmpty }
+
+    init(data: Data? = DataFiles.url("prices").flatMap { try? Data(contentsOf: $0) }) {
+        groups = data.flatMap { try? JSONDecoder().decode([String: [String: [Price]]].self, from: $0) } ?? [:]
+    }
+
+    /// "3,000 ₽ · 3 BP"; nil where it isn't sold or the price isn't known. `machine` is a name like "TM15".
+    func label(machine: String, in game: Game) -> String? { label(machine, game) }
+    func label(item: Int, in game: Game) -> String? { label(String(item), game) }
+
+    /// The prices in several versions, equal ones together.
+    func together(item: Int, _ games: [Game]) -> [(price: String, games: [Game])] {
+        var out: [(price: String, games: [Game])] = []
+        for g in games {
+            guard let price = label(item: item, in: g) else { continue }
+            if let i = out.firstIndex(where: { $0.price == price }) { out[i].games.append(g) } else { out.append((price, [g])) }
+        }
+        return out
+    }
+
+    private func label(_ key: String, _ game: Game) -> String? {
+        guard let id = Facts.shared.group(game)?.id, let found = groups[id]?[key], !found.isEmpty else { return nil }
+        return found.map(\.label).joined(separator: " · ")
+    }
+}
+
 /// Every item with what it does (shared/data/items.json, built by tools/build_items.py).
 final class Items {
     static let shared = Items()

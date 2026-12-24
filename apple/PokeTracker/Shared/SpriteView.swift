@@ -35,11 +35,15 @@ enum SpriteStyle: String, CaseIterable, Identifiable {
     var parts: [SpriteStyle] { self == .blackWhiteMoving ? [.blackWhite, .blackWhiteMoving] : [self] }
 
     /// Files of the style for every Pokémon and form, normal and shiny.
-    var fileCount: Int {
-        parts.reduce(0) { n, part in
-            n + Set(FormList.shared.allSlots.filter { FormList.shared.hasSprite($0, style: part) }.map { FormList.shared.sprite($0, style: part).file }).count * 2
-        }
-    }
+    var fileCount: Int { parts.reduce(0) { $0 + $1.ownFileCount } }
+    /// Without the still sprites the moving ones also need.
+    var ownFileCount: Int { ownFiles.count * 2 }
+    /// The names of its files, the same for normal and shiny.
+    var ownFiles: Set<String> { Self.files[self] ?? [] }
+    private static let files = Dictionary(uniqueKeysWithValues: allCases.map { style in
+        (style, Set(FormList.shared.allSlots.filter { FormList.shared.hasSprite($0, style: style) }
+            .map { "\(FormList.shared.sprite($0, style: style).file).\(style.fileExtension)" }))
+    })
 
     func remoteURL(id: Int, shiny: Bool) -> URL {
         let folder = (self == .home && FormList.usesPixel(id, shiny: shiny) ? .pixel : self).remoteFolder(shiny: shiny)
@@ -170,13 +174,19 @@ final class SpriteStore {
 
     /// Number of stored sprites for a style (normal + shiny).
     func downloadedCount(style: SpriteStyle) -> Int {
-        style.parts.flatMap { [($0, false), ($0, true)] }.reduce(0) { n, f in
-            n + ((try? FileManager.default.contentsOfDirectory(atPath: folder(style: f.0, shiny: f.1).path))?.count ?? 0)
+        style.parts.reduce(0) { $0 + ownDownloadedCount(style: $1) }
+    }
+
+    /// Only files that belong to the style now, not ones left from an earlier version.
+    func ownDownloadedCount(style: SpriteStyle) -> Int {
+        [false, true].reduce(0) { n, shiny in
+            n + style.ownFiles.intersection((try? FileManager.default.contentsOfDirectory(atPath: folder(style: style, shiny: shiny).path)) ?? []).count
         }
     }
 
+    /// Only the style's own files: the still sprites stay when the moving ones go.
     func deleteAll(style: SpriteStyle) {
-        for part in style.parts { try? FileManager.default.removeItem(at: root.appendingPathComponent(part.rawValue)) }
+        try? FileManager.default.removeItem(at: root.appendingPathComponent(style.rawValue))
         memory.removeAllObjects()
         animations.removeAllObjects()
     }
@@ -195,12 +205,13 @@ final class SpriteStore {
     }
 }
 
-/// Downloads every sprite of a style, with progress, for offline use.
+/// Downloads every sprite of a style for offline use, one style after the other.
 @MainActor @Observable
 final class SpriteDownloader {
     static let shared = SpriteDownloader()
 
     private(set) var runningStyle: SpriteStyle?
+    private(set) var waiting: [SpriteStyle] = []
     private(set) var done = 0
     private(set) var total = 0
     private(set) var failed = 0
@@ -209,7 +220,10 @@ final class SpriteDownloader {
     var isRunning: Bool { runningStyle != nil }
 
     func start(style: SpriteStyle) {
-        guard runningStyle == nil else { return }
+        guard runningStyle == nil else {
+            if runningStyle != style && !waiting.contains(style) { waiting.append(style) }
+            return
+        }
         let store = SpriteStore.shared
         let jobs = style.parts.flatMap { part in
             FormList.shared.allSlots.filter { FormList.shared.hasSprite($0, style: part) }.flatMap { [($0, false, part), ($0, true, part)] }
@@ -235,13 +249,21 @@ final class SpriteDownloader {
                 }
             }
             await BallImages.shared.downloadAll()
+            await ItemImages.shared.downloadAll()
             await GameLogos.shared.downloadAll()
             runningStyle = nil
             task = nil
+            if !waiting.isEmpty { start(style: waiting.removeFirst()) }
         }
     }
 
+    /// Stops one style; those waiting go on.
+    func cancel(_ style: SpriteStyle) {
+        if style == runningStyle { task?.cancel() } else { waiting.removeAll { $0 == style } }
+    }
+
     func cancel() {
+        waiting = []
         task?.cancel()
     }
 }

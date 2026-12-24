@@ -76,6 +76,9 @@ final class DexFormTests: XCTestCase {
     }
 
     func testNames() {
+        XCTAssertEqual(dex.entry(10181)?.englishName, "Zygarde (10%)")
+        XCTAssertEqual(PokemonEntry.shortForm("Therian Forme"), "Therian")
+        XCTAssertEqual(PokemonEntry.shortForm("Alolan Form"), "Alolan")
         let names = PokemonNames(defaults: UserDefaults(suiteName: "DexFormTests")!)
         names.code = "de"
         XCTAssertEqual(names.name(dex.entry(10034)!), "Mega-Glurak X")

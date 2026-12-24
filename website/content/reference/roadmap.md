@@ -178,18 +178,20 @@ Windows and Android include the changes since 0.8.6. Android also gets a [Home S
 Mega, Primal, Gigantamax and other battle forms, grouped on the page of their Pokémon, and 14 more forms to collect. [What's in it](changelog.md#v0.8.15)
 </div>
 
-<div class="tl next" markdown>
-<span class="tl-state">Next</span>
+<div class="tl done" markdown>
+<span class="tl-state">Released on iPhone and Mac</span>
 
 ### 0.9 · The big redesign
 
-A new look for the whole app, screen by screen, starting with the Dex: the colors of the types, clearer pages, and less to scroll through.
+Every screen is new, in the colors of your Pokémon and games, or plain if you prefer. Also new: prices, the whole type chart, donuts for Legends: Z-A, several wishlists and more widgets. [What's in it](changelog.md#v0.9.0)
 </div>
 
 <div class="tl next" markdown>
-<span class="tl-state">After that</span>
+<span class="tl-state">Next</span>
 
-### The updates after it
+### The next updates
+
+- **The redesign on Windows and Android**
 
 - **A server** that keeps your devices in sync
 - **Wild rates for Scarlet and Violet**, once there's a source to trust

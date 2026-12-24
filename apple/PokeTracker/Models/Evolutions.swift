@@ -38,6 +38,18 @@ final class Evolutions {
         return all.filter { $0.games?.contains(game.rawValue) ?? exists }
     }
 
+    /// Every step an item is needed for, by its name in "Use Fire Stone" or "Trade holding Metal Coat".
+    func steps(with item: String) -> [Step] {
+        func plain(_ s: String) -> String { s.replacingOccurrences(of: "’", with: "'") }
+        let name = plain(item)
+        func needed(_ how: String) -> Bool { plain(how).ranges(of: name).contains { r in
+            let how = plain(how)
+            return (r.upperBound == how.endIndex || !how[r.upperBound].isLetter) && (r.lowerBound == how.startIndex || !how[how.index(before: r.lowerBound)].isLetter)
+        } }
+        return byTarget.keys.sorted().filter { byTarget[$0]!.contains { needed($0.how) } }
+            .flatMap { steps(in: [$0], game: nil) }.filter { $0.ways.contains { needed($0.how) } }
+    }
+
     /// A missing species you can get by evolving something already in the save.
     struct Gap: Identifiable, Hashable {
         let target: Int

@@ -38,14 +38,11 @@ struct BoxPlaceView: View {
     var body: some View {
         Group {
             if let profile = profiles.first(where: { $0.id == route.profileID }) {
-                ProfileDexView(profile: profile, chosenMode: .normal, path: $path, target: Pokedex.shared.entry(route.pokemonID)?.dex)
-                    .pageTitle(profile.displayName)
+                ProfileDexView(profile: profile, path: $path, target: Pokedex.shared.entry(route.pokemonID)?.dex)
             } else {
-                collection.pageTitle("Collection")
+                collection
             }
         }
-        .themed()
-        .navigationBarTitleDisplayMode(.inline)
         .tabBarHidden()
     }
 
@@ -56,9 +53,18 @@ struct BoxPlaceView: View {
                                  extrasAfter: slots.on && slots.after) {
             byPokemon[$0.id] != nil
         }
-        return BoxesView(boxes: boxes, mode: .normal, combined: true, byPokemon: byPokemon,
-                         waiting: slots.waiting(allRecords), highlighted: nil,
-                         isFilled: { byPokemon[$0.id] != nil }, fill: .constant(BoxFill()), target: route.pokemonID) { EmptyView() }
+        let waiting = slots.waiting(allRecords)
+        return BoxPlacePage(place: "Collection", pokemonID: route.pokemonID,
+                            boxes: boxes.map { BoxInfo(number: $0.number, range: $0.range, have: $0.have, total: $0.entries.count) },
+                            target: boxes.first { $0.entries.contains { $0.id == route.pokemonID } }?.number) { i, slot in
+            let e = boxes[i].entries[slot], recs = byPokemon[e.id] ?? [], coming = recs.isEmpty ? waiting[e.id] ?? [] : []
+            PaneLink(value: e) {
+                CollectionTile(entry: e, state: DexState(caught: !recs.isEmpty, shiny: (recs + coming).contains(where: \.isShiny), waiting: !coming.isEmpty,
+                                                         evolves: recs.contains(where: \.isWaitingToEvolve)), number: false, radius: 10)
+            }
+            .buttonStyle(OpenRowStyle()).roundedPreview(10).quickMenu(e.id)
+            .targetBorder(e.id == route.pokemonID)
+        }
     }
 
     /// The Pokémon the Collection's boxes have now, so the box number is the same there; all of them if this one is left out.
@@ -68,12 +74,58 @@ struct BoxPlaceView: View {
     }
 }
 
+/// The boxes of the Collection or a save file, open at one Pokémon's place.
+struct BoxPlacePage<Place: View>: View {
+    /// The Collection or the save file.
+    let place: String
+    let pokemonID: Int
+    let boxes: [BoxInfo]
+    /// The number of its box.
+    let target: Int?
+    @ViewBuilder let slot: (_ box: Int, _ slot: Int) -> Place
+    /// Went there already: coming back from a page keeps the place.
+    @State private var arrived = false
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            OpenPage(title: Pokedex.shared.name(pokemonID), types: Pokedex.shared.entry(pokemonID)?.types ?? ["normal"]) {
+                HStack(spacing: 0) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(place).font(.headline).opacity(0.75)
+                        OpenTitle(Pokedex.shared.name(pokemonID))
+                        if let target { OpenChip { Label("Box \(target)", systemImage: "archivebox.fill") } }
+                    }
+                    Spacer(minLength: 8)
+                    SpriteView(id: pokemonID, shiny: false).frame(width: 110, height: 100).accessibilityHidden(true)
+                }
+                .padding(.bottom, 34)
+            } content: {
+                // Below the lowest point of the colors.
+                Color.clear.frame(height: 14)
+                BoxScroll(boxes: boxes, fill: .constant(BoxFill()), shiny: false, markable: { _ in [] },
+                          jump: { id in withAnimation { proxy.scrollTo(id, anchor: .top) } }, looking: true, place: slot)
+            } actions: {}
+            .task {
+                guard let box = boxes.first(where: { $0.number == target }), !arrived else { return }
+                // Twice: boxes further down only get their real height once they are on screen.
+                for wait in [50, 250] {
+                    try? await Task.sleep(for: .milliseconds(wait))
+                    // The first box is in sight already, below the top.
+                    if box.number > 1 { proxy.scrollTo(BoxScroll<Place>.id(box), anchor: .center) }
+                }
+                arrived = !Task.isCancelled
+            }
+        }
+        .modifier(QuickActionHost())
+    }
+}
+
 extension View {
     /// The yellow outline of the place a Pokémon goes to.
     func targetBorder(_ on: Bool) -> some View {
         overlay {
             if on {
-                RoundedRectangle(cornerRadius: 9)
+                RoundedRectangle(cornerRadius: 12)
                     .strokeBorder(.yellow, lineWidth: 4)
                     .padding(-3)
                     .shadow(color: .yellow.opacity(0.9), radius: 6)

@@ -5,7 +5,7 @@ Linked devices keep hunts, catches and plans the same. It works over your local 
 ## Link a device
 
 1. On both devices, open **Settings → Sync** and turn on **Find Devices**. Allow access to the local network when asked.
-2. On the device that has your data, tap the new one under **Nearby**.
+2. On the device that has your data, tap the new one, a yellow **+** on the map.
 3. Compare the six digits. If they match on both screens, tap **Link** on the new device.
 4. Turn **Find Devices** off again. Linked devices find each other without it.
 
@@ -21,7 +21,7 @@ You only do this once per device. A new device is linked to all the others in th
 | Syncs | Stays on each device |
 |---|---|
 | Hunts, counts and running timers | Sprites and game data |
-| Catches and tags | Theme, app icon and layout |
+| Catches and tags | Color or No Color, app icon and layout |
 | Save files, wishes and bingo cards | Active filters |
 | Route plans | Done Today |
 | Saved filters | Update settings |
@@ -40,7 +40,7 @@ Nothing changes until you choose.
 
 ## Remove a device
 
-Tap the minus beside it. **Unlink This Device** leaves the group and keeps everything on the device.
+Tap it on the map and choose **Remove Device**. **Unlink This Device** leaves the group and keeps everything on the device.
 
 !!! warning "Sync is not a backup"
 

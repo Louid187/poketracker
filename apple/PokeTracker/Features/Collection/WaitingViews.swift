@@ -13,28 +13,17 @@ extension View {
     }
 }
 
-/// "3 to evolve" under a progress bar.
-struct ToEvolveLabel: View {
-    let count: Int
-
-    var body: some View {
-        if count > 0 {
-            Label("\(count) to Evolve", systemImage: "arrow.up.circle.fill")
-                .font(.subheadline.monospacedDigit())
-                .foregroundStyle(.orange)
-        }
-    }
-}
-
 /// On the page of a Pokémon that catches are waiting to become: evolves the only one, or asks which.
 struct EvolveSection: View {
     let waiting: [CaughtRecord]
+    /// Light or dark for the sheet, which isn't part of the dark page.
+    let sheetScheme: ColorScheme
     @Environment(\.modelContext) private var context
     @State private var choosing = false
 
     var body: some View {
         if let first = waiting.first {
-            Section("Needs Evolution") {
+            EntrySection("Needs Evolution") {
                 if waiting.count == 1 {
                     WaitingRow(record: first)
                 } else {
@@ -44,22 +33,11 @@ struct EvolveSection: View {
                     if waiting.count == 1 { evolve(first) } else { choosing = true }
                 }
                 .appSheet(isPresented: $choosing) {
-                    NavigationStack {
-                        List(waiting) { r in
-                            Button {
-                                choosing = false
-                                evolve(r)
-                            } label: {
-                                WaitingRow(record: r).contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                        }
-                        .themed()
-                        .pageTitle("Evolve")
-                        .navigationBarTitleDisplayMode(.inline)
-                        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { choosing = false } } }
+                    EvolveChooser(waiting: waiting) { r in
+                        choosing = false
+                        if let r { evolve(r) }
                     }
-                    .presentationDetents([.medium, .large])
+                    .environment(\.colorScheme, sheetScheme)
                 }
             }
         }
@@ -71,9 +49,54 @@ struct EvolveSection: View {
     }
 }
 
+/// Which of several waiting catches evolves, each on its own colors.
+private struct EvolveChooser: View {
+    let waiting: [CaughtRecord]
+    /// nil = closed without a choice.
+    let choose: (CaughtRecord?) -> Void
+
+    var body: some View {
+        let target = waiting.first?.evolvesTo ?? 0
+        NavigationStack {
+            OpenPage(title: "Evolve", types: Pokedex.shared.entry(target)?.types ?? ["normal"]) {
+                HStack(spacing: 8) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Evolve to").font(.title3.bold())
+                        OpenTitle(Pokedex.shared.name(target))
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    SpriteView(id: target, shiny: waiting.allSatisfy(\.isShiny)).frame(width: 110, height: 110)
+                }
+                .padding(.bottom, 34)
+            } content: {
+                Color.clear.frame(height: 14)
+                VStack(spacing: 8) {
+                    ForEach(waiting) { r in
+                        Button { choose(r) } label: {
+                            HStack(spacing: 8) {
+                                WaitingRow(record: r, onCard: AppLook.shared.colored)
+                                Spacer(minLength: 0)
+                                Image(systemName: "arrow.up").font(.headline.weight(.heavy)).foregroundStyle(.black)
+                                    .frame(width: 42, height: 42).background(.orange, in: .circle).accessibilityHidden(true)
+                            }
+                            .foregroundStyle(Color.ink)
+                            .padding(12).background { TypeFill(pokemonID: r.currentPokemonID) }.clipShape(.rect(cornerRadius: 18))
+                        }
+                        .buttonStyle(OpenRowStyle())
+                    }
+                }
+            } actions: {
+                Button("Cancel", systemImage: "xmark") { choose(nil) }
+            }
+        }
+    }
+}
+
 /// A catch with what tells it apart from the others.
 struct WaitingRow: View {
     let record: CaughtRecord
+    /// On a colored card: everything in white.
+    var onCard = false
     @Query private var profiles: [GameProfile]
 
     var body: some View {
@@ -87,11 +110,17 @@ struct WaitingRow: View {
                     if let b = Ball.named(record.ballRaw) { BallImage(ball: b).frame(width: 22, height: 22) }
                 }
                 if let how { Text(how).font(.subheadline) }
-                place.font(.subheadline).foregroundStyle(.secondary)
-                Text(Self.details(record)).font(.caption).foregroundStyle(.secondary)
+                (onCard ? Text(plainPlace).bold() : place).font(.subheadline).foregroundStyle(onCard ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
+                Text(Self.details(record)).font(.caption).foregroundStyle(onCard ? AnyShapeStyle(.white.opacity(0.85)) : AnyShapeStyle(.secondary))
             }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private var plainPlace: String {
+        let name = [record.game.name, record.currentlyIn?.name].compactMap { $0 }.joined(separator: " → ")
+        guard let p = profiles.first(where: { $0.id == record.profileID }), p.displayName != p.game.name else { return name }
+        return "\(name) · \(p.displayName)"
     }
 
     private var place: Text {
@@ -114,11 +143,10 @@ struct WaitingRow: View {
 
 /// How the family evolves, one row per step (0.8.0).
 struct EvolutionSteps: View {
-    let family: [PokemonEntry]
-    let game: Game?
+    let steps: [Evolutions.Step]
 
     var body: some View {
-        ForEach(Evolutions.shared.steps(in: family.map(\.dex), game: game)) { step in
+        ForEach(steps) { step in
             VStack(alignment: .leading, spacing: 3) {
                 Text("\(Pokedex.shared.name(step.from)) → \(Pokedex.shared.name(step.to))").font(.subheadline.weight(.medium))
                 ForEach(step.ways, id: \.how) { way in

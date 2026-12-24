@@ -1,45 +1,39 @@
 # Settings
 
-Open them with the gear at the top left of the Hunts tab. On the Mac they are at the bottom of the sidebar, or press Command-comma.
+Open them with the gear at the top left of the Hunts tab. On the Mac they are at the bottom of the sidebar, or press Command-comma. Six tiles show what's
+behind them, the switches are below.
 
-## Sprites and game data
+## Look
 
-- **Style**: Pokémon HOME (3D), Pixel, like in the older games, or the sprites of Black and White, still or moving. The moving ones take about 160 MB if you
-  download them all.
-- **Download All**: every sprite of that style, for offline use. Keep the app open while it runs.
+- **Color** or **No Color**, for the whole app. Color shows every screen in the colors of its Pokémon. No Color keeps the same layouts in the plain look of
+  your device, light or dark.
+- **Sprites**: Pokémon HOME (3D), Pixel, like in the older games, or the sprites of Black and White, still or moving.
+- **App Icon**: 17 shiny Pokémon to choose from.
+- **Pokémon Names**: the language of Pokémon names. The rest of the app stays English.
+- **Game Logos**: real logos for the 11 games that have a freely licensed one. The other games show their box-art Pokémon.
+
+## Hunting
+
+- **Milestones** switches the [notices on the counter](../hunting/counter.md#milestones) on or off.
+- **No Hunt Games in Stats**: which games' finds without a hunt count in **Stats → By Method**.
+
+## Sync, Backup and Trash
+
+They have their own pages: [Sync](sync.md), [Backup and trash](backup.md).
+
+## Downloads
+
+- **Sprites**: every style has its own download and delete button. **Download All** gets all of them, for offline use. Keep the app open while it runs. The
+  moving ones take about 160 MB.
 - **Game Data**: how much of the encounters, moves and item places for the [Dex](../dex/dex.md) is downloaded. **Download All** gets everything, for
   offline use.
 - **Data From**: the day of the data you're using. The app looks for corrections once a day. **Check Now** does it right away.
 
-## Names and Pictures
+## Switches
 
-- **Pokémon Names**: the language of Pokémon names. The rest of the app stays English.
-- **Game Logos**: real logos for the 11 games that have a freely licensed one. The other games show their box-art Pokémon.
-
-## Theme
-
-- **App**: a fixed color, or the type of the Pokémon you're hunting right now.
-- **Hunt Screen**: the same as the app, the target's type, or its own color.
-
-## Hunt Screen
-
-**Milestones** switches the [notices on the counter](../hunting/counter.md#milestones) on or off.
-
-## Events
-
-**Remind Me Before They End** sends a notification two days before a [running event](../dex/dex.md#events) ends. Off at first.
-
-## Mac
-
-**Menu Bar Counter** shows the [count in the menu bar](mac.md#menu-bar-counter). Only on the Mac.
-
-## No Hunt Games
-
-Which games' chance finds count in **Stats → By Method**.
-
-## App Icon
-
-17 shiny Pokémon to choose from.
+- **Remind Me Before Events End** sends a notification two days before a [running event](../dex/dex.md#events) ends. Off at first.
+- **Check for Updates**: with it off, the app never looks for updates or new data.
+- **Menu Bar Counter** shows the [count in the menu bar](mac.md#menu-bar-counter). Only on the Mac.
 
 ## Test Mode
 
@@ -50,8 +44,6 @@ unchanged.
 - Sync works too, but only with other devices in Test Mode.
 - **Delete Test Data** empties it.
 
-## About
-
-The version, and **Check for Updates**. With the check off, the app never looks for updates or new data.
+The version is at the bottom of Settings.
 
 See also: [Sync](sync.md), [Backup and trash](backup.md).

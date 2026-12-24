@@ -3,6 +3,9 @@ import SwiftUI
 
 /// The metal of a tier: bronze, silver, gold, then gem colours. Grey while locked.
 enum MedalStyle {
+    /// For bars and rings; the bright metals would go unseen on white.
+    static func bar(tier: Int) -> Color { colors(tier: tier)[AppLook.shared.colored ? 0 : 1] }
+
     static func colors(tier: Int) -> [Color] {
         switch tier {
         case ..<1: [Color(white: 0.55), Color(white: 0.35)]
@@ -41,7 +44,7 @@ struct MedalView: View {
                 Circle().stroke(.fill.tertiary, lineWidth: size * 0.05)
                 Circle()
                     .trim(from: 0, to: achievement.progress)
-                    .stroke(MedalStyle.colors(tier: achievement.tier + 1)[0],
+                    .stroke(MedalStyle.bar(tier: achievement.tier + 1),
                             style: StrokeStyle(lineWidth: size * 0.05, lineCap: .round))
                     .rotationEffect(.degrees(-90))
             }
@@ -51,7 +54,7 @@ struct MedalView: View {
     }
 }
 
-/// All achievements with their medals and progress.
+/// The closest medal at the top, what's next, then all of them.
 struct AchievementsView: View {
     @Query private var records: [CaughtRecord]
     @Query private var hunts: [Hunt]
@@ -61,42 +64,71 @@ struct AchievementsView: View {
 
     var body: some View {
         let list = Achievements.all(records: records, hunts: hunts, profiles: profiles, wishes: wishes, cards: cards)
-        let done = list.reduce(0) { $0 + $1.tier }, total = list.reduce(0) { $0 + $1.goals.count }
-        ScrollView {
-            VStack(spacing: 6) {
-                Text("\(done) / \(total)").font(.title.bold().monospacedDigit())
-                ProgressView(value: Double(done), total: Double(total)).tint(.yellow)
-            }
-            .padding(.bottom, 8)
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
-                ForEach(list) { a in
-                    VStack(spacing: 8) {
-                        MedalView(achievement: a)
-                        Text(a.title).font(.headline)
-                        Text(a.status)
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                        HStack(spacing: 4) {
-                            ForEach(a.goals.indices, id: \.self) { i in
-                                Circle()
-                                    .fill(i < a.tier ? MedalStyle.colors(tier: i + 1)[1] : Color.secondary.opacity(0.25))
-                                    .frame(width: 7, height: 7)
-                            }
+        let medals = "\(list.reduce(0) { $0 + $1.tier }) / \(list.reduce(0) { $0 + $1.goals.count })"
+        let next = Achievements.nextUp(list)
+        OpenPage(title: "Achievements", types: StatsLook.types) {
+            Group {
+                if let first = next.first {
+                    HStack(spacing: 16) {
+                        MedalView(achievement: first, size: 124, showsProgress: false)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(first.title).font(.title.weight(.heavy)).lineLimit(2).minimumScaleFactor(0.7)
+                            Text(first.status).font(.headline.monospacedDigit()).lineLimit(2).minimumScaleFactor(0.8)
+                            Capsule().fill(Color.dim(0.18)).frame(height: 10)
+                                .overlay { GeometryReader { g in Capsule().fill(.black).frame(width: first.progress > 0 ? max(10, g.size.width * first.progress) : 0) } }
+                                .padding(.vertical, 4)
+                            OpenChip { Text("\(medals) Medals").monospacedDigit() }
                         }
                     }
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity, minHeight: 176)
-                    .padding(10)
-                    .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 16))
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(a.title), \(a.status), \(a.tier) of \(a.goals.count)")
+                    .accessibilityElement(children: .combine)
+                } else {
+                    VStack(alignment: .leading) { OpenTitle("Achievements"); Text(medals).font(.system(size: 60, weight: .black).monospacedDigit()) }
+                }
+            }
+            .padding(.bottom, 34)
+        } content: {
+            if next.count > 1 {
+                DexHeading(title: Text("Next Up"))
+                VStack(spacing: 0) { ForEach(next.dropFirst().prefix(4)) { row($0) } }.padding(.bottom, 8)
+            }
+            DexHeading(title: Text("All Medals"))
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
+                ForEach(list) { shelf($0) }
+            }
+        } actions: {}
+    }
+
+    private func row(_ a: Achievement) -> some View {
+        HStack(spacing: 14) {
+            MedalView(achievement: a, size: 58, showsProgress: false)
+            VStack(alignment: .leading, spacing: 5) {
+                Text(a.title).font(.headline)
+                OpenBar(share: a.progress, color: MedalStyle.bar(tier: a.tier + 1))
+                Text(a.status).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+            }
+            .lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .padding(.vertical, 5)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func shelf(_ a: Achievement) -> some View {
+        VStack(spacing: 5) {
+            MedalView(achievement: a, size: 82)
+            Text(a.title).font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.6)
+            // Two lines for all, so the tiles of a row are the same height.
+            Text(a.status).font(.caption.monospacedDigit()).foregroundStyle(.secondary).lineLimit(2, reservesSpace: true).minimumScaleFactor(0.8)
+            HStack(spacing: 4) {
+                ForEach(a.goals.indices, id: \.self) { i in
+                    Circle().fill(i < a.tier ? MedalStyle.colors(tier: i + 1)[1] : Color.secondary.opacity(0.25)).frame(width: 7, height: 7)
                 }
             }
         }
-        .contentMargins(16, for: .scrollContent)
-        .themed()
-        .pageTitle("Achievements")
-        .navigationBarTitleDisplayMode(.inline)
+        .multilineTextAlignment(.center)
+        .padding(.vertical, 10).padding(.horizontal, 5).frame(maxWidth: .infinity)
+        .background(Color.box(0.07), in: .rect(cornerRadius: 16))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(a.title), \(a.status), \(a.tier) of \(a.goals.count)")
     }
 }
 
@@ -112,7 +144,7 @@ struct AchievementCelebration: View {
     var body: some View {
         let a = achievements[min(index, achievements.count - 1)]
         ZStack {
-            Rectangle().fill(.black.opacity(0.7)).ignoresSafeArea()
+            Rectangle().fill(Color.dim(0.7)).ignoresSafeArea()
             if !reduceMotion { ConfettiView().id(index).ignoresSafeArea().allowsHitTesting(false) }
             VStack(spacing: 18) {
                 MedalView(achievement: a, size: 190, showsProgress: false)
@@ -126,7 +158,7 @@ struct AchievementCelebration: View {
                         Text("\(index + 1) / \(achievements.count)").font(.subheadline.monospacedDigit()).opacity(0.7)
                     }
                 }
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.ink)
                 .multilineTextAlignment(.center)
                 .opacity(shown ? 1 : 0)
             }

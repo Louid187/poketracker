@@ -19,67 +19,69 @@ struct ShareCard: View {
         return out
     }
 
+    private var types: [String] { Pokedex.shared.entry(record.pokemonID)?.types ?? ["normal"] }
+    private var counted: Bool { record.isShiny && !record.isChance && record.encounters > 0 }
+
     var body: some View {
-        let types = Pokedex.shared.entry(record.pokemonID)?.types ?? []
-        let colors = types.map(PokemonType.color)
-        let stats = Self.stats(record)
-        VStack(spacing: 10) {
-            HStack {
-                Text(record.game.name)
-                Spacer()
-                if !record.dateUnknown { Text(Format.date(record.date)) }
+        // The number is the big one; the rest stands beside the Pokémon.
+        let stats = Self.stats(record).filter { $0.0 != "Encounters" }
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
+                Text(record.displayName).font(counted ? .title2.bold() : .system(size: 40, weight: .heavy)).minimumScaleFactor(0.5)
+                if record.isShiny { Image(systemName: "sparkles").font(counted ? .title3 : .title2) }
+                Spacer(minLength: 0)
+                if let ball { Image(uiImage: ball).resizable().interpolation(.none).scaledToFit().frame(width: 36, height: 36) }
             }
-            .font(.subheadline.weight(.semibold))
-            .opacity(0.85)
-            Group {
-                if let sprite {
-                    Image(uiImage: sprite).resizable().interpolation(pixel ? .none : .high).scaledToFit()
-                } else {
-                    Color.clear
-                }
-            }
-            .frame(width: 210, height: 210)
-            .shadow(color: .black.opacity(0.35), radius: 12, y: 8)
-            VStack(spacing: 2) {
-                HStack(spacing: 8) {
-                    if record.isShiny { Image(systemName: "sparkles").foregroundStyle(.yellow) }
-                    Text(record.displayName).font(.title.bold()).lineLimit(1).minimumScaleFactor(0.6)
-                    if let ball { Image(uiImage: ball).resizable().interpolation(.none).scaledToFit().frame(width: 34, height: 34) }
-                }
-                let detail = [record.nickname.isEmpty ? nil : record.pokemonName, record.methodName].compactMap { $0 }
-                if !detail.isEmpty { Text(detail.joined(separator: " · ")).font(.subheadline).opacity(0.85).lineLimit(1) }
+            if !record.nickname.isEmpty { Text(record.pokemonName).font(.headline).opacity(0.75) }
+            if counted {
+                Text(Format.number(record.encounters)).font(.system(size: 92, weight: .black)).minimumScaleFactor(0.4).padding(.vertical, -6)
+                Text(record.encounters == 1 ? "Encounter" : "Encounters").font(.title3.bold()).opacity(0.75)
             }
             Spacer(minLength: 0)
-            if !stats.isEmpty {
-                HStack {
-                    ForEach(stats, id: \.0) { title, value in
-                        VStack(spacing: 2) {
-                            Text(value).font(.title3.bold().monospacedDigit()).lineLimit(1).minimumScaleFactor(0.6)
-                            Text(title).font(.caption).opacity(0.8)
-                        }
-                        .frame(maxWidth: .infinity)
-                    }
-                }
-                .padding(.vertical, 12)
-                .background(.black.opacity(0.25), in: RoundedRectangle(cornerRadius: 16))
+            ForEach(stats, id: \.0) { title, value in
+                Text(value).font(.title2.bold().monospacedDigit())
+                Text(title).font(.caption).opacity(0.75).padding(.bottom, 8)
+            }
+            HStack(spacing: 12) {
+                Text([record.game.name, record.isShiny ? record.method?.name(in: record.game) : nil].compactMap { $0 }.joined(separator: " · "))
+                Spacer(minLength: 0)
+                if !record.dateUnknown { Text(Format.date(record.date)).layoutPriority(1) }
+            }
+            .font(.caption.bold()).opacity(0.75).minimumScaleFactor(0.7).padding(.top, 4)
+        }
+        .lineLimit(1)
+        .background(alignment: counted ? .bottomTrailing : .center) {
+            if let sprite {
+                Image(uiImage: sprite).resizable().interpolation(pixel ? .none : .high).scaledToFit()
+                    .frame(width: counted ? 200 : 260, height: counted ? 200 : 260, alignment: .bottom)
+                    .padding(.bottom, counted ? 38 : 0)
             }
         }
-        .foregroundStyle(.white)
-        .padding(22)
+        .padding(20)
         .frame(width: Self.size.width, height: Self.size.height)
-        .background {
-            ZStack {
-                Color(red: 0.09, green: 0.08, blue: 0.16)
-                LinearGradient(colors: [(colors.first ?? .purple).opacity(0.85), (colors.last ?? .purple).opacity(0.3)],
-                               startPoint: .topLeading, endPoint: .bottomTrailing)
-            }
-        }
+        .background(alignment: .top) { colors.frame(height: 576) }
+        .clipped()
+        .foregroundStyle(PokemonType.isBright(types[0]) ? .black : .white)
+        .environment(\.colorScheme, .dark)
+    }
+
+    /// The same angled colors as on the Pokémon's page, over the whole card.
+    private var colors: some View {
+        let dark = PokemonType.isBright(types[0]), range = EntryFacets.range(darkText: dark)
+        return EntryFacets(first: TypeShade.color(types[0], .dark, luminance: range.first),
+                           last: types.count > 1 ? TypeShade.color(types[1], .dark, luminance: range.second) : nil, darkText: dark)
     }
 
     /// Renders the card as a PNG file named after the Pokémon.
     @MainActor
     static func render(_ record: CaughtRecord, sprite: UIImage?, pixel: Bool, ball: UIImage? = nil) -> URL? {
-        let renderer = ImageRenderer(content: ShareCard(record: record, sprite: sprite, pixel: pixel, ball: ball))
+        file(ShareCard(record: record, sprite: sprite, pixel: pixel, ball: ball), name: record.pokemonName)
+    }
+
+    /// A picture as a PNG file with that name.
+    @MainActor
+    static func file(_ picture: some View, name: String) -> URL? {
+        let renderer = ImageRenderer(content: picture)
         renderer.scale = 3
         renderer.isOpaque = true
         #if os(macOS)
@@ -88,9 +90,46 @@ struct ShareCard: View {
         #else
         guard let data = renderer.uiImage?.pngData() else { return nil }
         #endif
-        let name = record.pokemonName.components(separatedBy: CharacterSet(charactersIn: "/\\:?%*|\"<>")).joined(separator: "-")
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(name).png")
+        let clean = name.components(separatedBy: CharacterSet(charactersIn: "/\\:?%*|\"<>")).joined(separator: "-")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(clean).png")
         do { try data.write(to: url, options: .atomic); return url } catch { return nil }
+    }
+
+    /// The Pokémon as it was caught, without empty space around it.
+    static func sprite(_ record: CaughtRecord, style: SpriteStyle) async -> UIImage? {
+        let image = if let drawn = record.spots { await SpriteStore.shared.spinda(drawn, shiny: record.isShiny) } else {
+            await SpriteStore.shared.image(id: record.evolvedToPokemonID == nil ? record.spriteID : record.pokemonID, shiny: record.isShiny, style: style)
+        }
+        return image?.withoutMargins
+    }
+}
+
+extension UIImage {
+    /// Without the empty space around it: small Pokémon have a lot, and would be tiny on the card.
+    var withoutMargins: UIImage {
+        #if os(macOS)
+        guard let image = cgImage(forProposedRect: nil, context: nil, hints: nil) else { return self }
+        #else
+        guard let image = cgImage else { return self }
+        #endif
+        let w = image.width, h = image.height
+        var alpha = [UInt8](repeating: 0, count: w * h)
+        let drawn = alpha.withUnsafeMutableBytes { raw -> Bool in
+            guard let context = CGContext(data: raw.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w, space: CGColorSpaceCreateDeviceGray(),
+                                          bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue) else { return false }
+            context.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+            return true
+        }
+        guard drawn else { return self }
+        let rows = (0..<h).filter { y in (0..<w).contains { alpha[y * w + $0] > 8 } }
+        let columns = (0..<w).filter { x in (0..<h).contains { alpha[$0 * w + x] > 8 } }
+        guard let top = rows.first, let bottom = rows.last, let left = columns.first, let right = columns.last,
+              let cut = image.cropping(to: CGRect(x: left, y: top, width: right - left + 1, height: bottom - top + 1)) else { return self }
+        #if os(macOS)
+        return UIImage(cgImage: cut, size: CGSize(width: cut.width, height: cut.height))
+        #else
+        return UIImage(cgImage: cut)
+        #endif
     }
 }
 
@@ -108,27 +147,29 @@ struct ShareCardView: View {
         NavigationStack {
             VStack(spacing: 24) {
                 ShareCard(record: record, sprite: sprite, pixel: style.isPixel || record.spots != nil, ball: ball)
-                    .clipShape(RoundedRectangle(cornerRadius: 24))
+                    .clipShape(.rect(cornerRadius: 26))
+                    .shadow(color: .black.opacity(0.6), radius: 18)
                 if let file {
-                    ShareLink(item: file) {
-                        Label("Share", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    .padding(.horizontal, 24)
+                    ShareLink(item: file) { ShinyButton("Share", systemImage: "square.and.arrow.up") }
+                        .buttonStyle(OpenRowStyle())
+                        .padding(.horizontal, 24)
                 } else {
                     ProgressView()
                 }
             }
-            .frame(maxHeight: .infinity)
-            .themed()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background { Color(white: 0.09).ignoresSafeArea() }
+            .environment(\.colorScheme, .dark)
+            #if os(iOS)
+            .toolbarColorScheme(.dark, for: .navigationBar)
+            #endif
+            .sheetBar(title: "Share Card", scrolled: true)
             .pageTitle("Share Card")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .sheetButton { Button("Close", systemImage: "xmark") { dismiss() } }
             .task {
-                let drawn = record.spots
-                let pixel = style.isPixel || drawn != nil
-                sprite = if let drawn { await SpriteStore.shared.spinda(drawn, shiny: record.isShiny) } else { await SpriteStore.shared.image(id: record.evolvedToPokemonID == nil ? record.spriteID : record.pokemonID, shiny: record.isShiny, style: style) }
+                let pixel = style.isPixel || record.spots != nil
+                sprite = await ShareCard.sprite(record, style: style)
                 if let b = Ball.named(record.ballRaw) { ball = await BallImages.shared.image(b) }
                 file = ShareCard.render(record, sprite: sprite, pixel: pixel, ball: ball)
             }

@@ -27,7 +27,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Ported 0.7.2 through 0.7.9 and the unified layout to Windows and Android.
 - [x] Ported 0.8.0 through 0.8.6, added daily Windows backups, and published both builds on `v0.8.6`.
 - [x] Ported 0.8.7 to 0.8.14 (sections 3.25 to 3.32) and attached the builds to `v0.8.14`.
-- [ ] Port 0.8.15 (section 3.33) and attach the builds to `v0.8.15`.
+- [ ] Port 0.8.15 and 0.9.0, the redesign, together (sections 3.33 and 3.34) and attach the builds to `v0.9.0`.
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -39,6 +39,14 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [ ] Physical device linking and LAN sync checks by the user.
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
 - [ ] Best Odds offers Poké Radar for cave-only Pokémon such as Unown: the encounter data needs to tell grass from caves.
+- [x] The Mac app crashed when the moves of a Pokémon were opened: a window takes only one search field in its toolbar. The page has its own now (`LearnsetView`).
+
+## 2026-12-24 · Mac · Claude (Opus 5.6)
+- **0.9.0 released** for iPhone and Mac: the redesign of every screen, in Color or No Color, with new tools, prices, several wishlists and eight widgets.
+- For the PC: port notes in `docs/port-0.5.0.md` section 3.34. Port 0.8.15 and 0.9.0 together and attach the builds to **`v0.9.0`**, now the latest release.
+- **Data** (revision 19): new files `prices.json`, `ability-kinds.json` and `donuts.json`, and clearer condition names in Let's Go. Older versions can read all of it.
+- New optional fields: Record `evs`, Profile `asRegion` and `cover`, Wish `lists`. Sync protocol stays 4.
+- The Mac app no longer crashes when a Pokémon's moves are opened.
 
 ## 2026-12-23 · Mac · Claude (Opus 5.6)
 - **0.9 will be the big redesign** (user): the public roadmap says so now. It's being designed screen by screen on the Mac, the Dex tab first. Nothing to port until it's released.

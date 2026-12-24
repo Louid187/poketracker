@@ -43,10 +43,24 @@ struct Sidebar: View {
         state.tab = .collection
     }
 
+    /// The color each screen has at its top.
+    private func color(_ tab: AppTab) -> AnyShapeStyle {
+        guard AppLook.shared.colored else { return AnyShapeStyle(.tint) }
+        let type = switch tab {
+        case .hunts: "psychic"
+        case .collection: "grass"
+        case .dex: "fire"
+        case .stats: "electric"
+        }
+        return AnyShapeStyle(PokemonType.color(type))
+    }
+
     var body: some View {
         List(selection: selection) {
             Section {
-                ForEach(AppTab.allCases) { Label($0.name, systemImage: $0.icon).tag(Item.tab($0)) }
+                ForEach(AppTab.allCases) { tab in
+                    Label { Text(tab.name) } icon: { Image(systemName: tab.icon).foregroundStyle(color(tab)) }.tag(Item.tab(tab))
+                }
             }
             Section("Save Files") {
                 ForEach(profiles) { p in

@@ -14,9 +14,9 @@ The form suggests a game that has the Pokémon, and its save file. It asks first
 - **Hunt**: you hunted it. Enter the method, the encounters and the time if you know them. With 0 encounters, it's left out of the averages.
 - **No Hunt**: you found it by chance. The method is optional.
 
-### More
+### Add More
 
-Tap **More** for the rest. What you fill in stays visible.
+Tap a button under **Add More** for the rest. The ✕ beside a field takes it out again.
 
 | Field | Use it for |
 |---|---|
@@ -26,19 +26,24 @@ Tap **More** for the rest. What you fill in stays visible.
 | **Phase** | It wasn't your target. **Phase Of** says what you were hunting |
 | **Shiny Charm** | You had the charm when you found it |
 | **No Date**, **No Duration** | You don't remember |
-| **Form** | Unown, Vivillon, Furfrou, Alcremie, Arceus and others. It's right below the save file, without tapping More |
-| **Spots** | Only for Spinda. Drag the four spots until they match your game, or type its number if you know it. Spinda's page shows all your patterns |
-| **Battle Details** | Level, nature, ability, held item, moves and IVs. Fill in as much as you like |
+| **Form** | Unown, Vivillon, Furfrou, Alcremie, Arceus and others. It's right on the page, without tapping Add More |
+| **Spots** | Only for Spinda. Drag the four spots until they match your game, move them one pixel at a time with the arrows, or type its number if you know it. Spinda's page shows all your patterns |
+| **Battle Details** | Level, nature, ability, held item, moves, IVs and EVs. See [Its own stats](#its-own-stats) |
 | **Collector Details** | Marks, Tera type, size, alpha and place. See [Collector details](#collector-details) |
 | **Event** | It came from an event. Choose which one, or **Not in the List** |
 | **Ball**, **Gender**, **Tags**, **Nickname**, **Notes** | Whatever you'd like to keep |
+
+## Its own stats
+
+With its level, nature and all six IVs in **Battle Details**, the page of a catch shows its real stats as a hexagon. EVs are optional; without them they count as 0.
+There is no hexagon in Let's Go and the Legends games.
 
 ## Collector details
 
 You only see what the catch's game has: marks in Sword, Shield, Scarlet and Violet, for example. If you moved it, set **Currently In** to get what
 the other game adds.
 
-**More** has ribbons, OT, ID No. and language. The last three come from the [save file](save-files.md#trainer) and show in grey. Fill them in
+**More** has OT, ID No., place, ribbons and language. OT, ID No. and language come from the [save file](save-files.md#trainer) and show in grey. Fill them in
 only if this catch differs, for example after a trade.
 
 ## Waiting to evolve
@@ -57,14 +62,9 @@ Use **Fill Boxes** in the box view: tap everything you have and save once. See [
 
 ## Change or delete
 
-Open the Pokémon's page and tap the catch. **Delete** is at the bottom. Deleting a shiny from a hunt asks whether the hunt should go too.
+Under **Your Catches** on a Pokémon's page, your catches are on a line, newest first. Tap one to unfold it and once more to open it. **Edit** changes it, and **Delete** is at the end of the form. Deleting a shiny from a hunt asks whether the hunt should go too.
 Deleted things stay in the [trash](../more/backup.md#trash) for 30 days.
-
-## Where can it go?
-
-Open a catch and tap **Where Can It Go?** to see the games it can move to from where it is now, what you need for it, and whether it can come
-back. An orange date is the last day a way works. It uses **Currently In** if you set it.
 
 ## Share card
 
-The share button on a catch makes a picture with the Pokémon, its ball, the game, the date, the encounters and the odds, ready to send or save.
+The share button on a catch, or on **Found a Shiny**, makes a picture with your encounters as a huge number, the Pokémon, its ball, the game, the date and the odds, ready to send or save. A catch without encounters shows the Pokémon big instead.

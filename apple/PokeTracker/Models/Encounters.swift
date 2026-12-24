@@ -53,6 +53,29 @@ struct EncounterFile: Decodable {
         default: methods[id]?.name ?? id
         }
     }
+
+    /// Short enough for a button, in the games' own words: "Dark Grass" for "Walking in dark grass".
+    func shortMethodName(_ id: String) -> String { Self.shortMethods[id] ?? methodName(id) }
+
+    static let shortMethods = [
+        "old-rod": "Old Rod", "good-rod": "Good Rod", "super-rod": "Super Rod", "super-rod-spots": "Rod, Dark Spots",
+        "surf-spots": "Surf, Dark Spots", "bubbling-spots": "Bubbling Spots", "feebas-tile-fishing": "Feebas Tile",
+        "dark-grass": "Dark Grass", "grass-spots": "Rustling Grass", "cave-spots": "Dust Clouds", "bridge-spots": "Bridge Shadows",
+        "yellow-flowers": "Yellow Flowers", "purple-flowers": "Purple Flowers", "red-flowers": "Red Flowers", "rough-terrain": "Rough Terrain",
+        "seaweed": "Seaweed", "horde": "Hordes", "static": "Static", "gift": "Gift", "gift-egg": "Gift Egg", "npc-trade": "Trade",
+        "max-raid": "Max Raid", "dynamax-adventure": "Dynamax Adventure", "tera-raid": "Tera Raid", "wild-tera": "Wild Tera",
+        "sos": "SOS", "sos-from-bubbling-spot": "SOS, Bubbling Spots", "alpha": "Alpha", "dexnav": "DexNav",
+        "headbutt": "Headbutt", "headbutt-low": "Headbutt, Low", "headbutt-normal": "Headbutt, Normal", "headbutt-high": "Headbutt, High",
+        "rock-smash": "Rock Smash", "berry-trees": "Berry Trees", "honey-tree": "Honey Tree", "landmark": "Trees and Ore",
+        "wanderer": "Fixed Spots", "wanderer-water": "Fixed Spots, Water", "chase-water": "Chases in Water",
+        "overworld": "Overworld", "overworld-water": "Water", "overworld-flying": "Sky", "overworld-dirt": "Underground", "overworld-special": "Rare Spawns",
+        "overworld-flying-special": "Rare, Sky", "overworld-water-special": "Rare, Water", "soaring": "Soaring",
+        "hidden-grotto": "Hidden Grotto", "snag": "Snag", "snag-rematch": "Snag, Rematch", "pokespot": "Poké Spots",
+        "roaming-grass": "Roaming, Grass", "roaming-water": "Roaming, Water", "pokeflute": "Poké Flute", "devon-scope": "Devon Scope",
+        "squirt-bottle": "Squirt Bottle", "wailmer-pail": "Wailmer Pail", "daily": "Daily",
+        "ceiling-ambush": "Ambush, Ceiling", "trash-can-ambush": "Ambush, Trash Can", "rustling-bush-ambush": "Ambush, Bush",
+        "ground-ambush": "Ambush, Ground", "sky-ambush": "Ambush, Sky",
+    ]
 }
 
 /// A row of an evaluated table.
@@ -170,7 +193,7 @@ extension EncounterFile {
                     out.append(EncounterPlace(location: loc.name, area: area.name, method: methodName(table.method),
                                               rate: need.rate, minLevel: hits.map(\.min).min() ?? 0,
                                               maxLevel: hits.map(\.max).max() ?? 0,
-                                              conditions: need.conditions, best: need.best,
+                                              conditions: need.conditions.map(\.text), best: need.best,
                                               certain: methods[table.method]?.random != true))
                 }
             }
@@ -178,14 +201,22 @@ extension EncounterFile {
         return out
     }
 
-    private static let safari = "Safari Zone"
+    static let safari = "Safari Zone"
 
     /// Groups where even the usual condition is worth saying ("During the day").
     private static let telling: Set<String> = ["Time", "Weather", "Stars", "Honey Tree", "Coins", "Trade", "Item", "Trash Can", "Friend Safari"]
 
     /// What has to hold to meet a Pokémon in a table, its rate then, and the conditions with the best rate if that's higher.
     /// Starts from the usual conditions and changes as few as possible.
-    private func need(of pokemonID: Int, in table: Table, hits: [Entry]) -> (rate: Double?, conditions: [String], best: EncounterPlace.Best?) {
+    func need(of pokemonID: Int, in table: Table) -> Need {
+        need(of: pokemonID, in: table, hits: table.entries.filter { $0.p == pokemonID })
+    }
+
+    /// Something that has to hold, such as "At night" of the group "Time".
+    struct Requirement: Hashable { let group: String, text: String }
+    typealias Need = (rate: Double?, conditions: [Requirement], best: EncounterPlace.Best?)
+
+    private func need(of pokemonID: Int, in table: Table, hits: [Entry]) -> Need {
         let choices = choices(for: table), groups = Set(choices.map(\.group))
         let usual: [String: String?] = Dictionary(uniqueKeysWithValues: choices.map { ($0.group, $0.initial) })
         func present(_ chosen: [String: String?]) -> Bool { hits.contains { applies($0, chosen: chosen, groups: groups) } }
@@ -203,10 +234,10 @@ extension EncounterFile {
         }
         let rated = tried.map { (chosen: $0, rate: rate($0), changes: changes($0, from: usual).count) }
         guard let start = rated.min(by: { ($0.changes, -($0.rate ?? 0)) < ($1.changes, -($1.rate ?? 0)) }) else {
-            return (nil, Set(hits.flatMap { $0.c ?? [] }).compactMap { conditions[$0]?.name }.sorted(), nil)
+            return (nil, Set(hits.flatMap { $0.c ?? [] }).compactMap { conditions[$0].map { Requirement(group: $0.group, text: $0.name) } }.sorted { $0.text < $1.text }, nil)
         }
 
-        var needed: [String] = []
+        var needed: [Requirement] = []
         for choice in choices {
             let fine = choice.options.filter { o in
                 var c = start.chosen
@@ -217,12 +248,12 @@ extension EncounterFile {
             let usualIsFine = fine.contains { $0 == nil || conditions[$0!]?.default == true }
             if fine.count == choice.options.count ? choice.group != "Weekday" || usualIsFine
                 : usualIsFine && !Self.telling.contains(choice.group) { continue }
-            needed.append(choice.group == Self.safari ? either([start.chosen[choice.group] ?? nil]) : either(fine))
+            needed.append(.init(group: choice.group, text: choice.group == Self.safari ? either([start.chosen[choice.group] ?? nil]) : either(fine)))
         }
         // Conditions every way has, though the table offers no choice.
         for group in Self.telling.subtracting(groups).sorted() {
             let each = hits.map { ($0.c ?? []).filter { conditions[$0]?.group == group } }
-            if each.allSatisfy({ !$0.isEmpty }) { needed.append(either(Set(each.joined()).sorted())) }
+            if each.allSatisfy({ !$0.isEmpty }) { needed.append(.init(group: group, text: either(Set(each.joined()).sorted()))) }
         }
 
         var best: EncounterPlace.Best?
@@ -448,7 +479,23 @@ final class ShinyLocks {
 
     /// Shiny-locked encounters of this Pokémon in this game ("Gift, Postwick").
     func locks(_ pokemonID: Int, in game: Game) -> [String] {
-        (games[game.rawValue] ?? []).filter { $0.id == pokemonID }.map(\.where)
+        guard let all = games[game.rawValue] else { return [] }
+        // A lock is for all forms (Keldeo, Giratina, the three Tatsugiri); regional forms have their own.
+        let kin = Self.kin(pokemonID)
+        return VersionPlaces.together([all.filter { $0.id == pokemonID || kin != nil && Self.kin($0.id) == kin }.map(\.where)])
+    }
+
+    private static func kin(_ id: Int) -> String? {
+        guard let e = Pokedex.shared.entry(id) else { return nil }
+        let own = ["Alolan", "Galarian", "Hisuian", "Paldean", "Bloodmoon"].first { e.form?.hasPrefix($0) ?? false }
+        return "\(e.dex) \(own ?? "")"
+    }
+
+    /// Whether it's locked when met this way: gifts and set encounters, and the Ultra Beasts of Sun and Moon. Others of its kind in the wild aren't.
+    func isLocked(_ pokemonID: Int, in game: Game, encounterMethod: String) -> Bool {
+        if neverShiny(pokemonID) { return true }
+        guard !locks(pokemonID, in: game).isEmpty else { return false }
+        return ["static", "gift"].contains(encounterMethod) || [.sun, .moon].contains(game) && (793...806).contains(pokemonID)
     }
 
     /// The locks are gifts, starters and set encounters. Eggs, raids, outbreaks and the like are never one of them.

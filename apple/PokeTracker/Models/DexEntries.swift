@@ -44,6 +44,9 @@ struct DexEntries: Codable, Equatable {
     /// Oldest first; Generation 1 isn't in the app but has texts.
     static let versions = ["red", "blue", "yellow"] + Game.allCases.map(version)
 
+    /// The Pokémon on the boxes of Generation 1, which has no games in the app.
+    static let boxPokemon = ["red": 6, "blue": 9, "yellow": 25]
+
     static func version(_ game: Game) -> String {
         switch game {
         case .letsGoPikachu: "lets-go-pikachu"

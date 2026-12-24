@@ -81,11 +81,64 @@ final class WishlistTests: XCTestCase {
         XCTAssertEqual(small.filter { $0 == 0 }.count, 7)
     }
 
+    // MARK: Lists
+
+    func testWishIsOnSeveralLists() {
+        let a = Wish(pokemonID: 1), b = Wish(pokemonID: 4)
+        a.set("Starters", true)
+        a.set("next hunts", true)
+        a.set("STARTERS", true)
+        XCTAssertEqual(a.lists.count, 2)
+        b.set("Starters", true)
+        XCTAssertEqual(WishLists.names([a, b], empty: "Empty\nstarters").map { $0.lowercased() }, ["empty", "next hunts", "starters"])
+        WishLists.rename("Next Hunts", to: "Soon", wishes: [a, b])
+        XCTAssertTrue(a.isOn("Soon"))
+        XCTAssertFalse(b.isOn("Soon"))
+        XCTAssertEqual(a.lists.count, 2)
+        // Off its last list, the wish says so instead of looking like one from an older app.
+        b.set("Starters", false)
+        XCTAssertEqual(b.listsRaw, [])
+        XCTAssertNil(Wish(pokemonID: 7).listsRaw)
+        XCTAssertEqual(WishLists.clean("  starters ", among: ["Starters"]), "Starters")
+        XCTAssertNil(WishLists.clean("  ", among: []))
+        let state = WishState([a, b], empty: "")
+        XCTAssertTrue(state.isOn(1, "soon"))
+        XCTAssertTrue(state.isWished(4))
+        // Only the lists nobody else is on have to be kept when a wish goes.
+        b.set("Soon", true)
+        XCTAssertEqual(WishLists.losing([a], of: [a, b]).map { $0.lowercased() }, ["starters"])
+        XCTAssertEqual(WishLists.losing([a, b], of: [a, b]).count, 2)
+        XCTAssertFalse(state.isWished(7))
+    }
+
+    @MainActor
+    func testListsSyncAndOlderAppsKeepThem() throws {
+        let a = try LiveSyncTests.Device(), b = try LiveSyncTests.Device()
+        let wish = Wish(pokemonID: 133)
+        wish.lists = ["Eeveelutions", "Soon"]
+        a.context.insert(wish)
+        try a.context.save()
+        try a.send(b)
+        let w = try XCTUnwrap(b.context.fetch(FetchDescriptor<Wish>()).first)
+        XCTAssertEqual(w.lists, ["Eeveelutions", "Soon"])
+        w.lists = []
+        try b.context.save()
+        try b.send(a)
+        XCTAssertEqual(wish.lists, [])
+        // A payload without the field comes from an app that doesn't know it.
+        wish.lists = ["Soon"]
+        var dto = Backup.WishDTO(wish)
+        dto.lists = nil
+        dto.apply(to: wish)
+        XCTAssertEqual(wish.lists, ["Soon"])
+    }
+
     func testBackupKeepsTagsWishesAndCards() throws {
         let record = CaughtRecord(pokemonID: 25, game: .scarlet, method: nil)
         record.tags = ["Event", "competitive"]
         let wish = Wish(pokemonID: 133, game: .sword, priority: .high)
         wish.notes = "For the team"
+        wish.lists = ["Soon"]
         let card = BingoCard(name: "Kanto", size: 3, cells: [1, 4, 7, 25, 0, 133, 147, 150, 151],
                              game: .letsGoPikachu, countFrom: Date(timeIntervalSince1970: 1_700_000_000))
         let data = try Backup(hunts: [], shinies: [record], wishes: [wish], bingoCards: [card]).data()
@@ -101,6 +154,7 @@ final class WishlistTests: XCTestCase {
         XCTAssertEqual(w.priority, .high)
         XCTAssertEqual(w.game, .sword)
         XCTAssertEqual(w.notes, "For the team")
+        XCTAssertEqual(w.lists, ["Soon"])
         let c = try XCTUnwrap(context.fetch(FetchDescriptor<BingoCard>()).first)
         XCTAssertEqual(c.cells, card.cells)
         XCTAssertEqual(c.game, .letsGoPikachu)
@@ -136,13 +190,6 @@ final class AvailabilityTests: XCTestCase {
         XCTAssertEqual(a.exclusiveTo(species: 644, missingFrom: .black), [.white])
         // No data, no hints.
         XCTAssertEqual(a.exclusiveTo(species: 1, missingFrom: .scarlet), [])
-    }
-
-    func testThemeColours() {
-        XCTAssertNil(HuntTheme.standard.fixedColor)
-        XCTAssertNotNil(HuntTheme.blue.fixedColor)
-        let hunt = Hunt(pokemonID: 6, game: .x, method: .randomEncounter, settings: HuntSettings())
-        XCTAssertEqual(HuntTheme.targetType.color(for: hunt), PokemonType.color("fire"))
     }
 }
 

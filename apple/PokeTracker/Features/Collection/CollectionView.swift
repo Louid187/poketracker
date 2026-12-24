@@ -46,13 +46,17 @@ struct CollectionView: View {
     @State private var showingFilter = false
     @State private var search = ""
     @State private var selection = Set<Int>()
-    @State private var editMode: EditMode = .inactive
+    @State private var selecting = false
+    @FocusState private var searching: Bool
+    /// The box on screen, one at a time.
+    @State private var box: Int?
+    /// The unfolded regions of the grid.
+    @AppStorage("collectionRegions") private var openRegions = "1"
     @State private var showingMassEdit = false
     @State private var path = NavigationPath()
     @AppStorage(CollectionScope.key) private var scopeRaw = ""
     @Query(sort: \GameProfile.createdAt) private var profiles: [GameProfile]
     @State private var creatingProfile = false
-    @AppStorage("profileMissingOnly") private var missingOnly = false
     @AppStorage("boxesByGeneration") private var boxesByGeneration = false
     @AppStorage("boxesFormsApart") private var boxesFormsApart = false
     private let slotSettings = FormSlotSettings()
@@ -61,7 +65,6 @@ struct CollectionView: View {
     /// Boxes show shiny and normal catches together, like the Dex in the games.
     @AppStorage("boxesCombined") private var boxesCombined = true
     @State private var adding: AddKind?
-    @State private var editingProfile = false
     #if os(macOS)
     @Query(sort: \RoutePlan.importedAt, order: .reverse) private var plans: [RoutePlan]
     @AppStorage(CurrentPlan.key) private var chosenPlan = ""
@@ -77,8 +80,6 @@ struct CollectionView: View {
             scopeRaw = $0
         })
     }
-
-    private let columns = [GridItem(.adaptive(minimum: 76), spacing: 8)]
 
     private var combined: Bool { boxesCombined && profile == nil && visit == nil }
     /// Together, the boxes use the normal collection's filter, and filling adds normal catches.
@@ -123,8 +124,7 @@ struct CollectionView: View {
         }
         .onChange(of: visit?.id) { _, id in
             fill = BoxFill()
-            selection = []
-            editMode = .inactive
+            stopSelecting()
             guard id != nil else { return }
             AppRouter.shared.place = nil
             path = NavigationPath()
@@ -171,290 +171,310 @@ struct CollectionView: View {
     }
 
     private func profileScreen(_ profile: GameProfile) -> some View {
-        ProfileDexView(profile: profile, chosenMode: CollectionMode(rawValue: modeRaw) ?? .shiny, path: $path)
-            .themed()
-            .pageTitle(profile.displayName)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                #if os(iOS)
-                ToolbarItem(placement: .topBarLeading) {
-                    ScopeMenu(scopeRaw: scope, profiles: profiles, creating: $creatingProfile)
-                }
-                #endif
-                ToolbarItem(placement: .primaryAction) {
-                    Menu {
-                        Toggle("Missing Only", systemImage: "circle.dashed", isOn: $missingOnly)
-                        Button("Edit Profile", systemImage: "slider.horizontal.3") { editingProfile = true }
-                    } label: {
-                        Label("Profile", systemImage: "ellipsis.circle")
-                    }
-                }
-            }
+        #if os(iOS)
+        let menu: AnyView? = AnyView(ScopeMenu(scopeRaw: scope, profiles: profiles, creating: $creatingProfile, chip: true))
+        #else
+        let menu: AnyView? = nil
+        #endif
+        return ProfileDexView(profile: profile, path: $path, scope: menu) { scopeRaw = "" }
             .appSheet(isPresented: $creatingProfile) { NewProfileView { scope.wrappedValue = $0.id.uuidString } }
-            .appSheet(isPresented: $editingProfile) {
-                ProfileEditView(profile: profile) { scopeRaw = "" }
-            }
     }
+
+    // MARK: The whole collection
 
     private func globalScreen(entries: [PokemonEntry], byPokemon: [Int: [CaughtRecord]]) -> some View {
-            Group {
-                switch layout {
-                case .list: listView(entries: entries, byPokemon: byPokemon)
-                case .grid: gridView(entries: entries, byPokemon: byPokemon)
-                case .boxes: boxesView(entries: entries, byPokemon: byPokemon)
+        let to = slots.waiting(byPokemon.values.flatMap { $0 })
+        return ScrollViewReader { proxy in OpenPage(title: "Collection", types: colors, find: { searching = true }) {
+            if fill.active { BoxFillTop(count: fill.marked.count) } else { top(byPokemon: byPokemon, waiting: to) }
+        } content: {
+            // Below the lowest point of the colors.
+            Color.clear.frame(height: 14)
+            controls
+            if entries.isEmpty && layout != .boxes {
+                ContentUnavailableView("No Pokémon", systemImage: "line.3.horizontal.decrease.circle")
+            }
+            switch layout {
+            case .grid: regions(entries: entries, byPokemon: byPokemon, waiting: to)
+            case .list: list(entries: entries, byPokemon: byPokemon, waiting: to)
+            case .boxes: boxes(entries: entries, byPokemon: byPokemon, waiting: to, proxy)
+            }
+        } actions: {
+            if selecting {
+                Button("Done") { stopSelecting() }
+            } else if fill.active {
+                // Only marking now.
+            } else if combined {
+                Menu {
+                    Button("Add Catch", systemImage: "plus") { adding = AddKind(shiny: false) }
+                    Button("Add Shiny", systemImage: "sparkles") { adding = AddKind(shiny: true) }
+                } label: {
+                    Label("Add", systemImage: "plus")
+                }
+            } else {
+                Button("Add", systemImage: "plus") { adding = AddKind(shiny: mode.isShiny) }
+            }
+        } }
+        .toolbar {
+            if selecting {
+                ToolbarItem(placement: .bottomBar) {
+                    Button("Edit \(selection.count) Pokémon") { showingMassEdit = true }.disabled(selection.isEmpty)
                 }
             }
-            .themed()
-            .pageTitle("Collection")
-            .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $search, prompt: "Name or number")
-            .toolbar { toolbar }
-            .tabBarHidden(editMode.isEditing || fill.active, otherwise: .visible)
-            .environment(\.editMode, $editMode)
-            .modifier(QuickActionHost())
-            .appSheet(item: $adding) {
-                CatchFormView(request: CatchRequest(pokemonID: $0.pokemonID, shiny: $0.shiny))
+        }
+        .modifier(BoxFillControls(fill: $fill, isShiny: mode.isShiny) { game, date in
+            // Dex order, so the newest-first lists stay readable.
+            let ids = slots.entries.map(\.id).filter(fill.marked.contains)
+            BoxFill.add(ids, isShiny: mode.isShiny, game: game, date: date, existing: Set(byPokemon.keys), in: context)
+        })
+        .tabBarHidden(selecting || fill.active, otherwise: .visible)
+        .modifier(QuickActionHost())
+        .appSheet(item: $adding) {
+            CatchFormView(request: CatchRequest(pokemonID: $0.pokemonID, shiny: $0.shiny))
+        }
+        .appSheet(isPresented: $showingFilter) { 
+            FilterSheet(filter: filter, mode: mode, types: colors) { f in
+                f.entries(Pokedex.shared.search(search, in: slots.entries), byPokemon: byPokemon, shiny: mode.isShiny).count
             }
-            .appSheet(isPresented: $showingFilter) { FilterSheet(filter: filter, mode: mode) }
-            .appSheet(isPresented: $showingMassEdit) {
-                MassEditView(pokemonIDs: selection, isShiny: mode.isShiny, both: combined, slots: slots) {
-                    selection = []
-                    editMode = .inactive
-                }
-            }
-            .onChange(of: modeRaw) { _, _ in
-                selection = []
-                editMode = .inactive
-            }
-            .appSheet(isPresented: $creatingProfile) { NewProfileView { scope.wrappedValue = $0.id.uuidString } }
+        }
+        .appSheet(isPresented: $showingMassEdit) {
+            MassEditView(pokemonIDs: selection, isShiny: mode.isShiny, both: combined, slots: slots, types: colors) { stopSelecting() }
+        }
+        .onChange(of: modeRaw) { _, _ in stopSelecting() }
+        .onChange(of: layoutRaw) { _, _ in stopSelecting() }
+        .appSheet(isPresented: $creatingProfile) { NewProfileView { scope.wrappedValue = $0.id.uuidString } }
     }
 
-    @ToolbarContentBuilder
-    private var toolbar: some ToolbarContent {
-        #if os(iOS)
-        ToolbarItem(placement: .principal) {
-            Text("Collection").font(.headline)
-        }
-        ToolbarItem(placement: .topBarLeading) {
-            ScopeMenu(scopeRaw: scope, profiles: profiles, creating: $creatingProfile)
-        }
-        #endif
-        ToolbarItem(placement: .topBarLeading) { filterMenu }
-        if editMode.isEditing {
-            ToolbarItem(placement: .primaryAction) {
-                Button("Done") {
-                    editMode = .inactive
-                    selection = []
-                }
-            }
-            ToolbarItem(placement: .bottomBar) {
-                Button("Edit \(selection.count) Pokémon") { showingMassEdit = true }
-                    .disabled(selection.isEmpty)
-            }
-        } else {
-            ToolbarItem(placement: .primaryAction) {
-                Menu {
-                    Picker("Layout", selection: $layoutRaw) {
-                        ForEach(CollectionLayout.allCases, id: \.self) {
-                            Label($0.name, systemImage: $0.icon).tag($0.rawValue)
+    private func stopSelecting() {
+        selecting = false
+        selection = []
+    }
+
+    /// Green for normal, yellow for shiny, as everywhere.
+    private var colors: [String] { combined ? ["grass", "electric"] : [mode.isShiny ? "electric" : "grass"] }
+
+    private func top(byPokemon: [Int: [CaughtRecord]], waiting: [Int: [CaughtRecord]]) -> some View {
+        let f = filter.wrappedValue
+        let (have, total) = f.progress(byPokemon: byPokemon, shiny: mode.isShiny, slots: slots)
+        let pool = Set(f.pool(slots).map(\.id))
+        let evolve = waiting.keys.filter { pool.contains($0) && (byPokemon[$0] ?? []).isEmpty }.count
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                if let visit {
+                    Button { AppRouter.shared.visit = nil } label: {
+                        OpenChip {
+                            HStack(spacing: 6) {
+                                Image(systemName: "sparkles").foregroundStyle(Color.gold)
+                                Game.coloredName(visit.title)
+                                Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                            }
                         }
                     }
-                    if layout == .list {
-                        Button("Select", systemImage: "checkmark.circle") {
-                            // Opening a Pokémon leaves it selected; start with none.
-                            selection = []
-                            editMode = .active
-                        }
-                    }
-                    FormSlotMenu()
-                    if layout == .boxes {
-                        Section("Boxes") {
-                            Toggle("New Box per Generation", systemImage: "square.split.1x2", isOn: $boxesByGeneration)
-                            Toggle("Forms in Own Boxes", systemImage: "square.on.square", isOn: $boxesFormsApart)
-                        }
-                    }
-                } label: {
-                    Label("View", systemImage: layout.icon)
-                }
-                .disabled(fill.active)
-            }
-            ToolbarItem(placement: .primaryAction) {
-                if combined {
-                    Menu {
-                        Button("Add Catch", systemImage: "plus") { add(shiny: false) }
-                        Button("Add Shiny", systemImage: "sparkles") { add(shiny: true) }
-                    } label: {
-                        Label("Add", systemImage: "plus")
-                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Close \(visit.title)")
                 } else {
-                    Button { add(shiny: mode.isShiny) } label: { Label("Add", systemImage: "plus") }
+                    #if os(iOS)
+                    ScopeMenu(scopeRaw: scope, profiles: profiles, creating: $creatingProfile, chip: true).disabled(fill.active || selecting)
+                    #endif
+                }
+                let only = f.status == .needsEvolution
+                if evolve > 0 || only {
+                    Button { withAnimation { filter.wrappedValue.status = only ? .all : .needsEvolution } } label: {
+                        OpenChip {
+                            HStack(spacing: 6) {
+                                EvolveMark()
+                                Text("\(evolve) to Evolve")
+                                if only { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
+                            }
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(only ? .isSelected : [])
                 }
             }
+            HStack(alignment: .lastTextBaseline) {
+                VStack(alignment: .leading, spacing: -2) {
+                    Text("\(have)").font(.system(size: 76, weight: .heavy, design: .rounded).monospacedDigit())
+                    Text("of \(total)").font(.headline).opacity(0.75)
+                }
+                .accessibilityElement(children: .combine)
+                Spacer(minLength: 8)
+                if combined {
+                    VStack(alignment: .trailing, spacing: 0) {
+                        Text("\(byPokemon.filter { pool.contains($0.key) && $0.value.contains(where: \.isShiny) }.count)")
+                            .font(.system(size: 44, weight: .heavy, design: .rounded).monospacedDigit())
+                        Label("Shiny", systemImage: "sparkles").font(.headline).opacity(0.75)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .lineLimit(1).minimumScaleFactor(0.5)
+            if visit == nil {
+                FillSegments(options: [(id: "all", name: "All")] + CollectionMode.allCases.map { (id: $0.rawValue, name: $0.name) }, shown: Binding(
+                    get: { boxesCombined ? "all" : modeRaw },
+                    set: {
+                        boxesCombined = $0 == "all"
+                        if $0 != "all" { modeRaw = $0 }
+                    }))
+                    .disabled(fill.active || selecting)
+            }
+        }
+        .padding(.bottom, 34)
+    }
+
+    /// Search, filter and layout.
+    private var controls: some View {
+        let active = filter.wrappedValue.activeCount
+        return HStack(spacing: 8) {
+            OpenSearch(prompt: "Name or number", text: $search, type: "dark", focus: $searching)
+            Button { showingFilter = true } label: { RoundIcon(name: "line.3.horizontal.decrease", on: active > 0) }
+                .buttonStyle(.plain)
+                .accessibilityLabel(active > 0 ? "Filter (\(active))" : "Filter")
+            Menu {
+                Picker("Layout", selection: $layoutRaw) {
+                    ForEach(CollectionLayout.allCases, id: \.self) {
+                        Label($0.name, systemImage: $0.icon).tag($0.rawValue)
+                    }
+                }
+                if layout != .boxes {
+                    Button("Select", systemImage: "checkmark.circle") {
+                        selection = []
+                        selecting = true
+                    }
+                }
+                FormSlotMenu()
+                if layout == .boxes {
+                    Section("Boxes") {
+                        OneBoxToggle()
+                        Toggle("New Box per Generation", systemImage: "square.split.1x2", isOn: $boxesByGeneration)
+                        Toggle("Forms in Own Boxes", systemImage: "square.on.square", isOn: $boxesFormsApart)
+                    }
+                }
+            } label: {
+                RoundIcon(name: layout.icon)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("View")
+            .disabled(fill.active || selecting)
+        }
+        .padding(.bottom, 10)
+    }
+
+    private var isSearching: Bool { !search.trimmingCharacters(in: .whitespaces).isEmpty }
+
+    private func state(_ e: PokemonEntry, _ byPokemon: [Int: [CaughtRecord]], _ to: [Int: [CaughtRecord]], filled: Bool? = nil) -> DexState {
+        let recs = byPokemon[e.id] ?? []
+        let waiting = recs.isEmpty ? to[e.id] ?? [] : []
+        let caught = filled ?? !recs.isEmpty
+        let marked = selecting ? selection.contains(e.id) : fill.active && recs.isEmpty && fill.marked.contains(e.id)
+        return DexState(caught: caught,
+                        shiny: caught || marked || !waiting.isEmpty ? mode.isShiny || (recs + waiting).contains(where: \.isShiny) : false,
+                        waiting: !waiting.isEmpty, evolves: recs.contains(where: \.isWaitingToEvolve), marked: marked)
+    }
+
+    /// Opens a Pokémon, or chooses it while selecting.
+    @ViewBuilder private func link(_ e: PokemonEntry, radius: CGFloat, @ViewBuilder label: () -> some View) -> some View {
+        if selecting {
+            Button { if selection.remove(e.id) == nil { selection.insert(e.id) } } label: { label() }.buttonStyle(OpenRowStyle())
+        } else {
+            PaneLink(value: e) { label() }.buttonStyle(OpenRowStyle()).roundedPreview(radius).quickMenu(e.id)
         }
     }
 
     // MARK: Grid
 
-    private func gridView(entries: [PokemonEntry], byPokemon: [Int: [CaughtRecord]]) -> some View {
-        let to = slots.waiting(byPokemon.values.flatMap { $0 })
-        return ScrollView {
-            modeHeader
-            progress(byPokemon: byPokemon)
-            LazyVGrid(columns: columns, spacing: 8) {
-                ForEach(entries) { entry in
-                    let recs = byPokemon[entry.id] ?? []
-                    PaneLink(value: entry) {
-                        let waiting = recs.isEmpty ? to[entry.id] ?? [] : []
-                        DexCell(entry: entry, shiny: mode.isShiny || (recs + waiting).contains(where: \.isShiny), isCaught: !recs.isEmpty,
-                                needsEvolution: recs.contains(where: \.isWaitingToEvolve), waiting: !waiting.isEmpty)
+    private func regions(entries: [PokemonEntry], byPokemon: [Int: [CaughtRecord]], waiting: [Int: [CaughtRecord]]) -> some View {
+        let f = filter.wrappedValue
+        let regions = DexRegion.regions(f.pool(shiny: mode.isShiny, byPokemon: byPokemon, slots: slots), shown: entries, extrasAfter: slots.on && slots.after) {
+            f.isFilled($0, byPokemon: byPokemon)
+        }
+        // Few enough to look at without unfolding anything.
+        let all = isSearching || regions.count == 1 || (!f.isEmpty && entries.count <= 150)
+        let open = Set(openRegions.split(separator: ",").compactMap { Int($0) })
+        return ForEach(regions) { r in
+            let isOpen = all || open.contains(r.id)
+            VStack(spacing: 10) {
+                Button {
+                    withAnimation(.snappy) { openRegions = open.symmetricDifference([r.id]).sorted().map(String.init).joined(separator: ",") }
+                } label: {
+                    RegionHeader(name: r.name, faces: r.faces, have: r.have, total: r.total, open: isOpen, shiny: mode.isShiny)
+                }
+                .buttonStyle(OpenRowStyle())
+                .disabled(all)
+                if isOpen {
+                    LazyVGrid(columns: Self.columns, spacing: 6) {
+                        ForEach(r.entries) { e in
+                            link(e, radius: 14) { CollectionTile(entry: e, state: state(e, byPokemon, waiting)) }
+                        }
                     }
-                    .buttonStyle(.plain)
-                    .quickMenu(entry.id)
                 }
             }
-            .padding(.horizontal)
+            .padding(12)
+            .background(Color.box(0.07), in: .rect(cornerRadius: 18))
+            .padding(.bottom, 8)
         }
-        // Back to the top when the list changes: scrolled past a shorter list, the grid stayed blank.
-        .id([combined ? "all" : mode.rawValue, search, "\(slots)", shinyFilterRaw, normalFilterRaw, visit.map { FilterStore.encode($0.filter) } ?? ""])
+    }
+
+    #if os(macOS)
+    static let columns = [GridItem(.adaptive(minimum: 68), spacing: 6)]
+    #else
+    static let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 5)
+    #endif
+
+    // MARK: List
+
+    private func list(entries: [PokemonEntry], byPokemon: [Int: [CaughtRecord]], waiting: [Int: [CaughtRecord]]) -> some View {
+        ForEach(entries) { e in
+            let recs = byPokemon[e.id] ?? []
+            let s = state(e, byPokemon, waiting)
+            link(e, radius: 16) { CollectionCard(entry: e, state: s, records: recs, waiting: recs.isEmpty ? waiting[e.id] ?? [] : []) }
+                .overlay(alignment: .trailing) {
+                    Group {
+                        if selecting {
+                            round(s.marked ? "checkmark" : "circle", on: s.marked).allowsHitTesting(false)
+                        } else if recs.isEmpty {
+                            Button { adding = AddKind(shiny: mode.isShiny, pokemonID: e.id) } label: { round("plus") }
+                                .buttonStyle(OpenRowStyle())
+                                .accessibilityLabel("Add \(e.displayName)")
+                        } else {
+                            round(s.shiny ? "sparkles" : "checkmark", gold: s.shiny).allowsHitTesting(false).accessibilityHidden(true)
+                        }
+                    }
+                    .padding(.trailing, 8)
+                }
+                .padding(.bottom, 8)
+        }
+    }
+
+    private func round(_ icon: String, on: Bool = false, gold: Bool = false) -> some View {
+        Image(systemName: icon).font(.headline).foregroundStyle(on ? .black : gold ? Color.gold : Color.ink)
+            .frame(width: 40, height: 40).background(on ? .yellow : Color.dim(0.35), in: .circle)
     }
 
     // MARK: Boxes
 
-    private func boxesView(entries: [PokemonEntry], byPokemon: [Int: [CaughtRecord]]) -> some View {
+    private func boxes(entries: [PokemonEntry], byPokemon: [Int: [CaughtRecord]], waiting: [Int: [CaughtRecord]], _ proxy: ScrollViewProxy) -> some View {
         let f = filter.wrappedValue
-        let searching = !search.trimmingCharacters(in: .whitespaces).isEmpty
         let shown = Set(entries.map(\.id))
-        let boxes = DexBox.boxes(f.pool(shiny: mode.isShiny, byPokemon: byPokemon, slots: slots), byGeneration: boxesByGeneration, formsApart: boxesFormsApart,
+        let every = DexBox.boxes(f.pool(shiny: mode.isShiny, byPokemon: byPokemon, slots: slots), byGeneration: boxesByGeneration, formsApart: boxesFormsApart,
                                  extrasAfter: slots.on && slots.after) {
             f.isFilled($0, byPokemon: byPokemon)
         }
-        return BoxesView(
-            boxes: searching ? boxes.filter { $0.entries.contains { shown.contains($0.id) } } : boxes,
-            mode: mode, combined: combined, byPokemon: byPokemon,
-            waiting: slots.waiting(byPokemon.values.flatMap { $0 }),
-            highlighted: searching || f.status != .all || f.hasRecordFilters ? shown : nil,
-            isFilled: { f.isFilled($0, byPokemon: byPokemon) },
-            fill: $fill) {
-                modeHeader.disabled(fill.active)
-                progress(byPokemon: byPokemon)
-            }
-            .modifier(BoxFillControls(fill: $fill, isShiny: mode.isShiny) { game, date in
-                // Dex order, so the newest-first lists stay readable.
-                let ids = slots.entries.map(\.id).filter(fill.marked.contains)
-                BoxFill.add(ids, isShiny: mode.isShiny, game: game, date: date,
-                            existing: Set(byPokemon.keys), in: context)
-            })
-    }
-
-    // MARK: List
-
-    private func listView(entries: [PokemonEntry], byPokemon: [Int: [CaughtRecord]]) -> some View {
-        let to = slots.waiting(byPokemon.values.flatMap { $0 })
-        return List(selection: listSelection) {
-            Section {
-                VStack(spacing: 0) {
-                    modeHeader.disabled(editMode.isEditing)
-                    progress(byPokemon: byPokemon)
-                }
-                    .listRowBackground(Color.clear)
-                    .selectionDisabled()
-            }
-            ForEach(entries) { entry in
-                let recs = byPokemon[entry.id] ?? []
-                let waiting = recs.isEmpty ? to[entry.id] ?? [] : []
-                let row = DexListRow(entry: entry, shiny: mode.isShiny || (recs + waiting).contains(where: \.isShiny), records: recs,
-                                     waiting: waiting) {
-                    adding = AddKind(shiny: mode.isShiny, pokemonID: entry.id)
-                }
-                Group {
-                    #if os(macOS)
-                    if editMode.isEditing {
-                        selectable(entry.id, row)
-                    } else {
-                        PaneLink(value: entry) { row }
-                    }
-                    #else
-                    PaneLink(value: entry) { row }
-                    #endif
-                }
-                .quickMenu(entry.id, on: !editMode.isEditing)
-                .tag(entry.id)
-                .themedPlainRow()
+        let boxes = isSearching ? every.filter { $0.entries.contains { shown.contains($0.id) } } : every
+        /// Pokémon that match the search and filter; the others are faded. nil = all.
+        let lit = isSearching || f.status != .all || f.hasRecordFilters ? shown : nil
+        return OpenBoxes(boxes: boxes.map { BoxInfo(number: $0.number, range: $0.range, have: $0.have, total: $0.entries.count) },
+                         box: $box, fill: $fill, shiny: mode.isShiny, markable: { i in
+            boxes[i].entries.filter { (byPokemon[$0.id] ?? []).isEmpty && lit?.contains($0.id) ?? true }.map(\.id)
+        }, jump: { id in withAnimation { proxy.scrollTo(id, anchor: .top) } }) { i, slot in
+            let e = boxes[i].entries[slot]
+            let tile = CollectionTile(entry: e, state: state(e, byPokemon, waiting, filled: f.isFilled(e, byPokemon: byPokemon)), number: false, radius: 10)
+                .opacity(lit?.contains(e.id) ?? true ? 1 : 0.2)
+            if fill.active {
+                Button { fill.toggle(e.id) } label: { tile }.buttonStyle(OpenRowStyle()).disabled(!(byPokemon[e.id] ?? []).isEmpty)
+            } else {
+                link(e, radius: 10) { tile }
             }
         }
-        .listStyle(.plain)
-    }
-
-    #if os(macOS)
-    /// The Mac's own selection replaces the row before; here every click adds or removes one.
-    private var listSelection: Binding<Set<Int>> { .constant([]) }
-
-    private func selectable(_ id: Int, _ row: some View) -> some View {
-        let on = selection.contains(id)
-        return Button {
-            if on { selection.remove(id) } else { selection.insert(id) }
-        } label: {
-            HStack(spacing: 10) {
-                Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title3).foregroundStyle(on ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                row.allowsHitTesting(false)
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(on ? .isSelected : [])
-    }
-    #else
-    private var listSelection: Binding<Set<Int>> { $selection }
-    #endif
-
-    private func add(shiny: Bool) {
-        adding = AddKind(shiny: shiny)
-    }
-
-    // MARK: Shared
-
-    /// All / Shiny / Normal, or what Stats opened, with a way back to your own view.
-    @ViewBuilder private var modeHeader: some View {
-        if let visit {
-            Button { AppRouter.shared.visit = nil } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "sparkles").foregroundStyle(.yellow)
-                    Game.coloredName(visit.title)
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
-                }
-                .font(.headline)
-            }
-            .buttonStyle(.bordered)
-            .buttonBorderShape(.capsule)
-            .accessibilityLabel("Close \(visit.title)")
-            .padding(.top, 8)
-        } else {
-            BoxModePicker()
-        }
-    }
-
-    private func progress(byPokemon: [Int: [CaughtRecord]]) -> some View {
-        let (have, total) = filter.wrappedValue.progress(byPokemon: byPokemon, shiny: mode.isShiny, slots: slots)
-        return VStack(spacing: 6) {
-            Text("\(have) / \(total)")
-                .font(.title2.monospacedDigit().weight(.bold))
-            ProgressView(value: Double(have), total: Double(max(total, 1)))
-                .tint(mode == .shiny ? .yellow : .green)
-            let pool = filter.wrappedValue.pool(slots).filter { (byPokemon[$0.id] ?? []).isEmpty }.map(\.id)
-            ToEvolveLabel(count: Set(slots.waiting(byPokemon.values.flatMap { $0 }).keys).intersection(pool).count)
-            if combined {
-                let pool = Set(filter.wrappedValue.pool(slots).map(\.id))
-                let shinies = byPokemon.filter { pool.contains($0.key) && $0.value.contains(where: \.isShiny) }.count
-                Label("\(shinies) Shiny", systemImage: "sparkles")
-                    .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(.yellow)
-            }
-        }
-        .padding()
-    }
-
-    private var filterMenu: some View {
-        FilterButton(active: filter.wrappedValue.activeCount) { showingFilter = true }
     }
 }
 
@@ -470,85 +490,5 @@ private struct CollectionDestinations: ViewModifier {
             .factDestinations()
             .missingDestinations()
             .navigationDestination(for: CaughtRecord.self) { RecordDetailView(record: $0) }
-    }
-}
-
-struct DexCell: View {
-    let entry: PokemonEntry
-    let shiny: Bool
-    let isCaught: Bool
-    var needsEvolution = false
-    /// Not caught, but something is waiting to become it.
-    var waiting = false
-
-    var body: some View {
-        VStack(spacing: 2) {
-            SpriteView(id: entry.id, shiny: shiny && (isCaught || waiting), dimmed: !isCaught && !waiting)
-                .frame(width: 64, height: 64)
-            Text(entry.dexLabel)
-                .font(.caption2.monospacedDigit())
-                .foregroundStyle(isCaught || waiting ? .primary : .secondary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 6)
-        .background(isCaught ? AnyShapeStyle((shiny ? Color.yellow : Color.green).opacity(0.15)) : AnyShapeStyle(.fill.quaternary),
-                    in: RoundedRectangle(cornerRadius: 12))
-        .overlay(alignment: .topTrailing) {
-            if needsEvolution {
-                Image(systemName: "arrow.up.circle.fill")
-                    .foregroundStyle(.orange)
-                    .padding(4)
-            }
-        }
-        .waitingBorder(waiting, radius: 12)
-        .accessibilityValue(waiting ? "waiting to evolve" : "")
-    }
-}
-
-struct DexListRow: View {
-    let entry: PokemonEntry
-    var shiny = false
-    let records: [CaughtRecord]
-    /// Not caught: what is waiting to become it.
-    var waiting: [CaughtRecord] = []
-    let onQuickAdd: () -> Void
-
-    var body: some View {
-        HStack(spacing: 12) {
-            SpriteView(id: entry.id, shiny: shiny && !(records.isEmpty && waiting.isEmpty), dimmed: records.isEmpty && waiting.isEmpty)
-                .frame(width: 44, height: 44)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(entry.displayName)
-                HStack(spacing: 6) {
-                    Text(entry.dexLabel).monospacedDigit()
-                    if let first = records.first {
-                        first.gameText
-                    }
-                    if shiny && records.count > 1 {
-                        Text("×\(records.count)")
-                    }
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                if let first = waiting.first {
-                    Badge(text: "\(Pokedex.shared.name(first.currentPokemonID)) · Needs Evolution", color: .orange)
-                }
-            }
-            Spacer()
-            if records.contains(where: \.isWaitingToEvolve) {
-                Image(systemName: "arrow.up.circle.fill").foregroundStyle(.orange)
-            }
-            if records.isEmpty {
-                Button(action: onQuickAdd) {
-                    Image(systemName: "plus.circle").font(.title2)
-                }
-                .buttonStyle(.borderless)
-                .accessibilityLabel("Add \(entry.displayName)")
-            } else {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.title2)
-                    .foregroundStyle(shiny ? .yellow : .green)
-            }
-        }
     }
 }

@@ -55,7 +55,7 @@ struct PokemonEntry: Codable, Identifiable, Hashable {
     }
 
     static func shortForm(_ form: String) -> String {
-        form.replacingOccurrences(of: " Form", with: "").replacingOccurrences(of: " Forme", with: "")
+        form.replacingOccurrences(of: " Forme", with: "").replacingOccurrences(of: " Form", with: "")
     }
 
     /// Whether the name matches a search, in the chosen language or English.

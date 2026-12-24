@@ -257,6 +257,14 @@ Peers on protocol 3 get the update prompt and exchange nothing.
 Hunt payloads may carry `oddsSoFar` (see README.md), one field. Never a conflict: concurrent changes take the list of the side
 with more `encounters`. A payload without it comes from an app before 0.7.0: keep the local list and make it add up again.
 
+### Added in 0.9.0 (protocol 4 stays)
+Profile payloads may carry `asRegion` and `cover` (see README.md), normal fields. Missing = keep the local value; one that only one side has is kept and is never a conflict.
+
+Record payloads may carry `evs` (see README.md), a normal field like `ivs`: missing = keep the local value, only `evs` in `cleared` empties it.
+
+Wish payloads may carry `lists` (see README.md), one field. Missing = keep the local value; in a merge, one that only one side has is kept and is never
+a conflict.
+
 ### Added in 0.8.7 (protocol 4 stays)
 Record payloads may carry `event` (see README.md), a normal field: missing = keep the local value, `""` = taken out. Saved filters may carry `isEvent` (`true`),
 omitted when not set.

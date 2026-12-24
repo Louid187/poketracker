@@ -89,6 +89,8 @@ struct Backup: Codable {
         var form: String?
         /// Added in 0.8.10: the spots of a Spinda, "" once taken out.
         var spots: String?
+        /// Added in 0.9.0; omitted when not known.
+        var evs: [Int]?
     }
 
     /// 1 up to 0.1.6 (a hunt's shinies stored the whole hunt time), 2 from 0.2.0.
@@ -123,15 +125,19 @@ struct Backup: Codable {
         var createdAt: Date
         /// 0.8.5, omitted until chosen; "" once taken out.
         var ball: String?
+        /// 0.8.16, omitted until on a list; [] once off all of them.
+        var lists: [String]?
 
         init(_ w: Wish) {
             id = w.id; pokemonID = w.pokemonID; game = w.gameRaw; priority = w.priorityRaw
             notes = w.notes; createdAt = w.createdAt; ball = w.ballRaw
+            lists = w.listsRaw
         }
 
         func apply(to w: Wish) {
             w.id = id; w.pokemonID = pokemonID; w.gameRaw = game; w.priorityRaw = priority
             w.notes = notes; w.createdAt = createdAt; w.ballRaw = ball ?? w.ballRaw
+            w.listsRaw = lists.map(Tags.normalize) ?? w.listsRaw
         }
     }
 
@@ -169,6 +175,10 @@ struct Backup: Codable {
         var goal: String?
         /// 0.7.5, omitted until the TM checklist is used.
         var machines: [String]?
+        /// 0.9.0, omitted until chosen.
+        var asRegion: Bool?
+        /// 0.9.0, omitted until chosen; 0 = back to the usual one.
+        var cover: Int?
         /// 0.8.5, omitted until used; `{}` once cleared.
         var trainer: TrainerInfo?
 
@@ -178,6 +188,8 @@ struct Backup: Codable {
             newOnly = p.newOnlyRaw
             goal = p.goalRaw
             machines = p.machinesRaw.map { Array(Set($0)).sorted() }
+            asRegion = p.asRegionRaw
+            cover = p.coverRaw
             trainer = p.savedTrainer
         }
 
@@ -188,6 +200,8 @@ struct Backup: Codable {
             p.newOnlyRaw = newOnly ?? p.newOnlyRaw
             p.goalRaw = goal ?? p.goalRaw
             p.machinesRaw = machines.map { Array(Set($0)).sorted() } ?? p.machinesRaw
+            p.asRegionRaw = asRegion ?? p.asRegionRaw
+            p.coverRaw = cover ?? p.coverRaw
             if let trainer { p.savedTrainer = trainer }
         }
     }
@@ -238,7 +252,7 @@ struct Backup: Codable {
                      heldItem: $0.heldItemID, moves: $0.moveIDs.isEmpty ? nil : $0.moveIDs,
                      ivs: $0.ivs.isEmpty ? nil : $0.ivs, evolvesTo: $0.evolutionTargetID,
                      cleared: $0.clearedDetails.isEmpty ? nil : $0.clearedDetails, collector: $0.savedCollector,
-                     event: $0.eventRaw, form: $0.formRaw, spots: $0.spotsRaw)
+                     event: $0.eventRaw, form: $0.formRaw, spots: $0.spotsRaw, evs: $0.evs.isEmpty ? nil : $0.evs)
         }
     }
 
@@ -315,7 +329,7 @@ struct Backup: Codable {
             r.tags = Tags.normalize(s.tags ?? [])
             r.oddsSoFar = s.oddsSoFar
             r.details = CatchDetails(level: s.level, nature: s.nature, ability: s.ability, heldItem: s.heldItem,
-                                     moves: s.moves ?? [], ivs: s.ivs ?? [])
+                                     moves: s.moves ?? [], ivs: s.ivs ?? [], evs: s.evs ?? [])
             r.clearedDetails = s.cleared ?? []
             r.savedCollector = s.collector
             r.eventRaw = s.event

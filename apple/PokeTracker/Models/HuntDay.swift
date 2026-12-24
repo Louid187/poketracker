@@ -24,6 +24,12 @@ final class HuntDay {
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 
+    /// The day of a key.
+    static func date(_ key: String, calendar: Calendar = .current) -> Date? {
+        let p = key.split(separator: "-").compactMap { Int($0) }
+        return p.count == 3 ? calendar.date(from: DateComponents(year: p[0], month: p[1], day: p[2])) : nil
+    }
+
     /// Adds encounters or time to the hunt's row for that day. Undone encounters never go below zero.
     static func log(_ hunt: Hunt, encounters: Int = 0, seconds: Double = 0, on date: Date = Date()) {
         guard encounters != 0 || seconds > 0, let context = hunt.modelContext,

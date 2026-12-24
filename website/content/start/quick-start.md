@@ -15,9 +15,9 @@ You now see that game's Dex in its own order. More in [Save files](../collection
 
 The fastest way is boxes:
 
-1. Tap the view button at the top right and choose **Boxes**.
+1. Tap the view button beside the search and choose **Boxes**.
 2. Tap **Fill Boxes**, then every Pokémon you have. **Mark Box** marks a whole box.
-3. Tap **Save**.
+3. Tap **Add**.
 
 For a single Pokémon with all its details, tap it and choose **Add Catch** or **Add Shiny**.
 
@@ -33,7 +33,7 @@ More in [Start a hunt](../hunting/start.md) and [The counter](../hunting/counter
 
 ## 4. Make a backup
 
-**Settings → Export Backup** saves everything in one file. Do it before you reinstall the app or switch phones.
+**Settings → Backup → Export Backup** saves everything in one file. Do it before you reinstall the app or switch phones.
 
 !!! tip "Just looking around?"
 

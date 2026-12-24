@@ -6,7 +6,7 @@ import SwiftUI
 enum CounterHunt {
     static func pick(_ hunts: [Hunt], chosen: String) -> Hunt? {
         let open = hunts.filter { $0.isActive && !$0.isOnHold }
-        return open.first { $0.id.uuidString == chosen } ?? AppTheme.currentHunt(in: open)
+        return open.first { $0.id.uuidString == chosen } ?? Hunt.current(in: open)
     }
 }
 
@@ -37,42 +37,51 @@ struct CounterView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.openWindow) private var openWindow
 
+    private var hunt: Hunt? { CounterHunt.pick(hunts, chosen: chosen) }
+
+    /// Like the hunt's own screen: its Pokémon's colors behind everything.
     var body: some View {
-        VStack(spacing: 10) {
-            if let hunt = CounterHunt.pick(hunts, chosen: chosen) {
-                header(hunt)
-                Text(Format.number(hunt.encounters))
-                    .font(.system(size: 44, weight: .bold, design: .rounded).monospacedDigit())
-                    .contentTransition(.numericText(value: Double(hunt.encounters)))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
+        let background = HuntBackground(types: hunt.flatMap { Pokedex.shared.entry($0.pokemonID)?.types } ?? ["psychic"])
+        VStack(spacing: 8) {
+            if let hunt {
+                VStack(spacing: 4) {
+                    header(hunt)
+                    Text(Format.number(hunt.encounters))
+                        .font(.system(size: 64, weight: .heavy, design: .rounded).monospacedDigit())
+                        .contentTransition(.numericText(value: Double(hunt.encounters)))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.4)
+                        .accessibilityLabel("\(Format.number(hunt.encounters)) Encounters")
+                }
+                .look(background.isBright ? .light : .dark)
                 if hunt.isArea { slots(hunt) } else { plusMinus(hunt) }
-                timer(hunt)
+                if !hunt.isArea { timer(hunt) }
             } else {
                 ContentUnavailableView("No Hunts", systemImage: "scope").frame(height: 150)
             }
             if !floating {
-                Divider()
-                HStack {
-                    Button("Open PokeTracker") { openMain() }
-                    Spacer()
+                HStack(spacing: 8) {
+                    Button { openMain() } label: { HuntPill(height: 32) { Text("Open PokeTracker").font(.subheadline.weight(.semibold)) } }
                     Button { FloatingCounter.shared.toggle() } label: {
-                        Label("Floating Counter", systemImage: FloatingCounter.shared.isShown ? "pip.exit" : "pip.enter").labelStyle(.iconOnly)
+                        HuntPill(height: 32) { Image(systemName: FloatingCounter.shared.isShown ? "pip.exit" : "pip.enter").font(.subheadline) }
                     }
-                    .help("Floating Counter")
-                    Button { NSApp.terminate(nil) } label: { Label("Quit", systemImage: "power").labelStyle(.iconOnly) }.help("Quit")
+                    .frame(width: 40).help("Floating Counter").accessibilityLabel("Floating Counter")
+                    Button { NSApp.terminate(nil) } label: { HuntPill(height: 32) { Image(systemName: "power").font(.subheadline) } }
+                        .frame(width: 40).help("Quit").accessibilityLabel("Quit")
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(OpenRowStyle())
+                .padding(.top, 4)
             }
         }
         .padding(14)
-        .frame(width: 250)
-        .modifier(AppThemeModifier())
+        .frame(width: 260)
+        .background { background }
+        .look(.dark)
     }
 
     private func header(_ hunt: Hunt) -> some View {
-        HStack(spacing: 8) {
-            SpriteView(id: hunt.pokemonID).frame(width: 40, height: 40)
+        HStack(spacing: 10) {
+            SpriteView(id: hunt.pokemonID).frame(width: 52, height: 52)
             Menu {
                 Picker("Hunt", selection: $chosen) {
                     Text("Current Hunt").tag("")
@@ -85,10 +94,14 @@ struct CounterView: View {
                     AppRouter.shared.open(hunt)
                 }
             } label: {
-                VStack(alignment: .leading) {
-                    Text(hunt.title).font(.headline).lineLimit(1)
-                    Text(hunt.odds.label).font(.caption).foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 1) {
+                    HStack(spacing: 5) {
+                        Text(hunt.title).font(.title3.bold()).lineLimit(1)
+                        Image(systemName: "chevron.up.chevron.down").font(.caption2.bold()).opacity(0.6)
+                    }
+                    Text(hunt.odds.label).font(.subheadline.monospacedDigit()).opacity(0.75)
                 }
+                .contentShape(.rect)
             }
             .menuStyle(.button)
             .buttonStyle(.plain)
@@ -97,18 +110,19 @@ struct CounterView: View {
     }
 
     private func plusMinus(_ hunt: Hunt) -> some View {
-        HStack {
-            Button { change { hunt.addEncounters(-hunt.increment) } } label: {
-                Image(systemName: "minus").fontWeight(.bold).frame(width: 30, height: 40)
-            }
-            .buttonStyle(.bordered)
-            .disabled(hunt.phaseEncounters == 0)
-            .accessibilityLabel("Minus \(hunt.increment)")
+        HStack(spacing: 8) {
+            Button { change { hunt.addEncounters(-hunt.increment) } } label: { HuntPill(height: 48) { Image(systemName: "minus") } }
+                .frame(width: 56)
+                .disabled(hunt.phaseEncounters == 0)
+                .opacity(hunt.phaseEncounters == 0 ? 0.5 : 1)
+                .accessibilityLabel("Minus \(hunt.increment)")
             Button { change { HuntCounting.add(to: hunt, in: context) } } label: {
-                Text("+\(hunt.increment)").font(.system(size: 24, weight: .heavy, design: .rounded)).frame(maxWidth: .infinity, minHeight: 40)
+                Text("+\(hunt.increment)").font(.system(size: 24, weight: .heavy, design: .rounded)).foregroundStyle(.black)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .background(Color.chosen, in: .capsule)
             }
-            .buttonStyle(.borderedProminent)
         }
+        .buttonStyle(OpenRowStyle())
     }
 
     private func slots(_ hunt: Hunt) -> some View {
@@ -118,27 +132,36 @@ struct CounterView: View {
                     ForEach(hunt.slots.filter(\.isTarget) + hunt.slots.filter { !$0.isTarget }) { slot in
                         Button { change { HuntCounting.add(to: hunt, pokemonID: slot.pokemonID, in: context) } } label: {
                             VStack(spacing: 0) {
-                                SpriteView(id: slot.pokemonID, shiny: slot.isTarget).frame(width: 40, height: 40)
-                                Text(Format.number(slot.count)).font(.caption.bold().monospacedDigit())
+                                SpriteView(id: slot.pokemonID, shiny: slot.isTarget).frame(width: 46, height: 42)
+                                Text(Format.number(slot.count)).font(.headline.monospacedDigit())
                             }
+                            .foregroundStyle(Color.ink)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 4)
-                            .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 8))
-                            .contentShape(Rectangle())
+                            .background(Color.dim(0.42), in: .rect(cornerRadius: 12))
+                            .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(slot.isTarget ? Color.yellow : .clear, lineWidth: 2) }
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(OpenRowStyle())
                         .accessibilityLabel("\(Pokedex.shared.name(slot.pokemonID)), \(slot.count)")
                     }
                 }
             }
-            .frame(height: hunt.slots.count > 3 ? 142 : 68)
-            Button("Undo", systemImage: "arrow.uturn.backward") {
-                var taps = taps
-                guard let last = taps.takeBack(in: hunt) else { return }
-                tapsRaw = FilterStore.encode(taps)
-                change { hunt.tap(last.pokemonID, by: -last.count) }
+            .scrollIndicators(.hidden)
+            .frame(height: hunt.slots.count > 3 ? 146 : 70)
+            HStack(spacing: 8) {
+                Button {
+                    var taps = taps
+                    guard let last = taps.takeBack(in: hunt) else { return }
+                    tapsRaw = FilterStore.encode(taps)
+                    change { hunt.tap(last.pokemonID, by: -last.count) }
+                } label: { HuntPill(height: 40) { Image(systemName: "arrow.uturn.backward") } }
+                    .buttonStyle(OpenRowStyle())
+                    .frame(width: 56)
+                    .disabled(taps.last(hunt) == nil)
+                    .opacity(taps.last(hunt) == nil ? 0.5 : 1)
+                    .accessibilityLabel("Undo")
+                timer(hunt)
             }
-            .disabled(taps.last(hunt) == nil)
         }
     }
 
@@ -149,12 +172,15 @@ struct CounterView: View {
             change { if hunt.isTimerRunning { hunt.pauseTimer() } else { hunt.startTimer() } }
         } label: {
             TimelineView(.periodic(from: .now, by: 1)) { tick in
-                Label(Format.duration(hunt.elapsed(at: tick.date)), systemImage: hunt.isTimerRunning ? "pause.fill" : "play.fill")
-                    .monospacedDigit()
-                    .frame(maxWidth: .infinity)
+                HuntPill(height: 40) {
+                    HStack(spacing: 7) {
+                        Image(systemName: hunt.isTimerRunning ? "pause.fill" : "play.fill")
+                        Text(Format.duration(hunt.elapsed(at: tick.date))).monospacedDigit()
+                    }
+                }
             }
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(OpenRowStyle())
         .accessibilityLabel(hunt.isTimerRunning ? "Pause Timer" : "Start Timer")
     }
 
@@ -204,16 +230,28 @@ final class FloatingCounter {
         let host = NSHostingController(rootView: content)
         host.sizingOptions = .preferredContentSize
         let panel = NSPanel(contentViewController: host)
-        panel.styleMask = [.titled, .closable, .nonactivatingPanel, .utilityWindow]
+        // The hunt's colors go behind the title bar.
+        panel.styleMask = [.titled, .closable, .nonactivatingPanel, .utilityWindow, .fullSizeContentView]
         panel.title = "Counter"
+        panel.titleVisibility = .hidden
+        panel.titlebarAppearsTransparent = true
+        panel.isMovableByWindowBackground = true
         panel.isFloatingPanel = true
         panel.level = .floating
         panel.hidesOnDeactivate = false
         panel.becomesKeyOnlyIfNeeded = true
         panel.isReleasedWhenClosed = false
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-        if !panel.setFrameUsingName("FloatingCounter") { panel.center() }
+        // Its place by hand: the system restores the lower left corner while the window is still empty, so it moved down
+        // by its height with every start.
+        let saved = (UserDefaults.standard.string(forKey: "NSWindow Frame FloatingCounter") ?? "").split(separator: " ").compactMap { Double($0) }
         panel.setFrameAutosaveName("FloatingCounter")
+        let screens = NSScreen.screens.map(\.visibleFrame)
+        panel.center()
+        if saved.count >= 4 {
+            let frame = NSRect(x: saved[0], y: saved[1], width: saved[2], height: saved[3])
+            if screens.contains(where: { $0.contains(frame) }) { panel.setFrameTopLeftPoint(NSPoint(x: frame.minX, y: frame.maxY)) }
+        }
         closing = NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: panel, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.set(false) }
         }

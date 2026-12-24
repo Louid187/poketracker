@@ -99,11 +99,11 @@ final class Release067Tests: XCTestCase {
     func testCopiedSettingsLeaveCollectionStateOut() throws {
         let from = try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString))
         let to = try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString))
-        from.set("violet", forKey: AppTheme.storageKey)
+        from.set(false, forKey: AppLook.storageKey)
         from.set("x", forKey: "sync.group")
         from.set("y", forKey: "savedFilters")
         AppData.copySettings(from: from, to: to)
-        XCTAssertEqual(to.string(forKey: AppTheme.storageKey), "violet")
+        XCTAssertFalse(AppLook.stored(in: to))
         XCTAssertNil(to.object(forKey: "sync.group"))
         XCTAssertNil(to.object(forKey: "savedFilters"))
         XCTAssertTrue(to.bool(forKey: DataMigration.doneKey))

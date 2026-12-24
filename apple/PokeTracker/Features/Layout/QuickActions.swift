@@ -57,21 +57,22 @@ struct CatchRequest: Identifiable {
 final class QuickActions {
     var adding: CatchRequest?
     var hunting: HuntPrefill?
-    var wishing: Int?
-    fileprivate(set) var wished: Set<Int> = []
+    var wishing: WishAsk?
+    fileprivate(set) var wishes = WishState()
 }
 
 struct QuickActionHost: ViewModifier {
     @State private var actions = QuickActions()
     @Query private var wishes: [Wish]
+    @AppStorage(WishLists.emptyKey) private var empty = ""
 
     func body(content: Content) -> some View {
         content
             .environment(actions)
-            .onChange(of: Set(wishes.map(\.pokemonID)), initial: true) { _, ids in actions.wished = ids }
+            .onChange(of: WishState(wishes, empty: empty), initial: true) { _, state in actions.wishes = state }
             .appSheet(item: $actions.adding) { CatchFormView(request: $0) }
             .appSheet(item: $actions.hunting) { NewHuntView(prefill: $0) }
-            .modifier(WishCheck(pokemonID: $actions.wishing))
+            .modifier(WishCheck(ask: $actions.wishing))
     }
 }
 
@@ -99,9 +100,15 @@ struct QuickMenu<Extra: View>: ViewModifier {
                     Button("Start Hunt", systemImage: "scope") {
                         actions.hunting = HuntPrefill(pokemonID: FormList.source(pokemonID), game: profile?.game)
                     }
-                    let wished = actions.wished.contains(FormList.source(pokemonID))
-                    Button(wished ? "Remove from Wishlist" : "Wishlist", systemImage: wished ? "star.slash" : "star") {
-                        WishActions.toggle(FormList.source(pokemonID), in: context) { actions.wishing = $0 }
+                    let wished = actions.wishes.isWished(FormList.source(pokemonID))
+                    if actions.wishes.lists.isEmpty {
+                        Button(wished ? "Remove from Wishlist" : "Wishlist", systemImage: wished ? "star.slash" : "star") {
+                            WishActions.toggle(FormList.source(pokemonID), in: context) { actions.wishing = $0 }
+                        }
+                    } else {
+                        Menu("Wishlist", systemImage: wished ? "star.fill" : "star") {
+                            WishListItems(state: actions.wishes, pokemonID: FormList.source(pokemonID)) { actions.wishing = $0 }
+                        }
                     }
                     if let registered, let profile, let species = Pokedex.shared.entry(pokemonID)?.dex {
                         Button(registered ? "Remove Registered" : "Registered", systemImage: registered ? "book.closed.fill" : "book.closed") {
@@ -125,42 +132,182 @@ extension View {
     }
 }
 
-/// Asks before a Pokémon that can never be shiny goes on the wishlist.
-struct WishCheck: ViewModifier {
-    @Binding var pokemonID: Int?
+/// What is on the wishlist, and which lists there are.
+struct WishState: Equatable {
+    /// Pokémon id → its lists.
+    private(set) var wished: [Int: Set<String>] = [:]
+    private(set) var lists: [String] = []
+
+    init() {}
+
+    init(_ wishes: [Wish], empty: String) {
+        lists = WishLists.names(wishes, empty: empty)
+        for w in wishes { wished[w.pokemonID, default: []].formUnion(w.lists.map { $0.lowercased() }) }
+    }
+
+    func isWished(_ id: Int) -> Bool { wished[id] != nil }
+    func isOn(_ id: Int, _ list: String) -> Bool { wished[id]?.contains(list.lowercased()) == true }
+}
+
+/// The lists with a checkmark, for the menu of the star.
+struct WishListItems: View {
+    let state: WishState
+    let pokemonID: Int
+    let ask: (WishAsk) -> Void
     @Environment(\.modelContext) private var context
 
-    func body(content: Content) -> some View {
-        content.alert("Check This Wish", isPresented: Binding(get: { pokemonID != nil }, set: { if !$0 { pokemonID = nil } }),
-                      presenting: pokemonID) { id in
-            Button("Add Anyway") { WishActions.add(id, in: context) }
-            Button("Cancel", role: .cancel) {}
-        } message: { id in
-            Text("\(Pokedex.shared.name(id)) can never be shiny.")
+    var body: some View {
+        Section {
+            ForEach(state.lists, id: \.self) { list in
+                Toggle(list, isOn: Binding(get: { state.isOn(pokemonID, list) },
+                                           set: { WishActions.set(pokemonID, on: list, $0, in: context, ask: ask) }))
+            }
+            if !state.isWished(pokemonID) {
+                Button("No List", systemImage: "star") { WishActions.toggle(pokemonID, in: context, ask: ask) }
+            }
         }
+        Section {
+            Button("New List", systemImage: "plus") { ask(WishAsk(pokemonID: pokemonID, isNewList: true)) }
+            if state.isWished(pokemonID) {
+                Button("Remove from Wishlist", systemImage: "star.slash", role: .destructive) {
+                    WishActions.toggle(pokemonID, in: context, ask: ask)
+                }
+            }
+        }
+    }
+}
+
+/// A question before something goes on the wishlist: the name of a new list, or a Pokémon that can never be shiny.
+struct WishAsk: Equatable {
+    var pokemonID: Int?
+    var list: String?
+    var isNewList = false
+}
+
+struct WishCheck: ViewModifier {
+    @Binding var ask: WishAsk?
+    /// Gets the name of a new list.
+    var created: (String) -> Void = { _ in }
+    @Environment(\.modelContext) private var context
+    @AppStorage(WishLists.emptyKey) private var empty = ""
+    @State private var name = ""
+
+    func body(content: Content) -> some View {
+        content
+            .alert("Check This Wish", isPresented: shown(newList: false), presenting: ask) { a in
+                Button("Add Anyway") { if let id = a.pokemonID { WishActions.add(id, list: a.list, in: context) } }
+                Button("Cancel", role: .cancel) {}
+            } message: { a in
+                Text("\(Pokedex.shared.name(a.pokemonID ?? 0)) can never be shiny.")
+            }
+            .background {
+                Color.clear.alert("New List", isPresented: shown(newList: true), presenting: ask) { a in
+                    TextField("Name", text: $name)
+                    Button("Create") { create(a) }
+                    Button("Cancel", role: .cancel) { name = "" }
+                }
+            }
+    }
+
+    private func shown(newList: Bool) -> Binding<Bool> {
+        Binding(get: { ask.map { $0.isNewList == newList } ?? false },
+                set: { if !$0, ask?.isNewList == newList { ask = nil } })
+    }
+
+    private func create(_ a: WishAsk) {
+        let wishes = (try? context.fetch(FetchDescriptor<Wish>())) ?? []
+        let list = WishLists.clean(name, among: WishLists.names(wishes, empty: empty))
+        name = ""
+        guard let list else { return }
+        if let id = a.pokemonID {
+            // The next question can't open while this one is closing.
+            WishActions.set(id, on: list, true, in: context) { next in
+                Task {
+                    try? await Task.sleep(for: .seconds(0.5))
+                    ask = next
+                }
+            }
+        } else if !wishes.contains(where: { $0.isOn(list) }) {
+            empty = Tags.normalize(WishLists.parse(empty) + [list]).joined(separator: "\n")
+        }
+        created(list)
     }
 }
 
 @MainActor
 enum WishActions {
-    /// Removes the wish or makes one; `ask` gets a Pokémon that can never be shiny (`WishCheck`).
-    static func toggle(_ pokemonID: Int, in context: ModelContext, ask: (Int) -> Void) {
-        let found = (try? context.fetch(FetchDescriptor<Wish>(predicate: #Predicate { $0.pokemonID == pokemonID }))) ?? []
-        if !found.isEmpty {
-            Trash.delete(found, in: context)
-            return
-        }
-        if ShinyLocks.shared.neverShiny(pokemonID) { ask(pokemonID) } else { add(pokemonID, in: context) }
+    private static func found(_ pokemonID: Int, _ context: ModelContext) -> [Wish] {
+        (try? context.fetch(FetchDescriptor<Wish>(predicate: #Predicate { $0.pokemonID == pokemonID }, sortBy: [SortDescriptor(\.createdAt)]))) ?? []
     }
 
-    static func add(_ pokemonID: Int, in context: ModelContext) {
-        let wish = Wish(pokemonID: pokemonID)
-        context.insert(wish)
+    /// Removes the wish or makes one without a list; `ask` gets a Pokémon that can never be shiny (`WishCheck`).
+    static func toggle(_ pokemonID: Int, in context: ModelContext, ask: (WishAsk) -> Void) {
+        let found = found(pokemonID, context)
+        if !found.isEmpty {
+            delete(found, in: context)
+            return
+        }
+        if ShinyLocks.shared.neverShiny(pokemonID) { ask(WishAsk(pokemonID: pokemonID)) } else { add(pokemonID, in: context) }
+    }
+
+    /// Puts a Pokémon on a list or takes it off. Its wish stays when it is on no list any more.
+    static func set(_ pokemonID: Int, on list: String, _ on: Bool, in context: ModelContext, ask: (WishAsk) -> Void) {
+        let found = found(pokemonID, context)
+        guard !found.isEmpty else {
+            guard on else { return }
+            if ShinyLocks.shared.neverShiny(pokemonID) { ask(WishAsk(pokemonID: pokemonID, list: list)) } else { add(pokemonID, list: list, in: context) }
+            return
+        }
+        // The newest wish goes on the list: an older one may be caught already.
+        let changed = on ? (found.contains { $0.isOn(list) } ? [] : found.suffix(1)) : found.filter { $0.isOn(list) }[...]
+        guard !changed.isEmpty else { return }
+        for w in changed { w.set(list, on) }
+        settle(list, in: context)
         try? context.save()
-        TrashUndo.shared.offerAdded("\(Pokedex.shared.name(pokemonID)) added to Wishlist") {
-            context.delete(wish)
+        TrashUndo.shared.offerAdded("\(Pokedex.shared.name(pokemonID)) \(on ? "added to" : "removed from") \(list)") {
+            for w in changed where !w.isDeleted { w.set(list, !on) }
+            settle(list, in: context)
             try? context.save()
         }
+    }
+
+    static func add(_ pokemonID: Int, list: String? = nil, in context: ModelContext) {
+        let wish = Wish(pokemonID: pokemonID)
+        if let list { wish.set(list, true) }
+        context.insert(wish)
+        filled(list)
+        try? context.save()
+        TrashUndo.shared.offerAdded("\(Pokedex.shared.name(pokemonID)) added to \(list ?? "Wishlist")") {
+            context.delete(wish)
+            if let list { keep([list]) }
+            try? context.save()
+        }
+    }
+
+    /// A list with a wish lives on that wish, no longer on this device.
+    static func filled(_ list: String?) {
+        guard let list, let stored = AppData.defaults.string(forKey: WishLists.emptyKey) else { return }
+        let left = WishLists.parse(stored).filter { $0.caseInsensitiveCompare(list) != .orderedSame }
+        AppData.defaults.set(left.joined(separator: "\n"), forKey: WishLists.emptyKey)
+    }
+
+    /// Deletes wishes; the lists they were on stay.
+    static func delete(_ wishes: [Wish], in context: ModelContext) {
+        keep(WishLists.losing(wishes, of: (try? context.fetch(FetchDescriptor<Wish>())) ?? []))
+        Trash.delete(wishes, in: context)
+    }
+
+    /// Keeps a list on this device while no wish is on it.
+    private static func settle(_ list: String, in context: ModelContext) {
+        let all = (try? context.fetch(FetchDescriptor<Wish>())) ?? []
+        if all.contains(where: { $0.isOn(list) }) { filled(list) } else { keep([list]) }
+    }
+
+    /// Lists stay until they are deleted, also without a wish.
+    static func keep(_ lists: [String]) {
+        guard !lists.isEmpty else { return }
+        let stored = AppData.defaults.string(forKey: WishLists.emptyKey) ?? ""
+        AppData.defaults.set(Tags.normalize(WishLists.parse(stored) + lists).joined(separator: "\n"), forKey: WishLists.emptyKey)
     }
 }
 

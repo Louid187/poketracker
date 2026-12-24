@@ -10,10 +10,21 @@ private struct PlanRowID: Identifiable {
     static func list(_ indices: some Sequence<Int>, id: (Int) -> String) -> [PlanRowID] { indices.map { PlanRowID(id: id($0), index: $0) } }
 }
 
+/// One step of a plan, on its own page.
+struct PlanStepRoute: Hashable {
+    let plan: RoutePlan
+    let step: Int
+}
+
 /// One route plan: steps, stops, and a checkbox per Pokémon and task. Ticking a Dex Pokémon adds
 /// it to the Normal collection; ticks follow the collection, so Pokémon caught elsewhere are ticked too.
+/// Two looks (user, 2026-12-24): the whole route as a line, or the next stop with the steps below, each with its own line.
 struct PlanView: View {
     @Bindable var plan: RoutePlan
+    /// Only this step; nil = the whole plan.
+    var step: Int?
+    /// Goes back to the plan where the step isn't a page of its own.
+    var close: (() -> Void)?
     /// The path of the screen's navigation stack, to open the boxes.
     @Binding var path: NavigationPath
     @Environment(\.modelContext) private var context
@@ -22,19 +33,25 @@ struct PlanView: View {
     @Query private var allRecords: [CaughtRecord]
     @State private var removing: Int?
     @State private var choosingGame: PlanCatch?
+    /// The row the open question belongs to, so it shows right there.
+    @State private var asking: String?
     @State private var otherGameFor: PlanCatch?
     /// A tapped Pokémon whose earlier stage is waiting to evolve.
     @State private var evolving: (item: PlanItem, record: CaughtRecord)?
-    @State private var otherGame: Game = .scarlet
     @State private var confirmDelete = false
     @Query(sort: \GameProfile.createdAt) private var profiles: [GameProfile]
     @State private var linked: GameProfile?
     /// Where each item is found, by its place in the plan.
     @State private var places: [PlanPlaces.Key: [EncounterPlace]] = [:]
-    @State private var ticks = PlanTicks()
-    @State private var showsCompleted = false
-    /// How to take back what was just ticked here, by Pokémon.
-    @State private var undos: [Int: TrashUndo.Added] = [:]
+    @AppStorage("planLine") private var isLine = false
+    /// Stops opened or closed by hand; otherwise the next one is open.
+    @State private var opened: [PlanRows.Stop: Bool] = [:]
+    /// Steps whose finished stops are unfolded.
+    @State private var unfolded: Set<Int> = []
+    /// The step shown in place of the plan beside the Collection.
+    @State private var inside: Int?
+    /// How to take back what was just ticked here, by Pokémon. After 10 seconds a tap asks first.
+    @State private var undos: [Int: (added: TrashUndo.Added?, until: Date)] = [:]
     private let store = EncounterStore.shared
 
     private var normalRecords: [CaughtRecord] { allRecords.filter { !$0.isShiny } }
@@ -43,62 +60,72 @@ struct PlanView: View {
     }
 
     var body: some View {
+        if let inside {
+            PlanView(plan: plan, step: inside, close: { self.inside = nil }, path: $path).id(inside)
+        } else {
+            page
+        }
+    }
+
+    private var page: some View {
         let file = plan.file
         let progress = progress
         let done = progress.doneKeys
-        let rows = PlanRows(progress: progress, done: done, ticks: ticks)
-        List {
-            Section { header(file: file, progress: progress) }
-            profileSection(file)
-            ForEach(PlanRowID.list(rows.steps) { "step-\($0)" }) { row in
-                let i = row.index
-                let step = file.steps[i]
-                let (have, total) = progress.count(inStep: i)
-                Section {
-                    if let note = step.note { Text(note).font(.subheadline) }
-                    ForEach(PlanRowID.list(rows.stops(step: i)) { "stop-\(i)-\($0)" }) { row in
-                        stopRows(step.stops[row.index], step: i, stop: row.index, rows: rows, completed: false)
-                    }
-                } header: {
-                    HStack {
-                        Text(step.title)
-                        Spacer()
-                        if total > 0 { Text("\(have) / \(total)").monospacedDigit() }
-                    }
+        let rows = PlanRows(progress: progress, done: done)
+        return OpenPage(title: step.map { file.steps[$0].name } ?? file.title, types: Self.types(file)) {
+            header(file: file, progress: progress)
+        } content: {
+            Color.clear.frame(height: 14)
+            if let step {
+                if let note = file.steps[step].note { noteText(note).padding(.bottom, 10) }
+                line(step: step, rows: rows)
+            } else if let note = file.note {
+                noteText(note).padding(.bottom, 12)
+            }
+            if step != nil {
+                EmptyView()
+            } else if isLine {
+                ForEach(PlanRowID.list(file.steps.indices) { "step-\($0)" }) { row in
+                    stepHeading(row.index, rows: rows)
+                    line(step: row.index, rows: rows)
+                }
+            } else {
+                nextCard(rows)
+                DexHeading(title: Text("Steps"))
+                VStack(spacing: 10) {
+                    ForEach(PlanRowID.list(file.steps.indices) { "card-\($0)" }) { stepCard($0.index, rows: rows) }
                 }
             }
-            if !rows.completed.isEmpty {
-                Section {
-                    DisclosureGroup(isExpanded: $showsCompleted) {
-                        ForEach(rows.completedStops) { s in
-                            stopRows(file.steps[s.step].stops[s.stop], step: s.step, stop: s.stop, rows: rows, completed: true)
+            if step == nil { footer(file) }
+        } actions: {
+            if let close { Button("Back", systemImage: "chevron.left", action: close) }
+            if step == nil {
+                Button(isLine ? "Steps" : "Route Line", systemImage: isLine ? "rectangle.grid.1x2" : "point.topleft.down.to.point.bottomright.curvepath") {
+                    withAnimation(.snappy) { isLine.toggle() }
+                }
+                if let beside, beside.plans.count > 1 {
+                    Menu {
+                        Picker("Plan", selection: Binding(get: { plan.id.uuidString }, set: { beside.chosen = $0 })) {
+                            ForEach(beside.plans) { Text($0.file.title).tag($0.id.uuidString) }
                         }
+                        .pickerStyle(.inline)
+                        .labelsHidden()
                     } label: {
-                        LabeledContent("Completed", value: "\(rows.completed.count)")
+                        Label("Plan", systemImage: "map")
                     }
                 }
-            }
-            Section {
-                Button("Delete", role: .destructive) { confirmDelete = true }
-                    .confirmationDialog("Delete this plan?", isPresented: $confirmDelete, titleVisibility: .visible) {
-                        Button("Delete", role: .destructive) {
-                            Trash.delete([plan], in: context)
-                            // Beside the Collection there is nothing to go back to.
-                            if beside == nil { dismiss() }
-                        }
+                Menu {
+                    if let url = markdownFile(file: file, progress: progress) {
+                        ShareLink(item: url) { Label("Export for Obsidian", systemImage: "doc.text") }
                     }
+                } label: {
+                    Label("More", systemImage: "ellipsis")
+                }
             }
         }
-        .themed()
-        .onChange(of: done, initial: true) { _, done in
-            withAnimation { ticks.update(done: done) }
+        .animation(.snappy, value: done)
+        .onChange(of: done) {
             undos = undos.filter { progress.caught.contains($0.key) }
-        }
-        .task(id: ticks.next) {
-            guard let next = ticks.next else { return }
-            try? await Task.sleep(for: .seconds(max(0, next.timeIntervalSinceNow)))
-            guard !Task.isCancelled else { return }
-            withAnimation { ticks.settle(now: max(next, Date())) }
         }
         .task(id: plan.fileData) {
             // Shows what is there at once, then the rest as it downloads.
@@ -116,84 +143,53 @@ struct PlanView: View {
             }
             Button("Not Now", role: .cancel) {}
         }
-        .pageTitle(file.title)
-        .navigationBarTitleDisplayMode(.inline)
         .tabBarHidden()
-        .toolbar {
-            if let beside, beside.plans.count > 1 {
-                ToolbarItem(placement: .primaryAction) {
-                    Menu {
-                        Picker("Plan", selection: Binding(get: { plan.id.uuidString }, set: { beside.chosen = $0 })) {
-                            ForEach(beside.plans) { Text($0.file.title).tag($0.id.uuidString) }
-                        }
-                        .pickerStyle(.inline)
-                        .labelsHidden()
-                    } label: {
-                        Label("Plan", systemImage: "map")
-                    }
-                }
-            }
-            ToolbarItem(placement: .primaryAction) {
-                Menu {
-                    if let url = markdownFile(file: file, progress: progress) {
-                        ShareLink(item: url) { Label("Export for Obsidian", systemImage: "doc.text") }
-                    }
-                } label: {
-                    Label("More", systemImage: "ellipsis.circle")
+        .appSheet(isPresented: Binding(get: { otherGameFor != nil }, set: { if !$0 { otherGameFor = nil } })) {
+            if let new = otherGameFor {
+                OtherGamePage(pokemonID: new.pokemon) { game in
+                    if let game { record(new, in: game) }
+                    otherGameFor = nil
                 }
             }
         }
-        .confirmationDialog(choosingGame.map { "Where did you catch \(Pokedex.shared.name($0.pokemon))?" } ?? "",
-                            isPresented: Binding(get: { choosingGame != nil }, set: { if !$0 { choosingGame = nil } }),
-                            titleVisibility: .visible) {
-            ForEach(file.gameChoices) { g in
-                Button(g.name) {
-                    if let c = choosingGame { record(c, in: g) }
+    }
+
+    /// What a tap on this row's checkbox can ask.
+    private func questions(_ row: some View, key: String) -> some View {
+        row
+            .confirmationDialog(choosingGame.map { "Where did you catch \(Pokedex.shared.name($0.pokemon))?" } ?? "",
+                                isPresented: Binding(get: { choosingGame != nil && asking == key }, set: { if !$0 { choosingGame = nil } }),
+                                titleVisibility: .visible) {
+                ForEach(plan.file.gameChoices) { g in
+                    Button(g.name) {
+                        if let c = choosingGame { record(c, in: g) }
+                        choosingGame = nil
+                    }
+                }
+                Button("Other Game…") {
+                    otherGameFor = choosingGame
                     choosingGame = nil
                 }
             }
-            Button("Other Game…") {
-                otherGameFor = choosingGame
-                choosingGame = nil
+            .confirmationDialog(evolvingTitle, isPresented: Binding(get: { evolving != nil && asking == key }, set: { if !$0 { evolving = nil } }),
+                                titleVisibility: .visible) {
+                Button("Mark as Evolved") {
+                    if let evolving { evolve(evolving.record, to: evolving.item.pokemon) }
+                    evolving = nil
+                }
+                Button("Add New Catch") {
+                    let item = evolving?.item
+                    evolving = nil
+                    if let item { add(item) }
+                }
             }
-        }
-        .appSheet(isPresented: Binding(get: { otherGameFor != nil }, set: { if !$0 { otherGameFor = nil } })) {
-            NavigationStack {
-                Form { GamePicker(game: $otherGame) }
-                    .themed()
-                    .pageTitle(otherGameFor.map { Pokedex.shared.name($0.pokemon) } ?? "")
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) { Button("Cancel") { otherGameFor = nil } }
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button("Done") {
-                                if let id = otherGameFor { record(id, in: otherGame) }
-                                otherGameFor = nil
-                            }
-                        }
-                    }
+            .confirmationDialog(removalTitle, isPresented: Binding(get: { removing != nil && asking == key }, set: { if !$0 { removing = nil } }),
+                                titleVisibility: .visible) {
+                Button("Remove from Collection", role: .destructive) {
+                    if let id = removing { remove(id) }
+                    removing = nil
+                }
             }
-            .presentationDetents([.medium])
-        }
-        .confirmationDialog(evolvingTitle, isPresented: Binding(get: { evolving != nil }, set: { if !$0 { evolving = nil } }),
-                            titleVisibility: .visible) {
-            Button("Mark as Evolved") {
-                if let evolving { evolve(evolving.record, to: evolving.item.pokemon) }
-                evolving = nil
-            }
-            Button("Add New Catch") {
-                let item = evolving?.item
-                evolving = nil
-                if let item { add(item) }
-            }
-        }
-        .confirmationDialog(removalTitle, isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
-                            titleVisibility: .visible) {
-            Button("Remove from Collection", role: .destructive) {
-                if let id = removing { remove(id) }
-                removing = nil
-            }
-        }
     }
 
     private var evolvingTitle: String {
@@ -207,18 +203,37 @@ struct PlanView: View {
 
     // MARK: Save files
 
-    /// One picker per game of the plan that has a save file.
-    @ViewBuilder private func profileSection(_ file: PlanFile) -> some View {
+    /// One picker per game of the plan that has a save file, and Delete.
+    @ViewBuilder private func footer(_ file: PlanFile) -> some View {
         let games = file.gameChoices.filter { g in profiles.contains { $0.game == g } }
         if !games.isEmpty {
-            Section(games.count == 1 ? "" : "Profiles") {
+            DexHeading(title: Text(games.count == 1 ? "Save File" : "Save Files")).padding(.top, 10)
+            VStack(spacing: 0) {
                 ForEach(games) { g in
-                    ProfilePicker(game: g, profileID: Binding(get: { plan.profile(for: g, in: profiles)?.id }, set: { id in
-                        plan.link(id, for: g, in: profiles)
-                        try? context.save()
-                        if let p = profiles.first(where: { $0.id == id }), !loose(for: g).isEmpty { linked = p }
-                    }), title: games.count == 1 ? Text("Profile") : g.nameText)
+                    HStack {
+                        g.nameText.font(.headline)
+                        Spacer()
+                        ProfilePicker(game: g, profileID: Binding(get: { plan.profile(for: g, in: profiles)?.id }, set: { id in
+                            plan.link(id, for: g, in: profiles)
+                            try? context.save()
+                            if let p = profiles.first(where: { $0.id == id }), !loose(for: g).isEmpty { linked = p }
+                        }))
+                        .labelsHidden()
+                    }
+                    .openRow()
                 }
+            }
+        }
+        Button { confirmDelete = true } label: {
+            OpenFact(title: "Delete") { Image(systemName: "trash") }.foregroundStyle(.red)
+        }
+        .buttonStyle(OpenRowStyle())
+        .padding(.top, 14)
+        .confirmationDialog("Delete this plan?", isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button("Delete", role: .destructive) {
+                Trash.delete([plan], in: context)
+                // Beside the Collection there is nothing to go back to.
+                if beside == nil { dismiss() }
             }
         }
     }
@@ -237,96 +252,233 @@ struct PlanView: View {
 
     // MARK: Header
 
+    /// The colors of the plan's game.
+    static func types(_ file: PlanFile) -> [String] {
+        file.gameValue?.mascot.flatMap(Pokedex.shared.entry)?.types ?? ["normal"]
+    }
+
     private func header(file: PlanFile, progress: PlanProgress) -> some View {
-        let (have, total) = progress.count()
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                (file.gameValue?.nameText ?? Text(file.game)).font(.headline)
-                if let scope = file.scope { Text("· \(scope)").foregroundStyle(.secondary) }
-                if file.gameChoices.count > 1 {
-                    Text("+ \(file.gameChoices.dropFirst().namesText(separator: ", "))")
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+        let (have, total) = progress.shownCount(inStep: step)
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 8) {
+                    if let step {
+                        Text(file.title).font(.headline).opacity(0.75).lineLimit(1)
+                        OpenTitle(file.steps[step].name)
+                    } else {
+                        Text(["Route Plan", file.scope].compactMap { $0 }.joined(separator: " · ")).font(.headline).opacity(0.75)
+                        Text(file.title).font(file.title.count > 20 ? .title.bold() : .largeTitle.bold()).lineLimit(3)
+                            .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                    }
                 }
-                Spacer()
-                Text("\(have) / \(total)").font(.title3.monospacedDigit().weight(.bold))
+                Spacer(minLength: 0)
+                if let game = file.gameValue { GameImage(game: game).frame(width: 112, height: 100) }
             }
-            ProgressView(value: Double(have), total: Double(max(total, 1))).tint(.green)
-            if let note = file.note { Text(note).font(.subheadline) }
-            if let next = progress.nextStop {
-                Label("Next: \(file.steps[next.step].stops[next.stop].title)", systemImage: "arrow.forward.circle")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.tint)
-            } else if total > 0 {
-                Label("Plan complete", systemImage: "checkmark.seal.fill")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.green)
+            if step == nil {
+                WrapLayout(spacing: 6) {
+                    if file.gameChoices.isEmpty { OpenChip { Text(file.game) } }
+                    ForEach(file.gameChoices) { g in OpenChip { g.nameText } }
+                }
+            }
+            HStack(spacing: 12) {
+                Text("\(have) / \(total)").font(.title2.weight(.heavy).monospacedDigit()).fixedSize()
+                OpenBar(share: Double(have) / Double(max(total, 1)), color: Color.ink, height: 10)
             }
         }
-        .padding(.vertical, 4)
+        .padding(.bottom, 34)
+    }
+
+    private func noteText(_ text: String) -> some View {
+        Text(text).font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+    }
+
+    // MARK: The next stop and the steps
+
+    @ViewBuilder private func nextCard(_ rows: PlanRows) -> some View {
+        if let next = rows.next() {
+            let stop = plan.file.steps[next.step].stops[next.stop]
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Next Stop").font(.caption.bold()).foregroundStyle(Color.gold)
+                HStack(spacing: 6) {
+                    Text(stop.title).font(.title.bold()).accessibilityAddTraits(.isHeader)
+                    if stop.unverified { UnverifiedBadge() }
+                }
+                stopContent(next, rows: rows)
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.box(0.1), in: .rect(cornerRadius: 22))
+        } else if rows.isComplete {
+            Label("Plan complete", systemImage: "checkmark.seal.fill").font(.title2.bold()).foregroundStyle(.green)
+                .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.box(0.1), in: .rect(cornerRadius: 22))
+        }
+    }
+
+    private func stepCard(_ i: Int, rows: PlanRows) -> some View {
+        let step = plan.file.steps[i]
+        let (have, total) = rows.progress.shownCount(inStep: i)
+        let finished = rows.isFinished(step: i)
+        return Button {
+            if beside != nil { inside = i } else { path.append(PlanStepRoute(plan: plan, step: i)) }
+        } label: {
+            HStack(spacing: 12) {
+                let items = step.stops.flatMap(\.items)
+                if let id = (items.last { !$0.isHelper } ?? items.last)?.pokemon {
+                    SpriteView(id: id, shiny: false).frame(width: 58, height: 58)
+                } else {
+                    Image(systemName: "checklist").font(.title2).foregroundStyle(.secondary).frame(width: 58, height: 58).accessibilityHidden(true)
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(step.name).font(.title3.bold()).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.leading)
+                    OpenBar(share: Double(have) / Double(max(total, 1)), color: finished ? .green : Color.ink.opacity(0.85), height: 7)
+                    Text(step.stops.count == 1 ? "1 stop" : "\(step.stops.count) stops").font(.caption).foregroundStyle(.secondary)
+                }
+                if total > 0 { Text("\(have) / \(total)").font(.headline.monospacedDigit()).fixedSize() }
+                OpenArrow()
+            }
+            .padding(10)
+            .frame(minHeight: 78)
+            .background(Color.box(0.08), in: .rect(cornerRadius: 18))
+        }
+        .buttonStyle(OpenRowStyle())
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: The line
+
+    @ViewBuilder private func stepHeading(_ i: Int, rows: PlanRows) -> some View {
+        let step = plan.file.steps[i]
+        let (have, total) = rows.progress.shownCount(inStep: i)
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(step.name).font(.title2.bold())
+            if rows.isFinished(step: i) { Image(systemName: "checkmark.circle.fill").foregroundStyle(.green).accessibilityLabel("Completed") }
+            Spacer(minLength: 0)
+            if total > 0 { Text("\(have) / \(total)").font(.headline.monospacedDigit()).foregroundStyle(.secondary).fixedSize() }
+        }
+        .padding(.top, i == 0 ? 0 : 18).padding(.bottom, 8)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+        if let note = step.note { noteText(note).padding(.bottom, 10) }
+    }
+
+    @ViewBuilder private func line(step i: Int, rows: PlanRows) -> some View {
+        let stops = plan.file.steps[i].stops
+        // A finished step on its own page shows everything.
+        let foldable = step != nil && rows.isFinished(step: i) ? [] : rows.folded(step: i)
+        let isUnfolded = unfolded.contains(i)
+        let folded = isUnfolded ? [] : foldable
+        let shown = stops.indices.filter { !folded.contains($0) }
+        let next = step == nil ? rows.next() : rows.next(in: i)
+        if !foldable.isEmpty {
+            Button { withAnimation(.snappy) { unfolded.formSymmetricDifference([i]) } } label: {
+                HStack {
+                    Text("\(foldable.count) Completed").font(.headline).foregroundStyle(.secondary)
+                    Spacer()
+                    Image(systemName: isUnfolded ? "chevron.up" : "chevron.down")
+                        .font(.footnote.weight(.semibold)).foregroundStyle(.tertiary).accessibilityHidden(true)
+                }
+                .frame(minHeight: 32)
+            }
+            .buttonStyle(OpenRowStyle())
+            .modifier(OnLine(color: .green, first: true, last: shown.isEmpty))
+        }
+        ForEach(PlanRowID.list(shown) { "stop-\(i)-\($0)" }) { row in
+            let id = PlanRows.Stop(step: i, stop: row.index)
+            stopRow(id, rows: rows, isNext: id == next)
+                .modifier(OnLine(color: rows.isFinished(id) ? .green : id == next ? .gold : Color(white: 0.45),
+                                 first: foldable.isEmpty && row.index == shown.first, last: row.index == shown.last))
+        }
+    }
+
+    private func stopRow(_ id: PlanRows.Stop, rows: PlanRows, isNext: Bool) -> some View {
+        let stop = plan.file.steps[id.step].stops[id.stop]
+        let isOpen = opened[id] ?? isNext
+        let keys = rows.progress.keys(step: id.step, stop: id.stop)
+        let finished = rows.isFinished(id)
+        return VStack(alignment: .leading, spacing: 4) {
+            Button { withAnimation(.snappy) { opened[id] = !isOpen } } label: {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(stop.title).font(isOpen ? .title2.bold() : .headline).multilineTextAlignment(.leading)
+                        if stop.unverified { UnverifiedBadge() }
+                        if isNext { Text("Next").font(.caption.bold()).foregroundStyle(Color.gold) }
+                        Spacer(minLength: 0)
+                        if !keys.isEmpty {
+                            Text("\(keys.count(where: rows.done.contains)) / \(keys.count)")
+                                .font(.subheadline.monospacedDigit()).foregroundStyle(.secondary).fixedSize()
+                        }
+                    }
+                    .frame(minHeight: 32)
+                    if !isOpen, !stop.items.isEmpty {
+                        WrapLayout(spacing: 0) {
+                            ForEach(stop.items.indices, id: \.self) { k in
+                                SpriteView(id: stop.items[k].pokemon, shiny: false,
+                                           dimmed: !rows.done.contains(PlanProgress.itemKey(step: id.step, stop: id.stop, item: k)))
+                                    .frame(width: 46, height: 46)
+                            }
+                        }
+                    }
+                }
+                .opacity(finished && !isOpen ? 0.55 : 1)
+            }
+            .buttonStyle(OpenRowStyle())
+            .accessibilityValue(isOpen ? "Open" : finished ? "Completed" : "")
+            if isOpen { stopContent(id, rows: rows) }
+        }
     }
 
     // MARK: Stops
 
-    @ViewBuilder
-    private func stopRows(_ stop: PlanStop, step: Int, stop j: Int, rows: PlanRows, completed: Bool) -> some View {
-        let progress = rows.progress
-        let shown = { (key: String) in rows.completed.contains(key) == completed }
-        let stopDone = progress.isDone(step: step, stop: j)
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline) {
-                Image(systemName: stopDone ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(stopDone ? .green : .secondary)
-                Text(stop.title).font(.headline)
-                if stop.unverified { UnverifiedBadge() }
-            }
-            if let note = stop.note { Text(note).font(.subheadline) }
-            if !stop.sources.isEmpty {
-                HStack(spacing: 10) {
-                    ForEach(stop.sources.indices, id: \.self) { k in
-                        if let url = URL(string: stop.sources[k].url) {
-                            Link(stop.sources[k].label, destination: url).font(.caption)
-                        }
+    /// A stop's note, sources, Pokémon and tasks.
+    @ViewBuilder private func stopContent(_ id: PlanRows.Stop, rows: PlanRows) -> some View {
+        let stop = plan.file.steps[id.step].stops[id.stop]
+        if let note = stop.note { noteText(note) }
+        if !stop.sources.isEmpty {
+            WrapLayout(spacing: 12) {
+                ForEach(stop.sources.indices, id: \.self) { k in
+                    if let url = URL(string: stop.sources[k].url) {
+                        Link(stop.sources[k].label, destination: url).font(.caption.weight(.semibold)).tint(Color.gold)
                     }
                 }
             }
         }
-        .padding(.vertical, 2)
-        .modifier(JustDone(on: !completed && stopDone && !progress.keys(step: step, stop: j).isEmpty))
-        let itemKey = { (k: Int) in PlanProgress.itemKey(step: step, stop: j, item: k) }
-        ForEach(PlanRowID.list(stop.items.indices.filter { shown(itemKey($0)) }, id: { "item-" + itemKey($0) })) { row in
-            let k = row.index
-            let done = progress.isDone(stop.items[k], step: step, stop: j, index: k)
-            itemRow(stop.items[k], step: step, stop: j, index: k, done: done)
-                .modifier(JustDone(on: !completed && done))
-        }
-        let taskKey = { (k: Int) in RoutePlan.taskKey(step: step, stop: j, task: k) }
-        ForEach(PlanRowID.list(stop.tasks.indices.filter { shown(taskKey($0)) }, id: { "task-" + taskKey($0) })) { row in
-            let k = row.index, key = taskKey(k)
-            let done = progress.checked.contains(key)
-            CheckRow(done: done) {
-                Text(stop.tasks[k])
-            } toggle: {
-                plan.toggle(key)
+        VStack(spacing: 2) {
+            ForEach(stop.items.indices, id: \.self) { k in
+                itemRow(stop.items[k], step: id.step, stop: id.stop, index: k,
+                        done: rows.done.contains(PlanProgress.itemKey(step: id.step, stop: id.stop, item: k)))
             }
-            .modifier(JustDone(on: !completed && done))
+        }
+        VStack(spacing: 2) {
+            ForEach(stop.tasks.indices, id: \.self) { k in
+                let key = RoutePlan.taskKey(step: id.step, stop: id.stop, task: k)
+                let done = rows.done.contains(key)
+                CheckRow(done: done) {
+                    Text(stop.tasks[k]).font(.headline).multilineTextAlignment(.leading).padding(.vertical, 6)
+                } toggle: {
+                    plan.toggle(key)
+                }
+            }
         }
     }
 
     private func itemRow(_ item: PlanItem, step: Int, stop: Int, index: Int, done: Bool) -> some View {
         let waiting = done || item.isHelper ? nil : plan.evolving(to: item.pokemon, in: normalRecords)
         let stages = done || item.isHelper || waiting != nil ? [] : Pokedex.shared.earlierStages(of: item.pokemon)
-        return itemCheck(item, step: step, stop: stop, index: index, done: done, waiting: waiting, stages: stages)
-            .padding(.leading, 24)
+        let key = PlanProgress.itemKey(step: step, stop: stop, item: index)
+        return questions(itemCheck(item, step: step, stop: stop, index: index, done: done, waiting: waiting, stages: stages), key: key)
     }
 
     /// Marks an earlier stage as caught for the item.
-    @ViewBuilder private func stageMenu(_ item: PlanItem, _ stages: [PokemonEntry]) -> some View {
+    @ViewBuilder private func stageMenu(_ item: PlanItem, _ stages: [PokemonEntry], key: String) -> some View {
         if !stages.isEmpty {
             Menu {
                 Section("Needs Evolution") {
                     ForEach(stages) { e in
-                        Button("Caught \(e.displayName)") { add(item, as: e.id) }
+                        Button("Caught \(e.displayName)") {
+                            asking = key
+                            add(item, as: e.id)
+                        }
                     }
                 }
             } label: {
@@ -341,42 +493,37 @@ struct PlanView: View {
 
     private func itemCheck(_ item: PlanItem, step: Int, stop: Int, index: Int, done: Bool, waiting: CaughtRecord?,
                            stages: [PokemonEntry]) -> some View {
-        CheckRow(done: done, accessory: stageMenu(item, stages), open: {
+        let key = PlanProgress.itemKey(step: step, stop: stop, item: index)
+        return CheckRow(done: done, accessory: stageMenu(item, stages, key: key), open: {
             let route = BoxPlaceRoute(item, plan: plan, profiles: profiles, open: beside?.profile)
             if let beside { beside.show(route) } else { path.append(route) }
         }) {
-            HStack(spacing: 10) {
-                SpriteView(id: item.pokemon, shiny: false, dimmed: !done)
-                    .frame(width: 40, height: 40)
-                VStack(alignment: .leading, spacing: 1) {
+            let found = waiting == nil ? places[.init(step: step, stop: stop, item: index)] ?? [] : []
+            HStack(spacing: 8) {
+                SpriteView(id: item.pokemon, shiny: false, dimmed: !done).frame(width: 52, height: 52)
+                VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
-                        Text(Pokedex.shared.name(item.pokemon))
+                        Text(Pokedex.shared.name(item.pokemon)).font(.headline).lineLimit(1).minimumScaleFactor(0.75)
                         if item.unverified == true { UnverifiedBadge() }
                     }
-                    let gameLabel: String? = switch item.target {
-                    case .planGame: nil
-                    case .game(let g): g.name
-                    case .unknown: "Other game"
-                    }
-                    let details = [item.isHelper ? "Helper" : item.action?.capitalized, gameLabel, item.note].compactMap { $0 }
-                    if !details.isEmpty {
-                        Text(details.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
-                    }
+                    if let details = Self.details(item, found: !found.isEmpty) { details.font(.caption).foregroundStyle(.secondary) }
                     if let waiting {
                         Badge(text: "\(Pokedex.shared.name(waiting.currentPokemonID)) · Needs Evolution", color: .orange)
-                    } else if !done || !ticks.isSettled(PlanProgress.itemKey(step: step, stop: stop, item: index)) {
-                        ForEach(places[.init(step: step, stop: stop, item: index)] ?? []) { p in
-                            EncounterLine(place: p, showsLocation: true)
-                        }
                     }
+                    ForEach(found) { PlanPlaceLine(place: $0, stop: plan.file.steps[step].stops[stop].title, alone: found.count == 1) }
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                if found.count == 1, let rate = found[0].rate ?? found[0].best?.rate {
+                    Text(PokemonPageView.rateText(rate)).font(.title3.bold().monospacedDigit()).fixedSize()
                 }
             }
         } toggle: {
+            asking = key
             if item.isHelper {
                 plan.toggle(RoutePlan.helperKey(step: step, stop: stop, item: index))
             } else if done {
-                if ticks.due[PlanProgress.itemKey(step: step, stop: stop, item: index)] != nil,
-                   let undo = undos.removeValue(forKey: item.pokemon) {
+                if let last = undos.removeValue(forKey: item.pokemon), last.until > Date(), let undo = last.added {
                     TrashUndo.shared.perform(undo)
                 } else {
                     removing = item.pokemon
@@ -387,6 +534,24 @@ struct PlanView: View {
                 add(item)
             }
         }
+    }
+
+    /// What the plan says about a Pokémon. "Catch" is left out where the way to catch it stands below.
+    private static func details(_ item: PlanItem, found: Bool) -> Text? {
+        var parts: [Text] = []
+        if item.isHelper {
+            parts.append(Text("Helper"))
+        } else if let action = item.action, !(found && action.lowercased() == "catch") {
+            parts.append(Text(action.capitalized))
+        }
+        switch item.target {
+        case .planGame: break
+        case .game(let g): parts.append(g.nameText)
+        case .unknown: parts.append(Text("Other game"))
+        }
+        if let note = item.note { parts.append(Text(note)) }
+        guard let first = parts.first else { return nil }
+        return parts.dropFirst().reduce(first) { Text("\($0) · \($1)") }
     }
 
     // MARK: Actions
@@ -403,12 +568,12 @@ struct PlanView: View {
 
     private func record(_ new: PlanCatch, in game: Game) {
         new.add(to: plan, game: game, profiles: profiles, in: context)
-        if new.becoming == nil { undos[new.pokemon] = TrashUndo.shared.added }
+        if new.becoming == nil { undos[new.pokemon] = (TrashUndo.shared.added, Date() + 10) }
     }
 
     private func evolve(_ record: CaughtRecord, to target: Int) {
         CatchActions.evolve(record, to: target, in: context)
-        undos[target] = TrashUndo.shared.added
+        undos[target] = (TrashUndo.shared.added, Date() + 10)
     }
 
     /// Removes the newest Normal record listed as this Pokémon, one from the plan's save files first.
@@ -447,11 +612,53 @@ struct PlanCatch {
     }
 }
 
-/// A row that was just ticked: grey until it moves to Completed.
-private struct JustDone: ViewModifier {
-    let on: Bool
+/// A place of a plan's Pokémon. The only one has its rate big beside it.
+private struct PlanPlaceLine: View {
+    let place: EncounterPlace
+    /// The stop's title: the location is named only when it is another one.
+    let stop: String
+    let alone: Bool
+
+    var body: some View {
+        let location = PlanPlaces.StopName(stop).matches(place) ? "" : place.location
+        let here = [location, place.area, place.method, place.levels.replacingOccurrences(of: " ", with: "\u{a0}")] + place.conditions + (place.rate == nil ? place.best?.conditions ?? [] : [])
+        VStack(alignment: .leading, spacing: 1) {
+            line(here, rate: alone ? nil : place.rate ?? place.best?.rate)
+            if let best = place.best, place.rate != nil {
+                let text = "Best: " + best.conditions.joined(separator: " · ")
+                line(alone ? [text, PokemonPageView.rateText(best.rate)] : [text], rate: alone ? nil : best.rate)
+            }
+        }
+        .font(.caption).foregroundStyle(.secondary)
+    }
+
+    private func line(_ parts: [String], rate: Double?) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(parts.filter { !$0.isEmpty }.joined(separator: " · "))
+            if let rate { Spacer(minLength: 0); Text(PokemonPageView.rateText(rate)).fontWeight(.semibold).monospacedDigit().fixedSize() }
+        }
+    }
+}
+
+/// A row on the route's line, with its dot.
+private struct OnLine: ViewModifier {
+    let color: Color
+    let first: Bool
+    let last: Bool
+
     func body(content: Content) -> some View {
-        content.grayscale(on ? 1 : 0).opacity(on ? 0.4 : 1)
+        content
+            .padding(.leading, 30).padding(.bottom, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(alignment: .topLeading) {
+                Rectangle().fill(first && last ? .clear : Color.track(0.25)).frame(width: 3)
+                    .frame(maxHeight: last ? 16 : .infinity)
+                    .padding(.top, first ? 16 : 0)
+                    .padding(.leading, 6.5)
+            }
+            .overlay(alignment: .topLeading) {
+                Circle().fill(color).frame(width: 16, height: 16).padding(.top, 8).allowsHitTesting(false).accessibilityHidden(true)
+            }
     }
 }
 
@@ -468,17 +675,18 @@ struct CheckRow<Content: View, Accessory: View>: View {
     var body: some View {
         HStack {
             Button(action: open ?? toggle) {
-                HStack {
+                HStack(spacing: 0) {
                     content.foregroundStyle(.primary)
-                    Spacer()
+                    Spacer(minLength: 0)
                 }
                 .contentShape(Rectangle())
             }
             accessory
             Button(action: toggle) {
-                Image(systemName: done ? "checkmark.square.fill" : "square")
-                    .font(.title3)
-                    .foregroundStyle(done ? Color.green : Color.secondary)
+                Image(systemName: done ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 26))
+                    .foregroundStyle(done ? Color.green : Color.ink.opacity(0.4))
+                    .frame(width: 38, height: 40, alignment: .trailing)
                     .contentShape(Rectangle())
             }
             .accessibilityLabel(done ? "Checked" : "Not Checked")
@@ -512,22 +720,68 @@ struct PlanRow: View {
         let file = plan.file
         let progress = PlanProgress(file: file, checked: plan.checked, caught: caught)
         let (have, total) = progress.count()
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Image(systemName: "map").foregroundStyle(.tint)
-                Text(file.title).font(.headline).lineLimit(1)
-                Spacer()
-                Text("\(have) / \(total)").font(.subheadline.monospacedDigit().weight(.semibold))
+        VStack(alignment: .leading, spacing: 7) {
+            HStack(spacing: 8) {
+                Text(file.title).font(.headline)
+                Spacer(minLength: 0)
+                Text("\(have) / \(total)").font(.headline.monospacedDigit()).layoutPriority(1)
             }
-            ProgressView(value: Double(have), total: Double(max(total, 1))).tint(.green)
+            OpenBar(share: Double(have) / Double(max(total, 1)), color: AppLook.shared.colored ? .white : .green, height: 7)
             if let next = progress.nextStop {
-                Text("Next: \(file.steps[next.step].stops[next.stop].title)")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                let stop = file.steps[next.step].stops[next.stop]
+                let open = stop.items.indices.filter { !progress.isDone(stop.items[$0], step: next.step, stop: next.stop, index: $0) }.prefix(3)
+                HStack(spacing: 2) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text("Next").font(.caption.bold()).opacity(0.75)
+                        Text(stop.title).font(.title3.bold()).lineLimit(2).minimumScaleFactor(0.75)
+                    }
+                    Spacer(minLength: 4)
+                    ForEach(Array(open), id: \.self) { SpriteView(id: stop.items[$0].pokemon, shiny: false).frame(width: 44, height: 44) }
+                }
             }
         }
-        .padding(.vertical, 4)
+        .lineLimit(1)
+        .foregroundStyle(Color.ink)
+        .padding(14)
+        .background { TypeFill(pokemonID: file.gameValue?.mascot ?? 0) }
+        .clipShape(.rect(cornerRadius: 18))
+        #if os(iOS)
+        .contentShape(.contextMenuPreview, .rect(cornerRadius: 18))
+        #endif
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Every game, for a Pokémon caught in one the plan doesn't use. A tap adds it.
+private struct OtherGamePage: View {
+    let pokemonID: Int
+    /// nil = closed without a choice.
+    let choose: (Game?) -> Void
+
+    var body: some View {
+        NavigationStack {
+            OpenPage(title: Pokedex.shared.name(pokemonID), types: Pokedex.shared.entry(pokemonID)?.types ?? ["normal"]) {
+                HStack(spacing: 8) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Where did you catch").font(.title3.bold())
+                        OpenTitle("\(Pokedex.shared.name(pokemonID))?")
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    SpriteView(id: pokemonID, shiny: false).frame(width: 104, height: 104)
+                }
+                .padding(.bottom, 34)
+            } content: {
+                Color.clear.frame(height: 6)
+                ForEach(Game.byGeneration, id: \.generation) { group in
+                    DexHeading(title: Text("Generation \(group.generation)"))
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
+                        ForEach(group.games) { g in MascotTile(game: g, on: nil) { choose(g) }.frame(height: 104) }
+                    }
+                }
+            } actions: {
+                Button("Cancel", systemImage: "xmark") { choose(nil) }
+            }
+        }
     }
 }
 
@@ -555,175 +809,5 @@ enum PlanImport {
         let access = url.startAccessingSecurityScopedResource()
         defer { if access { url.stopAccessingSecurityScopedResource() } }
         return try load(Data(contentsOf: url))
-    }
-}
-
-// MARK: - Plan request
-
-struct PlanRequestView: View {
-    @Environment(\.dismiss) private var dismiss
-    @Query private var allRecords: [CaughtRecord]
-    @AppStorage("lastGame") private var lastGameRaw = Game.scarlet.rawValue
-    @State private var game: Game = .scarlet
-    @State private var generations: Set<Int> = []
-    @State private var includeForms = false
-    @State private var allowed: Set<Game> = []
-    @State private var copied = false
-
-    private var caught: Set<Int> { Set(allRecords.filter { !$0.isShiny }.map(\.currentPokemonID)) }
-
-    private var request: PlanRequest {
-        PlanRequest.make(game: game, generations: generations, includeForms: includeForms, caught: caught,
-                         allowed: Game.allCases.filter { allowed.contains($0) && $0 != game })
-    }
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    GamePicker(game: $game)
-                    NavigationLink {
-                        AllowedGamesView(main: game, allowed: $allowed)
-                    } label: {
-                        LabeledContent("Also Allowed", value: allowedSummary)
-                    }
-                }
-                Section("Generations") {
-                    ForEach(1...9, id: \.self) { gen in
-                        Toggle("Generation \(gen)", isOn: Binding(
-                            get: { generations.contains(gen) },
-                            set: { if $0 { generations.insert(gen) } else { generations.remove(gen) } }))
-                    }
-                    Toggle("Include Forms", isOn: $includeForms)
-                }
-                Section {
-                    LabeledContent("Missing", value: "\(request.missing.count)")
-                    LabeledContent("Owned", value: "\(request.owned.count)")
-                }
-                Section {
-                    if let url = requestFile() {
-                        ShareLink(item: url) { Label("Share Request", systemImage: "square.and.arrow.up") }
-                    }
-                    Button {
-                        if let data = try? request.data() { Platform.copy(String(decoding: data, as: UTF8.self)) }
-                        copied = true
-                    } label: {
-                        Label(copied ? "Copied" : "Copy Request", systemImage: copied ? "checkmark" : "doc.on.doc")
-                    }
-                }
-                .disabled(generations.isEmpty)
-            }
-            .themed()
-            .pageTitle("Plan Request")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
-            }
-            .onAppear {
-                game = Game(rawValue: lastGameRaw) ?? .scarlet
-                if generations.isEmpty { generations = Set(1...game.generation) }
-                if allowed.isEmpty { allowed = Set(game.counterparts) }
-            }
-            .onChange(of: game) { _, g in
-                allowed = Set(g.counterparts)
-                copied = false
-            }
-            .onChange(of: allowed) { copied = false }
-            .onChange(of: generations) { copied = false }
-        }
-    }
-
-    private var allowedSummary: String {
-        let names = Game.allCases.filter { allowed.contains($0) && $0 != game }.map(\.name)
-        return names.isEmpty ? "None" : names.joined(separator: ", ")
-    }
-
-    private func requestFile() -> URL? {
-        let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("Plan Request - \(game.name) \(request.scope).json")
-        do {
-            try request.data().write(to: url)
-            return url
-        } catch { return nil }
-    }
-}
-
-// MARK: - Paste
-
-/// Paste a plan copied from a chat: the system Paste button (no permission prompt) or the text box.
-struct PlanPasteView: View {
-    var onImport: (PlanFile) -> Void
-    @Environment(\.dismiss) private var dismiss
-    @State private var text = ""
-    @State private var error: String?
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    PasteButton(payloadType: String.self) { strings in
-                        text = strings.joined(separator: "\n")
-                        load()
-                    }
-                }
-                Section("Plan JSON") {
-                    TextEditor(text: $text)
-                        .font(.caption.monospaced())
-                        .frame(minHeight: 200)
-                }
-                if let error {
-                    Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-                }
-            }
-            .keyboardDismissable()
-            .themed()
-            .pageTitle("Paste Plan")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Import") { load() }.disabled(text.isEmpty)
-                }
-            }
-        }
-    }
-
-    private func load() {
-        do {
-            let file = try PlanImport.load(Data(text.utf8))
-            dismiss()
-            onImport(file)
-        } catch {
-            self.error = error.localizedDescription
-        }
-    }
-}
-
-/// Other games a plan may use, grouped by generation.
-struct AllowedGamesView: View {
-    let main: Game
-    @Binding var allowed: Set<Game>
-
-    var body: some View {
-        List {
-            ForEach(Game.byGeneration, id: \.generation) { group in
-                Section("Generation \(group.generation)") {
-                    ForEach(group.games.filter { $0 != main }) { g in
-                        Button {
-                            if allowed.contains(g) { allowed.remove(g) } else { allowed.insert(g) }
-                        } label: {
-                            HStack {
-                                g.nameText
-                                Spacer()
-                                if allowed.contains(g) { Image(systemName: "checkmark").foregroundStyle(.tint) }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        .themed()
-        .pageTitle("Also Allowed")
-        .navigationBarTitleDisplayMode(.inline)
     }
 }

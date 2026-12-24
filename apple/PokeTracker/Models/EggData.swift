@@ -50,6 +50,9 @@ final class EggData {
             && Pokedex.shared.entry(hunt.pokemonID)?.cycles != nil
     }
 
+    /// The box being filled, and how many eggs are in it.
+    static func filling(_ eggs: Int) -> (box: Int, eggs: Int) { (max(eggs, 0) / box + 1, max(eggs, 0) % box) }
+
     /// "3 boxes + 12", "2 boxes", "12 eggs".
     static func boxes(_ eggs: Int) -> String {
         let full = max(eggs, 0) / box, rest = max(eggs, 0) % box

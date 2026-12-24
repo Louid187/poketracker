@@ -318,12 +318,19 @@ struct PlanRequest: Codable {
     var instructions: String
     var planFormat: PlanFile
 
+    private static func pool(includeForms: Bool) -> [PokemonEntry] {
+        Pokedex.shared.entries.filter { (includeForms || $0.form == nil) && $0.evolves != false }
+    }
+
+    /// How many are missing per generation.
+    static func missing(includeForms: Bool, caught: Set<Int>) -> [Int: Int] {
+        pool(includeForms: includeForms).reduce(into: [:]) { if !caught.contains($1.id) { $0[$1.generation, default: 0] += 1 } }
+    }
+
     /// Missing = Pokémon in the chosen generations without a Normal record (by current form).
     static func make(game: Game, generations: Set<Int>, includeForms: Bool, caught: Set<Int>,
                      allowed: [Game] = []) -> PlanRequest {
-        let pool = Pokedex.shared.entries.filter {
-            generations.contains($0.generation) && (includeForms || $0.form == nil) && $0.evolves != false
-        }
+        let pool = pool(includeForms: includeForms).filter { generations.contains($0.generation) }
         let mon = { (e: PokemonEntry) in Mon(id: e.id, name: e.englishName) }
         let gens = generations.sorted()
         let scope = gens.count > 1 && gens == Array(gens.first!...gens.last!)

@@ -56,32 +56,15 @@ struct BestOddsSection: View {
     /// Rows shown before Show All; nil = all.
     var limit: Int? = 3
     let pick: (Game, HuntMethod) -> Void
-    @State private var choosingGame: BestOdds.Row?
     @State private var showAll = false
 
     var body: some View {
         let rows = BestOdds.rows(entry)
         let limit = limit ?? rows.count
         if !rows.isEmpty {
-            Section("Best Odds") {
+            EntrySection("Best Odds") {
                 ForEach(showAll ? rows : Array(rows.prefix(limit)), id: \.self) { r in
-                    Button {
-                        if let game = r.games.count == 1 ? r.game : preferred.flatMap({ r.games.contains($0) ? $0 : nil }) {
-                            pick(game, r.method)
-                        } else {
-                            choosingGame = r
-                        }
-                    } label: {
-                        row(r).contentShape(Rectangle())
-                    }
-                    .rowButton()
-                    .confirmationDialog("Which game?", isPresented: Binding(get: { choosingGame == r }, set: { if !$0 { choosingGame = nil } }),
-                                        titleVisibility: .visible) {
-                        ForEach(r.games) { g in
-                            Button(g.name) { pick(g, r.method) }
-                        }
-                    }
-                    .foregroundStyle(.primary)
+                    BestOddsButton(row: r, entry: entry, preferred: preferred, pick: pick).rowButton()
                 }
                 if rows.count > limit {
                     Button(showAll ? "Show Less" : "Show All \(rows.count)") { showAll.toggle() }
@@ -89,21 +72,50 @@ struct BestOddsSection: View {
             }
         }
     }
+}
 
-    private func row(_ r: BestOdds.Row) -> some View {
+/// A way to hunt it with its odds; asks for the game where several share it.
+struct BestOddsButton: View {
+    let row: BestOdds.Row
+    let entry: PokemonEntry
+    var preferred: Game?
+    var image: CGFloat = 32
+    let pick: (Game, HuntMethod) -> Void
+    @State private var choosing = false
+
+    var body: some View {
+        Button {
+            if let game = row.games.count == 1 ? row.game : preferred.flatMap({ row.games.contains($0) ? $0 : nil }) {
+                pick(game, row.method)
+            } else {
+                choosing = true
+            }
+        } label: {
+            label.contentShape(Rectangle())
+        }
+        .confirmationDialog("Which game?", isPresented: $choosing, titleVisibility: .visible) {
+            ForEach(row.games) { g in
+                Button(g.name) { pick(g, row.method) }
+            }
+        }
+        .foregroundStyle(.primary)
+    }
+
+    private var label: some View {
         HStack(spacing: 10) {
-            GameImage(game: r.game).frame(width: 32, height: 32)
+            GameImage(game: row.game).frame(width: image, height: image)
             VStack(alignment: .leading) {
-                Text(r.method.name(in: r.game))
-                r.games.namesText().font(.caption).foregroundStyle(.secondary)
-                let need = OddsCalculator.bestOddsNeed(game: r.game, method: r.method)
+                Text(row.method.name(in: row.game)).font(image > 32 ? .headline : .body)
+                row.games.namesText().font(.caption).foregroundStyle(.secondary)
+                let need = OddsCalculator.bestOddsNeed(game: row.game, method: row.method)
                 if !need.isEmpty { Text(need).font(.caption).foregroundStyle(.secondary) }
             }
-            Spacer()
-            if BestOdds.isLocked(r, entry) {
+            .multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
+            if BestOdds.isLocked(row, entry) {
                 Image(systemName: "lock.fill").foregroundStyle(.orange)
             }
-            Text(r.odds.label).monospacedDigit()
+            Text(row.odds.label).font(image > 32 ? .title3.bold() : .body).monospacedDigit()
         }
     }
 }
@@ -116,14 +128,29 @@ struct BestOddsPicker: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        List {
-            BestOddsSection(entry: entry, preferred: game, limit: nil) {
-                pick($0, $1)
-                dismiss()
+        OpenPage(title: "Best Odds", types: entry.types) {
+            HStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(entry.displayName).font(.headline).opacity(0.75)
+                    OpenTitle("Best Odds")
+                }
+                Spacer(minLength: 8)
+                SpriteView(id: entry.id, shiny: true).frame(width: 110, height: 96).accessibilityHidden(true)
             }
-        }
-        .themed()
-        .pageTitle(entry.displayName)
-        .navigationBarTitleDisplayMode(.inline)
+            .padding(.bottom, 34)
+        } content: {
+            // Below the lowest point of the colors.
+            Color.clear.frame(height: 12)
+            let rows = BestOdds.rows(entry)
+            if rows.isEmpty { ContentUnavailableView("No Methods", systemImage: "scope") }
+            ForEach(rows, id: \.self) { r in
+                BestOddsButton(row: r, entry: entry, preferred: game, image: 44) {
+                    pick($0, $1)
+                    dismiss()
+                }
+                .buttonStyle(OpenRowStyle())
+                .padding(.vertical, 6)
+            }
+        } actions: {}
     }
 }

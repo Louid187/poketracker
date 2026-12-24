@@ -76,6 +76,7 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   them (Settings → Sprites). Styles offered: **Pokémon HOME**, **Pixel** and, since 0.8.13, **Black/White** still and moving (user's choice).
   No official artwork for now (user, 2026-12-23).
 - **Dex entries** (user, 2026-12-23: "also the Dex entries in all languages"): downloaded from PokeAPI by the app, **never put the texts in this public repo**.
+- **PokeTracker is a collector's app too, not only for shiny hunting** (user, 2026-12-23): never leave a Pokémon out because it's shiny locked. Mark it instead.
 - Every shiny hunting method must be present with **accurate odds**. ShinyHunt.com is the
   inspiration for the method list; odds checked against Serebii (Bulbapedia blocks automated
   access). Sources and disagreements are listed in `docs/technical.md`.
@@ -305,6 +306,11 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - **0.8.15: shipped on iOS and Mac (2026-12-23)**: every form in the Dex, grouped under one entry per Pokémon (user, 2026-12-23, after GitHub issue 3: "let's add all forms. Forms get grouped under
   each Pokémon's dex entry"). Battle forms (`dex-forms.json`) are only shown there, never collected. "Even if a Pokemon can not be shiny, I want to see the shiny form": always
   offer Normal and Shiny. Sync protocol unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.33.
+- **0.9.0: the big redesign, shipped on iOS and Mac (2026-12-24)** (user, 2026-12-23: "0.9 will be the big redesign"). Every screen was designed with the user, one at a time.
+  Each screen's decisions and the user's words are on the private progress page https://claude.ai/artifact/2y6FcCVWMp8bF5d7UuzbxE (collection `screens`): read it before changing a screen.
+  **Color / No Color** (user, 2026-12-24: "No Color is the same layouts as Color but in native look"): one switch, no themes. Every new screen must work in both
+  and use the colors in `AppLook.swift`. Gone: Type Check, Where Can It Go?, the 10 seconds of grey after a tick in a route plan (0.8.2). New optional fields `evs` (Record), `asRegion` and
+  `cover` (Profile), `lists` (Wish); sync protocol unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.34.
 - **Plan of the next updates** (agreed with the user, 2026-12-22; public at `website/content/reference/roadmap.md`: update that page with
   every release and every change of plan, without dates for what's coming):
   - **0.8.0: Finish the Pokédex** (user, 2026-12-22; replaces "Stay up to date"). Windows and Android include this in 0.8.6.
@@ -366,7 +372,8 @@ ball and gender, luck, Year in Shinies, odds curve, game profiles.
   GitHub Actions CI, Discord webhook, keyboard keys ("maybe sometime"), photo of the shiny, Report a
   Problem, spares and trades, collection web page, **CSV import**
   (was Later in round 1), daily goal and streak, syncing Done Today,
-  timer that pauses itself, what to hunt next, correcting a past day, shiny progress by type and generation.
+  timer that pauses itself, what to hunt next, correcting a past day, shiny progress by type and generation,
+  **Where Can It Go?** (taken out in 0.9.0, user, 2026-12-23: "I don't need that").
 - **Design rule** (user's feedback on "Hunt the missing from a profile", 2026-12-20): **hunts are only
   for shinies.** Missing normal Pokémon are handled by route plans, which already exist; don't add
   ways to hunt normal Pokémon.

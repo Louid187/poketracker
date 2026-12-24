@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// The hunt screen: big counter, odds, chain and timer.
+/// The hunt screen: a huge number on the Pokémon's colors, the odds and pace, and the buttons.
 struct HuntCounterView: View {
     @Bindable var hunt: Hunt
     @Environment(\.modelContext) private var context
@@ -24,38 +24,9 @@ struct HuntCounterView: View {
     @State private var announced: Set<HuntMilestone> = []
     @State private var milestone: HuntMilestone?
     @State private var milestoneCount = 0
-    @AppStorage(HuntTheme.storageKey) private var themeRaw = HuntTheme.standard.rawValue
-    @AppStorage(AppTheme.storageKey) private var appThemeRaw = AppTheme.standard.rawValue
-    @Environment(\.themeColor) private var appColor
 
     var body: some View {
-        let odds = hunt.odds
-        VStack(spacing: 16) {
-            if hasConflict {
-                Button("Sync Conflict", systemImage: "arrow.triangle.branch") { showingConflicts = true }
-                    .buttonStyle(.bordered)
-                    .tint(.orange)
-            }
-            if hunt.isArea {
-                areaStatsRow(odds: odds)
-                paceAndSandwich
-                counter
-                areaGrid
-                if let label = hunt.chainLabel { chainRow(label: label) }
-            } else {
-                header
-                statsRow(odds: odds)
-                paceAndSandwich
-                Spacer(minLength: 0)
-                counter
-                if let label = hunt.chainLabel { chainRow(label: label) }
-                Spacer(minLength: 0)
-            }
-            if !hunt.isActive { completedBanner } else if hunt.isOnHold { onHoldBanner } else { controls }
-        }
-        .padding()
-        .modifier(HuntThemeModifier(color: (HuntTheme(rawValue: themeRaw) ?? .standard)
-            .screenColor(for: hunt, app: AppTheme(rawValue: appThemeRaw) ?? .standard, appColor: appColor)))
+        screen
         .overlay(alignment: .top) {
             if let milestone { MilestoneBanner(milestone: milestone).id(milestoneCount) }
         }
@@ -70,10 +41,12 @@ struct HuntCounterView: View {
             if !Task.isCancelled { withAnimation { milestone = nil } }
         }
         .sensoryFeedback(.success, trigger: milestoneCount)
-        .pageTitle(hunt.title)
-        .navigationBarTitleDisplayMode(.inline)
         .tabBarHidden()
         .toolbar {
+            #if os(iOS)
+            // The name is on the page itself.
+            ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) }
+            #endif
             if hunt.isActive {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
@@ -97,8 +70,15 @@ struct HuntCounterView: View {
                 Button { showingEdit = true } label: { Label("Edit", systemImage: "slider.horizontal.3") }
             }
         }
+        // After the buttons, so Back stands left of them on the Mac.
+        .pageTitle(hunt.title)
+        .navigationBarTitleDisplayMode(.inline)
+        #if os(macOS)
+        .environment(\.pageBar, PageBar(showsTitle: false, dark: background.isBright))
+        .modifier(ClearBar(clear: true))
+        #endif
         .appSheet(isPresented: $showingFound) {
-            if hunt.isArea { AreaFoundShinyView(hunt: hunt, preselected: taps.last(hunt)?.pokemonID) } else { FoundShinyView(hunt: hunt) }
+            if hunt.isArea { FoundShinyView(hunt: hunt, preselected: taps.last(hunt)?.pokemonID) } else { FoundShinyView(hunt: hunt) }
         }
         .appSheet(isPresented: $showingAddSlot) {
             NavigationStack { PokemonPickerView(selection: $addingSlot) }
@@ -114,8 +94,7 @@ struct HuntCounterView: View {
         }
         .appSheet(isPresented: $showingPhases) {
             NavigationStack {
-                PhaseTimelineView(huntID: hunt.id)
-                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showingPhases = false } } }
+                PhaseTimelineView(huntID: hunt.id) { showingPhases = false }
             }
         }
         .appSheet(isPresented: $showingConflicts) {
@@ -145,240 +124,236 @@ struct HuntCounterView: View {
         milestoneCount += 1
     }
 
-    @ViewBuilder private var paceAndSandwich: some View {
-        if hunt.isActive && !hunt.isOnHold {
-            PaceRow(hunt: hunt)
-            if SandwichBook.helps(game: hunt.game, method: hunt.method) { SandwichPill(hunt: hunt) }
-            if EggData.helps(hunt) {
-                EggPill(hunt: hunt) {
-                    tapCount += 1
-                    checkMilestones()
+    private var hasConflict: Bool { conflicts.contains { $0.itemID == hunt.id } }
+
+    // MARK: Screen
+
+    private var types: [String] { Pokedex.shared.entry(hunt.pokemonID)?.types ?? ["normal"] }
+
+    private var background: HuntBackground {
+        HuntBackground(types: types)
+    }
+
+    /// The Pokémon's colors over the whole screen; a tap anywhere above the buttons counts (user, 2026-12-24).
+    private var screen: some View {
+        let background = background
+        let bright = background.isBright
+        return VStack(spacing: 0) {
+            Group {
+                if hunt.isArea { areaPart } else { singlePart }
+            }
+            .look(bright ? .light : .dark)
+            bottom.padding(.top, 8)
+        }
+        .padding(.horizontal, 24)
+        .padding(.bottom, 8)
+        .background { background }
+        .look(.dark)
+        .tint(AppLook.shared.colored ? (bright ? .black : .white) : nil)
+        #if os(iOS)
+        .toolbarColorScheme(AppLook.shared.colored ? (bright ? .light : .dark) : nil, for: .navigationBar)
+        #endif
+    }
+
+    private var canCount: Bool { hunt.isActive && !hunt.isOnHold }
+
+    private func count(_ pokemonID: Int? = nil) {
+        guard canCount else { return }
+        withAnimation(.snappy) { HuntCounting.add(to: hunt, pokemonID: pokemonID, in: context) }
+        tapCount += 1
+        checkMilestones()
+    }
+
+    private var singlePart: some View {
+        VStack(spacing: 0) {
+            top
+            Spacer(minLength: 0)
+            SpriteView(id: hunt.pokemonID).frame(maxWidth: 290, maxHeight: 230).layoutPriority(-1)
+            number(130)
+            HuntBlocks(hunt: hunt).padding(.top, 12)
+            chain
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .contentShape(.rect)
+        .onTapGesture { count() }
+        .accessibilityAction(named: "+\(hunt.increment)") { count() }
+    }
+
+    private var areaPart: some View {
+        VStack(spacing: 0) {
+            top
+            // Only the tiles scroll, and only when they don't fit.
+            ViewThatFits(in: .vertical) {
+                VStack(spacing: 0) { areaNumbers; areaGrid }
+                VStack(spacing: 0) {
+                    areaNumbers
+                    ScrollView { areaGrid.padding(.vertical, 2) }.scrollIndicators(.hidden)
+                }
+            }
+            .frame(maxHeight: .infinity)
+        }
+    }
+
+    private var areaNumbers: some View {
+        VStack(spacing: 0) {
+            number(100)
+            HuntBlocks(hunt: hunt).padding(.top, 8)
+            chain
+        }
+        .padding(.bottom, 14)
+    }
+
+    private var top: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            OpenTitle(hunt.title)
+            WrapLayout(spacing: 6) {
+                OpenChip { hunt.game.nameText }
+                OpenChip { Text(hunt.method.name(in: hunt.game)) }
+                if hunt.isArea && hunt.hasTargets { OpenChip { Text(hunt.odds.label).monospacedDigit() } }
+                if hunt.increment != 1 && !hunt.isArea { OpenChip { Text("+\(hunt.increment)") } }
+                if canCount {
+                    if SandwichBook.helps(game: hunt.game, method: hunt.method) { SandwichPill(hunt: hunt) }
+                    if EggData.helps(hunt) {
+                        EggPill(hunt: hunt) {
+                            tapCount += 1
+                            checkMilestones()
+                        }
+                    }
+                }
+                if hasConflict {
+                    Button { showingConflicts = true } label: {
+                        OpenChip { Label("Sync Conflict", systemImage: "arrow.triangle.branch").foregroundStyle(.orange) }
+                    }
+                    .buttonStyle(OpenRowStyle())
                 }
             }
         }
+        .padding(.top, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var hasConflict: Bool { conflicts.contains { $0.itemID == hunt.id } }
-
-    private var header: some View {
-        VStack(spacing: 4) {
-            SpriteView(id: hunt.pokemonID)
-                // Room for the Sync Conflict button.
-                .frame(width: hasConflict ? 100 : 180, height: hasConflict ? 100 : 180)
-            Text("\(hunt.game.nameText) · \(hunt.method.name(in: hunt.game))")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+    private func number(_ size: CGFloat) -> some View {
+        VStack(spacing: 2) {
+            Text(Format.number(hunt.encounters))
+                .font(.system(size: size, weight: .heavy, design: .rounded).monospacedDigit())
+                .contentTransition(.numericText(value: Double(hunt.encounters)))
+                .lineLimit(1).minimumScaleFactor(0.4)
+                .accessibilityLabel("\(Format.number(hunt.encounters)) Encounters")
+            if hunt.phaseStartEncounters > 0 {
+                Text("This phase: \(Format.number(hunt.phaseEncounters))").font(.headline.monospacedDigit()).opacity(0.75)
+            }
         }
+        .frame(maxWidth: .infinity)
     }
 
-    private func statsRow(odds: Odds) -> some View {
-        HStack {
-            stat("Odds", odds.label)
-            Divider().frame(height: 32)
-            stat("Chance by now", Format.percent(hunt.history.chanceNow))
-            Divider().frame(height: 32)
-            TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                stat("Time", Format.duration(hunt.elapsed(at: ctx.date)))
+    @ViewBuilder private var chain: some View {
+        if let label = hunt.chainLabel {
+            HStack(spacing: 8) {
+                HuntPill { Text("\(label): \(Format.number(hunt.chain))").monospacedDigit() }
+                if hunt.method.chainCanBreak && hunt.isActive {
+                    Button {
+                        withAnimation { hunt.breakChain() }
+                    } label: {
+                        HuntPill { Label("Chain Broke", systemImage: "link.badge.plus") }
+                    }
+                    .buttonStyle(OpenRowStyle())
+                }
             }
+            .frame(maxWidth: 340)
+            .padding(.top, 10)
         }
-        .padding(.vertical, 10)
-        .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 14))
-    }
-
-    // MARK: Area Hunt
-
-    private func areaStatsRow(odds: Odds) -> some View {
-        HStack {
-            stat("Odds", odds.label)
-            Divider().frame(height: 32)
-            if let target = hunt.targetOdds {
-                stat("Target Odds", target.label)
-                Divider().frame(height: 32)
-                stat("Target by now", Format.percent(hunt.targetHistory?.chanceNow ?? 0))
-            } else {
-                stat("Chance by now", Format.percent(hunt.history.chanceNow))
-            }
-            Divider().frame(height: 32)
-            TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                stat("Time", Format.duration(hunt.elapsed(at: ctx.date)))
-            }
-        }
-        .padding(.vertical, 10)
-        .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 14))
     }
 
     /// Area Hunt: what was tapped, for Undo.
     private var taps: AreaTaps { FilterStore.decode(tapsRaw, as: AreaTaps.self) ?? AreaTaps() }
 
-    @discardableResult private func changeTaps<T>(_ change: (inout AreaTaps) -> T) -> T {
-        var all = taps
-        defer { tapsRaw = FilterStore.encode(all) }
-        return change(&all)
-    }
-
     private var areaGrid: some View {
         let slots = hunt.slots
         let shares = Hunt.shares(of: slots)
         let ordered = slots.filter(\.isTarget) + slots.filter { !$0.isTarget }
-        return ScrollView {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 10)], spacing: 10) {
-                ForEach(ordered) { slot in
-                    Button {
-                        guard hunt.isActive, !hunt.isOnHold else { return }
-                        withAnimation(.snappy) { HuntCounting.add(to: hunt, pokemonID: slot.pokemonID, in: context) }
-                        tapCount += 1
-                        checkMilestones()
-                    } label: {
-                        AreaSlotCell(slot: slot, share: shares[slot.pokemonID] ?? 0)
-                    }
-                    .buttonStyle(.plain)
+        return LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 9)], spacing: 9) {
+            ForEach(ordered) { slot in
+                Button { count(slot.pokemonID) } label: { AreaSlotCell(slot: slot, share: shares[slot.pokemonID] ?? 0) }
+                    .buttonStyle(OpenRowStyle())
                     .accessibilityLabel("\(Pokedex.shared.name(slot.pokemonID)), \(slot.count)")
-                }
-                if hunt.isActive {
-                    Button { showingAddSlot = true } label: {
-                        Image(systemName: "plus")
-                            .font(.title2)
-                            .frame(maxWidth: .infinity, minHeight: 120)
-                            .background(.fill.quaternary, in: RoundedRectangle(cornerRadius: 14))
-                    }
-                    .buttonStyle(.plain)
+            }
+            if hunt.isActive {
+                Button { showingAddSlot = true } label: { AddSlotCell() }
+                    .buttonStyle(OpenRowStyle())
                     .accessibilityLabel("Add Pokémon")
-                }
             }
         }
     }
 
-    private func stat(_ title: String, _ value: String) -> some View {
-        VStack(spacing: 2) {
-            Text(value).font(.headline.monospacedDigit())
-            Text(title).font(.caption).foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity)
-    }
+    // MARK: Buttons
 
-    private var counter: some View {
-        VStack(spacing: 4) {
-            Text(Format.number(hunt.encounters))
-                .font(.system(size: 80, weight: .bold, design: .rounded).monospacedDigit())
-                .contentTransition(.numericText(value: Double(hunt.encounters)))
-                .minimumScaleFactor(0.4)
-                .lineLimit(1)
-            if hunt.phaseStartEncounters > 0 {
-                Text("This phase: \(Format.number(hunt.phaseEncounters))")
-                    .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(.secondary)
+    @ViewBuilder private var bottom: some View {
+        if !hunt.isActive {
+            VStack(spacing: 8) {
+                Label(hunt.completedAt.map { "Caught · \(Format.date($0))" } ?? "Caught", systemImage: "sparkles")
+                    .font(.headline).foregroundStyle(background.isBright ? .black : Color.ink)
+                Button { confirmingResume = true } label: { HuntPill(height: 54) { Text("Resume Hunt") } }
+                    .buttonStyle(OpenRowStyle())
+                    .confirmationDialog("Resume this hunt? It moves back to Active.", isPresented: $confirmingResume,
+                                        titleVisibility: .visible) {
+                        Button("Resume Hunt") {
+                            hunt.completedAt = nil
+                            try? context.save()
+                        }
+                    }
             }
-        }
-    }
-
-    private func chainRow(label: String) -> some View {
-        HStack {
-            Text("\(label): \(Format.number(hunt.chain))")
-                .font(.title3.monospacedDigit().weight(.semibold))
-            if hunt.method.chainCanBreak && hunt.isActive {
-                Button("Chain Broke", systemImage: "link.badge.plus") {
-                    withAnimation { hunt.breakChain() }
-                }
-                .buttonStyle(.bordered)
-                .tint(.red)
-            }
-        }
-    }
-
-    private var controls: some View {
-        VStack(spacing: 12) {
-            if hunt.isArea {
+        } else if hunt.isOnHold {
+            VStack(spacing: 8) {
+                Label("On Hold", systemImage: "pause.circle.fill").font(.headline).foregroundStyle(background.isBright ? .black : Color.ink)
                 Button {
-                    guard let last = changeTaps({ $0.takeBack(in: hunt) }) else { return }
-                    withAnimation { hunt.tap(last.pokemonID, by: -last.count) }
-                } label: {
-                    Label("Undo", systemImage: "arrow.uturn.backward").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.large)
-                .disabled(taps.last(hunt) == nil)
-            } else {
-            HStack(spacing: 12) {
-                Button {
-                    withAnimation { hunt.addEncounters(-hunt.increment) }
-                } label: {
-                    Image(systemName: "minus")
-                        .font(.title2.weight(.bold))
-                        .frame(width: 64, height: 96)
-                }
-                .buttonStyle(.bordered)
-                .disabled(hunt.phaseEncounters == 0)
-
-                Button {
-                    withAnimation(.snappy) { HuntCounting.add(to: hunt, in: context) }
-                    tapCount += 1
-                    checkMilestones()
-                } label: {
-                    Text("+\(hunt.increment)")
-                        .font(.system(size: 44, weight: .heavy, design: .rounded))
-                        .frame(maxWidth: .infinity, minHeight: 96)
-                }
-                .buttonStyle(.borderedProminent)
+                    hunt.setOnHold(false)
+                    try? context.save()
+                } label: { HuntPill(height: 54) { Label("Resume Hunt", systemImage: "play.fill") } }
+                .buttonStyle(OpenRowStyle())
             }
-            }
-            HStack(spacing: 12) {
+        } else {
+            HStack(spacing: 8) {
+                takeBack
                 Button {
                     if hunt.isTimerRunning { hunt.pauseTimer() } else { hunt.startTimer() }
                 } label: {
-                    Label(hunt.isTimerRunning ? "Pause" : "Start Timer",
-                          systemImage: hunt.isTimerRunning ? "pause.fill" : "play.fill")
-                        .foregroundStyle(Color.primary)
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-
-                Button { showingFound = true } label: {
-                    Label("Found Shiny", systemImage: "sparkles")
-                        .foregroundStyle(Color.primary)
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                .tint(.yellow)
-            }
-            .controlSize(.large)
-        }
-    }
-
-    private var onHoldBanner: some View {
-        VStack(spacing: 12) {
-            Label("On Hold", systemImage: "pause.circle.fill")
-                .font(.title2.weight(.bold))
-                .foregroundStyle(.secondary)
-            Button {
-                hunt.setOnHold(false)
-                try? context.save()
-            } label: {
-                Label("Resume Hunt", systemImage: "play.fill").frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-        }
-        .padding(.bottom)
-    }
-
-    private var completedBanner: some View {
-        VStack(spacing: 8) {
-            Label("Caught", systemImage: "sparkles")
-                .font(.title2.weight(.bold))
-                .foregroundStyle(Color.primary)
-            if let date = hunt.completedAt {
-                Text(Format.date(date)).foregroundStyle(.secondary)
-            }
-            Button("Resume Hunt") { confirmingResume = true }
-                .buttonStyle(.bordered)
-                .confirmationDialog("Resume this hunt? It moves back to Active.", isPresented: $confirmingResume,
-                                    titleVisibility: .visible) {
-                    Button("Resume Hunt") {
-                        hunt.completedAt = nil
-                        try? context.save()
+                    HuntPill(height: 54) {
+                        HStack(spacing: 7) {
+                            Image(systemName: hunt.isTimerRunning ? "pause.fill" : "play.fill")
+                            TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                                Text(Format.duration(hunt.elapsed(at: ctx.date))).monospacedDigit()
+                            }
+                        }
                     }
                 }
+                .buttonStyle(OpenRowStyle())
+                .accessibilityLabel(hunt.isTimerRunning ? "Pause Timer" : "Start Timer")
+                Button { showingFound = true } label: {
+                    Label(hunt.isArea ? "Found" : "Found Shiny", systemImage: "sparkles").font(.headline).foregroundStyle(.black)
+                        .lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 8)
+                        .frame(maxWidth: .infinity, minHeight: 54).background(.yellow, in: .capsule)
+                }
+                .buttonStyle(OpenRowStyle())
+                .accessibilityLabel("Found Shiny")
+            }
         }
+    }
+
+    private var takeBack: some View {
+        // `tapsRaw` changes with every tap, so the button follows it.
+        let on = hunt.isArea ? taps.last(hunt) != nil : hunt.phaseEncounters > 0
+        return Button { withAnimation { HuntCounting.takeBack(from: hunt) } } label: {
+            if hunt.isArea {
+                HuntPill(height: 54) { Label("Undo", systemImage: "arrow.uturn.backward") }
+            } else {
+                HuntPill(height: 54) { Image(systemName: "minus").font(.title3.bold()) }.frame(width: 64)
+            }
+        }
+        .buttonStyle(OpenRowStyle())
+        .disabled(!on)
+        .opacity(on ? 1 : 0.5)
+        .accessibilityLabel(hunt.isArea ? "Undo" : "−\(hunt.increment)")
     }
 }
 
@@ -400,31 +375,103 @@ struct MilestoneBanner: View {
     }
 }
 
-/// One Pokémon in the Area Hunt grid: sprite, encounters, rate; targets outlined in gold.
+
+/// A capsule with white text on the hunt screen.
+struct HuntPill<Label: View>: View {
+    var height: CGFloat = 44
+    @ViewBuilder let label: Label
+    private var fill: Color { .dim(0.42) }
+
+    var body: some View {
+        label.font(.headline).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.7)
+            .padding(.horizontal, 10).frame(maxWidth: .infinity, minHeight: height)
+            .background(fill, in: .capsule).contentShape(.capsule)
+    }
+}
+
+/// Odds, chance by now, and with enough time on the timer the pace and the time left, beside each other.
+struct HuntBlocks: View {
+    let hunt: Hunt
+    @Query private var days: [HuntDay]
+
+    init(hunt: Hunt) {
+        self.hunt = hunt
+        let id = hunt.id
+        _days = Query(filter: #Predicate<HuntDay> { $0.huntID == id })
+    }
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 10)) { ctx in
+            let history = hunt.targetHistory ?? hunt.history
+            let pace = hunt.isActive && !hunt.isOnHold ? HuntPace.of(hunt, days: days, now: ctx.date) : nil
+            HStack(spacing: 6) {
+                if let target = hunt.targetOdds { block(target.label, "Target") } else { block(hunt.odds.label, "Odds") }
+                block(Format.percent(history.chanceNow), "by Now")
+                // Running hunts show it on the timer button.
+                if !hunt.isActive || hunt.isOnHold { block(Format.duration(hunt.elapsed(at: ctx.date)), "Time") }
+                if let pace {
+                    block(Format.number(Int(pace.perHour.rounded())), "per Hour")
+                    ForEach([0.5, 0.9], id: \.self) { chance in
+                        block(pace.secondsLeft(to: chance, history: history).map { Format.hours($0) } ?? "Reached", "to \(Int(chance * 100)) %")
+                    }
+                }
+            }
+        }
+    }
+
+    private func block(_ value: String, _ title: String) -> some View { HuntBlock(value: value, title: title) }
+}
+
+/// A number with what it is below, on the hunt screens.
+struct HuntBlock: View {
+    let value: String
+    let title: String
+    private var fill: Color { .dim(0.42) }
+
+    var body: some View {
+        VStack(spacing: 1) {
+            Text(value).font(.headline.monospacedDigit())
+            Text(title).font(.caption2).opacity(0.8)
+        }
+        .foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.55)
+        .padding(.vertical, 4).padding(.horizontal, 4).frame(maxWidth: .infinity, minHeight: 54)
+        .background(fill, in: .rect(cornerRadius: 14))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// One Pokémon in the Area Hunt grid: sprite, encounters, rate; targets outlined in yellow.
 struct AreaSlotCell: View {
     let slot: AreaSlot
     let share: Double
+    private var fill: Color { .dim(0.42) }
 
     var body: some View {
-        VStack(spacing: 2) {
-            SpriteView(id: slot.pokemonID, shiny: slot.isTarget).frame(width: 64, height: 64)
+        VStack(spacing: 0) {
+            SpriteView(id: slot.pokemonID, shiny: slot.isTarget).frame(width: 84, height: 74)
             Text(Format.number(slot.count))
-                .font(.title3.monospacedDigit().weight(.bold))
+                .font(.title2.bold().monospacedDigit())
                 .contentTransition(.numericText(value: Double(slot.count)))
-            Text(slot.rate != nil ? "\(Format.number(Int((share * 100).rounded())))%" : " ")
-                .font(.caption2.monospacedDigit())
-                .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity, minHeight: 120)
-        .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 14))
-        .overlay {
-            RoundedRectangle(cornerRadius: 14)
-                .strokeBorder(slot.isTarget ? Color.yellow : .clear, lineWidth: 2)
-        }
-        .overlay(alignment: .topTrailing) {
-            if slot.found {
-                Image(systemName: "checkmark.seal.fill").foregroundStyle(.yellow).padding(6)
+                .lineLimit(1).minimumScaleFactor(0.6)
+            if slot.rate != nil {
+                Text("\(Format.number(Int((share * 100).rounded()))) %").font(.caption.monospacedDigit()).opacity(0.8)
             }
         }
+        .foregroundStyle(Color.ink)
+        .padding(.vertical, 8).frame(maxWidth: .infinity, minHeight: 132)
+        .background(fill, in: .rect(cornerRadius: 18))
+        .overlay { RoundedRectangle(cornerRadius: 18).strokeBorder(slot.isTarget ? Color.yellow : .clear, lineWidth: 2.5) }
+        .overlay(alignment: .topTrailing) {
+            if slot.found { Image(systemName: "checkmark.seal.fill").foregroundStyle(Color.gold).padding(8) }
+        }
+    }
+}
+
+private struct AddSlotCell: View {
+    private var fill: Color { .dim(0.42) }
+    var body: some View {
+        Image(systemName: "plus").font(.title2.bold()).foregroundStyle(Color.ink)
+            .frame(maxWidth: .infinity, minHeight: 132)
+            .background(fill.opacity(0.5), in: .rect(cornerRadius: 18))
     }
 }

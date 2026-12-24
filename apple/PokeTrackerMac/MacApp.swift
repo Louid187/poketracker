@@ -9,7 +9,7 @@ struct PokeTrackerMacApp: App {
 
     var body: some Scene {
         Window("PokeTracker", id: "main") {
-            if !MacSession.isTesting { MacRoot { RootView(test: $0) } }
+            if !MacSession.isTesting { MacRoot { RootView(test: $0).modifier(MacLook()) } }
         }
         .defaultSize(width: 1340, height: 860)
         .commands { MacCommands() }
@@ -41,6 +41,11 @@ struct MacRoot<Content: View>: View {
             .modelContainer(AppData.container(test: mode.isOn))
             .defaultAppStorage(mode.isOn ? AppData.testDefaults : .standard)
     }
+}
+
+/// With colors the window is dark, also on a light Mac.
+struct MacLook: ViewModifier {
+    func body(content: Content) -> some View { content.preferredColorScheme(AppLook.shared.colored ? .dark : nil) }
 }
 
 /// One sync service for the whole app: it goes on while the window is closed and only the counters are in use.

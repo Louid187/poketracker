@@ -5,6 +5,13 @@ import SwiftUI
 enum UpdateCheck {
     static let enabledKey = "checkForUpdates"
     static let lastSeenVersionKey = "lastSeenVersion"
+    /// The last version seen by a real build. Debug builds carry the number of the version they lead to and leave this alone.
+    static let lastReleaseKey = "lastSeenRelease"
+    #if DEBUG
+    static let isDebug = true
+    #else
+    static let isDebug = false
+    #endif
     static let latestURL = URL(string: "https://api.github.com/repos/Louid187/poketracker/releases/latest")!
     /// File this platform ships as on a release.
     static func isOurs(_ name: String) -> Bool {
@@ -50,11 +57,18 @@ enum UpdateCheck {
     }
 
     /// The release to announce, or nil: it must be a full release, newer than this app, with our file.
-    static func announce(_ r: Release, current: String) -> Release? {
+    /// A debug build also hears of the finished version with its own number.
+    static func announce(_ r: Release, current: String, debug: Bool = isDebug) -> Release? {
         guard r.draft != true, r.prerelease != true,
-              isNewer(r.version, than: current),
+              debug ? !isNewer(current, than: r.version) : isNewer(r.version, than: current),
               r.assets.contains(where: { isOurs($0.name) }) else { return nil }
         return r
+    }
+
+    /// Whether to show What's New. After debug builds of the same version, its first real build shows it too.
+    static func hasNews(current: String, lastSeen: String, lastRelease: String, hasData: Bool, debug: Bool = isDebug) -> Bool {
+        if lastSeen.isEmpty { return hasData }
+        return isNewer(current, than: lastSeen) || (!debug && lastSeen == current && lastRelease != current)
     }
 
     static func fetchLatest() async -> Release? {
@@ -137,6 +151,7 @@ struct UpdatePrompts: ViewModifier {
     @Environment(\.openURL) private var openURL
     @AppStorage(UpdateCheck.enabledKey) private var checkEnabled = true
     @AppStorage(UpdateCheck.lastSeenVersionKey) private var lastSeenVersion = ""
+    @AppStorage(UpdateCheck.lastReleaseKey) private var lastRelease = ""
     @State private var whatsNew: WhatsNew?
     @State private var available: UpdateCheck.Release?
     @State private var checked = false
@@ -165,9 +180,10 @@ struct UpdatePrompts: ViewModifier {
         let current = UpdateCheck.appVersion
         // A fresh install has no data and nothing to report; an update from a version before 0.3.3
         // has data but no lastSeenVersion yet.
-        let isUpdate = lastSeenVersion.isEmpty ? hasData() : UpdateCheck.isNewer(current, than: lastSeenVersion)
+        let isUpdate = UpdateCheck.hasNews(current: current, lastSeen: lastSeenVersion, lastRelease: lastRelease, hasData: hasData())
         let news = isUpdate ? Changelog.news(since: lastSeenVersion, current: current, in: Changelog.bundled()) : []
         lastSeenVersion = current
+        if !UpdateCheck.isDebug { lastRelease = current }
         if !news.isEmpty {
             whatsNew = WhatsNew(id: current, blocks: news)
         } else {
@@ -194,35 +210,58 @@ struct WhatsNewView: View {
     let blocks: [Changelog.Block]
     @Environment(\.dismiss) private var dismiss
 
+    /// The block's kind of change, from the heading above it.
+    private var rows: [(block: Changelog.Block, heading: String)] {
+        var heading = ""
+        // The newest version already stands big at the top.
+        let shown = blocks.first?.kind == .version && blocks.first?.text == version ? blocks.dropFirst() : blocks[...]
+        return shown.map { b in
+            if b.kind == .heading { heading = b.text }
+            return (b, heading)
+        }
+    }
+
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
-                    ForEach(blocks) { block in
-                        switch block.kind {
-                        case .version:
-                            Text(block.text).font(.title2.bold()).padding(.top, 16)
-                        case .heading:
-                            Text(block.text).font(.headline).padding(.top, 8)
-                        case .bullet:
-                            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                Text("•")
-                                Text(markdown(block.text))
-                            }
-                        case .text:
-                            Text(markdown(block.text))
+            OpenPage(title: "What's New", types: ["electric", "fire"]) {
+                HStack(spacing: 8) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text("What's New").font(.title3.bold())
+                        Text(version).font(.system(size: 60, weight: .heavy, design: .rounded)).lineLimit(1).minimumScaleFactor(0.5)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    SpriteView(id: 25).frame(width: 116, height: 116)
+                }
+                .padding(.bottom, 34)
+            } content: {
+                Color.clear.frame(height: 6)
+                ForEach(rows, id: \.block.id) { row in
+                    switch row.block.kind {
+                    case .version:
+                        Text(row.block.text).font(.title.bold()).padding(.top, 22)
+                    case .heading:
+                        DexHeading(title: Text(row.block.text))
+                    case .bullet:
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            icon(row.heading).font(.headline).frame(width: 24).accessibilityHidden(true)
+                            Text(markdown(row.block.text)).fixedSize(horizontal: false, vertical: true)
                         }
+                        .padding(.vertical, 6)
+                    case .text:
+                        Text(markdown(row.block.text)).padding(.vertical, 6)
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding()
+            } actions: {
+                Button("Done", systemImage: "xmark") { dismiss() }
             }
-            .themed()
-            .pageTitle("What's New in \(version)")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
-            }
+        }
+    }
+
+    private func icon(_ heading: String) -> some View {
+        switch heading {
+        case "Added": Image(systemName: "plus.circle.fill").foregroundStyle(Color.green)
+        case "Fixed": Image(systemName: "wrench.and.screwdriver.fill").foregroundStyle(Color.cyan)
+        default: Image(systemName: "sparkles").foregroundStyle(Color.gold)
         }
     }
 

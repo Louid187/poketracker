@@ -38,7 +38,7 @@ struct PaneStack<Root: View, Destinations: ViewModifier>: View {
                     if let home {
                         home
                     } else {
-                        ContentUnavailableView("Nothing Open", systemImage: tab.icon)
+                        EmptySide(tab: tab)
                             // Without anything here, the list's buttons move over to this side.
                             .pageTitle(" ")
                     }
@@ -88,6 +88,37 @@ enum AppTab: Int, CaseIterable, Identifiable {
     }
 }
 
+#if os(macOS)
+/// The side page while nothing is open: the tab's colors go on over the whole window.
+private struct EmptySide: View {
+    let tab: AppTab
+    @AppStorage(DexMode.storageKey) private var dexMode = DexMode.pokemon.rawValue
+    @State private var scroll = EntryScroll()
+
+    private var types: [String] {
+        switch tab {
+        case .hunts: ["psychic"]
+        case .collection: ["grass", "electric"]
+        case .dex: [(DexMode(rawValue: dexMode) ?? .pokemon).type]
+        case .stats: StatsLook.types
+        }
+    }
+
+    var body: some View {
+        ContentUnavailableView("Nothing Open", systemImage: tab.icon)
+            .look(.dark)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background { EntryBackground(types: types, scroll: scroll).look(.dark) }
+            .onAppear { scroll.top = 180 }
+            .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
+    }
+}
+#endif
+
+/// How a page's part of the Mac's toolbar looks: without a title while the big name is in view, black on bright colors.
+struct PageBar { var showsTitle = true, dark = false }
+extension EnvironmentValues { @Entry var pageBar = PageBar() }
+
 /// Set in the Mac's side page. The first page there has nothing to go back to.
 struct SidePage { let isFirst: Bool }
 extension EnvironmentValues { @Entry var sidePage: SidePage? = nil }
@@ -97,6 +128,7 @@ private struct PageTitle: ViewModifier {
     let title: Text
     @Environment(\.sidePage) private var side
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.pageBar) private var bar
 
     func body(content: Content) -> some View {
         #if os(macOS)
@@ -108,24 +140,31 @@ private struct PageTitle: ViewModifier {
                     if !side.isFirst {
                         ToolbarItem(placement: .automatic) {
                             Button("Back", systemImage: "chevron.backward") { dismiss() }
+                                .foregroundStyle(bar.dark ? Color.black : .primary)
                                 .keyboardShortcut("[", modifiers: .command)
                         }
                     }
                     if #available(macOS 26.0, *) {
                         ToolbarItem(placement: .automatic) { label }.sharedBackgroundVisibility(.hidden)
+                        // The page's own buttons at the right.
+                        ToolbarSpacer(.flexible)
                     } else {
                         ToolbarItem(placement: .automatic) { label }
                     }
                 }
         } else {
-            content.navigationTitle(title)
+            // Empty, not removed: it keeps the buttons at the right.
+            content.navigationTitle(bar.showsTitle ? title : Text(" "))
         }
         #else
         content.navigationTitle(title)
         #endif
     }
 
-    private var label: some View { title.font(.headline).lineLimit(1).fixedSize().padding(.horizontal, 6) }
+    private var label: some View {
+        title.font(.headline).lineLimit(1).fixedSize().padding(.horizontal, 6)
+            .opacity(bar.showsTitle ? 1 : 0).animation(.default, value: bar.showsTitle)
+    }
 }
 
 extension View {

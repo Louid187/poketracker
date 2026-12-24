@@ -77,7 +77,29 @@ private struct RowButtonStyle: ButtonStyle {
 }
 #endif
 
+#if os(macOS)
+/// A name and its switch at the end of the row; the Mac's own style is a checkbox.
+private struct RowSwitchStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack {
+            configuration.label
+            Spacer(minLength: 12)
+            Toggle(isOn: configuration.$isOn) { configuration.label }.toggleStyle(.switch).labelsHidden()
+        }
+    }
+}
+#endif
+
 extension View {
+    /// A switch over the whole row, on the Mac too.
+    @ViewBuilder func rowSwitch() -> some View {
+        #if os(macOS)
+        toggleStyle(RowSwitchStyle())
+        #else
+        self
+        #endif
+    }
+
     /// A sheet of the app: on the Mac it needs a size, and its links stay inside it.
     func appSheet<C: View>(isPresented: Binding<Bool>, onDismiss: (() -> Void)? = nil, @ViewBuilder content: @escaping () -> C) -> some View {
         sheet(isPresented: isPresented, onDismiss: onDismiss) { content().sheetFrame() }
@@ -89,9 +111,9 @@ extension View {
 
     @ViewBuilder private func sheetFrame() -> some View {
         #if os(macOS)
-        frame(width: 520, height: 640).environment(\.paneOpener, nil).environment(\.sidePage, nil).formStyle(.grouped)
+        frame(width: 520, height: 680).modifier(SheetFrame()).environment(\.paneOpener, nil).environment(\.sidePage, nil).formStyle(.grouped)
         #else
-        self
+        background { SheetSwipe().accessibilityHidden(true) }
         #endif
     }
 
@@ -100,7 +122,7 @@ extension View {
         #if os(macOS)
         self
         #else
-        toolbar(on ? .hidden : otherwise, for: .tabBar)
+        toolbar(on ? .hidden : otherwise, for: .tabBar).background { if on { TabBarReturn().accessibilityHidden(true) } }
         #endif
     }
 
@@ -115,15 +137,6 @@ extension View {
 
     /// Segments without a label in front, as on the iPhone.
     func segmented() -> some View { pickerStyle(.segmented).labelsHidden() }
-
-    /// Search that is always visible.
-    func pinnedSearch(text: Binding<String>, prompt: String) -> some View {
-        #if os(macOS)
-        searchable(text: text, prompt: prompt)
-        #else
-        searchable(text: text, placement: .navigationBarDrawer(displayMode: .always), prompt: prompt)
-        #endif
-    }
 }
 
 #if os(macOS)
@@ -141,8 +154,13 @@ extension NSImage {
 }
 
 extension NSColor {
-    static var systemGroupedBackground: NSColor { .windowBackgroundColor }
-    static var secondarySystemGroupedBackground: NSColor { .controlBackgroundColor }
+    // As on the iPhone: the Mac's own two grays are the same in dark mode, so cards would vanish.
+    static let systemGroupedBackground = gray(light: 0.95, dark: 0.11)
+    static let secondarySystemGroupedBackground = gray(light: 1, dark: 0.17)
+
+    private static func gray(light: CGFloat, dark: CGFloat) -> NSColor {
+        NSColor(name: nil) { NSColor(white: $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light, alpha: 1) }
+    }
 }
 
 extension ToolbarItemPlacement {

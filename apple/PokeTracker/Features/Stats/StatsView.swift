@@ -9,7 +9,7 @@ private struct StatsDestinations: ViewModifier {
         content
             .navigationDestination(for: StatsRoute.self) { route in
                 switch route {
-                case .today: DoneTodayView()
+                case .today: HuntingCalendarView(today: true)
                 case .calendar: HuntingCalendarView()
                 case .achievements: AchievementsView()
                 case .goals: GoalsView()
@@ -26,122 +26,196 @@ private struct StatsDestinations: ViewModifier {
 struct StatsView: View {
     @Query private var records: [CaughtRecord]
     @Query private var hunts: [Hunt]
+    @Query private var days: [HuntDay]
+    @Query private var profiles: [GameProfile]
+    @Query private var wishes: [Wish]
+    @Query private var cards: [BingoCard]
     @AppStorage(RandomShinyGames.storageKey) private var excludedRaw = ""
     @AppStorage(CompletionGoal.pinsKey) private var pinsRaw = ""
     @State private var showingRecap = false
     @State private var path = NavigationPath()
 
     var body: some View {
-        let s = ShinyStats(records: records.filter(\.isShiny), hunts: hunts,
-                           randomShinyExcluded: RandomShinyGames.excluded(from: excludedRaw))
-        let normal = Set(records.filter { !$0.isShiny }.map(\.currentPokemonID)).count
+        let shinies = records.filter(\.isShiny)
+        let s = ShinyStats(records: shinies, hunts: hunts, randomShinyExcluded: RandomShinyGames.excluded(from: excludedRaw))
+        let pinned = CompletionGoal.pins(pinsRaw).compactMap(CompletionGoal.find)
         PaneStack(tab: .stats, path: $path, destinations: StatsDestinations()) {
-            List {
-                Section {
-                    PaneLink(value: StatsRoute.today)  { Label("Done Today", systemImage: "checkmark.seal") }
-                    PaneLink(value: StatsRoute.calendar)  { Label("Hunting Calendar", systemImage: "calendar") }
-                    PaneLink(value: StatsRoute.achievements)  { Label("Achievements", systemImage: "medal") }
-                    PaneLink(value: StatsRoute.goals)  { Label("Goals", systemImage: "target") }
+            OpenPage(title: "Stats", types: StatsLook.types) {
+                top(s, latest: shinies.filter { !$0.dateUnknown }.max { $0.date < $1.date } ?? shinies.last)
+            } content: {
+                Color.clear.frame(height: 12)
+                VStack(spacing: 8) {
+                    tiles(pinned.first, shinies)
+                    ForEach(pinned.dropFirst()) { GoalCard(goal: $0, records: records, showsKind: true) }
+                    blocks(s)
                 }
-                let pinned = CompletionGoal.pins(pinsRaw).compactMap(CompletionGoal.find)
-                if !pinned.isEmpty {
-                    Section("Goals") {
-                        ForEach(pinned) { goal in PaneLink(value: goal) { GoalRow(goal: goal, records: records, showsKind: true) } }
-                    }
-                }
-                Section {
-                    LabeledContent("Shinies", value: Format.number(s.totalShinies))
-                    LabeledContent("Phases", value: Format.number(s.phases))
-                    LabeledContent("Unique Pokémon", value: Format.number(s.uniquePokemon))
-                    LabeledContent("Active Hunts", value: Format.number(s.activeHunts))
-                }
-                Section("Normal Collection") {
-                    LabeledContent("Pokémon Caught", value: "\(Format.number(normal)) / \(Format.number(Pokedex.shared.entries.count))")
-                }
-                Section("Encounters") {
-                    LabeledContent("Total", value: Format.number(s.totalEncounters))
-                    if let avg = s.averageEncounters {
-                        LabeledContent("Average per Shiny", value: Format.number(avg))
-                    }
-                    LabeledContent("Time Hunted", value: Format.duration(s.totalSeconds))
-                    if let luck = Luck.average(records) {
-                        LabeledContent("Luck", value: Luck.label(luck))
-                    }
-                    if let avg = s.averageSeconds {
-                        LabeledContent("Average Hunt Time", value: Format.duration(avg))
-                    }
-                }
-                if let luckiest = s.luckiest, let unluckiest = s.unluckiest {
-                    Section("Records") {
-                        PaneLink(value: luckiest) { recordRow("Luckiest", luckiest) }
-                        PaneLink(value: unluckiest) { recordRow("Longest", unluckiest) }
-                    }
+                .padding(.bottom, 8)
+                if let luckiest = s.luckiest, let longest = s.unluckiest {
+                    DexHeading(title: Text("Records"))
+                    VStack(spacing: 8) { recordCard("Luckiest", luckiest); recordCard("Longest", longest) }.padding(.bottom, 8)
                 }
                 if !s.byGame.isEmpty {
-                    Section("By Game") {
+                    DexHeading(title: Text("By Game"))
+                    VStack(spacing: 0) {
                         ForEach(s.byGame, id: \.0) { g in
                             link(g.0.name, ShinyStats.filter(game: g.0)) {
-                                LabeledContent { Text(Format.number(g.1)).foregroundStyle(.secondary) } label: {
-                                    HStack(spacing: 10) {
-                                        GameImage(game: g.0).frame(width: 32, height: 32)
-                                        g.0.nameText
-                                    }
+                                HStack(spacing: 10) {
+                                    GameImage(game: g.0).frame(width: 40, height: 40)
+                                    bar(g.0.nameText, g.1, of: s.byGame[0].1, color: g.0.color)
                                 }
                             }
                         }
                     }
+                    .padding(.bottom, 8)
                 }
                 if !s.byLocation.isEmpty {
-                    Section("Where They Are Now") {
+                    DexHeading(title: Text("Where They Are Now"))
+                    VStack(spacing: 0) {
                         ForEach(s.byLocation, id: \.0) { place in
                             link(place.0, s.filter(location: place.0)) {
-                                LabeledContent { Text(Format.number(place.1)).foregroundStyle(.secondary) } label: { Game.coloredName(place.0) }
+                                bar(Game.coloredName(place.0), place.1, of: s.byLocation[0].1,
+                                    color: Game.allCases.first { $0.name == place.0 }?.color ?? .ink)
                             }
                         }
                     }
+                    .padding(.bottom, 8)
                 }
                 if !s.byMethod.isEmpty {
-                    Section("By Method") {
+                    DexHeading(title: Text("By Method"))
+                    VStack(spacing: 0) {
                         ForEach(s.byMethod, id: \.0) { m in
-                            link(m.0, s.filter(method: m.0)) { LabeledContent(m.0) { Text(Format.number(m.1)).foregroundStyle(.secondary) } }
+                            link(m.0, s.filter(method: m.0)) { bar(Text(m.0), m.1, of: s.byMethod[0].1, color: .yellow) }
                         }
                     }
                 }
-            }
-            .themed()
-            .pageTitle("Stats")
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button { showingRecap = true } label: { Label("Year in Shinies", systemImage: "sparkles.rectangle.stack") }
-                }
-            }
+            } actions: {}
             .appSheet(isPresented: $showingRecap) { YearRecapView() }
         }
     }
 
-    /// Opens the shiny collection with the filter.
-    private func link(_ title: String, _ filter: CollectionFilter, @ViewBuilder label: () -> some View) -> some View {
-        Button { AppRouter.shared.visit = AppRouter.Visit(title: title, filter: filter) } label: {
-            HStack(spacing: 12) {
-                label()
-                Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+    private func top(_ s: ShinyStats, latest: CaughtRecord?) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .bottom) {
+                VStack(alignment: .leading, spacing: -8) {
+                    Text(Format.number(s.totalShinies)).font(.system(size: 104, weight: .black)).lineLimit(1).minimumScaleFactor(0.4)
+                    Text(s.totalShinies == 1 ? "Shiny" : "Shinies").font(.title2.bold())
+                }
+                .accessibilityElement(children: .combine)
+                Spacer(minLength: 0)
+                if let latest {
+                    PaneLink(value: latest) { SpriteView(record: latest).frame(width: 150, height: 140) }
+                        .buttonStyle(OpenRowStyle())
+                        .accessibilityLabel("Latest Shiny, \(latest.displayName)")
+                }
             }
-            .contentShape(Rectangle())
+            HStack {
+                TopNumber(value: Format.number(s.totalEncounters), title: "Encounters")
+                TopNumber(value: Format.duration(s.totalSeconds), title: "Time Hunted")
+                if let avg = s.averageEncounters { TopNumber(value: Format.number(avg), title: "Per Shiny") }
+            }
         }
-        .rowButton()
-        .foregroundStyle(.primary)
+        .padding(.bottom, 34)
     }
 
-    private func recordRow(_ title: String, _ r: CaughtRecord) -> some View {
-        HStack(spacing: 12) {
-            SpriteView(id: r.pokemonID).frame(width: 44, height: 44)
-            VStack(alignment: .leading) {
-                Text(title).font(.caption).foregroundStyle(.secondary)
-                Text(r.pokemonName)
+    // MARK: Tiles
+
+    @ViewBuilder private func tiles(_ goal: CompletionGoal?, _ shinies: [CaughtRecord]) -> some View {
+        HStack(spacing: 8) {
+            PaneLink(value: StatsRoute.today) {
+                TimelineView(.periodic(from: .now, by: 60)) { timeline in
+                    let day = DaySummary(day: timeline.date, days: days, hunts: hunts, records: records, now: timeline.date)
+                    LiveTile(title: "Done Today", color: StatsLook.green) {
+                        Text(Format.number(day.encounters)).font(.system(size: 38, weight: .black)).contentTransition(.numericText())
+                        Text([day.encounters == 1 ? "Encounter" : "Encounters", day.seconds >= 60 ? Format.duration(day.seconds) : nil].compactMap { $0 }.joined(separator: " · "))
+                            .font(.caption.bold()).opacity(0.8)
+                    }
+                }
             }
-            Spacer()
-            Text(Format.number(r.encounters)).monospacedDigit()
+            PaneLink(value: StatsRoute.achievements) {
+                let list = Achievements.all(records: records, hunts: hunts, profiles: profiles, wishes: wishes, cards: cards)
+                LiveTile(title: "Achievements", color: StatsLook.gold) {
+                    HStack(spacing: -8) {
+                        ForEach(list.sorted { $0.tier > $1.tier }.prefix(4)) { MedalView(achievement: $0, size: 44, showsProgress: false) }
+                    }
+                    Text("\(list.reduce(0) { $0 + $1.tier }) / \(list.reduce(0) { $0 + $1.goals.count })").font(.headline.monospacedDigit())
+                }
+            }
         }
+        .buttonStyle(OpenRowStyle())
+        PaneLink(value: StatsRoute.calendar) {
+            LiveTile(title: "Hunting Calendar", color: StatsLook.gray, height: 138) { RecentDays(days: days, records: shinies) }
+        }
+        .buttonStyle(OpenRowStyle())
+        HStack(spacing: 8) {
+            PaneLink(value: StatsRoute.goals) {
+                LiveTile(title: goal?.title ?? "Goals", color: StatsLook.purple) {
+                    if let goal {
+                        let items = goal.items(records), done = items.count(where: \.done)
+                        Text("\(Format.number(done)) / \(Format.number(items.count))").font(.title.weight(.black).monospacedDigit())
+                        OpenBar(share: Double(done) / Double(max(items.count, 1)), color: goal.shiny ? Color.gold : .green)
+                    } else {
+                        Image(systemName: "target").font(.system(size: 40, weight: .bold))
+                    }
+                }
+            }
+            let year = YearRecap.years(records).first
+            Button { showingRecap = true } label: {
+                LiveTile(title: "Year in Shinies", color: StatsLook.blue) {
+                    if let year {
+                        let found = YearRecap(year: year, records: records).shinies
+                        HStack(spacing: -10) { ForEach(found.suffix(4).reversed()) { SpriteView(record: $0).frame(width: 46, height: 46) } }
+                        Text("\(Format.number(found.count)) in \(String(year))").font(.headline)
+                    } else {
+                        Image(systemName: "sparkles").font(.system(size: 40, weight: .bold))
+                    }
+                }
+            }
+        }
+        .buttonStyle(OpenRowStyle())
+    }
+
+    private func blocks(_ s: ShinyStats) -> some View {
+        let normal = Set(records.filter { !$0.isShiny }.map(\.currentPokemonID)).count
+        var list = [("Unique Shinies", Format.number(s.uniquePokemon)), (s.phases == 1 ? "Phase" : "Phases", Format.number(s.phases)),
+                    (s.activeHunts == 1 ? "Active Hunt" : "Active Hunts", Format.number(s.activeHunts))]
+        if let luck = Luck.average(records).map(StatsLook.luck) { list.append((luck.title, luck.value)) }
+        if let avg = s.averageSeconds { list.append(("Average Hunt", Format.duration(avg))) }
+        list.append(("Normal", "\(Format.number(normal)) / \(Format.number(Pokedex.shared.entries.count))"))
+        // Without some of them the rest still fills its rows.
+        let columns = list.count == 4 ? 2 : 3
+        return VStack(spacing: 8) {
+            ForEach(Array(stride(from: 0, to: list.count, by: columns)), id: \.self) { i in
+                HStack(spacing: 8) { ForEach(list[i..<min(i + columns, list.count)], id: \.0) { OpenBlock(value: $0.1, title: $0.0) } }
+            }
+        }
+    }
+
+    // MARK: Rows
+
+    private func bar(_ name: Text, _ count: Int, of most: Int, color: Color) -> some View {
+        VStack(spacing: 5) {
+            HStack {
+                name.font(.headline).lineLimit(1)
+                Spacer(minLength: 8)
+                Text(Format.number(count)).font(.headline.monospacedDigit())
+            }
+            OpenBar(share: Double(count) / Double(max(most, 1)), color: color)
+        }
+        .padding(.vertical, 6)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Opens the shiny collection with the filter.
+    private func link(_ title: String, _ filter: CollectionFilter, @ViewBuilder label: () -> some View) -> some View {
+        Button { AppRouter.shared.visit = AppRouter.Visit(title: title, filter: filter) } label: { label() }
+            .buttonStyle(OpenRowStyle())
+    }
+
+    private func recordCard(_ title: String, _ r: CaughtRecord) -> some View {
+        PaneLink(value: r) {
+            PokemonFactCard(title, record: r, value: Format.number(r.encounters), unit: r.encounters == 1 ? "Encounter" : "Encounters")
+        }
+        .buttonStyle(OpenRowStyle())
     }
 }
 

@@ -2,7 +2,7 @@
 
 Open a hunt to count.
 
-- **+1** adds an encounter and starts the timer. The step can be changed in Edit; hordes start with +5.
+- **Tap anywhere** on the screen to add an encounter and start the timer. In an area hunt, tap the Pokémon you met. The step can be changed in Edit; hordes start with +5.
 - **−** takes encounters back, down to the last shiny.
 - **Start Timer / Pause** controls the time by hand.
 
@@ -28,14 +28,18 @@ Tap **Found Shiny** and choose:
 - **Phase**: another Pokémon was shiny. Pick which one, and the hunt goes on. Counting starts again for the next phase, and
   the total keeps going.
 
-Ball, gender, battle and collector details, nickname and notes are optional. After saving, **Undo** shows for a few seconds and puts the hunt back as it was.
+The screen shows the odds, the chance by now and the time of this shiny. Ball, gender, form, battle and collector details, nickname and notes are optional.
+For a Spinda, **Spots** lets you drag its spots to where they are. The share button at the top makes a [picture](../collection/catches.md#share-card) to send, before or without saving.
 
-The **Phases** button at the top lists every shiny of the hunt with its encounters and time.
+Tap **Save** when you're done. After saving, **Undo** shows for a few seconds and puts the hunt back as it was.
+
+The **Phases** button at the top shows every shiny of the hunt on a line, with its encounters and time, up to the phase you're in now. At the top you see
+how many encounters you needed per shiny.
 
 ## Milestones
 
 Passing 50 % or 90 % chance, or one, two or three times the odds, shows a short notice. Switch them off under
-**Settings → Hunt Screen → Milestones**.
+**Settings → Hunting → Milestones**.
 
 ## Edit a hunt
 

@@ -13,6 +13,17 @@ struct WidgetFile: Codable, Equatable {
         /// PNGs: the shiny sprite, and its outline in white.
         var sprite: Data?
         var outline: Data?
+        // Since 0.9.0; nil in a file an older version wrote.
+        var name: String?
+        var method: String?
+        var odds: String?
+        /// The chance by now, 0...1, and as text.
+        var chance: Double?
+        var chanceText: String?
+        /// Hunting time to 90 % at the pace so far.
+        var left: String?
+        /// The one or two colors of its types, 0xRRGGBB; nil = No Color.
+        var colors: [UInt32]?
 
         var url: URL { URL(string: "\(WidgetFile.scheme)://hunt/\(id.uuidString)")! }
     }
@@ -21,6 +32,8 @@ struct WidgetFile: Codable, Equatable {
     var home: Shown?
     /// The current hunt.
     var lock: Shown?
+    /// Up to three: the chosen one first, then the current ones.
+    var hunts: [Shown]?
 
     static let scheme = "poketracker"
 

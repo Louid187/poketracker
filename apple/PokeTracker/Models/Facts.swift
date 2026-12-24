@@ -256,6 +256,33 @@ final class Facts {
         }
     }
 
+    /// Pokémon that can have the ability, and whether it's their hidden one.
+    func holders(ofAbility id: Int, generation: Int? = nil) -> [(entry: PokemonEntry, hidden: Bool)] {
+        pokemon(withAbility: id, generation: generation).map { e in
+            (e, abilities(e.id, generation: generation).first { $0.id == id }?.hidden ?? false)
+        }
+    }
+
+    /// Up to three Pokémon for a row of the ability list: different species, no forms, those with it as a regular ability first.
+    func faces(ofAbility id: Int) -> [Int] { abilityFaces[id] ?? [] }
+    private lazy var abilityFaces: [Int: [Int]] = {
+        var regular: [Int: [Int]] = [:], hidden: [Int: [Int]] = [:]
+        for e in (Pokedex.shared.entries + DexForms.shared.all).sorted(by: { $0.dex < $1.dex }) {
+            for a in abilities(e.id) {
+                if a.hidden { hidden[a.id, default: []].append(e.id) } else { regular[a.id, default: []].append(e.id) }
+            }
+        }
+        var out: [Int: [Int]] = [:]
+        for a in Set(regular.keys).union(hidden.keys) {
+            var seen = Set<Int>(), ids: [Int] = []
+            for id in (regular[a] ?? []) + (hidden[a] ?? []) where ids.count < 3 {
+                if seen.insert(Pokedex.shared.entry(id)?.dex ?? DexForms.shared.entry(id)?.dex ?? id).inserted { ids.append(id) }
+            }
+            out[a] = ids
+        }
+        return out
+    }()
+
     /// Sunshine Cherrim and Active Xerneas have what their Pokémon has.
     private func raw(_ id: Int) -> RawPokemon? {
         pokemon[id] ?? DexForms.shared.entry(id)?.of.flatMap { pokemon[$0] }
@@ -289,6 +316,27 @@ final class Facts {
     /// Attack types by the damage they do to these types, strongest first; normal damage left out.
     func matchups(against targets: [String], generation: Int = newestGeneration) -> [(factor: Double, types: [String])] {
         let byFactor = Dictionary(grouping: types(generation: generation)) { damage($0, on: targets, generation: generation) }
+        return byFactor.filter { $0.key != 1 }.sorted { $0.key > $1.key }.map { ($0.key, $0.value) }
+    }
+
+    /// Moves with fixed damage and one-hit KOs: only whether they work at all counts. Thunder Wave is the status move that follows the chart.
+    private static let fixedDamage: Set<Int> = [12, 32, 90, 329, 49, 69, 82, 101, 68, 243, 149, 162, 283, 515, 86, 368, 717, 877, 894]
+    /// Their type changes, or they have none.
+    private static let openType: Set<Int> = [165, 237, 363, 686, 117]
+
+    /// The types a move does more, less or no damage to, strongest first; normal damage left out. Empty for status moves.
+    func reach(of move: Move, generation: Int = newestGeneration) -> [(factor: Double, types: [String])] {
+        guard move.kind != .status || move.id == 86, !Self.openType.contains(move.id) else { return [] }
+        let byFactor = Dictionary(grouping: types(generation: generation)) { target -> Double in
+            let f = damage(move.type, on: [target], generation: generation)
+            switch (move.id, target) {
+            case (573, "water"): return 2 // Freeze-Dry
+            case (614, "flying"): return 1 // Thousand Arrows
+            case (329, "ice"): return generation >= 7 ? 0 : 1 // Sheer Cold
+            case (560, _): return f * damage("flying", on: [target], generation: generation) // Flying Press
+            default: return Self.fixedDamage.contains(move.id) && f != 0 ? 1 : f
+            }
+        }
         return byFactor.filter { $0.key != 1 }.sorted { $0.key > $1.key }.map { ($0.key, $0.value) }
     }
 

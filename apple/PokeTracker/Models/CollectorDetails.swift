@@ -93,8 +93,6 @@ struct CollectorDetails: Codable, Equatable {
 
     enum Field: CaseIterable {
         case marks, teraType, size, alpha, place, ribbons, trainer, trainerID, language
-        /// Behind More until filled.
-        var isAdvanced: Bool { [.ribbons, .trainer, .trainerID, .language].contains(self) }
     }
 
     func isFilled(_ field: Field) -> Bool {

@@ -27,6 +27,21 @@ struct PairPrompt: ViewModifier {
     }
 }
 
+extension SyncMember {
+    var symbol: String {
+        if server == true { return "server.rack" }
+        return switch platform { case "windows": "desktopcomputer"; case "macos": "macbook"; case "android": "candybarphone"; default: "iphone" }
+    }
+    static var thisDevice: String {
+        #if os(macOS)
+        "macbook"
+        #else
+        "iphone"
+        #endif
+    }
+}
+
+/// This device in the middle, the linked ones and those nearby around it (user, 2026-12-24).
 struct SyncSettings: View {
     @Environment(SyncService.self) private var sync
     @Query(filter: #Predicate<SyncMeta> { $0.pending != nil }) private var conflicts: [SyncMeta]
@@ -34,70 +49,68 @@ struct SyncSettings: View {
     @State private var removing: SyncMember?
     @State private var showAddress = false
 
+    private var found: [String] { sync.finding && sync.pairing == nil ? sync.nearby.keys.sorted() : [] }
+
     var body: some View {
         @Bindable var sync = sync
-        Form {
-            Section {
-                Toggle("Find Devices", isOn: $sync.finding)
-                if let problem = sync.problem {
-                    Label(problem, systemImage: "exclamationmark.triangle")
-                        .foregroundStyle(.orange)
-                    Button("Try Again") { sync.problem = nil; sync.restart() }
-                }
+        OpenPage(title: "Sync", types: ["water", "ice"]) {
+            Text("Sync").font(.system(size: 48, weight: .black)).accessibilityAddTraits(.isHeader).padding(.bottom, 34)
+        } content: {
+            SyncMap(others: sync.others, online: sync.online, found: found, searching: sync.finding && sync.pairing == nil,
+                    linking: sync.pairing != nil) { removing = $0 } link: { label in
+                if let endpoint = sync.nearby[label] { sync.link(endpoint) }
             }
-            if sync.finding {
-                Section("Nearby") {
-                    if sync.pairing != nil {
-                        HStack {
-                            ProgressView()
-                            Text("Linking…")
-                            Spacer()
-                            Button("Cancel", role: .cancel) { sync.answer(false) }
-                        }
-                    } else {
-                        if sync.nearby.isEmpty {
-                            HStack { ProgressView(); Text("Searching…") }
-                        }
-                        ForEach(sync.nearby.keys.sorted(), id: \.self) { label in
-                            Button(label, systemImage: "plus.circle") {
-                                if let endpoint = sync.nearby[label] { sync.link(endpoint) }
-                            }
-                        }
-                        Button("Connect by IP Address", systemImage: "network") { showAddress = true }
-                    }
+            if sync.pairing != nil {
+                HStack(spacing: 10) {
+                    ProgressView()
+                    Text("Linking…").font(.headline)
+                    Spacer()
+                    Button("Cancel") { sync.answer(false) }.font(.headline)
                 }
-            }
-            if let group = sync.group, let id = sync.identity?.id, let me = group.active(id) {
-                Section("Linked Devices") {
-                    ForEach(sync.others) { member in
-                        HStack {
-                            Label(member.name, systemImage: icon(member))
-                            Spacer()
-                            Text(sync.online.contains(member.id) ? "Connected" : "Offline")
-                                .foregroundStyle(.secondary)
-                            Button(role: .destructive) { removing = member } label: {
-                                Image(systemName: "minus.circle")
-                            }
-                            .buttonStyle(.borderless)
-                            .accessibilityLabel("Remove \(member.name)")
-                        }
-                    }
-                    Button("Unlink This Device", role: .destructive) { removing = me }
-                }
+                .frame(minHeight: 46)
             }
             if !conflicts.isEmpty {
-                Section {
-                    NavigationLink {
-                        SyncConflicts()
-                    } label: {
-                        Label("Conflicts", systemImage: "arrow.triangle.branch")
-                            .badge(conflicts.count)
+                NavigationLink { SyncConflicts() } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: "arrow.triangle.branch").font(.title2.bold())
+                        Text(conflicts.count == 1 ? "1 Conflict" : "\(conflicts.count) Conflicts").font(.title3.bold())
+                        Spacer()
+                        Text("Choose").font(.headline)
+                        Image(systemName: "chevron.right").font(.caption.bold())
                     }
+                    .foregroundStyle(.black).padding(.horizontal, 16).frame(minHeight: 58)
+                    .background(.yellow, in: .rect(cornerRadius: 18))
                 }
+                .buttonStyle(OpenRowStyle()).padding(.bottom, 6)
             }
-        }
-        .themed()
-        .pageTitle("Sync")
+            if let problem = sync.problem {
+                HStack(spacing: 10) {
+                    Label(problem, systemImage: "exclamationmark.triangle.fill").font(.subheadline.weight(.semibold)).foregroundStyle(.orange)
+                    Spacer(minLength: 0)
+                    Button("Try Again") { sync.problem = nil; sync.restart() }.font(.headline)
+                }
+                .frame(minHeight: 46)
+            }
+            SettingSwitch("Find Devices", isOn: $sync.finding)
+            if sync.finding && sync.pairing == nil {
+                Button { showAddress = true } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "network").font(.title3.bold())
+                        Text("Connect by IP Address").font(.headline)
+                        Spacer()
+                    }
+                    .foregroundStyle(Color.ink).frame(minHeight: 44)
+                }
+                .buttonStyle(OpenRowStyle())
+            }
+            if let id = sync.identity?.id, let me = sync.group?.active(id) {
+                Button(role: .destructive) { removing = me } label: {
+                    Text("Unlink This Device").font(.headline).foregroundStyle(.red)
+                        .frame(maxWidth: .infinity, minHeight: 50).background(Color.box(0.1), in: .capsule)
+                }
+                .buttonStyle(OpenRowStyle()).padding(.top, 14)
+            }
+        } actions: {}
         .alert("Connect by IP Address", isPresented: $showAddress) {
             TextField("IP address", text: $address)
                 .textInputAutocapitalization(.never).autocorrectionDisabled()
@@ -118,10 +131,90 @@ struct SyncSettings: View {
                    role: .destructive) { sync.remove(member.id) }
         } message: { _ in Text("Existing hunts, catches and plans stay on each device.") }
     }
+}
 
-    private func icon(_ member: SyncMember) -> String {
-        if member.server == true { return "server.rack" }
-        return ["windows", "macos"].contains(member.platform) ? "desktopcomputer" : "iphone"
+/// The devices as circles; the lines are green while connected.
+struct SyncMap: View {
+    let others: [SyncMember]
+    let online: Set<UUID>
+    let found: [String]
+    let searching: Bool
+    let linking: Bool
+    let remove: (SyncMember) -> Void
+    let link: (String) -> Void
+    @State private var pulse = false
+
+    /// Where the circles go, as shares of the width and points from the top. One of each kind of device fits well.
+    private static let places: [(x: CGFloat, y: CGFloat)] = [(0.17, 66), (0.83, 76), (0.8, 318), (0.2, 312), (0.5, 40), (0.5, 352)]
+
+    private enum Bubble: Identifiable {
+        case member(SyncMember), new(String)
+        var id: String { switch self { case .member(let m): m.id.uuidString; case .new(let label): label } }
+    }
+
+    var body: some View {
+        let all = others.map(Bubble.member) + found.map(Bubble.new)
+        // More than fit around it go below.
+        let around = Array(all.prefix(Self.places.count)), below = all.dropFirst(Self.places.count)
+        VStack(spacing: 12) {
+            GeometryReader { g in
+                let middle = CGPoint(x: g.size.width / 2, y: 190)
+                let spots = Self.places.map { CGPoint(x: $0.x * g.size.width, y: $0.y) }
+                ZStack {
+                    ForEach([150, 270, 390], id: \.self) { d in
+                        Circle().strokeBorder(Color.track(searching && pulse ? 0.2 : 0.08), lineWidth: 2)
+                            .frame(width: CGFloat(d), height: CGFloat(d)).position(middle)
+                            .animation(searching ? .easeInOut(duration: 1).repeatForever().delay(Double(d) / 500) : .default, value: pulse)
+                    }
+                    ForEach(Array(around.enumerated()), id: \.element.id) { i, b in
+                        if case .member(let m) = b {
+                            let on = online.contains(m.id)
+                            Path { $0.move(to: middle); $0.addLine(to: spots[i]) }
+                                .stroke(on ? Color.green : .gray.opacity(0.6), style: StrokeStyle(lineWidth: 4, dash: on ? [] : [8, 8]))
+                        }
+                    }
+                    circle(SyncMember.thisDevice, "This Device", StatsLook.blue, 104, ring: .green).position(middle)
+                    ForEach(Array(around.enumerated()), id: \.element.id) { i, b in bubble(b).position(spots[i]) }
+                }
+            }
+            .frame(height: 400)
+            if !below.isEmpty { WrapLayout(spacing: 12) { ForEach(Array(below)) { bubble($0) } } }
+        }
+        .onAppear { pulse = searching }
+        .onChange(of: searching) { pulse = searching }
+    }
+
+    @ViewBuilder private func bubble(_ b: Bubble) -> some View {
+        switch b {
+        case .member(let m):
+            let on = online.contains(m.id)
+            Menu {
+                Section("\(m.name) · \(on ? "Connected" : "Offline")") {
+                    Button("Remove Device", systemImage: "minus.circle", role: .destructive) { remove(m) }
+                }
+            } label: {
+                circle(m.symbol, m.name, on ? StatsLook.green : Color(white: 0.24), 80, ring: on ? .green : .gray)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(m.name).accessibilityValue(on ? "Connected" : "Offline")
+        case .new(let label):
+            Button { link(label) } label: { circle("plus", label, StatsLook.gold, 80, ring: .yellow) }
+                .buttonStyle(OpenRowStyle())
+                .accessibilityLabel("Link \(label)")
+        }
+    }
+
+    private func circle(_ symbol: String, _ name: String, _ color: Color, _ size: CGFloat, ring: Color) -> some View {
+        // White on every circle, in both looks.
+        VStack(spacing: 5) {
+            Image(systemName: symbol).font(.system(size: size * 0.36, weight: .bold)).foregroundStyle(.white)
+                .frame(width: size, height: size).background(color, in: .circle)
+                .overlay { Circle().strokeBorder(ring, lineWidth: 4) }
+            Text(name).font(.subheadline.bold()).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.7)
+                .padding(.horizontal, 5).background(Color.page.opacity(0.75), in: .capsule).frame(maxWidth: 130)
+        }
+        // Centered on the circle, not on circle and name.
+        .padding(.top, 25)
     }
 }
 
@@ -228,25 +321,29 @@ struct SyncConflicts: View {
     @State private var error: String?
 
     var body: some View {
-        List {
+        OpenPage(title: "Conflicts", types: ["electric", "fire"]) {
+            VStack(alignment: .leading, spacing: -8) {
+                Text(Format.number(rows?.count ?? 0)).font(.system(size: 104, weight: .black)).contentTransition(.numericText())
+                Text(rows?.count == 1 ? "Conflict" : "Conflicts").font(.title2.bold())
+            }
+            .padding(.bottom, 34)
+            .accessibilityElement(children: .combine)
+        } content: {
+            if rows?.isEmpty == true {
+                ContentUnavailableView("No Conflicts", systemImage: "checkmark.circle").padding(.top, 60)
+            }
             ForEach(rows ?? []) { row in
-                Section(row.title) {
-                    HStack(alignment: .top, spacing: 12) {
-                        column("This Device", row.mine)
-                        Divider()
-                        column("Other", row.other)
+                VStack(alignment: .leading, spacing: 8) {
+                    DexHeading(title: Text(row.title))
+                    HStack(alignment: .top, spacing: 8) {
+                        column("This Device", row.mine) { resolve(row, .local) }
+                        column("Other", row.other) { resolve(row, .other) }
                     }
-                    Button("Keep This Device") { resolve(row, .local) }
-                    Button("Keep Other") { resolve(row, .other) }
-                    if row.canKeepBoth { Button("Keep Both") { resolve(row, .both) } }
+                    .fixedSize(horizontal: false, vertical: true)
+                    if row.canKeepBoth { keep("Keep Both", color: .box(0.12), text: .ink) { resolve(row, .both) } }
                 }
             }
-        }
-        .overlay {
-            if rows?.isEmpty == true { ContentUnavailableView("No Conflicts", systemImage: "checkmark.circle") }
-        }
-        .themed()
-        .pageTitle("Conflicts")
+        } actions: {}
         .task { reload() }
         // Changes that arrive from another device while this is open.
         .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave, object: context)
@@ -269,19 +366,30 @@ struct SyncConflicts: View {
         reload()
     }
 
-    private func column(_ label: String, _ side: SyncConflictRow.Side) -> some View {
+    private func keep(_ title: String, color: Color, text: Color, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title).font(.headline).lineLimit(1).minimumScaleFactor(0.7).foregroundStyle(text)
+                .padding(.horizontal, 8).frame(maxWidth: .infinity, minHeight: 44).background(color, in: .capsule)
+        }
+        .buttonStyle(OpenRowStyle())
+    }
+
+    private func column(_ label: String, _ side: SyncConflictRow.Side, choose: @escaping () -> Void) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(label).font(.headline)
-            if side.deleted { Label("Deleted", systemImage: "trash").foregroundStyle(.red) } else {
-                Text(side.name).bold()
+            Text(label).font(.subheadline.bold()).foregroundStyle(.secondary)
+            if side.deleted { Label("Deleted", systemImage: "trash").font(.headline).foregroundStyle(.red) } else {
+                Text(side.name).font(.title3.bold())
                 ForEach(side.fields, id: \.key) { field in
                     VStack(alignment: .leading) {
                         Text(field.key).font(.caption).foregroundStyle(.secondary)
-                        Text(field.value)
+                        Text(field.value).font(.subheadline.weight(.semibold))
                     }
                 }
             }
+            Spacer(minLength: 0)
+            keep(label == "Other" ? "Keep Other" : "Keep This Device", color: .yellow, text: .black, choose)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(13).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .background(Color.box(0.09), in: .rect(cornerRadius: 18))
     }
 }

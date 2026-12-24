@@ -1,27 +1,32 @@
 #if os(iOS)
 import SwiftData
+import SwiftUI
 import UIKit
 import WidgetKit
 
 /// Writes what the widgets show and reloads them, whenever that changed.
 @MainActor
 enum WidgetUpdater {
-    private static var written: [String]?
+    /// What was written last, without its pictures.
+    private static var written: WidgetFile?
+    private static var writtenStyle: SpriteStyle?
     private static var images: [String: Data] = [:]
     private static var task: Task<Void, Never>?
 
     /// Follows the data in use, so Test Mode shows its own hunts.
     static func refresh(_ context: ModelContext, defaults: UserDefaults = AppData.defaults) {
         let hunts = (try? context.fetch(FetchDescriptor<Hunt>())) ?? []
+        let days = (try? context.fetch(FetchDescriptor<HuntDay>())) ?? []
         let style = SpriteStyle(rawValue: defaults.string(forKey: SpriteStyle.storageKey) ?? "") ?? .home
-        let home = WidgetChoice.home(hunts, chosen: defaults.string(forKey: WidgetChoice.key))
-        let lock = WidgetChoice.current(hunts)
-        let state = [home, lock].map { h in
-            h.map { "\($0.id) \($0.pokemonID) \($0.gameRaw) \($0.encounters) \($0.isActive) \(style.rawValue)" } ?? "none"
-        }
-        guard state != written else { return }
-        var file = WidgetFile(home: home.map(shown), lock: lock.map(shown))
-        let homeID = home?.pokemonID, lockID = lock?.pokemonID
+        let chosen = defaults.string(forKey: WidgetChoice.key)
+        let home = WidgetChoice.home(hunts, chosen: chosen), lock = WidgetChoice.current(hunts)
+        let three = WidgetChoice.three(hunts, chosen: chosen)
+        let colored = AppLook.stored(in: defaults)
+        let plain = WidgetFile(home: home.map { shown($0, days, colored) }, lock: lock.map { shown($0, days, colored) },
+                               hunts: three.map { shown($0, days, colored) })
+        guard plain != written || style != writtenStyle else { return }
+        var file = plain
+        let homeID = home?.pokemonID, lockID = lock?.pokemonID, threeIDs = three.map(\.pokemonID)
         // Leaving the app starts this: ask for the moment it needs.
         var background = UIBackgroundTaskIdentifier.invalid
         func end() {
@@ -34,18 +39,31 @@ enum WidgetUpdater {
             defer { end() }
             if let homeID { file.home?.sprite = await image(homeID, style, outline: false) }
             if let lockID { file.lock?.outline = await image(lockID, style, outline: true) }
+            for (i, id) in threeIDs.enumerated() { file.hunts?[i].sprite = await image(id, style, outline: false) }
             guard !Task.isCancelled, file.write() else { return }
             // A sprite that couldn't be loaded is tried again next time.
             let complete = (homeID == nil || file.home?.sprite != nil) && (lockID == nil || file.lock?.outline != nil)
-            written = complete ? state : nil
+                && file.hunts?.allSatisfy { $0.sprite != nil } != false
+            written = complete ? plain : nil
+            writtenStyle = style
             WidgetCenter.shared.reloadAllTimelines()
         }
     }
 
-    private static func shown(_ hunt: Hunt) -> WidgetFile.Shown {
-        let colors = hunt.game.readableHex
-        return WidgetFile.Shown(id: hunt.id, encounters: hunt.encounters, game: hunt.game.name, lightColor: colors.light, darkColor: colors.dark,
-                                isCompleted: !hunt.isActive)
+    static func shown(_ hunt: Hunt, _ days: [HuntDay], _ colored: Bool) -> WidgetFile.Shown {
+        let game = hunt.game.readableHex, history = hunt.targetHistory ?? hunt.history
+        let pace = hunt.isActive && !hunt.isOnHold ? HuntPace.of(hunt, days: days) : nil
+        let types = Pokedex.shared.entry(hunt.pokemonID)?.types ?? ["normal"]
+        return WidgetFile.Shown(id: hunt.id, encounters: hunt.encounters, game: hunt.game.name, lightColor: game.light, darkColor: game.dark,
+                                isCompleted: !hunt.isActive, name: hunt.title, method: hunt.method.name(in: hunt.game),
+                                odds: (hunt.targetOdds ?? hunt.odds).label, chance: history.chanceNow, chanceText: Format.percent(history.chanceNow),
+                                left: pace?.secondsLeft(to: 0.9, history: history).map { Format.hours($0) },
+                                colors: colored ? types.map { hex(TypeShade.color($0, .dark, luminance: 0.03...0.16)) } : nil)
+    }
+
+    private static func hex(_ color: Color) -> UInt32 {
+        let c = color.resolve(in: EnvironmentValues())
+        return [c.red, c.green, c.blue].reduce(0) { $0 << 8 | UInt32((min(max($1, 0), 1) * 255).rounded()) }
     }
 
     private static func image(_ id: Int, _ style: SpriteStyle, outline: Bool) async -> Data? {

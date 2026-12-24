@@ -2,7 +2,7 @@ import SwiftData
 import XCTest
 @testable import PokeTracker
 
-/// Fresh game data, What's Missing → Other, battle details and transfers (0.7.8).
+/// Fresh game data, What's Missing → Other, and battle details (0.7.8).
 final class Release078Tests: XCTestCase {
     private let data = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
         .appendingPathComponent("../../shared/data").standardizedFileURL
@@ -121,6 +121,27 @@ final class Release078Tests: XCTestCase {
         XCTAssertFalse(now.shown); XCTAssertEqual(now.outcome, .current)
     }
 
+    /// A build before its release knows newer files than the repo has.
+    @MainActor func testAppAheadOfTheRepo() async throws {
+        let own = DataFiles.shared.bundled, old = folder.appendingPathComponent("E"), places = Data("{}".utf8)
+        try FileManager.default.createDirectory(at: old, withIntermediateDirectories: true)
+        try places.write(to: old.appendingPathComponent("soulSilver.json"))
+        var hashes = own.files
+        hashes["encounters/soulSilver.json"] = DataFiles.hash(places)
+        hashes["prices.json"] = nil
+        let live = try JSONEncoder().encode(DataFiles.Manifest(format: 1, revision: own.revision - 1, date: "2026-12-23", files: hashes))
+        var asked: [String] = []
+        let fetch: (URL) async throws -> Data = { url in
+            asked.append(url.lastPathComponent)
+            return url.lastPathComponent == "versions.json" ? live : places
+        }
+        let updater = DataUpdater(files: DataFiles(folder: folder.appendingPathComponent("Data")), encounters: EncounterStore(folder: old, fetch: fetch),
+                                  gameData: GameDataStore(folder: folder.appendingPathComponent("G"), fetch: fetch), fetch: fetch)
+        let outcome = await updater.check()
+        XCTAssertEqual(outcome, .current)
+        XCTAssertEqual(asked, ["versions.json"])
+    }
+
     @MainActor func testOneCheckADayAndTheSwitch() async throws {
         let name = UUID().uuidString, defaults = try XCTUnwrap(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
@@ -187,65 +208,6 @@ final class Release078Tests: XCTestCase {
         XCTAssertFalse(breed.contains(152))
         let ready = MissingOther(missing: [153], file: file, game: .soulSilver, ready: [153])
         XCTAssertTrue(ready.isEmpty)
-    }
-
-    // MARK: Transfers
-
-    private let before = Date(timeIntervalSince1970: 1_798_000_000)   // 22 Dec 2026
-    private let later = Date(timeIntervalSince1970: 1_804_000_000)    // 2 Mar 2027
-
-    private func ways(_ id: Int, _ g: Game, _ at: Location? = nil, today: Date? = nil) -> [String: Transfers.Target] {
-        let t = Transfers.shared.targets(for: id, caughtIn: g, at: at ?? .game(g), today: today ?? before)
-        return Dictionary(uniqueKeysWithValues: t.map { ($0.id, $0) })
-    }
-
-    func testTransferData() {
-        let t = Transfers.shared
-        XCTAssertEqual(Set(t.places.flatMap(\.games)), Set(Game.allCases.map(\.rawValue)))
-        let ids = Set(t.places.map(\.id))
-        for m in t.moves { XCTAssertTrue(ids.contains(m.from) && ids.contains(m.to)) }
-    }
-
-    func testWhereItCanGo() throws {
-        // Pikachu from SoulSilver: through Generation 5 and the Bank, while that lasts.
-        var w = ways(25, .soulSilver)
-        XCTAssertEqual(w["gen4"]?.games, [.diamond, .pearl, .platinum, .heartGold])
-        XCTAssertEqual(w["gen5"]?.via, ["Poké Transfer"])
-        XCTAssertEqual(w["gen5"]?.canReturn, false)
-        XCTAssertNil(w["gen5"]?.until)
-        XCTAssertEqual(w["sv"]?.via, ["Poké Transfer", "Poké Transporter", "Pokémon HOME"])
-        XCTAssertEqual(w["sv"]?.until, "2027-02-26")
-        XCTAssertNil(w["gen3"])
-        w = ways(25, .soulSilver, today: later)
-        XCTAssertEqual(Set(w.keys), ["gen4", "gen5"])
-
-        // HOME: free between the newer games, but nothing leaves Legends: Z-A.
-        w = ways(25, .scarlet)
-        XCTAssertEqual(w["home"]?.canReturn, true)
-        XCTAssertEqual(w["swsh"]?.canReturn, true)
-        XCTAssertEqual(w["za"]?.canReturn, false)
-        XCTAssertNil(w["letsGo"])
-        XCTAssertEqual(Set(ways(25, .legendsZA).keys), ["homeZA"])
-        XCTAssertEqual(ways(25, .legendsZA)["homeZA"]?.canReturn, true)
-
-        // Let's Go: back from HOME, but not from another game.
-        w = ways(25, .letsGoPikachu)
-        XCTAssertEqual(w["homeLetsGo"]?.canReturn, true)
-        XCTAssertEqual(w["swsh"]?.canReturn, false)
-
-        // Only games that have the Pokémon: no Lechonk in Sword.
-        w = ways(915, .scarlet)
-        XCTAssertEqual(Set(w.keys), ["sv", "home"])
-        XCTAssertEqual(ways(327, .brilliantDiamond)["home"], nil)
-        XCTAssertNil(ways(290, .scarlet)["bdsp"])
-
-        // FireRed on the Switch goes straight to HOME; a Pokémon from Ruby can't.
-        w = ways(25, .fireRed)
-        XCTAssertEqual(w["home"]?.via, [])
-        XCTAssertEqual(w["home"]?.notes, ["Switch version only"])
-        XCTAssertEqual(w["gen4"]?.via, ["Pal Park"])
-        XCTAssertEqual(ways(25, .ruby)["home"]?.via.first, "Pal Park")
-        XCTAssertEqual(ways(25, .soulSilver, .home).keys.contains("gen4"), false)
     }
 
     // MARK: Battle details

@@ -117,6 +117,11 @@ struct CatchChance {
         baseHP == 1 ? 1 : (2 * baseHP + 15) * level / 100 + level + 10
     }
 
+    /// Catches everything, whatever the situation.
+    func alwaysWorks(_ ball: String) -> Bool {
+        ball == "master" || (ball == "dream" && era.rawValue < Era.swsh.rawValue) || (ball == "park" && era == .gen4)
+    }
+
     /// 0…1
     func chance(_ ball: String, _ s: Situation) -> Double {
         let most = maxHP(level: s.level)
@@ -124,7 +129,7 @@ struct CatchChance {
     }
 
     func chance(_ ball: String, _ s: Situation, maxHP m: Int, hp h: Int) -> Double {
-        if ball == "master" || (ball == "dream" && era.rawValue < Era.swsh.rawValue) || (ball == "park" && era == .gen4) { return 1 }
+        if alwaysWorks(ball) { return 1 }
         switch era {
         case .gsc: return second(ball, s, m, h)
         case .gen3, .gen4: return third(ball, s, m, h)
@@ -313,4 +318,72 @@ struct CatchRates {
 
     /// The first entry that reaches up to this era.
     func rate(_ species: Int, in era: CatchChance.Era) -> Int? { rates[species]?.first { $0.era >= era.rawValue }?.rate }
+}
+
+/// Moves of a wild Pokémon that can cost you the catch: they end the battle, or it faints or hurts itself (user, 2026-12-24).
+struct RiskyMove: Identifiable, Equatable {
+    enum Risk: Int, Comparable {
+        case endsBattle, faints, hurtsItself
+        var name: String {
+            switch self {
+            case .endsBattle: "Ends the Battle"
+            case .faints: "It Faints"
+            case .hurtsItself: "Hurts Itself"
+            }
+        }
+        static func < (a: Risk, b: Risk) -> Bool { a.rawValue < b.rawValue }
+    }
+    let id: Int
+    let risk: Risk
+    /// The levels at which a wild one knows it.
+    let levels: [ClosedRange<Int>]
+
+    /// "Lv. 22–35, 40+"
+    var label: String {
+        "Lv. " + levels.map { $0.upperBound == 100 ? "\($0.lowerBound)+" : $0.count == 1 ? "\($0.lowerBound)" : "\($0.lowerBound)–\($0.upperBound)" }
+            .joined(separator: ", ")
+    }
+    func known(at level: Int) -> Bool { levels.contains { $0.contains(level) } }
+
+    /// Healing Wish and Lunar Dance are left out: they fail without another Pokémon to send in.
+    static func risk(_ move: Int, ghost: Bool) -> Risk? {
+        switch move {
+        // Whirlwind, Roar, Teleport, Circle Throw, Dragon Tail
+        case 18, 46, 100, 509, 525: .endsBattle
+        // Self-Destruct, Explosion, Perish Song, Memento, Final Gambit, Misty Explosion
+        case 120, 153, 195, 262, 515, 802: .faints
+        // Recoil, a kick that misses, or half its HP
+        case 26, 36, 38, 66, 136, 344, 394, 413, 452, 457, 528, 543, 617, 720, 796, 834, 835, 853, 916: .hurtsItself
+        // Curse
+        case 174: ghost ? .hurtsItself : nil
+        default: nil
+        }
+    }
+
+    /// What a wild one knows: the last four moves it learned by leveling up.
+    static func wildMoves(_ learned: [[Int]], level: Int) -> [Int] {
+        var known: [Int] = []
+        // Level 0 is learned by evolving.
+        for l in learned where l[0] > 0 && l[0] <= level && !known.contains(l[1]) {
+            known.append(l[1])
+            if known.count > 4 { known.removeFirst() }
+        }
+        return known
+    }
+
+    /// The worst first.
+    static func all(_ learned: [[Int]], ghost: Bool) -> [RiskyMove] {
+        var found: [Int: [ClosedRange<Int>]] = [:]
+        for level in 1...100 {
+            for move in wildMoves(learned, level: level) where risk(move, ghost: ghost) != nil {
+                if let last = found[move]?.last, last.upperBound == level - 1 {
+                    found[move]![found[move]!.count - 1] = last.lowerBound...level
+                } else {
+                    found[move, default: []].append(level...level)
+                }
+            }
+        }
+        return found.map { RiskyMove(id: $0, risk: risk($0, ghost: ghost)!, levels: $1) }
+            .sorted { ($0.risk, $0.levels[0].lowerBound, $0.id) < ($1.risk, $1.levels[0].lowerBound, $1.id) }
+    }
 }

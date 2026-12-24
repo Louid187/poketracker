@@ -44,6 +44,8 @@ RANDOM = {"walk", "old-rod", "good-rod", "super-rod", "surf", "rock-smash", "hea
           "overworld-water-special", "horde", "hidden-grotto", "honey-tree", "overworld-dirt", "wanderer",
           "wanderer-water", "chase-water", "trash-can-ambush", "rustling-bush-ambush", "ceiling-ambush",
           "ground-ambush", "sky-ambush", "island-scan", "pokespot", "feebas-tile-fishing"}
+# Conditions PokeAPI has no English name for.
+NAMELESS = {"other-caught-" + n.lower(): "Caught %s before" % n for n in ("Articuno", "Zapdos", "Moltres")}
 # Condition group names, by PokeAPI encounter_condition id (28 holds two groups: split by prefix).
 GROUPS = {"1": "Swarm", "2": "Time", "3": "Poké Radar", "4": "Slot 2", "5": "Radio", "6": "Season",
           "7": "Starter", "8": "TV", "9": "Story", "10": "Other", "11": "Item", "12": "Weekday",
@@ -156,7 +158,7 @@ def main():
         conditions = {}
         for ident in sorted(used, key=lambda i: int(by_ident[i][0])):
             cid, v = by_ident[ident]
-            conditions[ident] = {"name": cond_names.get(cid, ident), "group": group_of(cid),
+            conditions[ident] = {"name": cond_names.get(cid) or NAMELESS.get(ident, ident), "group": group_of(cid),
                                  "default": v["is_default"] == "1"}
         used_methods = sorted({t["method"] for l in locations for a in l["areas"] for t in a["tables"]})
         out = {

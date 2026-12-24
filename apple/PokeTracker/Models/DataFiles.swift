@@ -18,7 +18,7 @@ struct DataFiles {
     static let format = 1
     /// Files built into the app. The rest (encounters, learnsets, item places) is downloaded per game.
     static let bundledNames = ["pokedex", "odds", "regional-dexes", "shiny-locks", "dex-goals", "evolutions", "availability", "balls",
-                               "facts", "items", "names", "eggs", "sandwiches", "game-logos", "natures", "transfers", "ribbons",
+                               "facts", "items", "prices", "ability-kinds", "donuts", "names", "eggs", "sandwiches", "game-logos", "natures", "ribbons",
                                "catching", "herba", "events", "forms", "dex-forms", "running"]
     /// Read once: newer files are used from the next start on, so nothing changes while the app is open.
     static let shared = DataFiles()
@@ -77,10 +77,12 @@ struct DataFiles {
             return (try? decoder.decode([PokemonEntry].self, from: data))?.isEmpty == false
         case "facts": return !Facts(data: data).groups.isEmpty
         case "items": return !Items(data: data).all.isEmpty
+        case "ability-kinds": return !AbilityKind.read(data).isEmpty
+        case "donuts": return (try? decoder.decode(DonutBook.self, from: data))?.berries.isEmpty == false
+        case "prices": return !Prices(data: data).isEmpty
         case "events": return !EventList(data: data).all.isEmpty
         case "running": return (try? JSONSerialization.jsonObject(with: data)) != nil && !RunningEvents(data: data).all.isEmpty
         case "herba": return !Herba(data: data).raids.isEmpty
-        case "transfers": return !Transfers(data: data).places.isEmpty
         default: return (try? JSONSerialization.jsonObject(with: data)) != nil
         }
     }
@@ -144,7 +146,12 @@ final class DataUpdater {
             var latest = try JSONDecoder().decode(DataFiles.Manifest.self, from: data)
             guard latest.format == DataFiles.format else { return .current }
             let saved = DataFiles.manifest(files.folder.appending(path: "versions.json"))
-            if latest.revision < files.active.revision { latest = files.active }
+            if latest.revision < files.active.revision {
+                // The app is ahead of the repo (a build before its release): files that aren't there yet stay as they are.
+                let there = latest.files
+                latest = .init(format: files.active.format, revision: files.active.revision, date: files.active.date,
+                               files: files.active.files.filter { there[$0.key] == $0.value })
+            }
             var waiting = false
             if latest.revision > max(files.active.revision, saved?.revision ?? 0) {
                 try await downloadBundled(latest)
@@ -152,7 +159,9 @@ final class DataUpdater {
                 // Last: only now the new files count.
                 try data.write(to: files.folder.appending(path: "versions.json"), options: .atomic)
             }
-            for name in DataFiles.bundledNames where latest.files["\(name).json"] != files.active.files["\(name).json"] { waiting = true }
+            for name in DataFiles.bundledNames {
+                if let hash = latest.files["\(name).json"], hash != files.active.files["\(name).json"] { waiting = true }
+            }
             let first = try await encounters.refresh(latest.files), second = try await gameData.refresh(latest.files)
             return waiting ? .nextStart : first || second ? .updated : .current
         } catch {

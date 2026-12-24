@@ -52,6 +52,11 @@ struct YearRecap {
     let longest: CaughtRecord?
     let luck: Double?
 
+    /// Shinies in each of the twelve months.
+    func perMonth(calendar: Calendar = .current) -> [Int] {
+        shinies.reduce(into: Array(repeating: 0, count: 12)) { $0[calendar.component(.month, from: $1.date) - 1] += 1 }
+    }
+
     /// Years that have dated shinies, newest first.
     static func years(_ records: [CaughtRecord], calendar: Calendar = .current) -> [Int] {
         Set(records.filter { $0.isShiny && !$0.dateUnknown }.map { calendar.component(.year, from: $0.date) })

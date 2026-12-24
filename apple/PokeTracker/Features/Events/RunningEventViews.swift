@@ -1,25 +1,6 @@
 import SwiftData
 import SwiftUI
 
-struct RunningEventRow: View {
-    let item: RunningEvents.Item
-    var checked = false
-
-    var body: some View {
-        HStack(spacing: 12) {
-            RunningEventImage(item: item).frame(width: 44, height: 44)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.title)
-                Text("Until \(item.endDay)").font(.subheadline).foregroundStyle(.secondary)
-                item.gameList.namesText().font(.caption)
-            }
-            Spacer(minLength: 0)
-            if checked { Image(systemName: "checkmark.circle.fill").foregroundStyle(.green) }
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
 struct RunningEventImage: View {
     let item: RunningEvents.Item
     var body: some View {
@@ -28,41 +9,6 @@ struct RunningEventImage: View {
         } else {
             Image(systemName: "gift.fill").resizable().scaledToFit().padding(8).foregroundStyle(.tint)
         }
-    }
-}
-
-/// The running event that ends first, on Hunts. Dismissing it shows the next one.
-struct RunningEventSection: View {
-    let records: [CaughtRecord]
-    let games: Set<Game>
-    @AppStorage(RunningEvents.dismissedKey) private var dismissed = ""
-    @AppStorage(EventReminder.key) private var reminders = false
-
-    var body: some View {
-        let open = RunningEvents.shared.open(games: games, got: RunningEvents.shared.got(records), dismissed: RunningEvents.ids(dismissed))
-        Group {
-            if let item = open.first {
-                Section(open.count > 1 ? "Events (\(open.count))" : "Events") {
-                    HStack(spacing: 8) {
-                        PaneLink(value: item) { RunningEventRow(item: item) }
-                        Button { dismiss([item.id]) } label: {
-                            Image(systemName: "xmark").foregroundStyle(.secondary).frame(width: 32, height: 32).contentShape(Rectangle())
-                        }
-                        .buttonStyle(.borderless)
-                        .accessibilityLabel("Dismiss")
-                    }
-                    .contextMenu {
-                        Button("Dismiss", systemImage: "xmark") { dismiss([item.id]) }
-                        if open.count > 1 { Button("Dismiss All", systemImage: "xmark.circle") { dismiss(open.map(\.id)) } }
-                    }
-                }
-            }
-        }
-        .task(id: "\(reminders) \(open.map(\.id))") { await EventReminder.update(open, on: reminders) }
-    }
-
-    private func dismiss(_ ids: [String]) {
-        withAnimation { dismissed = RunningEvents.adding(ids, to: dismissed) }
     }
 }
 
@@ -76,50 +22,74 @@ struct RunningEventView: View {
 
     var body: some View {
         let event = EventList.shared.event(item.event)
-        List {
-            Section {
-                VStack(spacing: 8) {
-                    RunningEventImage(item: item).frame(width: 140, height: 140)
-                    item.gameList.namesText().font(.headline).multilineTextAlignment(.center)
+        let entry = item.pokemon.flatMap { Pokedex.shared.entry($0) }
+        OpenPage(title: item.title, types: entry?.types ?? [eventType]) {
+            EventTop(title: item.title, name: nil, games: item.gameList, image: AnyView(RunningEventImage(item: item)))
+        } content: {
+            // Below the lowest point of the colors.
+            Color.clear.frame(height: 14)
+            if let id = item.pokemon {
+                OpenButton("Add Catch", systemImage: "plus") {
+                    adding = CatchRequest(pokemonID: id, shiny: item.isShiny, game: item.gameList.first, event: item.event)
                 }
-                .frame(maxWidth: .infinity)
-                .listRowBackground(Color.clear)
+                .padding(.bottom, 10)
             }
-            Section {
-                LabeledContent("How", value: item.how)
-                if let code = item.code {
-                    LabeledContent("Code") {
-                        HStack {
-                            Text(code).monospaced().textSelection(.enabled)
-                            Button {
-                                Platform.copy(code)
-                                copied = true
-                            } label: { Image(systemName: copied ? "checkmark" : "doc.on.doc") }
-                                .buttonStyle(.borderless)
-                                .accessibilityLabel("Copy Code")
-                        }
-                    }
+            if let code = item.code {
+                HStack {
+                    Text("Code").font(.headline)
+                    Spacer(minLength: 0)
+                    Text(code).font(.title3.bold().monospaced()).textSelection(.enabled).lineLimit(1).minimumScaleFactor(0.6)
+                    Button {
+                        Platform.copy(code)
+                        copied = true
+                    } label: { Image(systemName: copied ? "checkmark" : "doc.on.doc").frame(width: 38, height: 38) }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel("Copy Code")
                 }
-                LabeledContent("Until", value: item.endDay)
+                .padding(.leading, 14).padding(.trailing, 6).padding(.vertical, 6)
+                .background(Color.box(0.09), in: .rect(cornerRadius: 14))
+                .padding(.bottom, 6)
             }
-            Section {
-                if let id = item.pokemon {
-                    Button("Add Catch", systemImage: "plus") {
-                        adding = CatchRequest(pokemonID: id, shiny: item.isShiny, game: item.gameList.first, event: item.event)
-                    }
-                    if let e = Pokedex.shared.entry(id) { PaneLink(value: e) { LabeledContent("Pokémon", value: e.displayName) } }
+            OpenFact("How", item.how)
+            OpenFact("Until", item.endDay)
+            if let entry { EventPokemonRow(entry: entry) }
+            if let event {
+                PaneLink(value: FactRoute.event(event)) {
+                    HStack { Text("Details").font(.headline); Spacer(); OpenArrow() }.openRow()
                 }
-                if let event { PaneLink(value: FactRoute.event(event)) { Text("Details") } }
-                let gone = RunningEvents.ids(dismissed).contains(item.id)
-                Button(gone ? "Show on Hunts Again" : "Got It", systemImage: gone ? "arrow.uturn.backward" : "checkmark") {
-                    dismissed = gone ? RunningEvents.ids(dismissed).subtracting([item.id]).sorted().joined(separator: ",")
-                        : RunningEvents.adding([item.id], to: dismissed)
-                }
+                .buttonStyle(OpenRowStyle())
             }
-        }
-        .themed()
-        .pageTitle(item.title)
-        .navigationBarTitleDisplayMode(.inline)
+            let gone = RunningEvents.ids(dismissed).contains(item.id)
+            Button(gone ? "Show on Hunts Again" : "Got It", systemImage: gone ? "arrow.uturn.backward" : "checkmark") {
+                dismissed = gone ? RunningEvents.ids(dismissed).subtracting([item.id]).sorted().joined(separator: ",")
+                    : RunningEvents.adding([item.id], to: dismissed)
+            }
+            .buttonStyle(.borderless).font(.headline).openRow()
+        } actions: { EmptyView() }
         .appSheet(item: $adding) { CatchFormView(request: $0) }
+    }
+}
+
+/// A running event as a card in its game's color.
+struct RunningEventCard: View {
+    let item: RunningEvents.Item
+    var checked = false
+
+    var body: some View {
+        HStack(spacing: 14) {
+            RunningEventImage(item: item).frame(width: 70, height: 70)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(item.title).font(.title3.bold()).lineLimit(2).minimumScaleFactor(0.75)
+                Text("Until \(item.endDay)").foregroundStyle(.secondary)
+                item.gameList.namesText().font(.subheadline.bold())
+            }
+            Spacer(minLength: 0)
+            if checked { Image(systemName: "checkmark.circle.fill").font(.title3).foregroundStyle(.green) }
+        }
+        .multilineTextAlignment(.leading)
+        .padding(10)
+        .background(Color.wash(item.gameList.first?.color ?? .white, 0.22), in: .rect(cornerRadius: 18))
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
     }
 }

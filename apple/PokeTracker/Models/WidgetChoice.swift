@@ -14,4 +14,12 @@ enum WidgetChoice {
     static func home(_ hunts: [Hunt], chosen: String?) -> Hunt? {
         hunts.first { $0.id.uuidString == chosen } ?? current(hunts)
     }
+
+    /// Up to three: the one above first, then the other active ones, most encounters first.
+    static func three(_ hunts: [Hunt], chosen: String?) -> [Hunt] {
+        guard let first = home(hunts, chosen: chosen) else { return [] }
+        let rest = hunts.filter { $0.isActive && !$0.isOnHold && $0.id != first.id }
+            .sorted { ($0.encounters, $0.startedAt) > ($1.encounters, $1.startedAt) }
+        return [first] + rest.prefix(2)
+    }
 }

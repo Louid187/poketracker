@@ -1,41 +1,159 @@
 import SwiftData
 import SwiftUI
 
-/// Every event Pokémon, or those of one species (0.8.7).
+/// The color of the pages of events.
+let eventType = "fairy"
+
+/// Every event Pokémon, or those of one species (0.8.7). What runs now as cards, the rest by game (user, 2026-12-24).
 struct EventsView: View {
     let species: Int?
     @Query private var records: [CaughtRecord]
     @AppStorage(RunningEvents.dismissedKey) private var dismissed = ""
     @State private var search = ""
+    @FocusState private var searching: Bool
+
+    /// The newest first, with how many events each has.
+    static let games: [(game: Game, count: Int)] = Game.byGeneration.sorted { $0.generation > $1.generation }.flatMap(\.games)
+        .map { g in (g, EventList.shared.all.count { $0.games.contains(g) }) }.filter { $0.count > 0 }
 
     var body: some View {
         let list = EventList.shared
         let all = species.map(list.events) ?? list.all
-        let shown = search.trimmingCharacters(in: .whitespaces).isEmpty ? all : all.filter { $0.matches(search) }
+        let query = search.trimmingCharacters(in: .whitespaces)
         let mine = Set(records.compactMap(\.event))
-        let running = species == nil && search.isEmpty ? RunningEvents.shared.running() : []
+        let running = species == nil && query.isEmpty ? RunningEvents.shared.running() : []
         let got = RunningEvents.ids(dismissed).union(RunningEvents.shared.got(records))
-        List {
+        let entry = species.flatMap { Pokedex.shared.entry($0) }
+        let types = entry?.types ?? [eventType]
+        OpenPage(title: "Events", types: types, find: { searching = true }) {
+            VStack(alignment: .leading, spacing: 10) {
+                if let entry { Text(entry.displayName).font(.headline).opacity(0.75) }
+                OpenTitle("Events")
+                OpenSearch(prompt: "Pokémon, event, trainer or ID No.", text: $search, type: types.first ?? eventType, focus: $searching)
+            }
+            .padding(.bottom, 34)
+        } content: {
+            // Below the lowest point of the colors.
+            Color.clear.frame(height: 14)
             if !running.isEmpty {
-                Section("Running Now") {
-                    ForEach(running) { item in
-                        PaneLink(value: item) {
-                            RunningEventRow(item: item, checked: got.contains(item.id))
-                        }
+                DexHeading(title: Text("Running Now"), count: running.count)
+                ForEach(running) { item in
+                    PaneLink(value: item) { RunningEventCard(item: item, checked: got.contains(item.id)) }.buttonStyle(OpenRowStyle())
+                }
+            }
+            if species != nil || !query.isEmpty {
+                let shown = query.isEmpty ? all : all.filter { $0.matches(query) }
+                DexHeading(title: Text("Events"), count: shown.count)
+                EventRows(events: shown, mine: mine)
+            } else {
+                DexHeading(title: Text("All Events"), count: all.count)
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 2), spacing: 8) {
+                    ForEach(Self.games, id: \.game) { g in
+                        PaneLink(value: FactRoute.gameEvents(g.game)) { tile(g.game, g.count) }.buttonStyle(OpenRowStyle())
                     }
                 }
+                .padding(.top, 4)
             }
-            Section(running.isEmpty ? "" : "All Events") {
-                ForEach(shown) { e in
-                    PaneLink(value: FactRoute.event(e)) { EventRow(event: e, checked: mine.contains(e.id)) }
-                }
+        } actions: { EmptyView() }
+    }
+
+    private func tile(_ game: Game, _ count: Int) -> some View {
+        HStack(spacing: 8) {
+            GameImage(game: game).frame(width: 42, height: 42)
+            VStack(alignment: .leading, spacing: 1) {
+                game.nameText.font(.subheadline.bold())
+                Text(Format.number(count)).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
             }
+            .lineLimit(1).minimumScaleFactor(0.65)
+            Spacer(minLength: 0)
         }
-        .overlay { if shown.isEmpty && running.isEmpty { ContentUnavailableView("No Events", systemImage: "gift") } }
-        .pinnedSearch(text: $search, prompt: "Pokémon, event, trainer or ID No.")
-        .themed()
-        .pageTitle("Events")
-        .navigationBarTitleDisplayMode(.inline)
+        .padding(8)
+        .background(game.color.opacity(0.17), in: .rect(cornerRadius: 14))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The events of one game.
+struct GameEventsView: View {
+    let game: Game
+    private enum Kind { case all, shiny, got }
+    @Query private var records: [CaughtRecord]
+    @State private var kind = Kind.all
+    @State private var search = ""
+    @FocusState private var searching: Bool
+
+    var body: some View {
+        let mine = Set(records.compactMap(\.event))
+        let query = search.trimmingCharacters(in: .whitespaces)
+        let all = EventList.shared.all.filter { $0.games.contains(game) && (query.isEmpty || $0.matches(query)) }
+        let shiny = all.filter(\.shiny), got = all.filter { mine.contains($0.id) }
+        OpenPage(title: "Events", types: [eventType], find: { searching = true }) {
+            VStack(alignment: .leading, spacing: 10) {
+                OpenTitle("Events")
+                OpenChip { game.nameText }
+                OpenSearch(prompt: "Pokémon, event, trainer or ID No.", text: $search, type: eventType, focus: $searching)
+            }
+            .padding(.bottom, 34)
+        } content: {
+            // Below the lowest point of the colors.
+            Color.clear.frame(height: 14)
+            OpenChoice(options: [(id: Kind.all, name: "All", count: all.count), (id: .shiny, name: "Shiny", count: shiny.count), (id: .got, name: "Got", count: got.count)],
+                       shown: kind) { kind = $0 }
+                .padding(.bottom, 8)
+            EventRows(events: kind == .all ? all : kind == .shiny ? shiny : got, mine: mine)
+        } actions: { EmptyView() }
+    }
+}
+
+/// Events below each other on an open page.
+private struct EventRows: View {
+    let events: [EventList.Event]
+    let mine: Set<String>
+
+    var body: some View {
+        if events.isEmpty { ContentUnavailableView("No Events", systemImage: "gift") }
+        ForEach(events) { e in
+            PaneLink(value: FactRoute.event(e)) { EventRow(event: e, checked: mine.contains(e.id)).openRow(5) }.buttonStyle(OpenRowStyle())
+        }
+    }
+}
+
+/// The top of a page about one event: its Pokémon in the Pokémon's colors.
+struct EventTop: View {
+    let title: String
+    let name: String?
+    let games: [Game]
+    let image: AnyView
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 8) {
+                    if let name { Text(title).font(.headline).opacity(0.75); OpenTitle(name) } else { OpenTitle(title) }
+                }
+                Spacer(minLength: 0)
+                image.frame(width: 104, height: 104)
+            }
+            WrapLayout(spacing: 6) { ForEach(games) { g in OpenChip { g.nameText } } }
+        }
+        .padding(.bottom, 34)
+    }
+}
+
+/// The Pokémon an event is about, to open its page.
+struct EventPokemonRow: View {
+    let entry: PokemonEntry
+    var body: some View {
+        PaneLink(value: entry) {
+            HStack(spacing: 12) {
+                SpriteView(id: entry.id, shiny: false).frame(width: 40, height: 40)
+                Text(entry.displayName).font(.headline)
+                Spacer(minLength: 0)
+                OpenArrow()
+            }
+            .openRow()
+        }
+        .buttonStyle(OpenRowStyle())
     }
 }
 
@@ -48,7 +166,7 @@ struct EventRow: View {
             SpriteView(id: event.pokemon, shiny: event.shiny).frame(width: 44, height: 44)
             VStack(alignment: .leading, spacing: 2) {
                 Text(Pokedex.shared.name(event.pokemon)) + Text(event.shiny ? " ✨" : "")
-                Text(line).font(.subheadline).foregroundStyle(.secondary)
+                Text(line).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
                 event.games.namesText().font(.caption)
             }
             Spacer(minLength: 0)
@@ -75,60 +193,38 @@ struct EventView: View {
 
     var body: some View {
         let mine = records.filter { $0.event == event.id }
-        List {
-            Section {
-                VStack(spacing: 8) {
-                    SpriteView(id: event.pokemon, shiny: event.shiny).frame(width: 140, height: 140)
-                    event.games.namesText().font(.headline).multilineTextAlignment(.center)
-                }
-                .frame(maxWidth: .infinity)
-                .listRowBackground(Color.clear)
+        let entry = Pokedex.shared.entry(event.pokemon)
+        OpenPage(title: event.title, types: entry?.types ?? [eventType]) {
+            EventTop(title: event.title, name: Pokedex.shared.name(event.pokemon) + (event.shiny ? " ✨" : ""), games: event.games,
+                     image: AnyView(SpriteView(id: event.pokemon, shiny: event.shiny)))
+        } content: {
+            // Below the lowest point of the colors.
+            Color.clear.frame(height: 14)
+            OpenButton("Add Catch", systemImage: "plus") {
+                adding = CatchRequest(pokemonID: event.pokemon, shiny: event.shiny, event: event.id)
             }
-            Section {
-                Button("Add Catch", systemImage: "plus") {
-                    adding = CatchRequest(pokemonID: event.pokemon, shiny: event.shiny, event: event.id)
-                }
-                if let e = Pokedex.shared.entry(event.pokemon) { PaneLink(value: e) { LabeledContent("Pokémon", value: e.displayName) } }
+            .padding(.bottom, 10)
+            if let entry { EventPokemonRow(entry: entry) }
+            OpenFact("Shiny", event.shiny ? "Yes" : "No")
+            if event.egg { OpenFact("Given As", "Egg") }
+            if !event.levels.isEmpty && !event.egg { OpenFact("Level", event.levels.map(String.init).joined(separator: " · ")) }
+            if let ball = Ball.named(event.ball) {
+                OpenFact(title: "Ball") { HStack { Text(ball.name); BallImage(ball: ball).frame(width: 24, height: 24) } }
             }
-            Section {
-                LabeledContent("Shiny", value: event.shiny ? "Yes" : "No")
-                if event.egg { LabeledContent("Given As", value: "Egg") }
-                if !event.levels.isEmpty && !event.egg { LabeledContent("Level", value: event.levels.map(String.init).joined(separator: " · ")) }
-                if let ball = Ball.named(event.ball) {
-                    LabeledContent("Ball") { HStack { Text(ball.name); BallImage(ball: ball).frame(width: 24, height: 24) } }
-                }
-                if !event.languages.isEmpty {
-                    LabeledContent("Languages", value: event.languages.map(TrainerInfo.languageName).joined(separator: " · "))
-                }
-                if !event.trainerIDs.isEmpty { LabeledContent("ID No.", value: event.trainerIDs.joined(separator: " · ")).textSelection(.enabled) }
-            }
+            if !event.languages.isEmpty { OpenFact("Languages", event.languages.map(TrainerInfo.languageName).joined(separator: " · ")) }
+            if !event.trainerIDs.isEmpty { OpenFact(title: "ID No.") { Text(event.trainerIDs.joined(separator: " · ")).textSelection(.enabled) } }
             if !event.trainers.isEmpty {
-                Section("OT") {
-                    ForEach(event.trainers.keys.sorted(), id: \.self) { key in
-                        if key == "all" {
-                            Text(event.trainers[key] ?? "").textSelection(.enabled)
-                        } else {
-                            LabeledContent(TrainerInfo.languageName(key), value: event.trainers[key] ?? "").textSelection(.enabled)
-                        }
-                    }
+                DexHeading(title: Text("OT"))
+                ForEach(event.trainers.keys.sorted(), id: \.self) { key in
+                    let name = Text(event.trainers[key] ?? "").textSelection(.enabled)
+                    if key == "all" { name.font(.headline).openRow() } else { OpenFact(title: TrainerInfo.languageName(key)) { name } }
                 }
             }
             if !mine.isEmpty {
-                Section("Your Catches") {
-                    ForEach(mine) { r in
-                        PaneLink(value: r) {
-                            HStack(spacing: 12) {
-                                SpriteView(record: r).frame(width: 44, height: 44)
-                                RecordRow(record: r)
-                            }
-                        }
-                    }
-                }
+                DexHeading(title: Text("Your Catches"), count: mine.count)
+                CatchTimeline(records: mine)
             }
-        }
-        .themed()
-        .pageTitle(event.title)
-        .navigationBarTitleDisplayMode(.inline)
+        } actions: { EmptyView() }
         .appSheet(item: $adding) { CatchFormView(request: $0) }
     }
 }
@@ -147,30 +243,14 @@ struct EventPicker: View {
         let query = search.trimmingCharacters(in: .whitespaces)
         let own = pokemonID == nil ? list.all : list.suggestions(pokemonID: pokemonID, game: game, shiny: shiny)
         let shown = query.isEmpty ? own : own.filter { $0.matches(query) }
-        List {
-            if query.isEmpty { row(EventList.other) { Text("Not in the List") } }
+        ChoicePage(title: "Event", types: pokemonID.flatMap(Pokedex.shared.entry)?.types ?? ["normal"], prompt: "Event, trainer or ID No.", search: $search) {
+            if query.isEmpty { row(EventList.other) { Text("Not in the List").font(.headline) } }
+            if shown.isEmpty && !query.isEmpty { ContentUnavailableView("No Events", systemImage: "gift") }
             ForEach(shown) { e in row(e.id) { EventRow(event: e) } }
         }
-        .overlay { if shown.isEmpty && !query.isEmpty { ContentUnavailableView("No Events", systemImage: "gift") } }
-        .pinnedSearch(text: $search, prompt: "Event, trainer or ID No.")
-        .themed()
-        .pageTitle("Event")
-        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func row(_ id: String, @ViewBuilder label: () -> some View) -> some View {
-        let content = label()
-        return Button {
-            selection = id
-            dismiss()
-        } label: {
-            HStack {
-                content.foregroundStyle(Color.primary)
-                Spacer()
-                if selection == id { Image(systemName: "checkmark").foregroundStyle(.tint) }
-            }
-            .contentShape(Rectangle())
-        }
-        .rowButton()
+        ChoiceRow(on: selection == id) { selection = id; dismiss() } label: { label() }
     }
 }
