@@ -1,6 +1,156 @@
 # Changelog
 
-## [Unreleased]
+## [0.9.0] – 2026-12-24
+
+### Added
+- **Several wishlists**: make your own lists, such as Starters or Next Hunts, and switch between them at the top of the wishlist. A Pokémon can be on several of
+  them. With lists, the star on a Pokémon's page and in the hold menu opens a menu of them. Hold a list to rename or delete it.
+- **Stats as a hexagon**, as in the games. The button beside Battle on a Pokémon's page switches between it and the bars. Both grow in when they appear.
+- **Pokémon as tiles** in the Dex, on the colors of their types. The button beside the search switches between list and tiles.
+- **Pictures of the items**, in the list and as tiles.
+- **Effectiveness**: the whole type chart, in the Dex's tools, for any generation. Tap a type or a field to pick it out.
+- **Effectiveness on the page of a move**: the types it hits hard, the ones it does little to and the ones it can't hit, in the chosen game.
+- **Prices**: what items and TMs cost in each game, in money, BP, Coins, Watts and the other currencies. On the page of an item and of a move, and in a save file's TMs.
+- **Search for a region or game** in the Dex's Places.
+- **Warnings in Catch Chance** when a wild Pokémon could know a move that ends the battle, such as Teleport, makes it faint, such as Self-Destruct, or hurts itself. Each says at which levels.
+- **Donuts** for Legends: Z-A, in the Dex's tools: choose what you want, such as Shinies or Alphas, and how many berries you can use, and get the best recipe with its chances. Or put your
+  own together from a table of all 66 berries and see every power it can give.
+- **All methods of a game compared** in the Odds Calculator, the fastest first.
+- **Show a save file as its region**: Johto with Celebi instead of SoulSilver, for when you collect a region's Dex and the game is only where you do it. **Show As** is in the save file's **⋯** menu and in
+  its settings.
+- **Choose the Pokémon of a save file**: any Pokémon can be at the top, in New Profile and Edit Profile.
+- **What's Missing by Pokémon**: a button lists everything you still need in the Dex's order, each with its best place, how to evolve it, or how else to get it.
+- **TMs by place**, to see what you can get in one go. The search finds TMs, moves and places.
+- **One Box at a Time** in the view menu, for the Collection and save files: swipe through your boxes, or tap a number, which also shows how full each box is.
+- **Best Days** in the Hunting Calendar: the days of a year with the most encounters.
+- **A poster of your year**: share all shinies of a year as one picture, from Year in Shinies.
+- **Share a shiny** right from Found a Shiny, before you save it.
+- **Stats of your own Pokémon** as a hexagon on a catch's page, from its level, nature and IVs.
+- **EVs** for a catch, in Battle Details. Optional, so its stats match the game.
+- **Suggested natures** below the stats on a Pokémon's page: the two that fit its base stats best.
+
+### Changed
+- **More widgets** for the iPhone: Big Number, Chance (a ring that fills up), a wide Hunt and Three Hunts on the Home Screen, and a round Current Hunt with the chance on the Lock Screen.
+  In Three Hunts, tap a row to open that hunt.
+- **Color or No Color**: one switch for the whole app, under Settings → Look. Color is the new look of 0.9.0. No Color keeps the same layouts in the plain look of iOS, light or dark like your
+  device.
+- **New look for Settings**: six tiles that show what's behind them, such as your sprites or the size of your trash, with the switches below.
+- **Downloads** lists every sprite style with its own download and delete button, not only the one you use. Several styles download one after the other.
+- Swiping down on a page inside a sheet, such as Settings, goes back one page instead of closing everything.
+- **New look for Sync**: this device in the middle with your others around it. A green line means connected. Conflicts show both versions side by side.
+- **New look for the Trash**: tiles. Tap several to restore or delete them together.
+- **New look for Hunts**: the hunt you're on is big at the top, in its Pokémon's colors, with **+1** and the timer. The other active hunts are cards in their colors with a **+** button of their own. An area hunt
+  has a button for each Pokémon. Save file, event and wishlist are small tiles.
+- **New look for the counter**: the whole screen in the Pokémon's colors with a huge number, and a tap anywhere counts. In an area hunt you tap
+  the Pokémon you met. Odds, chance, pace and time left are in one row.
+- **New look for New Hunt and Edit Hunt**: your last games as buttons, the bonuses open on the page, and every method of the game with its odds, best first.
+- **New look for Presets**: cards in the games' colors with their odds, or tiles. Edit Preset looks like New Hunt. After choosing a preset, New Hunt shows just its card; tap it to change the
+  game, bonuses or method.
+- **New look for route plans**: the next stop is open at the top, ready to tick, and the steps below show their progress. Each opens as a line with all its stops. The button at the top
+  shows the whole route as one line instead. Finished stops stay on the line in green, in place of the Completed section at the end. A tick counts
+  right away, without turning grey first.
+- **New look for Plan Request and Paste Plan**: the missing Pokémon in big, games and generations as buttons, with how many each generation is missing.
+- **New look for the Collection**: how many you have and how many shinies as big numbers at the top. The grid shows every Pokémon in its types' colors, dark until you catch it, by region; tap a
+  region to fold it. The list has color cards.
+- **New look for save files**: the game's Pokémon and your progress big at the top, then What's Missing and TMs. The grid folds in parts and shows the numbers of the game's Dex. The goal can be
+  changed right from the **⋯** menu.
+- **New look for What's Missing**: the best place is open at the top with the rates of what you still need there, the other places are cards below.
+- **New look for TMs**: a table with place and price, or tiles in the moves' colors, with buttons for All, Missing and Got.
+- **New look for New Profile and Edit Profile**: the top changes while you choose, and every goal shows how far you are.
+- **To Evolve** at the top of the Collection is a button now: it shows only the catches waiting to evolve.
+- **Select** works in the grid too, not only in the list. The menu for your save files says **All Games** instead of Global.
+- **Your Catches on a line** by date on a Pokémon's page, newest first. Each one folds; at first only the last catch is open.
+- **New look for the page of a catch**: the Pokémon big at the top with its odds, then Catch with its story, Battle and Collector. **Edit** changes it.
+- **New look for Add Catch, Add Shiny and Edit Catch**: everything on one page, with games, ball and gender to tap. The rest is one tap away under **Add More**. Battle Details match.
+- **New look for the Collection's filter**: what you chose is at the top, each with an ✕, beside your saved filters. Types, generations and games are on the page to tap, the rest is under **Add Filter**,
+  and a button shows how many Pokémon match. Hold a saved filter to delete it.
+- **Edit several things at once**: game, ball, gender, date, tags and more for all chosen Pokémon in one go.
+- **New look for choosing a Pokémon**: tiles in their colors, with the ones you used last at the top. A button switches to cards.
+- **New look for Collector Details**: Tera types, sizes and marks on one page to tap.
+- **New look for the lists of moves, held items, tags and events**, with a search. A catch's nature is chosen from the chart.
+- **New look for the share card**: your encounters as a huge number on the Pokémon's colors. A catch without encounters shows the Pokémon big instead.
+- **Fill Boxes saves right in the boxes**: game and date are at the bottom while you mark, without a page in between.
+- **New look for choosing a ball or a form**: tiles, with the balls of the catch's game first and a search for balls.
+- **Arrows for Spinda's spots**, ordered like a D-pad, to move a spot by one pixel. Dragging still works, and Spinda is bigger.
+- The **Best Odds** list in New Hunt and the box of a route plan's Pokémon have the new look too.
+- **New look for Stats**: your shinies as a huge number at the top, then tiles that already show today, your latest medals, the last 20 weeks, a pinned goal and your year.
+- **New look for Goals**: cards in the Pokémon's colors, or rings with the button beside Shiny and Normal. The first pinned goal is big at the top.
+- **New look for Achievements**: the medal you're closest to is at the top, then the next ones, then all medals.
+- **New look for the Hunting Calendar**: a month with the shinies on their days, and below it what you did on the day you tap. **Year** shows all twelve months. Done Today now opens the
+  calendar on today.
+- **New look for Year in Shinies**: the year's finds as cards, your shinies by month, and every shiny of the year.
+- **New look for the widgets**: the Hunt widget is in its Pokémon's colors, and the wide one on the Lock Screen shows your chance by now. They follow Color and No Color.
+- **New look for the Odds Curve**: your chance as a huge number, the curve with where you are now, and how many encounters are left to 50, 75, 90 and 99 %.
+- **New look for route plans in Hunts**: cards in the game's color with the next stop, the progress and the next Pokémon.
+- What's New, Effectiveness, Notes, choosing which catch to evolve and choosing another game in a plan have the new look too.
+- **New look for the wishlist**: your most wanted shiny is big at the top with its best odds and **Start Hunt**, the others are cards in their colors, or tiles. A hunt started from a wish
+  has its game and best method filled in. Deleting a wish is in the hold menu; swiping is gone.
+- **New look for Shiny Bingo**: every square in its Pokémon's colors, dark until you catch it, and finished lines framed in yellow. New Card, Card Settings and Edit Wish match.
+- **New look for Phases**: every shiny of a hunt on a line, with the shinies, the total, the encounters per shiny and the time at the top.
+- **New look for Found a Shiny**: the shiny big on its colors, with the odds, the chance by now and the time. Ball and gender are one tap. A Spinda shows its own spots.
+- **Undo** in a hunt's hold menu takes back the last count. Putting a hunt on hold from the list is in the hold menu too; swiping is gone.
+- **New look for the Pokédex entry**: big name, shapes in the type's colors and no more cards. Battle comes right after your catches, with the stats open.
+- Every stat has its own color, wherever stats show.
+- **Weaknesses and resistances** always show, one line per strength.
+- **New look for the Dex**: Pokémon, Places, Moves and Items each have their own color at the top, with the tabs and the search in it. Pokémon show their types.
+- **Places by region**: versions such as Scarlet and Violet share one list of locations, and a game is only named where they differ. Older and newer games of a region are chosen with buttons.
+- **New look for a location**: one way to find Pokémon at a time, as a list or as tiles, with big rates. Every Pokémon says what it needs, such as At night or Using PokéRadar. Those that need something else than you chose are listed below, with their rate then. Shiny-locked Pokémon have a lock on their own row, only where they are locked.
+- **Items by kind**: the Dex's Items open with ten tiles, such as Balls, Berries and Mega Stones. Each opens its own page, as a list or as tiles. The search goes through all of them.
+- **New look for the page of an item**: a big picture, the Pokémon that evolve with it, and one game at a time where to get it and who holds it.
+- **Moves as a table**: power, accuracy and PP in columns, on a Pokémon's moves and in the list of all moves. On a Pokémon's moves you switch between Level Up, TM, Egg Moves and the others with buttons; the search goes through all of them.
+- The Egg Helper moved to the end of a Pokémon's page.
+- **New look for the IV Calculator**: your IVs as a hexagon, and a bar for each stat from worst to best with your stat and the IVs beside it.
+- **New look for EV Training**: the stats are buttons at the top, places and Pokémon show as a list or as tiles, and each place says how many battles it takes. Enter the EVs you have and want.
+- **New look for Catch Chance**: the best ball big at the top, HP and status as buttons, and every ball as a list with bars or as tiles.
+- **New look for the Egg Helper**: your current box fills up egg by egg, with arrows to the boxes before it, and your hunt, the way to 50 % and 90 % and the steps in numbers below. Opened from the Dex, it shows the Pokémon's egg hunt too, or lets you start one.
+- **New look for the Odds Calculator**: the odds in big, with the curve and your encounters on the same page.
+- **New look for the Sandwich helper**: the types to tap at the top, and a ring with the time left while a sandwich is running. Herba Mystica has the new look too.
+- **New look for Events**: what is running now as cards in the game's color, and all events by game. Each game has buttons for the shiny ones and those you got.
+- **Natures as a chart**: the raised stat down the side, the lowered one along the top. Tap a stat to pick out its natures, or a nature to see what it does.
+- **New look for the Dex's filter**: types, generations and games are on one page to tap, and a button shows how many Pokémon match.
+- **New look for the Dex entries** of a Pokémon: each text is on a card in its game's color.
+- **New look for Abilities**: every ability shows Pokémon that have it, as a list or as tiles, sorted A to Z or by kind, such as Weather and Terrain or Protection. The page of an ability shows who has it as the hidden one.
+- **New look for the page of a move**: its type's colors at the top, and the Pokémon that learn it one way at a time.
+- **New look for the large sprite view**: one row of buttons that stay in place, and the line runs through the whole screen when comparing.
+- Type badges have dark or white text, whichever is easier to read.
+- **New look for the Mac app**: everything above, with the colors across the window. The floating counter is in the hunt's colors, and an area hunt shows its Pokémon there.
+
+### Removed
+- The themes for the app and for the hunt screen. Color or No Color replaces them.
+- Where Can It Go? on a catch.
+- Type Check in the Dex's tools: the new Effectiveness chart and the weaknesses on every Pokémon's page replace it.
+
+### Fixed
+- The Mac app crashed when you opened the moves of a Pokémon.
+- The Mac's floating counter moved down a bit with every start.
+- The tabs came back late after leaving a hunt or a route plan.
+- Some places in Sword and Shield looked empty until you chose a condition.
+- Keldeo in Sword and Shield, Giratina in Legends: Arceus, Zygarde in Legends: Z-A and two of the Tatsugiri Titans weren't marked as shiny locked.
+- Three conditions in Let's Go showed a raw name, such as "other-caught-articuno".
+- The moving Black/White sprite of Silicobra showed Sandaconda. Silicobra now stands still.
+- Plan Request forgot the chosen game when you came back from Also Allowed.
+- Choosing a Pokémon for a square of a bingo card did nothing.
+- Tapping a widget while a page of a hunt was open left that page open instead of showing the counter.
+- The odds curve of a hunt with few encounters started below zero.
+- The button above the number keyboard covered the field you were typing in.
+- Marking several Pokémon as caught in another game kept their old save file.
+- Some form names ended in a stray "e", such as "10%e" for Zygarde's 10% Forme.
+
+## [0.8.15] – 2026-12-23
+
+### Added
+- **Every form in the Dex**: all Mega Evolutions, Gigantamax forms, Primal Kyogre and Groudon, and the other forms from battle, such as Zen Mode Darmanitan or
+  Ash-Greninja, plus Cosplay Pikachu. Each has its own sprite (normal and shiny), types, stats, abilities, height and weight.
+- **14 more forms to collect**: Pikachu's eight caps, Hoopa Unbound, original color Magearna, Eternal Flower Floette, three-segment Dudunsparce, the Maushold family of three
+  and Roaming Form Gimmighoul.
+
+### Changed
+- **One Dex entry per Pokémon**: its forms are grouped on its page. Tap one at the top to switch the whole page to it. In the Dex list, a search or filter that only
+  fits a form shows that form.
+- A Dunsparce or Tandemaus waiting to evolve now asks which form it will become.
+
+### Fixed
+- The moving shiny sprites of Arceus, Pangoro, Honedge, Malamar and Minior showed the normal colors.
 
 ## [0.8.14] – 2026-12-23
 

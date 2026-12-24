@@ -14,6 +14,7 @@ class PokemonEntry {
     required this.generation,
     this.types = const [],
     this.from,
+    this.evolves = true,
   });
 
   final int id;
@@ -25,6 +26,7 @@ class PokemonEntry {
 
   /// National dex number of the species it evolves from.
   final int? from;
+  final bool evolves;
 
   factory PokemonEntry.fromJson(Map<String, dynamic> j) => PokemonEntry(
     id: j['id'] as int,
@@ -33,7 +35,8 @@ class PokemonEntry {
     form: j['form'] as String?,
     generation: j['generation'] as int,
     types: [for (final t in (j['types'] as List? ?? const [])) t as String],
-    from: j['from'] as int?,
+    from: j['evolves'] == false ? null : j['from'] as int?,
+    evolves: j['evolves'] != false,
   );
 
   String get displayName => label(true);
@@ -78,8 +81,9 @@ class Pokedex {
   /// Every Pokémon (all forms) that the given one can evolve into, directly or later.
   List<PokemonEntry> evolutions(int id) {
     final start = _byID[id]?.dex;
-    if (start == null) return const [];
+    if (start == null || !_byID[id]!.evolves) return const [];
     return entries.where((e) {
+      if (!e.evolves) return false;
       var dex = _parentOf[e.dex];
       while (dex != null) {
         if (dex == start) return true;

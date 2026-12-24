@@ -117,6 +117,9 @@ Json? joinItems(Json local, Json other, Json Function(Json item) canonical) {
     }
     if ([
           'trainer',
+          'asRegion',
+          'cover',
+          'lists',
           'event',
           'form',
           'spots',
@@ -307,8 +310,8 @@ class Ledger {
     if (p != null) {
       final Map? oldPayload = current[k]?['payload'];
       final keep = switch (item['kind']) {
-        'profile' => ['goal', 'machines', 'newOnly', 'trainer'],
-        'wish' => ['ball'],
+        'profile' => ['goal', 'machines', 'newOnly', 'trainer', 'asRegion', 'cover'],
+        'wish' => ['ball', 'lists'],
         'record' => ['event', 'form', 'spots', 'collector', 'evolvesTo', 'oddsSoFar'],
         'plan' => ['profileIDs'],
         _ => const <String>[],

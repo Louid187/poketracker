@@ -37,7 +37,13 @@ enum SpriteStyle {
   Uri remoteURL(int id, bool shiny) {
     final base = sourceID(id), i = id ~/ slotStep, forms = cosmetics(base);
     final gender = i > 0 && i >= forms.length;
-    final style = gender && base == 133 ? still : this;
+    final pixelOnly =
+        id >= 10080 && id <= 10085 || shiny && (id >= 10094 && id <= 10099 || [10148, 10160, 10277].contains(id));
+    final style = this == home && pixelOnly
+        ? pixel
+        : (gender && base == 133 || id == 843 || shiny && [493, 675, 679, 687, 774, 10013, 10220].contains(id))
+        ? still
+        : this;
     String file = i > 0 && !gender ? forms[i][style == home ? 'home' : 'pixel'] ?? '$base' : '$base';
     if (still == blackWhite && [1012, 1013].contains(base)) file = '$base';
     if (style == blackWhiteMoving && base == 716) file = '716-active';
@@ -228,11 +234,19 @@ class SpriteDownloader extends ChangeNotifier {
   int failed = 0;
   bool _cancelled = false;
 
+  final queued = <SpriteStyle>{};
   bool get isRunning => runningStyle != null;
 
   Future<void> start(SpriteStyle style, List<PokemonEntry> entries) async {
+    if (isRunning) {
+      if (style != runningStyle) queued.add(style);
+      notifyListeners();
+      return;
+    }
+    final original = entries;
     entries = [
       for (final e in entries) ...[e, ...extras(e)],
+      for (final f in battleForms.values) PokemonEntry.fromJson(Map<String, dynamic>.from(f)),
     ];
     if (runningStyle != null) return;
     final jobs = [
@@ -271,6 +285,11 @@ class SpriteDownloader extends ChangeNotifier {
     }
     runningStyle = null;
     notifyListeners();
+    if (queued.isNotEmpty) {
+      final nextStyle = queued.first;
+      queued.remove(nextStyle);
+      await start(nextStyle, original);
+    }
   }
 
   void cancel() => _cancelled = true;

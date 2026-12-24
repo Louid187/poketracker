@@ -392,7 +392,7 @@ class PlanRequest {
       ],
       missing: [
         for (final e in pool)
-          if (!caught.contains(e.id)) (e.id, e.english),
+          if (e.evolves && !caught.contains(e.id)) (e.id, e.english),
       ],
       owned: [
         for (final e in pool)

@@ -10,6 +10,8 @@ import 'caught_record.dart';
 import 'odds.dart';
 import 'route_plan.dart';
 
+Map prices = {}, abilityKinds = {}, donuts = {};
+Map<int, Map> battleForms = {};
 Map formsBook = {}, runningBook = {}, catchingBook = {}, herbaBook = {}, eventsBook = {};
 Map ribbons = {};
 Map facts = {}, goals = {}, itemBook = {}, transfers = {};
@@ -23,6 +25,10 @@ List balls = [];
 Set<int> mythical = {};
 Future<void> loadCatalog([Directory? folder]) async {
   Future<dynamic> file(String name) async => jsonDecode(await catalogText(folder, '$name.json'));
+  prices = await file('prices');
+  abilityKinds = await file('ability-kinds');
+  donuts = await file('donuts');
+  battleForms = {for (final f in (await file('dex-forms'))['forms']) f['id']: f};
   formsBook = await file('forms');
   runningBook = await file('running');
   catchingBook = await file('catching');
@@ -72,7 +78,7 @@ String? warning(int id, Game game) {
 }
 
 Payload fresh() => {'id': newUUID(), 'createdAt': formatDate(DateTime.now())};
-int dex(int id) => Pokedex.shared.entry(id)?.dex ?? id;
+int dex(int id) => Pokedex.shared.entry(id)?.dex ?? battleForms[id]?['dex'] ?? id;
 
 int dexGen(Game g) => g.table['dexGeneration'] ?? g.generation;
 bool inProfile(Payload p, int id) =>
