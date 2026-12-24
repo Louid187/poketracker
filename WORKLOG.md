@@ -29,7 +29,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Ported 0.8.7 to 0.8.14 (sections 3.25 to 3.32) and attached the builds to `v0.8.14`.
 - [x] Build local Windows and Android candidates for 0.8.15 and 0.9.0 together.
 - [x] Rebuilt the Windows and Android screens on the 0.9.0 design and published both builds on `v0.9.0` (user's go-ahead, 2026-12-24).
-- [ ] Port 0.9.1 and 0.9.2 together (sections 3.35 and 3.36) and attach the builds to `v0.9.2`.
+- [ ] Port 0.9.1 to 0.9.3 together (sections 3.35 to 3.37) and attach the builds to `v0.9.3`.
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -44,6 +44,10 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] (0.9.2) Best Odds offers Poké Radar for cave-only Pokémon such as Unown: the encounter data needs to tell grass from caves.
 - [x] (0.9.2) **Scrolling lags on the iPhone** in the Collection (the global one) with the moving sprites (user, 2026-12-24, on 0.9.0). Fixed with one picture per sprite; measured in the simulator, the user checks it on the iPhone.
 - [x] The Mac app crashed when the moves of a Pokémon were opened: a window takes only one search field in its toolbar. The page has its own now (`LearnsetView`).
+
+## 2026-12-24 · Mac · Claude (Opus 5.6)
+- Released iOS 0.9.3: the Stats page can be edited (move, resize, remove, add tiles). iPhone only, no Mac build this time (user's call).
+- For the PC: section 3.37 of the port notes. No format, data or protocol change.
 
 ## 2026-12-24 · Mac · Claude (Opus 5.6)
 - **0.9.2 released** for iPhone and Mac: Global Search, wild rates for Scarlet/Violet, the Tools screen, Share from the Collection, the Hunt Stats switch and smooth scrolling with moving sprites.

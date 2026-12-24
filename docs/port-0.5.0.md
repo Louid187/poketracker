@@ -1,6 +1,6 @@
 # Porting 0.5.0 and 0.6.0 to Windows and Android (on the PC)
 
-Up to date as of 0.9.2. For the coding agent on the Windows PC, and for you.
+Up to date as of 0.9.3. For the coding agent on the Windows PC, and for you.
 
 iOS 0.5.0 is released (`v0.5.0`, IPA attached). 0.5.0 is a major feature release, so Windows and
 Android get it too: port everything to the Flutter app in `flutter/`, then attach the Windows zip
@@ -443,6 +443,13 @@ Tests: `CatchPageTests`, `CollectionRegionTests`, `EntryLookTests`, `FilterAndMa
   Ctrl+Shift+F as well. `PokemonRoute.profileID` is optional now.
 - **Tools screen** (`Features/Dex/ToolsView.swift`) in place of the tools menu: a list in three groups with the running event on top; a button switches to tiles (`toolTiles`, per device).
 - Moving sprites: one sheet per sprite (`SpriteAnimation`). Tests: `Release092Tests`, `MovingSpriteTests`. No format, backup or sync change.
+
+### 3.37 iOS 0.9.3 (Customize Stats)
+Reference: `Models/StatsLayout.swift`, `Features/Stats/StatsTiles.swift`, `StatsView.swift`, tests in `StatsLayoutTests.swift`. No format or protocol change.
+- Setting `statsLayout`, per device, not synced, Test Mode has its own: `1;<tile>=<size>,…` with sizes `s h w l` (2, 3, 6 and 6 of six columns). Empty = the usual page. Unknown tiles are left out.
+- Tiles: the kinds in `StatsLayout.Kind`, plus `goal/<goal id>` for each pinned goal after the first (for all of them without the Goals tile). `balls` and `types` are new and not on the usual page. Number tiles have no large size.
+- `statsTopNumber` and `statsTopPokemon`: the big number and the Pokémon at the top.
+- Editing: pencil / checkmark, hold and drag to move (the page scrolls at its edges), corner to resize by dragging or tapping, minus, Add, Change, Reset. Pulling down doesn't open the search while editing.
 
 ## 4. Tests (offline only)
 Mirror the Swift tests in `apple/PokeTrackerTests/ProfileTests.swift` and the updated

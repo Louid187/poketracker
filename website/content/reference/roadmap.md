@@ -200,6 +200,11 @@ What only one of two versions has, side by side, and what you're still missing. 
 ### 0.9.2 · Search everything
 
 One search over Pokémon, places, moves, items and everything of your own, wild rates for Scarlet and Violet, a screen for the Dex's tools and sharing from the Collection. [What's in it](changelog.md#v0.9.2)
+
+### 0.9.3 · Your own Stats page
+
+Move, resize, remove and add tiles right on the Stats page. [What's in it](changelog.md#v0.9.3)
+
 </div>
 
 <div class="tl next" markdown>
@@ -219,7 +224,7 @@ Planned, but not for the next versions, and in no fixed order.
 
 - **Playing a story**: your team, a story checklist, the next battle, and a Nuzlocke mode
 - **Your games**: a shelf of the games you own, linked to your save files
-- **Battling and training**: a team builder, a damage calculator, IV and EV training, a breeding planner, and Pokémon Champions
+- **Battling and training**: a team builder, a damage calculator, IV and EV training, a breeding planner, Pokémon Showdown import and export, and Pokémon Champions
 - **New games**: Pokémon Winds and Waves, once they're out
 - **Other ways to play**: Pokémon GO and trading cards
 - **More devices**: Apple Watch

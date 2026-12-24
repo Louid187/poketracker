@@ -45,31 +45,6 @@ struct TopNumber: View {
     }
 }
 
-/// A tile that already shows what is behind it.
-struct LiveTile<Content: View>: View {
-    let title: String
-    let color: Color
-    var height: CGFloat = 126
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(.subheadline.bold()).opacity(0.85)
-            Spacer(minLength: 0)
-            content
-        }
-        .lineLimit(1).minimumScaleFactor(0.6)
-        .foregroundStyle(Color.ink)
-        .padding(13)
-        .frame(maxWidth: .infinity, minHeight: height, maxHeight: height, alignment: .leading)
-        .background { ColorFill(color: color) }
-        .clipShape(.rect(cornerRadius: 18))
-        .contentShape(.rect(cornerRadius: 18))
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
-    }
-}
-
 /// A small tile with a symbol, a number and a name.
 struct FactTile: View {
     let title: Text

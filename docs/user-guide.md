@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.9.2
+Up to date as of 0.9.3
 
 ## Global Search
 - **Pull down** at the top of any page until the bar turns white, then let go, also on a hunt's counter. Pages that a pull down closes, such as Settings and forms, don't have it. On the Mac also **View → Global Search** (Shift-Command-F).
@@ -321,8 +321,8 @@ shows how many match and closes the filter.
   - **Hidden Power** shows its type once the IVs leave only one (Generations 2 to 7).
 - **EV Training** (tools button): choose a stat and a game (Generation 3 and later, not Let's Go or the Legends games). **Best Places** lists each place once, with its best way to
   battle, the points per battle on average and how many battles it takes from the EVs you have to those you want; a horde counts as five Pokémon. Items such as the
-  Macho Brace and Pokérus are not counted. The button beside the EVs switches between list and tiles. Below are all wild Pokémon that give points. Scarlet and Violet have no wild rates, so only
-  the Pokémon are listed.
+  Macho Brace and Pokérus are not counted. The button beside the EVs switches between list and tiles. Below are all wild Pokémon that give points. In Scarlet and Violet, places without rates
+  (Kitakami, the Terarium, Area Zero) are missing from Best Places.
 - **Version Exclusives** (tools button): what only one of two versions has, side by side. It opens with the game you used last; the button at the top has all pairs. The big numbers say how
   many you don't have in any game, shiny or not. Counterparts such as Zangoose and Seviper stand side by side. **Missing** hides them once you have both completely, **All** shows everything; complete lines are dimmed. A check marks what you own; tap a Pokémon for its page. Tap a version
   at the top to see only that one, and again for both. For Gold · Silver, Ruby · Sapphire and Diamond · Pearl, **Also in** names the third version if it has it. Left out: Pokémon that the Friend
@@ -451,6 +451,13 @@ Totals, phases, unique Pokémon, total encounters and time (all hunts plus shini
 average encounters per shiny (chance finds and 0-encounter hunts left out), average hunt time
 (time since the previous shiny of the hunt; chance finds and No Duration left out), luckiest and longest finds (tap one to
 open that catch), and shinies per game and per method.
+
+**Edit the page** with the pencil at the top right:
+- **Move**: hold a tile and drag it. The page scrolls along at the top and bottom.
+- **Resize**: drag the corner of a tile, or tap it for the next size: Small, Medium, Wide, Large. Tiles that are only a number have no Large.
+- **Remove** with the minus, and bring back anything under **Add**, also **By Ball** and **By Type**. Removing a pinned goal's own tile unpins the goal.
+- **Change** at the top: the big number (Shinies, Unique Shinies, Encounters, Time Hunted, Normal, Luck) and the Pokémon beside it (Latest Shiny, Luckiest, Longest).
+- **Reset** brings the usual page back. The page is saved on this device only. Tiles with nothing to show yet only appear while editing.
 
 - **Luck**: for each hunted shiny, the share of hunters at the same odds who would still be
   hunting after that many encounters ("Luckier than 72 %"). Stats shows your average; a catch's

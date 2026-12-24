@@ -319,6 +319,8 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - **0.9.2: shipped on iOS and Mac (2026-12-24)** (user, 2026-12-24: "0.9.2 will be the fixes, global search, and the wild rates for scarlett and violett", then "share from collection" and a toggle for the hunt
   stats on the share card). Rates: `tools/build_sv_rates.py`. The search is **not a tab**: pulling down opens a small bar at the bottom, on every page **except where pulling down closes it** (user). The Dex's tools
   have their own screen, a list with a button for tiles (user: "3 with toggle to show tiles like in 1"). No format or protocol change. Port notes: `docs/port-0.5.0.md` section 3.36.
+- **0.9.3: shipped on iOS (2026-12-24)**: Customize Stats (user, 2026-12-24: "Let's only do customize stats for this update. I want 7, but with each tile resizable as well"): edited right on the page, saved per
+  device. No Mac build for this version (user: "skip mac"); the next release has one again. No format or protocol change. Port notes: `docs/port-0.5.0.md` section 3.37.
 - **Plan of the next updates** (agreed with the user, 2026-12-22; public at `website/content/reference/roadmap.md`: update that page with
   every release and every change of plan, without dates for what's coming):
   - **0.8.0: Finish the Pokédex** (user, 2026-12-22; replaces "Stay up to date"). Windows and Android include this in 0.8.6.
@@ -347,6 +349,11 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
     automation. Each event with its source, two where possible. Take out what's over. The apps download the new list with the data updates.
   - **Future, no version** (user: planned, but not the nearer future): story features (team, story checklist, Next Battle, Nuzlocke), game
     collection, battling and training, Winds and Waves, GO, cards, Watch, sync server.
+  - **Nuzlocke tracker and Soul Link: concept only, don't build yet** (user, 2026-12-24: "do concepts, but we will not work on those yet"). Proposed, not decided: a run belongs to a save file; catches stay normal
+    catches and dying only marks them; Nuzlocke first, Soul Link on top (two players, pairs by place). Only the run is shared, with a code, never through device linking (that merges whole collections); each player
+    writes only their own side. Connection: direct at home or over Tailscale, later the sync server with encrypted runs. Missing data: story order of places, level caps. The numbered ideas are on the
+    design page (`nuzlocke`, `soullink`).
+  - **Showdown import and export** (user, 2026-12-24): on the goals page, no version yet. A catch or a team as Pokémon Showdown text, both ways.
   - **1.0 is the "feature complete for now" release, not the final one** (user, 2026-12-22): updates go on after it. Never call it final.
     Don't plan the way there yet. After 0.9 comes 0.10.
 

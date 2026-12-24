@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.9.3] – 2026-12-24
+
+### Added
+- **Customize Stats**: tap the pencil on the Stats page to change it right there. Hold and drag a tile to move it, tap the minus to remove it, and drag the corner to resize it, from small to large (or tap the corner for the next size).
+  The rest waits under **Add**. **Change** picks the big number and the Pokémon at the top, and **Reset** brings the usual page back. Every device keeps its own page.
+- Two new tiles: **By Ball** and **By Type**.
+- Large tiles show more, such as your next medals, today's hunts or your shinies by month.
+
 ## [0.9.2] – 2026-12-24
 
 ### Added

@@ -265,6 +265,8 @@ struct DayView: View {
 struct RecentDays: View {
     let days: [HuntDay]
     let records: [CaughtRecord]
+    /// The last ones of the twenty.
+    var weeks = 20
 
     /// The first day shown: the start of the week nineteen weeks ago.
     static func start(_ now: Date = Date(), calendar: Calendar = .current) -> Date {
@@ -277,7 +279,7 @@ struct RecentDays: View {
         let from = calendar.component(.year, from: start), to = calendar.component(.year, from: now)
         let years = Dictionary(uniqueKeysWithValues: Set([from, to]).map { ($0, HuntingYear(year: $0, days: days, records: records)) })
         HStack(spacing: 4) {
-            ForEach(0..<20, id: \.self) { w in
+            ForEach((20 - weeks)..<20, id: \.self) { w in
                 VStack(spacing: 3) {
                     ForEach(0..<7, id: \.self) { d in
                         let date = calendar.date(byAdding: .day, value: w * 7 + d, to: start) ?? now

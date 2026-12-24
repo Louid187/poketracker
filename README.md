@@ -147,6 +147,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
   need, and mark an earlier stage as caught. Export a plan to Obsidian as Markdown with nested checkboxes.
 
 ### Stats and more
+- **Your own Stats page** (0.9.3): move, resize, remove and add tiles right on the page.
 - **Stats**: shinies by game and method, average encounters and hunt time, luckiest and longest
   hunts, where your Pokémon are now, your **luck**, and a **Year in Shinies** recap.
 - **Sprites** from [PokeAPI/sprites](https://github.com/PokeAPI/sprites), downloaded on demand

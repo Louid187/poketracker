@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.9.2
+Up to date as of 0.9.3
 
 ## Architecture
 - SwiftUI, iOS 18+ (iPhone only, portrait) and macOS 15+. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
