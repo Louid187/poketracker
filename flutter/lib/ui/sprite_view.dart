@@ -3,12 +3,14 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'look.dart';
+
 import '../data/app_store.dart';
 import '../data/sprite_store.dart';
 import 'scope.dart';
 
 class SpriteView extends StatefulWidget {
-  const SpriteView({super.key, required this.id, this.shiny = true, this.dimmed = false, this.fixedStyle, this.size});
+  SpriteView({super.key, required this.id, this.shiny = true, this.dimmed = false, this.fixedStyle, this.size});
 
   final int id;
   final bool shiny;
@@ -81,7 +83,7 @@ class _SpriteViewState extends State<SpriteView> {
             filterQuality: style != SpriteStyle.home ? FilterQuality.none : FilterQuality.medium,
           );
         } else if (_failed && _loadingKey == key) {
-          child = Center(child: Icon(Icons.question_mark, color: Theme.of(context).disabledColor));
+          child = Center(child: Icon(Sym.unknown, color: Theme.of(context).disabledColor));
         } else {
           child = const SizedBox.expand();
         }

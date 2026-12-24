@@ -20,38 +20,38 @@ Widget gameText(Game g, {String? text}) => Builder(
 List<Widget> extraSettings(BuildContext c) {
   final s = AppScope.of(c);
   return [
-    const SectionHeader('Names and Pictures'),
+    SectionHeader('Names and Pictures'),
     choice('Pokémon Names', language, {'': 'English', for (final k in languages.keys) k: languages[k]['name']}, (v) {
       language = v;
       s.setLocal('language', v);
     }),
-    SwitchListTile(
-      title: const Text('Game Logos'),
+    ToggleRow(
+      title: Text('Game Logos'),
       value: showLogos,
       onChanged: (v) {
         showLogos = v;
         s.setLocal('logos', v ? 'on' : 'off');
       },
     ),
-    SwitchListTile(
-      title: const Text('Milestones'),
+    ToggleRow(
+      title: Text('Milestones'),
       value: s.local('milestones') != 'off',
       onChanged: (v) => s.setLocal('milestones', v ? 'on' : 'off'),
     ),
     ListTile(
-      title: const Text('Trash'),
-      subtitle: const Text('Deleted items stay here for 30 days.'),
+      title: Text('Trash'),
+      subtitle: Text('Deleted items stay here for 30 days.'),
       onTap: () => openPage(c, trashPage()),
     ),
-    SwitchListTile(
-      title: const Text('Test Mode'),
-      subtitle: const Text('Separate data, settings and linked devices'),
+    ToggleRow(
+      title: Text('Test Mode'),
+      subtitle: Text('Separate data, settings and linked devices'),
       value: s.testing,
       onChanged: (v) => switchMode?.call(v, false),
     ),
     if (s.testing)
       ListTile(
-        title: const Text('Delete Test Data'),
+        title: Text('Delete Test Data'),
         onTap: () async {
           if (await confirm(c, 'Delete all test data and test links?', ['Delete']) != null) {
             await switchMode?.call(true, true);
@@ -71,7 +71,7 @@ Future<void> shareCard(BuildContext c, CaughtRecord r) {
         key: key,
         child: Container(
           width: 300,
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(24),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
@@ -103,14 +103,14 @@ Future<void> shareCard(BuildContext c, CaughtRecord r) {
               if (r.encounters > 0) Text('${Format.number(r.encounters)} encounters'),
               if (r.oddsLabel.isNotEmpty) Text(oddsText(r)),
               if (r.knownDuration != null) Text(Format.duration(r.knownDuration!)),
-              const SizedBox(height: 14),
-              const Text('PokeTracker'),
+              SizedBox(height: 14),
+              Text('PokeTracker'),
             ],
           ),
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close')),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Close')),
         FilledButton(
           onPressed: () async {
             final image = await (key.currentContext!.findRenderObject() as RenderRepaintBoundary).toImage(
@@ -127,7 +127,7 @@ Future<void> shareCard(BuildContext c, CaughtRecord r) {
               );
             }
           },
-          child: const Text('Share'),
+          child: Text('Share'),
         ),
       ],
     ),
@@ -143,9 +143,9 @@ Widget timeline(BuildContext c, String id) {
           : a.totalHuntEncounters.compareTo(b.totalHuntEncounters),
     );
   return list.isEmpty
-      ? const SizedBox.shrink()
+      ? SizedBox.shrink()
       : ExpansionTile(
-          title: const Text('Phase Timeline'),
+          title: Text('Phase Timeline'),
           children: [
             for (final r in list)
               ListTile(
@@ -156,7 +156,7 @@ Widget timeline(BuildContext c, String id) {
               ),
             if (h != null && h.isActive)
               ListTile(
-                title: const Text('Now'),
+                title: Text('Now'),
                 subtitle: Text('${h.phaseEncounters} · ${Format.duration(h.elapsed() - h.lastShinyElapsed)}'),
               ),
           ],
@@ -164,7 +164,7 @@ Widget timeline(BuildContext c, String id) {
 }
 
 List<Widget> oddsDetails(BuildContext c, Hunt h) => [
-  const SectionHeader('Odds So Far'),
+  SectionHeader('Odds So Far'),
   for (final v in h.stretches)
     ValueRow(
       title: Odds(probability: v['odds'].toDouble(), isApproximate: v['approximate'] == true).label,
@@ -176,7 +176,7 @@ List<Widget> oddsDetails(BuildContext c, Hunt h) => [
       AppScope.of(c).save();
       Navigator.pop(c);
     },
-    child: const Text('Use Current Odds for All'),
+    child: Text('Use Current Odds for All'),
   ),
 ];
 
@@ -191,27 +191,30 @@ double? pace(AppStore s, Hunt h) {
 Widget huntTools(BuildContext c, Hunt h) {
   final s = AppScope.of(c);
   final conflict = s.sync['conflicts']?['hunt:${h.id}'] != null;
-  return IconButton(
-    tooltip: conflict ? 'Sync Conflict' : 'Hunt Tools',
-    icon: Badge(isLabelVisible: conflict, child: const Icon(Icons.more_vert)),
-    onPressed: () => openPage(
+  return BarButton(
+    conflict ? 'Sync Conflict' : 'Hunt Tools',
+    Sym.more,
+    () => openPage(
       c,
       StreamBuilder(
-        stream: Stream.periodic(const Duration(seconds: 1)),
+        stream: Stream.periodic(Duration(seconds: 1)),
         builder: (ctx, _) {
           final current = AppScope.of(ctx).hunts.where((v) => v.id == h.id).firstOrNull;
-          return Scaffold(
-            appBar: AppBar(title: const Text('Hunt Tools')),
+          return AppPage(
+            appBar: PageBar(
+              title: Text('Hunt Tools'),
+              types: Pokedex.shared.entry(h.pokemonID)?.types ?? const ['normal'],
+            ),
             body: ListView(
               children: [
                 if (conflict && syncService != null)
                   ListTile(
-                    title: const Text('Sync Conflict'),
+                    title: Text('Sync Conflict'),
                     onTap: () => openPage(ctx, SyncScreen(sync: syncService!)),
                   ),
                 if (current != null) ...[
                   if (pace(s, current) case final double speed) ...[
-                    const SectionHeader('Time Left at Your Pace'),
+                    SectionHeader('Time Left at Your Pace'),
                     ValueRow(title: 'Encounters per Hour', value: speed.toStringAsFixed(1)),
                     for (final n in [50, 90])
                       ValueRow(
@@ -225,7 +228,7 @@ Widget huntTools(BuildContext c, Hunt h) {
                   ],
                   timeline(ctx, h.id),
                   ...helpers(ctx, current.pokemonID, current),
-                  const SectionHeader('Odds Curve'),
+                  SectionHeader('Odds Curve'),
                   ...curve(ctx, current.odds, current.phaseEncounters, current),
                   ...oddsDetails(ctx, current),
                 ],
@@ -270,7 +273,7 @@ List<Widget> helpers(BuildContext c, int id, [Hunt? h]) {
             [HuntMethod.masuda, HuntMethod.breeding].contains(h.method) &&
             eggSteps(id, h.game, false) != null))
       ExpansionTile(
-        title: const Text('Egg Helper'),
+        title: Text('Egg Helper'),
         children: [
           Builder(
             builder: (ctx) {
@@ -295,8 +298,8 @@ List<Widget> helpers(BuildContext c, int id, [Hunt? h]) {
                 children: [
                   if (h == null) choice('Game', g.raw, gameNames(games), (v) => s.setLocal('eggGame', v)),
                   if (eggs[g.raw]['hatchAbility'])
-                    SwitchListTile(
-                      title: const Text('Flame Body / Magma Armor'),
+                    ToggleRow(
+                      title: Text('Flame Body / Magma Armor'),
                       value: ability,
                       onChanged: (v) => s.setLocal('ability', v ? 'on' : 'off'),
                     ),
@@ -314,7 +317,7 @@ List<Widget> helpers(BuildContext c, int id, [Hunt? h]) {
                               : HuntMethod.breeding,
                         ),
                       ),
-                      child: const Text('Start Hunt'),
+                      child: Text('Start Hunt'),
                     ),
                   for (final h in [?current]) ...[
                     eggBox(h),
@@ -340,7 +343,7 @@ List<Widget> helpers(BuildContext c, int id, [Hunt? h]) {
                           h.startTimer();
                           s.save();
                         },
-                        child: const Text('Add Box · 30 eggs'),
+                        child: Text('Add Box · 30 eggs'),
                       ),
                   ],
                 ],
@@ -354,11 +357,11 @@ List<Widget> helpers(BuildContext c, int id, [Hunt? h]) {
             [Game.scarlet, Game.violet].contains(h.game) &&
                 OddsCalculator.options(h.game, h.method).contains(SettingOption.sparklingPower)))
       ExpansionTile(
-        title: const Text('Sandwich Helper'),
+        title: Text('Sandwich Helper'),
         children: [
-          ListTile(title: const Text('Where to Get Herba Mystica'), onTap: () => openPage(c, herbaPage())),
+          ListTile(title: Text('Where to Get Herba Mystica'), onTap: () => openPage(c, herbaPage())),
           StreamBuilder(
-            stream: Stream.periodic(const Duration(seconds: 1)),
+            stream: Stream.periodic(Duration(seconds: 1)),
             builder: (ctx, _) {
               final type = recipes.containsKey(s.local('recipe')) ? s.local('recipe') : types.firstOrNull ?? 'normal';
               final settings = h == null ? HuntSettings() : HuntSettings.fromJson(h.settings.toJson());
@@ -372,13 +375,13 @@ List<Widget> helpers(BuildContext c, int id, [Hunt? h]) {
                 children: [
                   choice('Type', type, {for (final k in recipes.keys) k: k}, (v) => s.setLocal('recipe', v)),
                   ListTile(
-                    title: const Text('Sparkling, Encounter and Title Power Lv. 3'),
+                    title: Text('Sparkling, Encounter and Title Power Lv. 3'),
                     subtitle: Text('${odds(0)} → ${odds(3)}'),
                   ),
                   if (s.remaining > 0)
                     ListTile(
                       title: Text('${s.local("timerType")} · ${Format.duration(s.remaining.toDouble())}'),
-                      trailing: TextButton(onPressed: s.stopSandwich, child: const Text('Stop')),
+                      trailing: TextButton(onPressed: s.stopSandwich, child: Text('Stop')),
                     ),
                   FilledButton(
                     onPressed: () {
@@ -393,7 +396,7 @@ List<Widget> helpers(BuildContext c, int id, [Hunt? h]) {
                         s.save();
                       }
                     },
-                    child: const Text('Start 30 Minutes'),
+                    child: Text('Start 30 Minutes'),
                   ),
                   for (final r in recipes[type] ?? [])
                     ListTile(
@@ -422,27 +425,27 @@ Future<void> sharePoster(BuildContext c, int year, List<CaughtRecord> list) {
         key: key,
         child: Container(
           width: 360,
-          padding: const EdgeInsets.all(14),
-          color: const Color(0xff171629),
+          padding: EdgeInsets.all(14),
+          color: Color(0xff171629),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 '$year  ·  ${list.length} Shinies',
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 23),
+                style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 23),
               ),
               Wrap(
                 children: [
                   for (final r in list) SpriteView(id: recordSlot(r), shiny: true, size: list.length > 120 ? 26 : 44),
                 ],
               ),
-              const Text('PokeTracker', style: TextStyle(color: Colors.white70)),
+              Text('PokeTracker', style: TextStyle(color: Colors.white70)),
             ],
           ),
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close')),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Close')),
         FilledButton(
           onPressed: () async {
             final image = await (key.currentContext!.findRenderObject() as RenderRepaintBoundary).toImage(
@@ -459,7 +462,7 @@ Future<void> sharePoster(BuildContext c, int year, List<CaughtRecord> list) {
               );
             }
           },
-          child: const Text('Share'),
+          child: Text('Share'),
         ),
       ],
     ),

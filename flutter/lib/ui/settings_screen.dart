@@ -8,164 +8,192 @@ import 'dart:io';
 import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'look.dart';
+
 import '../data/sprite_store.dart';
 import '../models/backup.dart';
 import '../models/pokedex.dart';
 import 'app_icon_screen.dart';
 import 'export_file.dart';
 import 'form_widgets.dart';
-import 'pokemon_records_screen.dart';
 import 'scope.dart';
+import 'sprite_view.dart';
 import 'stats_screen.dart';
 
 import '../data/sync.dart';
 import 'sync_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key, required this.downloader});
+  SettingsScreen({super.key, required this.downloader});
 
   final SpriteDownloader downloader;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Settings'),
-        centerTitle: true,
-        automaticallyImplyLeading: false,
-        actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Done'))],
-      ),
-      body: SyncUpdateNotice(
+    return Builder(
+      builder: (context) => SyncUpdateNotice(
         sync: syncService,
-        child: ListView(
-          children: [
-            LayoutBuilder(
-              builder: (c, limits) => GridView.count(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                crossAxisCount: limits.maxWidth >= 650 ? 3 : 2,
-                childAspectRatio: 1.55,
-                children: [
-                  for (final (title, icon, color) in [
-                    ('Look', Icons.palette, Colors.teal),
-                    ('Downloads', Icons.download, Colors.blue),
-                    ('Sync', Icons.sync, Colors.indigo),
-                    ('Backup', Icons.inventory_2, Colors.orange),
-                    ('Trash', Icons.delete, Colors.red),
-                    ('Stats', Icons.bar_chart, Colors.purple),
-                  ])
-                    coloredPanel(
-                      context,
-                      color,
-                      InkWell(
-                        onTap: () {
-                          if (title == 'Sync' && syncService != null) {
-                            openPage(context, SyncScreen(sync: syncService!));
-                            return;
-                          }
-                          if (title == 'Trash') {
-                            openPage(context, trashPage());
-                            return;
-                          }
-                          openPage(
-                            context,
-                            Builder(
-                              builder: (context) => Scaffold(
-                                appBar: AppBar(flexibleSpace: facets(context, color), title: Text(title)),
-                                body: ListView(
-                                  children: [
-                                    if (title == 'Look') ...[
-                                      const SectionHeader('Look'),
-                                      SwitchRow(
-                                        title: AppScope.of(context).local('colorLook') == 'off' ? 'No Color' : 'Color',
-                                        value: AppScope.of(context).local('colorLook') != 'off',
-                                        onChanged: (v) => AppScope.of(context).setLocal('colorLook', v ? 'on' : 'off'),
-                                      ),
-                                      ...extraSettings(context).take(4),
-                                      SwitchRow(
-                                        title: 'Counter Colors',
-                                        value: AppScope.of(context).local('counterColor') != 'off',
-                                        onChanged: (v) => AppScope.of(context).setLocal('counterColor', v ? '' : 'off'),
-                                      ),
-                                    ],
-                                    if (title == 'Downloads') ...[
-                                      const SectionHeader('Downloads'),
-                                      SpriteSettingsSection(downloader: downloader),
-                                      const SectionHeader('Game Data'),
-                                      dataUpdateRow(context),
-                                      const EncounterSettings(),
-                                    ],
-                                    if (title == 'Stats') ...[
-                                      const SectionHeader('Stats'),
-                                      ListTile(
-                                        leading: const Icon(Icons.auto_awesome),
-                                        title: const Text('Chance Games'),
-                                        trailing: const Icon(Icons.chevron_right),
-                                        onTap: () => Navigator.of(context)
-                                            .push(MaterialPageRoute<void>(builder: (_) => const ChanceGamesScreen())),
-                                      ),
-                                    ],
-                                    if (title == 'Backup') ...[
-                                      const SectionHeader('Backup'),
-                                      if (Platform.isWindows && !AppScope.of(context).testing)
-                                        ListTile(
-                                          title: const Text('Daily backup after sync'),
-                                          subtitle: SelectableText(AppScope.of(context).backupFolder),
-                                        ),
-                                      ListTile(
-                                        leading: const Icon(Icons.upload_file),
-                                        title: const Text('Export Backup'),
-                                        onTap: () => _export(context),
-                                      ),
-                                      ListTile(
-                                        leading: const Icon(Icons.download),
-                                        title: const Text('Import Backup'),
-                                        onTap: () => _import(context),
-                                      ),
-                                    ],
-                                    if (title == 'Sync') const ListTile(title: Text('Sync unavailable')),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                        child: Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(icon),
-                              Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
+        child: OpenPage(
+          title: 'Settings',
+          types: const ['steel', 'water'],
+          topRoom: 34,
+          top: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text('Settings', style: Txt.huge(48)),
+                ),
               ),
-            ),
-            ...extraSettings(context).skip(5),
-            if (Platform.isAndroid && !AppScope.of(context).testing) ...[
-              const Divider(),
-              ListTile(
-                leading: const Icon(Icons.app_shortcut_outlined),
-                title: const Text('App Icon'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AppIconScreen())),
+              Container(
+                width: 74,
+                height: 74,
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+                  gradient: const RadialGradient(colors: [Color(0xff332466), Color(0xff0a0a1a)], radius: .7),
+                ),
+                child: SpriteView(id: 130, shiny: true, size: 58),
               ),
             ],
+          ),
+          children: [
+            _tiles(context),
+            const SizedBox(height: 14),
             reminderTile(context),
-            const SectionHeader('About'),
-            SwitchListTile(
+            ToggleRow(
               title: const Text('Check for Updates'),
               value: AppScope.of(context).checks,
               onChanged: (v) => AppScope.of(context).checks = v,
             ),
-            const ListTile(title: Text('Version'), trailing: Text(appVersion)),
-            const ListTile(title: Text('Sprites'), trailing: Text('PokeAPI')),
+            ...extraSettings(context).skip(5),
+            const SizedBox(height: 18),
+            Builder(
+              builder: (c) => DefaultTextStyle.merge(
+                style: Txt.subheadline.semibold.on(Look.of(c).secondary),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [Text('PokeTracker $appVersion'), const Text('Sprites: PokeAPI')],
+                ),
+              ),
+            ),
           ],
         ),
       ),
+    );
+  }
+
+  /// Six tiles that show what is behind them (SettingsView.swift).
+  Widget _tiles(BuildContext context) {
+    final s = AppScope.of(context);
+    Widget symbol(IconData icon) => SizedBox(height: 40, child: Icon(icon, size: 30));
+    Widget sprites(List<(int, bool)> list) => SizedBox(
+      height: 40,
+      child: FittedBox(
+        child: Row(
+          children: [for (final (id, shiny) in list) SpriteView(id: id, shiny: shiny, size: 44)],
+        ),
+      ),
+    );
+    Widget tile(String title, String state, Color color, Widget picture, Widget Function(BuildContext) page) =>
+        ColorTile(
+          color: color,
+          height: 122,
+          onTap: () => openPage<void>(context, Builder(builder: page)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              picture,
+              const Spacer(),
+              Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: Txt.headline),
+              if (state.isNotEmpty)
+                Opacity(
+                  opacity: .8,
+                  child: Text(state, maxLines: 1, overflow: TextOverflow.ellipsis, style: Txt.caption.bold),
+                ),
+            ],
+          ),
+        );
+    Widget page(String title, String type, List<Widget> children) =>
+        OpenPage(title: title, types: [type], children: children);
+    final trash = s.trash.length, milestones = s.local('milestones') != 'off';
+    return TileGrid(
+      min: 160,
+      columns: MediaQuery.sizeOf(context).width >= 700 ? 3 : 2,
+      children: [
+        tile(
+          'Look',
+          s.local('colorLook') == 'off' ? 'No Color' : 'Color',
+          tilePurple,
+          sprites(const [(6, true), (448, true), (700, true)]),
+          (c) => page('Look', 'psychic', [
+            OpenSegments<bool>(
+              options: const [(true, 'Color'), (false, 'No Color')],
+              shown: AppScope.of(c).local('colorLook') != 'off',
+              choose: (v) => AppScope.of(c).setLocal('colorLook', v ? 'on' : 'off'),
+            ),
+            ...extraSettings(c).take(3),
+            if (Platform.isAndroid && !AppScope.of(c).testing)
+              OpenFact('App Icon', '', onTap: () => openPage<void>(c, AppIconScreen())),
+          ]),
+        ),
+        tile(
+          'Hunting',
+          'Milestones ${milestones ? 'On' : 'Off'}',
+          tileGreen,
+          symbol(Sym.scope),
+          (c) => page('Hunting', 'grass', [
+            extraSettings(c)[3],
+            OpenFact('Chance Games', '', onTap: () => openPage<void>(c, ChanceGamesScreen())),
+          ]),
+        ),
+        tile(
+          'Sync',
+          '',
+          tileBlue,
+          symbol(Sym.sync),
+          (c) => syncService == null
+              ? page('Sync', 'water', const [Text('Sync unavailable')])
+              : SyncScreen(sync: syncService!),
+        ),
+        tile(
+          'Backup',
+          'Export or Import',
+          const Color.fromRGBO(13, 102, 115, 1),
+          symbol(Icons.storage),
+          (c) => page('Backup', 'ice', [
+            OpenButton('Export Backup', Sym.upload, () => _export(c)),
+            const SizedBox(height: 8),
+            OpenButton('Import Backup', Sym.download, () => _import(c)),
+            if (Platform.isWindows && !AppScope.of(c).testing) ...[
+              const DexHeading('Daily backup after sync'),
+              SelectableText(AppScope.of(c).backupFolder, style: Txt.subheadline),
+            ],
+          ]),
+        ),
+        tile(
+          'Downloads',
+          'Sprites and Game Data',
+          const Color.fromRGBO(158, 71, 13, 1),
+          symbol(Sym.download),
+          (c) => page('Downloads', 'fire', [
+            const DexHeading('Sprites'),
+            SpriteSettingsSection(downloader: downloader),
+            const DexHeading('Game Data'),
+            dataUpdateRow(c),
+            EncounterSettings(),
+          ]),
+        ),
+        tile(
+          'Trash',
+          trash == 1 ? '1 Item' : '$trash Items',
+          const Color.fromRGBO(128, 31, 41, 1),
+          symbol(Sym.delete),
+          (c) => trashPage(),
+        ),
+      ],
     );
   }
 
@@ -186,7 +214,7 @@ class SettingsScreen extends StatelessWidget {
   Future<void> _import(BuildContext context) async {
     final store = AppScope.of(context);
     try {
-      final file = await openFile(acceptedTypeGroups: const [_json]);
+      final file = await openFile(acceptedTypeGroups: [_json]);
       if (file == null) return;
       final added = await store.restore(Backup.load(await file.readAsString()));
       if (context.mounted) {
@@ -201,14 +229,14 @@ class SettingsScreen extends StatelessWidget {
     context: context,
     builder: (context) => AlertDialog(
       title: Text(text),
-      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK'))],
+      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text('OK'))],
     ),
   );
 }
 
 /// Sprite style and offline download.
 class SpriteSettingsSection extends StatefulWidget {
-  const SpriteSettingsSection({super.key, required this.downloader});
+  SpriteSettingsSection({super.key, required this.downloader});
 
   final SpriteDownloader downloader;
 
@@ -244,12 +272,12 @@ class _SpriteSettingsSectionState extends State<SpriteSettingsSection> {
         return Column(
           children: [
             FormRow(
-              title: const Text('Style'),
-              child: DropdownButton<SpriteStyle>(
+              title: Text('Style'),
+              child: DropBox<SpriteStyle>(
                 isExpanded: true,
                 alignment: AlignmentDirectional.centerEnd,
                 value: style,
-                underline: const SizedBox(),
+                underline: SizedBox(),
                 items: [for (final s in SpriteStyle.values) DropdownMenuItem(value: s, child: Text(s.displayName))],
                 onChanged: d.isRunning ? null : (s) => store.spriteStyle = s!.name,
               ),
@@ -259,37 +287,35 @@ class _SpriteSettingsSectionState extends State<SpriteSettingsSection> {
                 title: LinearProgressIndicator(value: d.total == 0 ? 0 : d.done / d.total),
                 subtitle: Text(
                   '${running.displayName}: ${Format.number(d.done)} / ${Format.number(d.total)}',
-                  style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
+                  style: TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
                 ),
               ),
-              ListTile(title: const Text('Stop Download'), onTap: d.cancel),
+              ListTile(title: Text('Stop Download'), onTap: d.cancel),
             ] else ...[
               ListTile(
-                title: const Text('Downloaded'),
+                title: Text('Downloaded'),
                 trailing: Text('${Format.number(_downloaded)} / ${Format.number(_total)}'),
               ),
             ],
             for (final item in SpriteStyle.values)
               ListTile(
                 title: Text(item.displayName),
-                subtitle: Text(
-                  d.runningStyle == item
-                      ? 'Downloading…'
-                      : d.queued.contains(item)
-                      ? 'Queued'
-                      : '',
-                ),
+                subtitle: d.runningStyle == item
+                    ? const Text('Downloading…')
+                    : d.queued.contains(item)
+                    ? const Text('Queued')
+                    : null,
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     IconButton(
-                      icon: const Icon(Icons.download),
+                      icon: Icon(Sym.download),
                       onPressed: d.runningStyle == item || d.queued.contains(item)
                           ? null
                           : () => d.start(item, Pokedex.shared.entries),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.delete_outline),
+                      icon: Icon(Sym.delete),
                       onPressed: d.isRunning ? null : () => _confirmDelete(context, item),
                     ),
                   ],
@@ -307,10 +333,10 @@ class _SpriteSettingsSectionState extends State<SpriteSettingsSection> {
       builder: (context) => AlertDialog(
         title: Text('Delete all downloaded ${style.displayName} sprites?'),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text('Cancel')),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+            child: Text('Delete', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),

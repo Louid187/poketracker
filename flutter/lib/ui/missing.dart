@@ -72,7 +72,7 @@ List<Data> planPlaces(Data file, int id, String title) {
 }
 
 class PlanHints extends StatefulWidget {
-  const PlanHints(this.game, this.id, this.stop, {super.key});
+  PlanHints(this.game, this.id, this.stop, {super.key});
   final Game game;
   final int id;
   final String stop;
@@ -99,9 +99,9 @@ class _HintsState extends State<PlanHints> {
           return s.hasError
               ? TextButton(
                   onPressed: () => setState(() => future = files.download(widget.game)),
-                  child: const Text('Retry places'),
+                  child: Text('Retry places'),
                 )
-              : const LinearProgressIndicator();
+              : LinearProgressIndicator();
         }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -119,7 +119,7 @@ class _HintsState extends State<PlanHints> {
 }
 
 class MissingPage extends StatefulWidget {
-  const MissingPage(this.profile, {super.key});
+  MissingPage(this.profile, {super.key});
   final Data profile;
   @override
   State<MissingPage> createState() => _Missing();
@@ -178,13 +178,14 @@ class _Missing extends State<MissingPage> {
     }
     ways.sort((a, b) => b.$4.compareTo(a.$4));
     final files = encounters(c);
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text("What's Missing"),
+    return AppPage(
+      appBar: PageBar(
+        title: Text("What's Missing"),
+        types: typesOf(game.table['mascot']),
         actions: [
           IconButton(
             tooltip: 'By Pokémon',
-            icon: Icon(byPokemon ? Icons.map : Icons.list),
+            icon: Icon(byPokemon ? Sym.place : Sym.list),
             onPressed: () => setState(() {
               byPokemon = !byPokemon;
               tab = 'Places';
@@ -194,14 +195,17 @@ class _Missing extends State<MissingPage> {
       ),
       body: Column(
         children: [
-          SegmentedButton<String>(
-            segments: [
-              for (final t in ['Places', 'Evolve', 'Other', if (boxMode(s) == 'Shiny') 'Hunts'])
-                ButtonSegment(value: t, label: Text(t)),
-            ],
-            showSelectedIcon: false,
-            selected: {tab},
-            onSelectionChanged: (v) => setState(() => tab = v.first),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            child: Segments<String>(
+              segments: [
+                for (final t in ['Places', 'Evolve', 'Other', if (boxMode(s) == 'Shiny') 'Hunts'])
+                  ButtonSegment(value: t, label: Text(t)),
+              ],
+              showSelectedIcon: false,
+              selected: {tab},
+              onSelectionChanged: (v) => setState(() => tab = v.first),
+            ),
           ),
           Expanded(
             child: tab == 'Hunts'
@@ -209,19 +213,19 @@ class _Missing extends State<MissingPage> {
                     future: request,
                     builder: (ctx, snap) => snap.connectionState == ConnectionState.done
                         ? shinyMissing(c, p, missing)
-                        : const Center(child: CircularProgressIndicator()),
+                        : Center(child: CircularProgressIndicator()),
                   )
                 : tab == 'Evolve'
                 ? ListView(
                     children: [
                       for (final r in waiting)
                         ListTile(
-                          leading: const Icon(Icons.arrow_circle_up, color: Colors.orange),
+                          leading: Icon(Icons.arrow_circle_up, color: Colors.orange),
                           title: Text(Pokedex.shared.name(r.targetID!)),
                           subtitle: Text(r.displayName),
                           onTap: () => openPage(c, PokemonPage(r.targetID!, profile: p)),
                         ),
-                      if (waiting.isEmpty && ways.isEmpty) const ListTile(title: Text('Nothing to evolve')),
+                      if (waiting.isEmpty && ways.isEmpty) ListTile(title: Text('Nothing to evolve')),
                       for (final (id, from, how, count) in ways)
                         missingLink(c, p, id, "${Pokedex.shared.name(from)} × $count · $how"),
                     ],
@@ -234,9 +238,9 @@ class _Missing extends State<MissingPage> {
                         return snap.hasError
                             ? TextButton(
                                 onPressed: () => setState(() => request = files.download(game)),
-                                child: const Text('Retry'),
+                                child: Text('Retry'),
                               )
-                            : const Center(child: CircularProgressIndicator());
+                            : Center(child: CircularProgressIndicator());
                       }
                       final best = <int, String>{};
                       final once = <int, String>{}, regular = <int>{}, rows = <Widget>[];
@@ -340,9 +344,7 @@ class _Missing extends State<MissingPage> {
                           rows.add(ExpansionTile(title: Text('${e.key} · ${e.value.length}'), children: e.value));
                         }
                       }
-                      return ListView(
-                        children: rows.isEmpty ? [const ListTile(title: Text('Nothing missing here'))] : rows,
-                      );
+                      return ListView(children: rows.isEmpty ? [ListTile(title: Text('Nothing missing here'))] : rows);
                     },
                   ),
           ),

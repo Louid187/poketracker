@@ -21,9 +21,12 @@ import 'dart:io';
 
 import '../models/route_plan.dart' show counterparts;
 import 'export_file.dart';
+import 'settings_screen.dart' show SettingsScreen;
 import 'sync_screen.dart';
 
 import 'package:material_ui/material_ui.dart';
+
+import 'look.dart';
 
 import '../data/app_store.dart';
 import '../data/sprite_store.dart';
@@ -43,6 +46,7 @@ import 'pokemon_records_screen.dart';
 import 'hunts/new_hunt_screen.dart';
 import 'hunts/hunt_counter_screen.dart';
 
+import 'collection_screen.dart' show profilesMenu;
 import 'filter_sheet.dart' show MultiSelectLink, FilterSheet, OptionalNumberRow;
 part 'collect.dart';
 part 'catching.dart';
@@ -64,14 +68,52 @@ part 'unified.dart';
 Future<void> Function(bool, bool)? switchMode;
 
 typedef Data = Map<String, dynamic>;
-final detailNav = GlobalKey<NavigatorState>();
-Future<T?> openPage<T>(BuildContext c, Widget w) {
-  final pane = detailNav.currentState;
-  final route = MaterialPageRoute<T>(builder: (_) => w);
-  if (pane != null && w is PokemonPage && Navigator.of(c) != pane && ModalRoute.of(c)?.isFirst == true) {
-    return pane.pushAndRemoveUntil(route, (r) => r.isFirst);
+
+/// The tab on screen: Hunts, Collection, Dex, Stats.
+final currentTab = ValueNotifier(0);
+
+/// Each tab keeps its own side page.
+final paneNavs = List.generate(4, (_) => GlobalKey<NavigatorState>());
+GlobalKey<NavigatorState> get detailNav => paneNavs[currentTab.value];
+
+/// What stands in the side page of each tab, to mark its row in the list.
+final opened = ValueNotifier<Map<int, Object?>>({});
+
+/// Hidden while Pokémon are chosen or marked.
+final tabBarHidden = ValueNotifier(false);
+
+/// Opens a page: beside the list where there is a side page, forms in their own window.
+Future<T?> openPage<T>(BuildContext c, Widget w, {Object? mark}) {
+  if (w is AddPokemonScreen || w is NewHuntScreen || w is SettingsScreen) {
+    return Navigator.of(c, rootNavigator: true).push(sheet<T>((_) => w));
   }
-  return Navigator.of(c).push(route);
+  final pane = detailNav.currentState, here = Navigator.of(c);
+  final fromList = here == Navigator.of(c, rootNavigator: true) && ModalRoute.of(c)?.isFirst == true;
+  if (pane == null || !fromList) return here.push(MaterialPageRoute<T>(builder: (_) => w));
+  opened.value = {...opened.value, currentTab.value: mark};
+  return pane.pushAndRemoveUntil(MaterialPageRoute<T>(settings: paneFirst, builder: (_) => w), (r) => r.isFirst);
+}
+
+/// The row whose page is open in the side page.
+class Marked extends StatelessWidget {
+  const Marked(this.mark, {super.key, required this.child, this.radius = 10});
+  final Object mark;
+  final Widget child;
+  final double radius;
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: opened,
+    builder: (c, v, child) => DecoratedBox(
+      decoration: BoxDecoration(
+        color: v[currentTab.value] == mark && detailNav.currentState != null
+            ? PageTint.of(c).withValues(alpha: .25)
+            : null,
+        borderRadius: BorderRadius.circular(radius),
+      ),
+      child: child,
+    ),
+    child: child,
+  );
 }
 
 Future<void> startHunt(BuildContext c, NewHuntScreen form) async {
@@ -98,9 +140,9 @@ Widget choice(
   Map<String, String> items,
   ValueChanged<String> change, {
   Widget Function(String)? icon,
-}) => ListTile(
-  title: Text(label),
-  subtitle: DropdownButton<String>(
+}) => FormRow(
+  title: Text(label, style: Txt.body),
+  child: DropBox<String>(
     isExpanded: true,
     value: items.containsKey(value) ? value : null,
     items: [
@@ -139,12 +181,12 @@ Future<String?> askText(BuildContext c, String label, [String value = '']) => sh
     title: Text(label),
     content: TextFormField(initialValue: value, autofocus: true, onChanged: (v) => value = v),
     actions: [
-      TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+      TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Cancel')),
       FilledButton(
         onPressed: () {
           if (value.trim().isNotEmpty) Navigator.pop(ctx, value.trim());
         },
-        child: const Text('Done'),
+        child: Text('Done'),
       ),
     ],
   ),
@@ -153,7 +195,9 @@ Future<String?> askText(BuildContext c, String label, [String value = '']) => sh
 Widget profileChoice(BuildContext c, Game g, Data extra, VoidCallback changed) {
   final profiles = AppScope.of(c).data.profiles.where((p) => p['game'] == g.raw);
 
-  return choice('Profile', extra['profileID'] ?? '', {'': 'None', for (final p in profiles) p['id']: p['name']}, (v) {
+  return choice('Profile', extra['profileID'] ?? '', {'': 'None', for (final p in profiles) p['id']: profileTitle(p)}, (
+    v,
+  ) {
     put(extra, 'profileID', v);
     changed();
   });
@@ -164,7 +208,7 @@ Widget ballImage(String? id) {
   if (b == null) return const SizedBox.shrink();
   return FutureBuilder(
     future: SpriteStore.shared.ball(b),
-    builder: (c, s) => s.data == null ? const SizedBox(width: 28) : Image.memory(s.data!, width: 28, height: 28),
+    builder: (c, s) => s.data == null ? SizedBox(width: 28) : Image.memory(s.data!, width: 28, height: 28),
   );
 }
 
@@ -195,10 +239,9 @@ void applyDetails(Data target, Data values, int id) {
 List<Widget> details(Data extra, int? id, VoidCallback update) => [
   ballChoice(extra, update),
   genderChoice(extra, id, update),
-  Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16),
+  RowPad(
     child: TextFormField(
-      decoration: const InputDecoration(labelText: 'Tags', hintText: 'Alpha, Event'),
+      decoration: InputDecoration(labelText: 'Tags', hintText: 'Alpha, Event'),
       initialValue: (extra['tags'] ?? []).join(', '),
       onChanged: (v) {
         final tags = cleanTags(v.split(','));
@@ -245,28 +288,4 @@ Color? themeColor(String key, Hunt? h) {
   final id = h.slots.where((s) => s.isTarget).firstOrNull?.pokemonID ?? h.slots.firstOrNull?.pokemonID ?? h.pokemonID;
   final type = Pokedex.shared.entry(id)?.types.firstOrNull;
   return typeColor(type);
-}
-
-Color typeColor(String? type) {
-  const colors = {
-    'normal': 0xa8a77a,
-    'fire': 0xee8130,
-    'water': 0x6390f0,
-    'grass': 0x7ac74c,
-    'electric': 0xf7d02c,
-    'ice': 0x96d9d6,
-    'fighting': 0xc22e28,
-    'poison': 0xa33ea1,
-    'ground': 0xe2bf65,
-    'flying': 0xa98ff3,
-    'psychic': 0xf95587,
-    'bug': 0xa6b91a,
-    'rock': 0xb6a136,
-    'ghost': 0x735797,
-    'dragon': 0x6f35fc,
-    'dark': 0x705746,
-    'steel': 0xb7b7ce,
-    'fairy': 0xd685ad,
-  };
-  return Color(0xff000000 | (colors[type] ?? 0xa8a77a));
 }

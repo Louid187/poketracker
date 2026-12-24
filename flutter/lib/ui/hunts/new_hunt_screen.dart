@@ -5,6 +5,8 @@ import '../../models/catalog.dart';
 // HuntSettingsEditor.
 import 'package:material_ui/material_ui.dart';
 
+import '../look.dart';
+
 import '../../models/game.dart';
 import '../../models/hunt.dart';
 import '../../models/odds.dart';
@@ -16,7 +18,7 @@ import '../sprite_view.dart';
 
 /// Sheet to set up a new hunt: target, game, method and odds modifiers. Returns the new hunt.
 class NewHuntScreen extends StatefulWidget {
-  const NewHuntScreen({
+  NewHuntScreen({
     super.key,
     this.target,
     this.preset,
@@ -102,22 +104,34 @@ class _NewHuntScreenState extends State<NewHuntScreen> {
       _loadDefaults();
     }
     return GuardForm(
-      child: Scaffold(
-        appBar: AppBar(
+      entered: () => [
+        extra,
+        pokemonID,
+        isArea,
+        areaName,
+        for (final s in slots) [s.pokemonID, s.isTarget, s.rate],
+        carry,
+        startEncounters,
+        startSeconds,
+        game,
+        method,
+        settings.toJson(),
+        presetName,
+      ],
+      child: AppPage(
+        appBar: PageBar(
           title: Text(widget.editingPreset ? 'Edit Preset' : 'New Hunt'),
-          centerTitle: true,
+          types: isArea ? typesOf(slots.firstOrNull?.pokemonID ?? 132) : typesOf(pokemonID ?? 132),
           automaticallyImplyLeading: false,
           leadingWidth: 90,
-          leading: TextButton(onPressed: () => discard(context), child: const Text('Cancel')),
-          actions: [
-            if (!widget.editingPreset) TextButton(onPressed: _canStart ? _create : null, child: const Text('Done')),
-          ],
+          leading: TextButton(onPressed: () => Navigator.maybePop(context), child: Text('Cancel')),
+          actions: [if (!widget.editingPreset) TextButton(onPressed: _canStart ? _create : null, child: Text('Done'))],
         ),
         body: ListView(
           children: [
             if (!widget.editingPreset)
               ListTile(
-                title: const Text('Presets'),
+                title: Text('Presets'),
                 onTap: () async {
                   final p = await openPage<Data>(context, presetPage(pick: true));
                   if (p != null && mounted) setState(() => applyPreset(p));
@@ -125,8 +139,8 @@ class _NewHuntScreenState extends State<NewHuntScreen> {
               ),
             if (!widget.editingPreset) ...[
               ListTile(
-                title: SegmentedButton<bool>(
-                  segments: const [
+                title: Segments<bool>(
+                  segments: [
                     ButtonSegment(value: false, label: Text('Single')),
                     ButtonSegment(value: true, label: Text('Area')),
                   ],
@@ -139,9 +153,9 @@ class _NewHuntScreenState extends State<NewHuntScreen> {
                 TextRow(hint: 'Area Name', value: areaName, onChanged: (v) => areaName = v)
               else
                 ListTile(
-                  leading: pokemonID == null ? const Icon(Icons.search) : SpriteView(id: pokemonID!, size: 44),
+                  leading: pokemonID == null ? Icon(Sym.search) : SpriteView(id: pokemonID!, size: 44),
                   title: Text(pokemonID == null ? 'Choose Pokémon' : Pokedex.shared.name(pokemonID!)),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: Icon(Sym.forward),
                   onTap: () async {
                     final id = await pickPokemon(context, selection: pokemonID);
                     if (id != null) setState(() => pokemonID = id);
@@ -168,7 +182,7 @@ class _NewHuntScreenState extends State<NewHuntScreen> {
                 NumberRow(title: 'Encounters', value: startEncounters, onChanged: (v) => startEncounters = v ?? 0),
                 DurationField(title: 'Time', seconds: startSeconds, onChanged: (s) => startSeconds = s),
               ],
-              const Divider(),
+              Divider(),
             ],
             if (presetName != null) ...[
               Card(
@@ -178,18 +192,21 @@ class _NewHuntScreenState extends State<NewHuntScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [gameText(game), Text(rankedLabel(game, method, settings))],
                   ),
-                  trailing: const Icon(Icons.edit),
+                  trailing: Icon(Sym.edit),
                   onTap: () => setState(() => presetName = null),
                 ),
               ),
               profileChoice(context, game, extra, () => setState(() {})),
             ] else ...[
-              Wrap(
-                spacing: 6,
-                children: [
-                  for (final g in {game, ...AppScope.of(context).hunts.map((h) => h.game)}.take(5))
-                    ActionChip(label: gameText(g), onPressed: () => _setGame(g)),
-                ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Wrap(
+                  spacing: 6,
+                  children: [
+                    for (final g in {game, ...AppScope.of(context).hunts.map((h) => h.game)}.take(5))
+                      ActionChip(label: gameText(g), onPressed: () => _setGame(g)),
+                  ],
+                ),
               ),
               GamePicker(game: game, onChanged: _setGame),
               profileChoice(context, game, extra, () => setState(() {})),
@@ -210,10 +227,10 @@ class _NewHuntScreenState extends State<NewHuntScreen> {
                 }),
               savePreset(game, method, settings, previous: widget.editingPreset ? widget.preset : null),
               HuntSettingsEditor(game: game, method: method, settings: settings, onChanged: () => setState(() {})),
-              const Divider(),
+              Divider(),
               ValueRow(title: 'Odds', value: OddsCalculator.odds(game, method, settings, 0).label),
             ],
-            const SizedBox(height: 24),
+            SizedBox(height: 24),
           ],
         ),
       ),
@@ -233,12 +250,12 @@ class _NewHuntScreenState extends State<NewHuntScreen> {
       final ok = await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
-          title: const Text('Hunt Warning'),
+          title: Text('Hunt Warning'),
           scrollable: true,
           content: Text(warnings.join('\n')),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancel')),
-            FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Start Anyway')),
+            TextButton(onPressed: () => Navigator.pop(c), child: Text('Cancel')),
+            FilledButton(onPressed: () => Navigator.pop(c, true), child: Text('Start Anyway')),
           ],
         ),
       );
@@ -270,7 +287,7 @@ class _NewHuntScreenState extends State<NewHuntScreen> {
 
 /// The Pokémon of an Area Hunt: targets (star), encounter rates in %, add and remove.
 class AreaSlotsEditor extends StatelessWidget {
-  const AreaSlotsEditor({
+  AreaSlotsEditor({
     super.key,
     required this.slots,
     required this.onChanged,
@@ -300,25 +317,25 @@ class AreaSlotsEditor extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionHeader('Pokémon'),
+        SectionHeader('Pokémon'),
         for (var i = 0; i < slots.length; i++)
           Column(
             key: ValueKey(slots[i].pokemonID),
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
+                padding: EdgeInsets.symmetric(horizontal: 8),
                 child: Row(
                   children: [
                     IconButton(
                       tooltip: slots[i].isTarget ? 'Target' : 'Not a target',
                       icon: Icon(
-                        slots[i].isTarget ? Icons.star : Icons.star_border,
+                        slots[i].isTarget ? Sym.starFill : Sym.star,
                         color: slots[i].isTarget ? Colors.amber : secondary.color,
                       ),
                       onPressed: () => _update(i, (s) => s.isTarget = !s.isTarget),
                     ),
                     SpriteView(id: slots[i].pokemonID, shiny: slots[i].isTarget, size: 40),
-                    const SizedBox(width: 10),
+                    SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         Pokedex.shared.name(slots[i].pokemonID),
@@ -335,7 +352,7 @@ class AreaSlotsEditor extends StatelessWidget {
                     Text('%', style: secondary),
                     IconButton(
                       tooltip: 'Remove',
-                      icon: const Icon(Icons.remove_circle_outline, color: Colors.red),
+                      icon: Icon(Icons.remove_circle_outline, color: Colors.red),
                       onPressed: () => onChanged([...slots]..removeAt(i)),
                     ),
                   ],
@@ -343,7 +360,7 @@ class AreaSlotsEditor extends StatelessWidget {
               ),
               if (showProgress || showCounts)
                 Padding(
-                  padding: const EdgeInsets.only(left: 56),
+                  padding: EdgeInsets.only(left: 56),
                   child: NumberRow(
                     key: ValueKey('count-${slots[i].pokemonID}-${slots[i].count}'),
                     title: 'Encounters',
@@ -353,7 +370,7 @@ class AreaSlotsEditor extends StatelessWidget {
                 ),
               if (showProgress)
                 Padding(
-                  padding: const EdgeInsets.only(left: 56),
+                  padding: EdgeInsets.only(left: 56),
                   child: DurationField(
                     title: 'Time',
                     seconds: slots[i].priorSeconds,
@@ -363,8 +380,8 @@ class AreaSlotsEditor extends StatelessWidget {
             ],
           ),
         ListTile(
-          leading: const Icon(Icons.add),
-          title: const Text('Add Pokémon'),
+          leading: Icon(Sym.add),
+          title: Text('Add Pokémon'),
           onTap: () async {
             final id = await pickPokemon(context);
             if (id != null && !slots.any((s) => s.pokemonID == id)) {
@@ -385,7 +402,7 @@ class AreaSlotsEditor extends StatelessWidget {
 
 /// The odds modifiers that apply to a game and method. Edits [settings] in place.
 class HuntSettingsEditor extends StatelessWidget {
-  const HuntSettingsEditor({
+  HuntSettingsEditor({
     super.key,
     required this.game,
     required this.method,
@@ -410,7 +427,7 @@ class HuntSettingsEditor extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionHeader('Bonuses'),
+        SectionHeader('Bonuses'),
         // Shown for every game that has the charm, also where it doesn't change the odds
         // (e.g. raids): the caught record still notes that you had it.
         if (game.hasShinyCharm)
@@ -424,12 +441,12 @@ class HuntSettingsEditor extends StatelessWidget {
         if (options.contains(SettingOption.sparklingPower))
           LabeledRow(
             title: 'Sparkling Power',
-            child: DropdownButton<int>(
+            child: DropBox<int>(
               isExpanded: true,
               alignment: AlignmentDirectional.centerEnd,
               value: settings.sparklingPower.clamp(0, 3),
-              underline: const SizedBox(),
-              items: const [
+              underline: SizedBox(),
+              items: [
                 DropdownMenuItem(value: 0, child: Text('None')),
                 DropdownMenuItem(value: 1, child: Text('Lv. 1')),
                 DropdownMenuItem(value: 2, child: Text('Lv. 2')),
@@ -441,11 +458,11 @@ class HuntSettingsEditor extends StatelessWidget {
         if (options.contains(SettingOption.researchLevel))
           LabeledRow(
             title: 'Research Level',
-            child: DropdownButton<ResearchLevel>(
+            child: DropBox<ResearchLevel>(
               isExpanded: true,
               alignment: AlignmentDirectional.centerEnd,
               value: settings.researchLevel,
-              underline: const SizedBox(),
+              underline: SizedBox(),
               items: [for (final r in ResearchLevel.values) DropdownMenuItem(value: r, child: Text(r.displayName))],
               onChanged: (v) => _set(() => settings.researchLevel = v!),
             ),

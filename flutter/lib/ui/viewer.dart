@@ -28,14 +28,14 @@ Widget spriteViewer(int initial, bool shiny) {
         shiny: compare == 'shiny' ? right : shiny,
         fixedStyle: moving ? style : style.still,
       );
-      return Scaffold(
-        appBar: AppBar(title: Text(Pokedex.shared.name(id))),
+      return AppPage(
+        appBar: PageBar(title: Text(Pokedex.shared.name(id)), types: typesOf(id)),
         body: ListView(
-          padding: const EdgeInsets.all(14),
+          padding: EdgeInsets.all(14),
           children: [
             Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 520),
+                constraints: BoxConstraints(maxWidth: 520),
                 child: AspectRatio(
                   aspectRatio: 1,
                   child: LayoutBuilder(
@@ -54,7 +54,7 @@ Widget spriteViewer(int initial, bool shiny) {
                               top: 0,
                               bottom: 0,
                               width: 2,
-                              child: const ColoredBox(color: Colors.grey),
+                              child: ColoredBox(color: Colors.grey),
                             ),
                             for (final right in [false, true])
                               Align(
@@ -75,8 +75,8 @@ Widget spriteViewer(int initial, bool shiny) {
               alignment: WrapAlignment.center,
               children: [
                 if (other != null && !gender)
-                  SegmentedButton<bool>(
-                    segments: const [
+                  Segments<bool>(
+                    segments: [
                       ButtonSegment(value: false, label: Text('Male')),
                       ButtonSegment(value: true, label: Text('Female')),
                     ],
@@ -84,8 +84,8 @@ Widget spriteViewer(int initial, bool shiny) {
                     onSelectionChanged: (v) => set(() => female = v.first),
                   ),
                 if (compare != 'shiny')
-                  SegmentedButton<bool>(
-                    segments: const [
+                  Segments<bool>(
+                    segments: [
                       ButtonSegment(value: false, label: Text('Normal')),
                       ButtonSegment(value: true, label: Text('Shiny')),
                     ],
@@ -180,9 +180,8 @@ Widget pattern(int value, bool shiny, double size) => SizedBox.square(
   dimension: size,
   child: FutureBuilder(
     future: spotted(value, shiny),
-    builder: (c, s) => s.data == null
-        ? const SizedBox()
-        : Image.memory(s.data!, gaplessPlayback: true, filterQuality: FilterQuality.none),
+    builder: (c, s) =>
+        s.data == null ? SizedBox() : Image.memory(s.data!, gaplessPlayback: true, filterQuality: FilterQuality.none),
   ),
 );
 Widget spotEditor(String? text, Game g) {
@@ -200,10 +199,10 @@ Widget spotEditor(String? text, Game g) {
           value = (value & ~(15 << index)) | (next << index);
         }),
       );
-      return Scaffold(
-        appBar: AppBar(
-          title: const Text('Spots'),
-          actions: [TextButton(onPressed: () => Navigator.pop(c, hexSpots(value)), child: const Text('Done'))],
+      return AppPage(
+        appBar: PageBar(
+          title: Text('Spots'),
+          actions: [TextButton(onPressed: () => Navigator.pop(c, hexSpots(value)), child: Text('Done'))],
         ),
         body: ListView(
           children: [
@@ -243,15 +242,15 @@ Widget spotEditor(String? text, Game g) {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                arrow(Icons.arrow_back, 0, -1),
+                arrow(Sym.back, 0, -1),
                 Column(children: [arrow(Icons.arrow_upward, 4, -1), arrow(Icons.arrow_downward, 4, 1)]),
-                arrow(Icons.arrow_forward, 0, 1),
+                arrow(Sym.forward, 0, 1),
               ],
             ),
             SwitchRow(title: 'Shiny', value: shiny, onChanged: (v) => set(() => shiny = v)),
             ListTile(
               title: Text(code),
-              trailing: const Icon(Icons.edit),
+              trailing: Icon(Sym.edit),
               onTap: () async {
                 final t = await askText(c, 'Eight hex digits', code);
                 if (t != null && RegExp(r'^[a-fA-F0-9]{8}$').hasMatch(t) && c.mounted) {
@@ -259,7 +258,7 @@ Widget spotEditor(String? text, Game g) {
                 }
               },
             ),
-            TextButton(onPressed: () => Navigator.pop(c, ''), child: const Text('Clear')),
+            TextButton(onPressed: () => Navigator.pop(c, ''), child: Text('Clear')),
           ],
         ),
       );
@@ -272,7 +271,7 @@ Future<List> dexEntries(int id, Directory folder) async {
   if (!await f.exists()) {
     final response = await http
         .get(Uri.https('pokeapi.co', '/api/v2/pokemon-species/$id/'))
-        .timeout(const Duration(seconds: 20));
+        .timeout(Duration(seconds: 20));
     if (response.statusCode != 200) throw const FormatException();
     final entries = jsonDecode(utf8.decode(response.bodyBytes))['flavor_text_entries'] as List;
     await f.parent.create(recursive: true);
@@ -286,7 +285,7 @@ Widget dexText(int id) {
   Future<List>? future;
   return StatefulBuilder(
     builder: (c, set) => ExpansionTile(
-      title: const Text('Dex Entries'),
+      title: Text('Dex Entries'),
       onExpansionChanged: (v) {
         if (v) set(() => future ??= dexEntries(id, AppScope.of(c).folder));
       },
@@ -296,7 +295,7 @@ Widget dexText(int id) {
           builder: (ctx, s) {
             if (s.hasError) {
               return ListTile(
-                title: const Text('Retry'),
+                title: Text('Retry'),
                 onTap: () => set(() => future = dexEntries(id, AppScope.of(c).folder)),
               );
             }

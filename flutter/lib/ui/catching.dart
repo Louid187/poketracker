@@ -248,8 +248,8 @@ Widget catchPage(int id, Game initial) {
           NumberRow(title: title, value: s[k] ?? 0, onChanged: (v) => set(() => s[k] = (v ?? min).clamp(min, cap)));
       Widget opts(String k, String label, Map<String, String> items) =>
           choice(label, s[k] ?? items.keys.first, items, (v) => set(() => s[k] = v));
-      return Scaffold(
-        appBar: AppBar(title: const Text('Catch Chance')),
+      return AppPage(
+        appBar: PageBar(title: Text('Catch Chance'), types: Pokedex.shared.entry(id)?.types ?? const ['normal']),
         body: ListView(
           children: [
             choice(
@@ -259,10 +259,9 @@ Widget catchPage(int id, Game initial) {
               (v) => set(() => g = Game.fromRaw(v)!),
             ),
             if (rows.isNotEmpty)
-              coloredPanel(
-                c,
-                Colors.teal,
-                ListTile(
+              TypeTile(
+                types: Pokedex.shared.entry(id)?.types ?? const ['normal'],
+                child: ListTile(
                   leading: ballImage(rows.first.$1['id']),
                   title: Text(rows.first.$1['name']),
                   trailing: Text(Format.percent(rows.first.$2), style: Theme.of(c).textTheme.titleLarge),
@@ -277,7 +276,7 @@ Widget catchPage(int id, Game initial) {
               'paralysis': 'Paralyzed, Burned or Poisoned',
             }),
             ExpansionTile(
-              title: const Text('More'),
+              title: Text('More'),
               children: [
                 number('turn', 'Turn', 999, 1),
                 number('yourLevel', 'Your Level', 100, 1),

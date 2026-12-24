@@ -20,15 +20,15 @@ Future<void> checkData(BuildContext c, bool manual) async {
     checkingData = false;
     if (!s.closed) s.setLocal('dataChecked', dayKey(DateTime.now()));
   }
-  if (manual && c.mounted) ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(msg)));
+  if (manual && c.mounted) toast(c, msg);
 }
 
 Widget dataUpdateRow(BuildContext c) {
   final s = AppScope.of(c);
   return ListTile(
-    title: const Text('Data From'),
+    title: Text('Data From'),
     subtitle: Text(s.local('dataDate').isEmpty ? active['date'] ?? 'Bundled' : s.local('dataDate')),
-    trailing: TextButton(onPressed: checkingData ? null : () => checkData(c, true), child: const Text('Check Now')),
+    trailing: TextButton(onPressed: checkingData ? null : () => checkData(c, true), child: Text('Check Now')),
   );
 }
 
@@ -52,49 +52,16 @@ void defaultSave(AppStore s, Data extra, Game game) {
   if (profiles.length == 1) extra['profileID'] = profiles.first['id'];
 }
 
-OverlayEntry? _addition;
 void added(BuildContext c, VoidCallback undo) {
   final owner = AppScope.of(c);
-  if (_addition?.mounted == true) _addition?.remove();
-  late OverlayEntry banner;
-  void close() {
-    if (banner.mounted) banner.remove();
-    if (_addition == banner) _addition = null;
-  }
-
-  banner = OverlayEntry(
-    builder: (ctx) => Positioned(
-      top: MediaQuery.paddingOf(ctx).top + 60,
-      left: 16,
-      right: 16,
-      child: Center(
-        child: Material(
-          elevation: 6,
-          borderRadius: BorderRadius.circular(20),
-          color: Theme.of(ctx).colorScheme.secondaryContainer,
-          child: Padding(
-            padding: const EdgeInsets.only(left: 18, right: 4),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text('Added'),
-                TextButton(
-                  onPressed: () {
-                    close();
-                    if (!owner.closed) undo();
-                  },
-                  child: const Text('Undo'),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    ),
+  toast(
+    c,
+    'Added',
+    action: 'Undo',
+    run: () {
+      if (!owner.closed) undo();
+    },
   );
-  _addition = banner;
-  Overlay.of(c, rootOverlay: true).insert(banner);
-  Timer(const Duration(seconds: 4), close);
 }
 
 void addRecord(BuildContext c, CaughtRecord r, {Hunt? before}) {
@@ -114,79 +81,88 @@ Future<void> discard(BuildContext c) async {
   if (await confirm(c, 'Discard changes?', ['Discard']) != null && c.mounted) Navigator.pop(c);
 }
 
-Widget actionsFor(BuildContext c, int id, {Game? game, Data? profile, BuildContext? sheet}) {
-  final slot = id;
-  id = sourceID(id);
-  final s = AppScope.of(c);
-  final g = game ?? catchGame(s, id);
+/// The four actions of every Pokémon, and the Registered mark in a save file.
+List<Item> actionItems(BuildContext c, int slot, {Game? game, Data? profile}) {
+  final id = sourceID(slot), s = AppScope.of(c), g = game ?? catchGame(s, id);
   final progress = profile == null ? null : Progress(profile, s.records);
+  final marked = profile != null && profile['registered'].contains(dex(id));
   final canRegister =
-      profile != null &&
-      !progress!.owned.contains(dex(id)) &&
-      (!progress.registered.contains(dex(id)) || profile['registered'].contains(dex(id)));
+      profile != null && !progress!.owned.contains(dex(id)) && (!progress.registered.contains(dex(id)) || marked);
   final wish = s.data.wishes.where((w) => w['pokemonID'] == id).firstOrNull;
-  void run(VoidCallback f) {
-    if (sheet != null) Navigator.pop(sheet);
-    f();
-  }
+  void add(bool shiny) => openPage<void>(
+    c,
+    AddPokemonScreen(initialDetails: pickSlot(slot), pokemonID: id, isShiny: shiny, profile: profile, initialGame: g),
+  );
+  return [
+    Item('Add Catch', Sym.add, () => add(false)),
+    Item('Add Shiny', Icons.auto_awesome, () => add(true)),
+    Item(
+      'Start Hunt',
+      Sym.scope,
+      () => startHunt(c, NewHuntScreen(target: id, initialGame: g, initialProfile: profile)),
+    ),
+    Item(wish == null ? 'Wishlist' : 'Edit Wish', Sym.star, () => wishEditor(c, target: id, existing: wish)),
+    if (canRegister)
+      Item(marked ? 'Unmark as Registered' : 'Mark as Registered', Sym.book, () {
+        final list = Set<int>.from(profile['registered']);
+        if (!list.add(dex(id))) list.remove(dex(id));
+        profile['registered'] = list.toList()..sort();
+        s.save();
+      }),
+  ];
+}
 
-  return Wrap(
-    alignment: WrapAlignment.center,
-    spacing: 6,
-    children: [
-      for (final shiny in [false, true])
-        FilledButton(
-          onPressed: () => run(
-            () => openPage(
-              c,
-              AddPokemonScreen(
-                initialDetails: pickSlot(slot),
-                pokemonID: id,
-                isShiny: shiny,
-                profile: profile,
-                initialGame: g,
-              ),
-            ),
+/// The actions as buttons on a Pokémon's page, on its colors.
+Widget actionsFor(BuildContext c, int id, {Game? game, Data? profile}) {
+  final items = actionItems(c, id, game: game, profile: profile);
+  Widget button(Item i) => Builder(
+    builder: (c) {
+      final look = Look.of(c);
+      return Tap(
+        radius: 16,
+        onTap: i.run,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 60),
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+          decoration: BoxDecoration(
+            color: look.colored ? Colors.black.withValues(alpha: .6) : look.dim(.6),
+            borderRadius: BorderRadius.circular(16),
           ),
-          child: Text(shiny ? 'Add Shiny' : 'Add Catch'),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 5,
+            children: [
+              Icon(i.icon, size: 18, color: i.title == 'Add Shiny' ? systemYellow : look.ink),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(i.title, style: Txt.caption.semibold.on(look.ink)),
+              ),
+            ],
+          ),
         ),
-      FilledButton(
-        onPressed: () => run(() => startHunt(c, NewHuntScreen(target: id, initialGame: g, initialProfile: profile))),
-        child: const Text('Start Hunt'),
-      ),
-      FilledButton(
-        onPressed: () => run(() => wishEditor(c, target: id, existing: wish)),
-        child: Text(wish == null ? 'Wishlist' : 'Edit Wish'),
-      ),
-      if (canRegister)
-        TextButton(
-          onPressed: () => run(() {
-            final list = Set<int>.from(profile['registered']);
-            if (!list.add(dex(id))) list.remove(dex(id));
-            profile['registered'] = list.toList()..sort();
-            s.save();
-          }),
-          child: Text(profile['registered'].contains(dex(id)) ? 'Unmark as Registered' : 'Mark as Registered'),
-        ),
+      );
+    },
+  );
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 8,
+    children: [
+      blocks([for (final i in items.take(4)) button(i)]),
+      for (final i in items.skip(4)) OpenChip.text(i.title, onTap: i.run),
     ],
   );
 }
 
-Future<void> quickActions(BuildContext c, int id, {Game? game, Data? profile}) => showModalBottomSheet<void>(
-  context: c,
-  builder: (ctx) => SafeArea(
-    child: Padding(
-      padding: const EdgeInsets.all(18),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SectionHeader(slotLabel(id)),
-          actionsFor(c, id, game: game, profile: profile, sheet: ctx),
-        ],
-      ),
-    ),
-  ),
-);
+Future<void> quickMenu(BuildContext c, Offset at, int id, {Game? game, Data? profile}) =>
+    openMenu(c, at, [Item.heading(slotLabel(id)), ...actionItems(c, id, game: game, profile: profile)]);
+
+/// The same menu from a row that only knows it was held.
+Future<void> quickActions(BuildContext c, int id, {Game? game, Data? profile}) {
+  final box = c.findRenderObject() as RenderBox?;
+  final at = box == null || !box.hasSize ? const Offset(200, 200) : box.localToGlobal(box.size.center(Offset.zero));
+  return quickMenu(c, at, id, game: game, profile: profile);
+}
+
 String bestNeed(Game g, HuntMethod m) {
   final opts = OddsCalculator.options(g, m);
   return [
@@ -216,7 +192,7 @@ Future<int?> searchFact(BuildContext c, String label, Map<int, String> names) {
             child: Column(
               children: [
                 TextField(
-                  decoration: const InputDecoration(hintText: 'Search'),
+                  decoration: InputDecoration(hintText: 'Search'),
                   onChanged: (v) => set(() => q = v.toLowerCase()),
                 ),
                 Expanded(
@@ -228,7 +204,7 @@ Future<int?> searchFact(BuildContext c, String label, Map<int, String> names) {
               ],
             ),
           ),
-          actions: [TextButton(onPressed: () => Navigator.pop(c, 0), child: const Text('Clear'))],
+          actions: [TextButton(onPressed: () => Navigator.pop(c, 0), child: Text('Clear'))],
         );
       },
     ),
@@ -272,7 +248,7 @@ Widget battleEditor(Data extra, Game game, int? id, VoidCallback changed) {
     ),
   );
   return ExpansionTile(
-    title: const Text('Battle Details'),
+    title: Text('Battle Details'),
     children: [
       NumberRow(
         title: 'Level',
@@ -346,11 +322,11 @@ Widget battleEditor(Data extra, Game game, int? id, VoidCallback changed) {
             },
           ),
       ],
-      const SectionHeader('IVs'),
+      SectionHeader('IVs'),
       if (id != null)
         Builder(
           builder: (c) => ListTile(
-            title: const Text('IV Calculator'),
+            title: Text('IV Calculator'),
             onTap: () async {
               final v = await openPage<List<int>>(c, ivPage(id, game, extra: extra));
               if (v != null && c.mounted) {
@@ -424,34 +400,37 @@ List<Data> destinations(CaughtRecord r, String today) {
   return out;
 }
 
-Widget transferPanel(CaughtRecord r) => ExpansionTile(
-  title: const Text('Where Can It Go?'),
-  children: [
-    for (final v in destinations(r, dayKey(DateTime.now())))
-      ListTile(
-        title: v['name'] != null
-            ? Text(v['name'])
-            : Wrap(spacing: 6, children: [for (final k in v['games']) gameText(Game.fromRaw(k)!)]),
-        subtitle: Text(
-          [
-            if (v['path'].isEmpty) 'Trade',
-            for (final m in v['path']) ...[m['via'], ?m['note'], if (m['until'] != null) 'Until ${m['until']}'],
-            v['return'] ? 'Can return' : 'One way',
-          ].join(' · '),
-        ),
-      ),
-  ],
-);
+/// A form that asks before it closes, but only when something was entered (CancelButton.swift).
+class GuardForm extends StatefulWidget {
+  const GuardForm({super.key, required this.entered, required this.child});
 
-class GuardForm extends StatelessWidget {
-  const GuardForm({super.key, required this.child});
+  /// Everything the form holds; compared with how it opened.
+  final List<Object?> Function() entered;
   final Widget child;
+  @override
+  State<GuardForm> createState() => _GuardFormState();
+}
+
+class _GuardFormState extends State<GuardForm> {
+  String? start;
+  @override
+  void initState() {
+    super.initState();
+    // After the first frame, when the fields have set their defaults.
+    WidgetsBinding.instance.addPostFrameCallback((_) => start = '${widget.entered()}');
+  }
+
   @override
   Widget build(BuildContext context) => PopScope<Object?>(
     canPop: false,
     onPopInvokedWithResult: (done, _) {
-      if (!done) discard(context);
+      if (done) return;
+      if (start == null || start == '${widget.entered()}') {
+        Navigator.pop(context);
+      } else {
+        discard(context);
+      }
     },
-    child: child,
+    child: widget.child,
   );
 }

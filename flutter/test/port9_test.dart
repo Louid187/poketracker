@@ -11,6 +11,8 @@ import 'package:poketracker/models/caught_record.dart';
 
 import 'live_sync_test.dart' show Device;
 
+import 'package:poketracker/ui/features.dart' show profileTitle;
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
@@ -22,6 +24,12 @@ void main() {
     expect(text, contains('0.8.15'));
     expect(text, contains('0.9.0'));
     expect(text, isNot(contains('0.8.14\n')));
+    final rows = noteRows(releaseNotes(File('assets/CHANGELOG.md').readAsStringSync(), '0.8.14'));
+    expect(rows.first, (NoteKind.heading, 'Added'));
+    expect(rows, contains((NoteKind.version, '0.8.15')));
+    // Wrapped lines of the changelog run on in one bullet.
+    expect(rows[1].$2, startsWith('**Several wishlists**'));
+    expect(rows[1].$2, contains('on several of them.'));
   });
   test('Dex excludes battle forms from catches', () {
     expect(Pokedex.shared.entries.length, 1158);
@@ -53,5 +61,11 @@ void main() {
     b.store.records.first.notes = 'older';
     b.send(a);
     expect(a.store.records.first.extra['evs'], ev);
+  });
+
+  test('A save file without a name of its own shows its game or region', () {
+    expect(profileTitle({'game': 'soulSilver', 'name': ''}), 'SoulSilver');
+    expect(profileTitle({'game': 'soulSilver', 'name': 'SoulSilver', 'asRegion': true}), 'Johto');
+    expect(profileTitle({'game': 'soulSilver', 'name': 'Mine', 'asRegion': true}), 'Mine');
   });
 }

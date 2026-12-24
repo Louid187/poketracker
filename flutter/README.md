@@ -4,11 +4,13 @@ Flutter app, one codebase for Windows and Android. Feature spec: `../docs/user-g
 rules and build order: `../docs/windows-start.md`. File formats it must read and write exactly:
 `../shared/formats/README.md`.
 
-## 0.9.0 local review
+## 0.9.0
 
-Build 9 is for testing only. Both targets use `--release --dart-define=LOCAL_TEST=true` to leave the last finished release marker alone. Use a higher build number for the eventual release without the local flag. Wait for the user to check both platforms before publishing.
+Test builds use `--release --dart-define=LOCAL_TEST=true`, which leaves the last finished release marker alone. The release (build 13) is built without it.
 
 The port includes the 0.8.15 forms, revision 19, Color and No Color, five Android home screen widgets and the Windows compact counter. Protocol 4 carries optional EVs, region presentation, cover and wish lists. The Android widgets share a snapshot and do not read Test Mode data.
+
+The look lives in `lib/ui/look.dart` (pages, tiles, colors, themes), `controls.dart` (controls that are Windows' own on Windows and Android's own on Android), `sym.dart` (Segoe Fluent or Material icons) and `shell.dart` (sidebar and side page, or tab bar). `test/shots_test.dart` and `shots_phone_test.dart` draw every main page to PNGs, offline, when `SHOTS`, `SHOTS_DATA` and `FLUTTER_ROOT` are set.
 
 ## 0.8.14
 

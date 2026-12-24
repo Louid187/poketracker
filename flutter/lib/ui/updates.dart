@@ -13,7 +13,7 @@ List<Hunt> currentHunts(AppStore s) => s.hunts.where((h) => h.isActive && !h.isO
   });
 String widgetBackground(AppStore s, Hunt h) =>
     (s.local('colorLook') == 'off'
-            ? const Color(0xff171d2c)
+            ? Color(0xff171d2c)
             : Color.alphaBlend((themeColor('type', h) ?? Colors.blue).withValues(alpha: .5), Colors.black))
         .toARGB32()
         .toString();
@@ -94,7 +94,7 @@ Future<void> reminders(AppStore s, {bool request = false}) async {
   final enabled = s.local('eventReminders') == '1';
   if (!request && !enabled) return;
   await notifications.initialize(
-    settings: const InitializationSettings(
+    settings: InitializationSettings(
       android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       windows: WindowsInitializationSettings(
         appName: 'PokeTracker',
@@ -124,7 +124,7 @@ Future<void> reminders(AppStore s, {bool request = false}) async {
       title: item['title'],
       body: 'Ends in two days · ${item["how"]}',
       scheduledDate: tz.TZDateTime.from(at, tz.UTC),
-      notificationDetails: const NotificationDetails(
+      notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails('events', 'Events'),
         windows: WindowsNotificationDetails(),
       ),
@@ -151,9 +151,9 @@ void watchEvents(AppStore s) {
 Widget reminderTile(BuildContext c) {
   final s = AppScope.of(c);
   if (s.testing) return const SizedBox.shrink();
-  return SwitchListTile(
-    title: const Text('Remind Me Before They End'),
-    subtitle: const Text('Two days before an event ends'),
+  return ToggleRow(
+    title: Text('Remind Me Before They End'),
+    subtitle: Text('Two days before an event ends'),
     value: s.local('eventReminders') == '1',
     onChanged: (v) async {
       s.setLocal('eventReminders', v ? '1' : '');
@@ -162,7 +162,7 @@ Widget reminderTile(BuildContext c) {
       } catch (e) {
         s.setLocal('eventReminders', '');
         if (c.mounted) {
-          ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text('Could not schedule reminders: $e')));
+          toast(c, 'Could not schedule reminders: $e');
         }
       }
     },
@@ -204,7 +204,7 @@ Widget eventFields(BuildContext c, Data extra, int? id, Game game, VoidCallback 
                 ? 'Choose Event'
                 : key,
           ),
-          trailing: const Icon(Icons.chevron_right),
+          trailing: Icon(Sym.forward),
           onTap: () async {
             final v = await openPage<Data>(c, eventsPage(id: id, game: game, pick: true));
             if (v != null && c.mounted) {
@@ -228,45 +228,47 @@ Widget runningRow(BuildContext c, Data v, {bool dismiss = false}) {
     subtitle: Text('Ends ${v["end"].substring(0, 10)} UTC · ${v["how"]}'),
     trailing: dismiss
         ? IconButton(
-            icon: const Icon(Icons.close),
+            icon: Icon(Sym.close),
             onPressed: () => s.setLocal('dismissEvents', '${s.local("dismissEvents")},${v["id"]}'),
           )
         : null,
-    onTap: () => openPage(
-      c,
-      Scaffold(
-        appBar: AppBar(title: Text(v['title'])),
-        body: ListView(
-          children: [
-            for (final g in v['games']) ListTile(title: gameText(Game.fromRaw(g)!)),
-            ListTile(title: Text(v['how']), subtitle: Text('Ends ${v["end"].substring(0, 10)} UTC')),
-            if (v['code'] != null)
-              ListTile(
-                title: SelectableText(v['code']),
-                trailing: IconButton(
-                  icon: const Icon(Icons.copy),
-                  onPressed: () => Clipboard.setData(ClipboardData(text: v['code'])),
-                ),
-              ),
-            if (v['pokemon'] != null)
-              ListTile(
-                title: const Text('Add Catch'),
-                onTap: () => openPage(
-                  c,
-                  AddPokemonScreen(
-                    pokemonID: v['pokemon'],
-                    isShiny: v['shiny'] == true,
-                    initialGame: Game.fromRaw(v['games'].first),
-                    event: (eventsBook['events'] as List).where((e) => e['id'] == v['event']).firstOrNull,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    ),
+    onTap: () => openPage(c, runningPage(v)),
   );
 }
+
+/// An event that runs now.
+Widget runningPage(Data v) => Builder(
+  builder: (c) => AppPage(
+    appBar: PageBar(title: Text(v['title'])),
+    body: ListView(
+      children: [
+        for (final g in v['games']) ListTile(title: gameText(Game.fromRaw(g)!)),
+        ListTile(title: Text(v['how']), subtitle: Text('Ends ${v["end"].substring(0, 10)} UTC')),
+        if (v['code'] != null)
+          ListTile(
+            title: SelectableText(v['code']),
+            trailing: IconButton(
+              icon: Icon(Sym.copy),
+              onPressed: () => Clipboard.setData(ClipboardData(text: v['code'])),
+            ),
+          ),
+        if (v['pokemon'] != null)
+          ListTile(
+            title: Text('Add Catch'),
+            onTap: () => openPage(
+              c,
+              AddPokemonScreen(
+                pokemonID: v['pokemon'],
+                isShiny: v['shiny'] == true,
+                initialGame: Game.fromRaw(v['games'].first),
+                event: (eventsBook['events'] as List).where((e) => e['id'] == v['event']).firstOrNull,
+              ),
+            ),
+          ),
+      ],
+    ),
+  ),
+);
 
 Widget eventsPage({int? id, Game? game, bool pick = false}) {
   var q = '';
@@ -281,16 +283,14 @@ Widget eventsPage({int? id, Game? game, bool pick = false}) {
                     '${Pokedex.shared.name(v["p"])} ${v["n"]} ${v["o"] ?? ""} ${v["i"] ?? ""}'.matchesSearch(q)),
           )
           .toList();
-      return Scaffold(
-        appBar: AppBar(title: const Text('Events')),
+      return AppPage(
+        appBar: PageBar(title: Text('Events'), types: const ['fairy', 'electric']),
         body: Column(
           children: [
-            TextField(
-              decoration: const InputDecoration(
-                prefixIcon: Icon(Icons.search),
-                hintText: 'Pokémon, event, trainer or ID No.',
-              ),
-              onChanged: (v) => set(() => q = v),
+            RowPad(
+              top: 8,
+              bottom: 8,
+              child: OpenSearch(hint: 'Pokémon, event, trainer or ID No.', text: q, change: (v) => set(() => q = v)),
             ),
             Expanded(
               child: ListView.builder(
@@ -299,8 +299,7 @@ Widget eventsPage({int? id, Game? game, bool pick = false}) {
                   if (i == 0) {
                     return Column(
                       children: [
-                        if (pick)
-                          ListTile(title: const Text('Other'), onTap: () => Navigator.pop(c, <String, dynamic>{})),
+                        if (pick) ListTile(title: Text('Other'), onTap: () => Navigator.pop(c, <String, dynamic>{})),
                         if (!pick && id == null && q.isEmpty)
                           for (final v in runningEvents(AppScope.of(c))) runningRow(c, v),
                       ],
@@ -319,8 +318,8 @@ Widget eventsPage({int? id, Game? game, bool pick = false}) {
                       }
                       openPage(
                         c,
-                        Scaffold(
-                          appBar: AppBar(title: Text(eventName(v))),
+                        AppPage(
+                          appBar: PageBar(title: Text(eventName(v))),
                           body: ListView(
                             children: [
                               SpriteView(id: v['p'], shiny: v['s'] == 1, size: 140),
@@ -339,7 +338,7 @@ Widget eventsPage({int? id, Game? game, bool pick = false}) {
                               for (final g in games)
                                 ListTile(
                                   title: gameText(g),
-                                  trailing: const Text('Add Catch'),
+                                  trailing: Text('Add Catch'),
                                   onTap: () => openPage(
                                     c,
                                     AddPokemonScreen(pokemonID: v['p'], isShiny: v['s'] == 1, initialGame: g, event: v),
@@ -364,8 +363,8 @@ Widget eventsPage({int? id, Game? game, bool pick = false}) {
 Widget herbaPage() {
   String kind = '', area = '';
   return StatefulBuilder(
-    builder: (c, set) => Scaffold(
-      appBar: AppBar(title: const Text('Where to Get Herba Mystica')),
+    builder: (c, set) => AppPage(
+      appBar: PageBar(title: Text('Where to Get Herba Mystica'), types: const ['grass', 'fire']),
       body: ListView(
         children: [
           choice('Kind', kind, {
@@ -397,7 +396,7 @@ Widget herbaPage() {
 List<Data> presets(AppStore s) => s.local('presets').isEmpty ? [] : List<Data>.from(jsonDecode(s.local('presets')));
 Widget savePreset(Game game, HuntMethod method, HuntSettings settings, {Data? previous}) => Builder(
   builder: (c) => ListTile(
-    title: const Text('Save as Preset'),
+    title: Text('Save as Preset'),
     onTap: () async {
       final s = AppScope.of(c), name = await askText(c, 'Preset Name', previous?['name'] ?? method.nameIn(game));
       if (name == null) return;
@@ -410,7 +409,7 @@ Widget savePreset(Game game, HuntMethod method, HuntSettings settings, {Data? pr
         'settings': settings.toJson(),
       });
       s.setLocal('presets', jsonEncode(list));
-      if (c.mounted) ScaffoldMessenger.of(c).showSnackBar(const SnackBar(content: Text('Preset saved')));
+      if (c.mounted) toast(c, 'Preset saved');
     },
   ),
 );
@@ -419,12 +418,12 @@ Widget presetPage({bool pick = false}) {
   return StatefulBuilder(
     builder: (c, set) {
       final s = AppScope.of(c), list = presets(s);
-      return Scaffold(
-        appBar: AppBar(
-          title: const Text('Presets'),
+      return AppPage(
+        appBar: PageBar(
+          title: Text('Presets'),
           actions: [
             IconButton(
-              icon: Icon(s.local('presetTiles') == '1' ? Icons.list : Icons.grid_view),
+              icon: Icon(s.local('presetTiles') == '1' ? Sym.list : Sym.grid),
               onPressed: () => s.setLocal('presetTiles', s.local('presetTiles') == '1' ? '' : '1'),
             ),
             TextButton(onPressed: () => set(() => edit = !edit), child: Text(edit ? 'Done' : 'Edit Presets')),
@@ -434,50 +433,52 @@ Widget presetPage({bool pick = false}) {
           maxCrossAxisExtent: s.local('presetTiles') == '1' ? 320 : MediaQuery.sizeOf(c).width,
           mainAxisExtent: 160,
           children: [
-            if (list.isEmpty) const ListTile(title: Text('No Presets')),
+            if (list.isEmpty) ListTile(title: Text('No Presets')),
             for (final p in list)
-              coloredPanel(
-                c,
-                Color(0xff000000 | int.parse(Game.fromRaw(p['game'])!.table['color'].substring(1), radix: 16)),
-                ListTile(
-                  title: Text(p['name']),
-                  subtitle: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      gameText(Game.fromRaw(p['game'])!),
-                      Text(
-                        rankedLabel(
-                          Game.fromRaw(p['game'])!,
-                          HuntMethod.fromRaw(p['method'])!,
-                          HuntSettings.fromJson(p['settings']),
+              Padding(
+                padding: EdgeInsets.all(6),
+                child: TypeTile(
+                  types: typesOf(Game.fromRaw(p['game'])!.table['mascot']),
+                  child: ListTile(
+                    title: Text(p['name']),
+                    subtitle: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        gameText(Game.fromRaw(p['game'])!),
+                        Text(
+                          rankedLabel(
+                            Game.fromRaw(p['game'])!,
+                            HuntMethod.fromRaw(p['method'])!,
+                            HuntSettings.fromJson(p['settings']),
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
+                      ],
+                    ),
+                    trailing: edit
+                        ? IconButton(
+                            icon: Icon(Sym.delete),
+                            onPressed: () {
+                              list.remove(p);
+                              s.setLocal('presets', jsonEncode(list));
+                            },
+                          )
+                        : null,
+                    onTap: () {
+                      if (pick && !edit) {
+                        Navigator.pop(c, p);
+                        return;
+                      }
+                      final screen = NewHuntScreen(preset: p, editingPreset: edit);
+                      if (edit) {
+                        openPage(c, screen);
+                      } else {
+                        startHunt(c, screen);
+                      }
+                    },
                   ),
-                  trailing: edit
-                      ? IconButton(
-                          icon: const Icon(Icons.delete_outline),
-                          onPressed: () {
-                            list.remove(p);
-                            s.setLocal('presets', jsonEncode(list));
-                          },
-                        )
-                      : null,
-                  onTap: () {
-                    if (pick && !edit) {
-                      Navigator.pop(c, p);
-                      return;
-                    }
-                    final screen = NewHuntScreen(preset: p, editingPreset: edit);
-                    if (edit) {
-                      openPage(c, screen);
-                    } else {
-                      startHunt(c, screen);
-                    }
-                  },
                 ),
               ),
           ],
@@ -496,7 +497,7 @@ Widget widgetChoice(BuildContext c, Hunt h) {
           value: s.local('widgetHunt') == h.id,
           onChanged: (v) => s.setLocal('widgetHunt', v ? h.id : ''),
         )
-      : const SizedBox.shrink();
+      : SizedBox.shrink();
 }
 
 List<Widget> catchExtras(BuildContext c, Data extra, Game game, int? id, VoidCallback change) {
@@ -509,7 +510,7 @@ List<Widget> catchExtras(BuildContext c, Data extra, Game game, int? id, VoidCal
       }),
     if (id == 327)
       ListTile(
-        title: const Text('Spots'),
+        title: Text('Spots'),
         subtitle: Text(spotText(extra['spots'] ?? '', game)),
         onTap: () async {
           final v = await openPage<String>(c, spotEditor(extra['spots'], game));
@@ -530,19 +531,19 @@ void slotOptions(BuildContext c) {
     context: c,
     builder: (ctx) => StatefulBuilder(
       builder: (c, set) => AlertDialog(
-        title: const Text('Own Slots'),
+        title: Text('Own Slots'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             for (final k in ['Forms', 'Genders', 'After the Main Dex'])
-              SwitchListTile(
+              ToggleRow(
                 title: Text(k),
                 value: own(s, k),
                 onChanged: (v) => set(() => s.setLocal('slot$k', v ? '1' : '')),
               ),
           ],
         ),
-        actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Done'))],
+        actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text('Done'))],
       ),
     ),
   );

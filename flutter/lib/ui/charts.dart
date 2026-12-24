@@ -33,7 +33,7 @@ class OddsCurve extends CustomPainter {
       final label = TextPainter(
         text: TextSpan(
           text: 'Now',
-          style: TextStyle(color: color, fontSize: 13),
+          style: Txt.caption.copyWith(color: color, fontSize: 13),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
@@ -48,14 +48,14 @@ class OddsCurve extends CustomPainter {
 List<Widget> curve(BuildContext c, Odds odds, int now, [Hunt? h]) => [
   ValueRow(title: 'Odds', value: odds.label),
   Padding(
-    padding: const EdgeInsets.all(24),
+    padding: EdgeInsets.all(24),
     child: SizedBox(height: 175, child: CustomPaint(painter: OddsCurve(odds, now, Theme.of(c).colorScheme.primary, h))),
   ),
   if (now > 0) ...[
     ValueRow(title: 'Chance by Now', value: Format.percent((h?.chance(now) ?? odds.chance(now)))),
     for (final n in [500, 1000])
       ValueRow(title: 'Within Next ${Format.number(n)}', value: Format.percent(h?.forecast(n).$1 ?? odds.chance(n))),
-    ListTile(title: const Text('Luck'), subtitle: Text(luckLabel(1 - (h?.chance(now) ?? odds.chance(now))))),
+    ListTile(title: Text('Luck'), subtitle: Text(luckLabel(1 - (h?.chance(now) ?? odds.chance(now))))),
   ],
   for (final n in [50, 75, 90, 99])
     ValueRow(
@@ -65,7 +65,7 @@ List<Widget> curve(BuildContext c, Odds odds, int now, [Hunt? h]) => [
 ];
 
 class Calculator extends StatefulWidget {
-  const Calculator({super.key});
+  Calculator({super.key});
   @override
   State<Calculator> createState() => _CalculatorState();
 }
@@ -79,8 +79,8 @@ class _CalculatorState extends State<Calculator> {
   Widget build(BuildContext context) {
     final preview = Hunt(pokemonID: 1, game: game, method: method, settings: settings)..chain = chain;
     final odds = preview.odds;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Odds Calculator')),
+    return AppPage(
+      appBar: PageBar(title: Text('Odds Calculator'), types: const ['electric', 'psychic']),
       body: ListView(
         children: [
           GamePicker(
@@ -111,7 +111,7 @@ class _CalculatorState extends State<Calculator> {
             ),
           ValueRow(title: 'Expected Encounters', value: Format.number(preview.forecast(0).$2.round())),
           ...curve(context, odds, 0, preview),
-          const SectionHeader('All Methods'),
+          SectionHeader('All Methods'),
           for (final m in rankedMethods(game, settings))
             ListTile(
               selected: method == m,
@@ -130,15 +130,15 @@ class _CalculatorState extends State<Calculator> {
 Widget averageLuck(List<CaughtRecord> list) {
   final values = list.map(luck).whereType<double>().toList();
   return values.isEmpty
-      ? const SizedBox.shrink()
+      ? SizedBox.shrink()
       : ListTile(
-          title: const Text('Average Luck'),
+          title: Text('Average Luck'),
           subtitle: Text(luckLabel(values.reduce((a, b) => a + b) / values.length)),
         );
 }
 
 class Recap extends StatefulWidget {
-  const Recap({super.key});
+  Recap({super.key});
   @override
   State<Recap> createState() => _RecapState();
 }
@@ -170,13 +170,13 @@ class _RecapState extends State<Recap> {
       subtitle: Text('${r.displayName} · ${Format.date(r.date)} · ${r.encounters}'),
       onTap: () => openPage(context, RecordDetailScreen(recordID: r.id)),
     );
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Year in Shinies'),
+    return AppPage(
+      appBar: PageBar(
+        title: Text('Year in Shinies'),
         actions: [
           if (current != null)
             IconButton(
-              icon: const Icon(Icons.share),
+              icon: Icon(Sym.share),
               tooltip: 'Share Poster',
               onPressed: () => sharePoster(context, current, list),
             ),
@@ -185,17 +185,19 @@ class _RecapState extends State<Recap> {
       body: ListView(
         children: [
           if (list.isEmpty)
-            const ListTile(title: Text('No dated shinies'))
+            ListTile(title: Text('No dated shinies'))
           else ...[
             choice('Year', '$current', {for (final y in years) '$y': '$y'}, (v) => setState(() => year = int.parse(v))),
-            Wrap(
-              children: [
-                for (final r in list)
-                  InkWell(
-                    onTap: () => openPage(context, RecordDetailScreen(recordID: r.id)),
-                    child: SpriteView(id: r.currentPokemonID, size: 52),
-                  ),
-              ],
+            RowPad(
+              child: Wrap(
+                children: [
+                  for (final r in list)
+                    InkWell(
+                      onTap: () => openPage(context, RecordDetailScreen(recordID: r.id)),
+                      child: SpriteView(id: r.currentPokemonID, size: 52),
+                    ),
+                ],
+              ),
             ),
             ValueRow(title: 'Shinies', value: '${list.length}'),
             ValueRow(title: 'Unique', value: '${list.map((r) => r.currentPokemonID).toSet().length}'),
@@ -218,7 +220,7 @@ class _RecapState extends State<Recap> {
               title: 'Best Month',
               value: top(
                 list.map(
-                  (r) => const [
+                  (r) => [
                     'January',
                     'February',
                     'March',

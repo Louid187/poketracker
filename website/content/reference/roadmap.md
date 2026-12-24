@@ -179,7 +179,7 @@ Mega, Primal, Gigantamax and other battle forms, grouped on the page of their Po
 </div>
 
 <div class="tl done" markdown>
-<span class="tl-state">Released on iPhone and Mac</span>
+<span class="tl-state">Released</span>
 
 ### 0.9 · The big redesign
 
@@ -191,7 +191,6 @@ Every screen is new, in the colors of your Pokémon and games, or plain if you p
 
 ### The next updates
 
-- **The redesign on Windows and Android**
 
 - **A server** that keeps your devices in sync
 - **Wild rates for Scarlet and Violet**, once there's a source to trust

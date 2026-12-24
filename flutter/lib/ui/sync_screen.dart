@@ -7,11 +7,16 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
+
+import 'look.dart';
+
 import 'package:url_launcher/url_launcher.dart';
 
 import '../models/pokedex.dart';
 import '../data/app_store.dart';
 import '../data/sync.dart';
+import 'features.dart' show profileTitle;
+import 'sprite_view.dart';
 
 Sync? syncService;
 bool newer(String version, String current) {
@@ -44,17 +49,9 @@ Future<void> notices(BuildContext context, AppStore store) async {
       : newer(appVersion, store.seen) || finished && store.seen == appVersion && previous != appVersion;
   if (news) {
     final text = await rootBundle.loadString('assets/CHANGELOG.md');
-    final section = whatsNew(text, store.seen == appVersion ? (previous.isEmpty ? '0.8.14' : previous) : store.seen);
+    final notes = releaseNotes(text, store.seen == appVersion ? (previous.isEmpty ? '0.8.14' : previous) : store.seen);
     if (!context.mounted) return;
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text("What's New in $appVersion"),
-        scrollable: true,
-        content: Text(section),
-        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Done'))],
-      ),
-    );
+    await Navigator.of(context, rootNavigator: true).push(sheet<void>((_) => WhatsNewPage(notes: notes)));
   }
   if (finished) store.setLocal('lastSeenRelease', appVersion);
   await store.markSeen(appVersion);
@@ -62,23 +59,23 @@ Future<void> notices(BuildContext context, AppStore store) async {
   try {
     final res = await http
         .get(Uri.parse('https://api.github.com/repos/Louid187/poketracker/releases/latest'))
-        .timeout(const Duration(seconds: 8));
+        .timeout(Duration(seconds: 8));
     if (res.statusCode != 200) return;
     final url = release(jsonDecode(res.body), Platform.isWindows);
     if (url == null || !context.mounted || !store.checks) return;
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Update Available'),
+        title: Text('Update Available'),
         content: Text('PokeTracker ${url.pathSegments.last}'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Later')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Later')),
           FilledButton(
             onPressed: () {
               Navigator.pop(ctx);
               launchUrl(url, mode: LaunchMode.externalApplication);
             },
-            child: const Text('Open Release'),
+            child: Text('Open Release'),
           ),
         ],
       ),
@@ -139,12 +136,13 @@ String describe(Map? p, {bool compact = false}) {
 }
 
 class SyncScreen extends StatelessWidget {
-  const SyncScreen({super.key, required this.sync});
+  SyncScreen({super.key, required this.sync});
   final Sync sync;
   String conflictTitle(String k) {
     final p = sync.ledger.current[k]?['payload'] ?? sync.ledger.conflicts[k]['payload'];
     if (p == null) return 'Deleted';
-    if (k.startsWith('profile:') || k.startsWith('bingo:')) return p['name'];
+    if (k.startsWith('profile:')) return profileTitle(p);
+    if (k.startsWith('bingo:')) return p['name'];
     if (k.startsWith('wish:')) return 'Wish - ${Pokedex.shared.name(p['pokemonID'])}';
     if (k.startsWith('plan:')) return p['file']['title'] ?? 'Route Plan';
     if (k.startsWith('filter:')) return 'Saved Filter - ${p['name']}';
@@ -158,15 +156,15 @@ class SyncScreen extends StatelessWidget {
     final value = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Connect by IP Address'),
+        title: Text('Connect by IP Address'),
         content: TextField(
           autofocus: true,
-          decoration: const InputDecoration(hintText: '192.168.1.10'),
+          decoration: InputDecoration(hintText: '192.168.1.10'),
           onChanged: (v) => host = v.trim(),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, host), child: const Text('Connect')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, host), child: Text('Connect')),
         ],
       ),
     );
@@ -179,8 +177,8 @@ class SyncScreen extends StatelessWidget {
       builder: (ctx) => AlertDialog(
         title: Text('$title?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Confirm')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text('Confirm')),
         ],
       ),
     );
@@ -188,8 +186,8 @@ class SyncScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Sync')),
+  Widget build(BuildContext context) => AppPage(
+    appBar: PageBar(title: Text('Sync'), types: const ['water', 'ice']),
     body: ListenableBuilder(
       listenable: sync,
       builder: (context, _) {
@@ -198,7 +196,7 @@ class SyncScreen extends StatelessWidget {
           children: [
             if (s.error != null)
               ListTile(
-                leading: const Icon(Icons.error_outline),
+                leading: Icon(Sym.warning),
                 title: Text(s.error!),
                 trailing: s.ready
                     ? TextButton(
@@ -206,13 +204,13 @@ class SyncScreen extends StatelessWidget {
                           s.error = null;
                           s.restart();
                         },
-                        child: const Text('Try Again'),
+                        child: Text('Try Again'),
                       )
                     : null,
               ),
             if (s.ready) ...[
-              SwitchListTile(title: const Text('Find Devices'), value: s.find, onChanged: s.pairing ? null : s.setFind),
-              if (s.pairing && s.code == null) const LinearProgressIndicator(),
+              ToggleRow(title: Text('Find Devices'), value: s.find, onChanged: s.pairing ? null : s.setFind),
+              if (s.pairing && s.code == null) LinearProgressIndicator(),
               if (s.code != null)
                 Card(
                   child: Column(
@@ -222,38 +220,34 @@ class SyncScreen extends StatelessWidget {
                       if (s.prompt != null)
                         OverflowBar(
                           children: [
-                            TextButton(onPressed: () => s.answer(false), child: const Text('Cancel')),
-                            FilledButton(onPressed: () => s.answer(true), child: const Text('Link')),
+                            TextButton(onPressed: () => s.answer(false), child: Text('Cancel')),
+                            FilledButton(onPressed: () => s.answer(true), child: Text('Link')),
                           ],
                         )
                       else
-                        TextButton(onPressed: s.cancel, child: const Text('Cancel')),
+                        TextButton(onPressed: s.cancel, child: Text('Cancel')),
                     ],
                   ),
                 ),
-              if (s.pairing && s.code == null) TextButton(onPressed: s.cancel, child: const Text('Cancel')),
+              if (s.pairing && s.code == null) TextButton(onPressed: s.cancel, child: Text('Cancel')),
               if (s.find && !s.pairing) ...[
-                if (s.nearby.isEmpty) const ListTile(title: Text('Searching...')),
+                if (s.nearby.isEmpty) ListTile(title: Text('Searching...')),
                 for (final d in s.nearby.values)
                   ListTile(
-                    leading: const Icon(Icons.devices),
+                    leading: Icon(Sym.pc),
                     title: Text(d.name),
-                    trailing: const Text('Link'),
+                    trailing: Text('Link'),
                     onTap: () => s.connect(s.address(d)!, d.port),
                   ),
-                ListTile(
-                  leading: const Icon(Icons.lan_outlined),
-                  title: const Text('Connect by IP Address'),
-                  onTap: () => ip(context),
-                ),
+                ListTile(leading: Icon(Sym.network), title: Text('Connect by IP Address'), onTap: () => ip(context)),
               ],
               if (s.group != null) ...[
-                const Divider(),
+                Divider(),
                 Center(
                   child: Column(
                     children: [
-                      Icon(Platform.isWindows ? Icons.computer : Icons.phone_android, size: 44),
-                      const Text('This Device'),
+                      Icon(Platform.isWindows ? Sym.pc : Sym.phone, size: 44),
+                      Text('This Device'),
                       Wrap(
                         alignment: WrapAlignment.center,
                         children: [
@@ -274,19 +268,19 @@ class SyncScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                const ListTile(title: Text('Linked Devices')),
+                ListTile(title: Text('Linked Devices')),
                 for (final m in s.active)
                   if (m['deviceId'] != s.id)
                     ListTile(
                       title: Text(m['name']),
                       subtitle: Text(s.online.containsKey(m['deviceId']) ? 'Connected' : 'Offline'),
                       trailing: IconButton(
-                        icon: const Icon(Icons.link_off),
+                        icon: Icon(Icons.link_off),
                         tooltip: 'Remove',
                         onPressed: () => remove(context, m['deviceId'], "Remove ${m['name']}"),
                       ),
                     ),
-                const Divider(),
+                Divider(),
                 ListTile(title: Text('Conflicts (${s.ledger.conflicts.length})')),
                 for (final k in s.ledger.conflicts.keys)
                   ExpansionTile(
@@ -298,7 +292,7 @@ class SyncScreen extends StatelessWidget {
                           for (final choice in ['This Device', 'Other'])
                             Expanded(
                               child: Padding(
-                                padding: const EdgeInsets.all(8),
+                                padding: EdgeInsets.all(8),
                                 child: Column(
                                   children: [
                                     Text(choice),
@@ -337,10 +331,7 @@ class SyncScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                ListTile(
-                  title: const Text('Unlink This Device'),
-                  onTap: () => remove(context, s.id, 'Unlink This Device'),
-                ),
+                ListTile(title: Text('Unlink This Device'), onTap: () => remove(context, s.id, 'Unlink This Device')),
               ],
             ],
           ],
@@ -352,7 +343,7 @@ class SyncScreen extends StatelessWidget {
 
 /// Shows "Sync Update Required" once per incompatible device while Settings is open.
 class SyncUpdateNotice extends StatefulWidget {
-  const SyncUpdateNotice({super.key, required this.sync, required this.child});
+  SyncUpdateNotice({super.key, required this.sync, required this.child});
   final Sync? sync;
   final Widget child;
 
@@ -384,9 +375,9 @@ class _SyncUpdateNoticeState extends State<SyncUpdateNotice> {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Sync Update Required'),
+        title: Text('Sync Update Required'),
         content: Text(message),
-        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text('OK'))],
       ),
     );
     s.updateNotice = null;
@@ -397,18 +388,25 @@ class _SyncUpdateNoticeState extends State<SyncUpdateNotice> {
   Widget build(BuildContext context) => widget.child;
 }
 
-String whatsNew(String text, [String previous = '0.7.1']) {
+String whatsNew(String text, [String previous = '0.7.1']) => releaseNotes(
+  text,
+  previous,
+).map((n) => '${n.$1}\n${n.$2.replaceAll('### ', '').replaceAll('**', '').trim()}').join('\n\n');
+
+/// Every version after `previous`, newest first, with its notes in Markdown.
+List<(String, String)> releaseNotes(String text, String previous) {
   if (!RegExp(r'^\d+\.\d+\.\d+$').hasMatch(previous)) previous = '0.7.1';
   final sections = text.replaceAll('\r', '').split('\n## [').skip(1);
-  final result = <String>[];
+  final result = <(String, String)>[];
   for (final section in sections) {
     final version = section.split(']').first;
     if (version == 'Unreleased') continue;
     if (!newer(version, previous)) break;
     if (version == '0.8.6') {
-      result.add(
-        '0.8.6\nWindows and Android now include all updates since 0.7.9. Windows saves a dated backup each day it syncs. Find the folder in Settings under Backup.',
-      );
+      result.add((
+        '0.8.6',
+        'Windows and Android now include all updates since 0.7.9. Windows saves a dated backup each day it syncs. Find the folder in Settings under Backup.',
+      ));
       continue;
     }
     var body = section
@@ -440,7 +438,110 @@ String whatsNew(String text, [String previous = '0.7.1']) {
     if (version == '0.8.14' && Platform.isAndroid) {
       body += '\n- Android home screen widget. Hold a hunt and choose Show in Widget. Tap the widget to open the hunt.';
     }
-    result.add('$version\n${body.replaceAll('### ', '').replaceAll('**', '').trim()}');
+    result.add((version, body.trim()));
   }
-  return result.join('\n\n');
+  return result;
+}
+
+enum NoteKind { version, heading, bullet, text }
+
+/// The notes as rows. A bullet runs on over its indented lines.
+List<(NoteKind, String)> noteRows(List<(String, String)> notes) {
+  final rows = <(NoteKind, String)>[];
+  for (final (i, (version, body)) in notes.indexed) {
+    // The newest version already stands big at the top.
+    if (i > 0) rows.add((NoteKind.version, version));
+    for (final raw in body.split('\n')) {
+      final line = raw.trim();
+      if (line.isEmpty) continue;
+      if (line.startsWith('### ')) {
+        rows.add((NoteKind.heading, line.substring(4)));
+      } else if (line.startsWith('- ')) {
+        rows.add((NoteKind.bullet, line.substring(2)));
+      } else if (raw.startsWith(' ') && rows.isNotEmpty && rows.last.$1 == NoteKind.bullet) {
+        rows.last = (NoteKind.bullet, '${rows.last.$2} $line');
+      } else {
+        rows.add((NoteKind.text, line));
+      }
+    }
+  }
+  return rows;
+}
+
+/// After an update: what changed since the version before (WhatsNewView in Updates.swift).
+class WhatsNewPage extends StatelessWidget {
+  const WhatsNewPage({super.key, required this.notes});
+  final List<(String, String)> notes;
+
+  Widget _text(String s) => Text.rich(
+    TextSpan(
+      children: [
+        for (final (i, part) in s.split('**').indexed)
+          TextSpan(
+            text: part,
+            style: i.isOdd ? const TextStyle(fontWeight: FontWeight.w700) : null,
+          ),
+      ],
+    ),
+    style: Txt.body,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    var heading = '';
+    final children = <Widget>[];
+    for (final (kind, text) in noteRows(notes)) {
+      if (kind == NoteKind.heading) heading = text;
+      children.add(switch (kind) {
+        NoteKind.version => Padding(
+          padding: const EdgeInsets.only(top: 22),
+          child: Text(text, style: Txt.title),
+        ),
+        NoteKind.heading => DexHeading(text),
+        NoteKind.bullet => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 12,
+            children: [
+              SizedBox(
+                width: 24,
+                child: switch (heading) {
+                  'Added' => const Icon(Icons.add_circle, size: 20, color: Color(0xff34c759)),
+                  'Fixed' => const Icon(Icons.build, size: 18, color: Color(0xff32ade6)),
+                  _ => const Icon(Icons.auto_awesome, size: 20, color: Color(0xffffcc00)),
+                },
+              ),
+              Expanded(child: _text(text)),
+            ],
+          ),
+        ),
+        NoteKind.text => Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: _text(text)),
+      });
+    }
+    return OpenPage(
+      title: "What's New",
+      types: const ['electric', 'fire'],
+      topRoom: 34,
+      top: Row(
+        spacing: 8,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text("What's New", style: Txt.title3),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(appVersion, style: Txt.huge(60)),
+                ),
+              ],
+            ),
+          ),
+          SpriteView(id: 25, size: 116),
+        ],
+      ),
+      children: children,
+    );
+  }
 }

@@ -1,11 +1,26 @@
 import 'dart:async';
 
 import '../../models/catalog.dart';
-import '../features.dart' show Boxes, openPage, evolveCatch, gameText, PlanHints, addRecord, choice;
+import '../features.dart'
+    show
+        Marked,
+        Boxes,
+        shownPlace,
+        profileTitle,
+        typesOf,
+        openPage,
+        evolveCatch,
+        gameText,
+        PlanHints,
+        addRecord,
+        gameImage;
 
 // Port of apple/PokeTracker/Features/Plans/PlanView.swift: plan checklist, plan request, paste.
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../look.dart';
+
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/app_store.dart';
@@ -27,7 +42,13 @@ Set<int> normalCaught(List<CaughtRecord> records) => {
 /// One route plan: steps, stops, and a checkbox per Pokémon and task. Ticking a Dex Pokémon adds
 /// it to the Normal collection; ticks follow the collection, so Pokémon caught elsewhere are ticked too.
 class PlanScreen extends StatefulWidget {
-  const PlanScreen({super.key, required this.planID});
+  PlanScreen({super.key, required this.planID, this.beside = false, this.step});
+
+  /// Only this step; none = the whole plan.
+  final int? step;
+
+  /// Beside the Collection, which shows the place of a Pokémon that is clicked.
+  final bool beside;
 
   final String planID;
   @override
@@ -40,241 +61,389 @@ class _PlanState extends State<PlanScreen> {
   Widget build(BuildContext context) {
     final store = AppScope.of(context);
     final plan = store.plans.where((p) => p.id == planID).firstOrNull;
-    if (plan == null) return const Scaffold();
+    if (plan == null) return const AppPage();
     final file = plan.file;
     final progress = PlanProgress(file: file, checked: plan.checked, caught: normalCaught(store.records));
-    final secondary = TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant);
-
+    final look = Look.of(context), step = widget.step;
+    final (have, total) = progress.count(step);
     final line = store.local('planLine') == '1';
-    var opened = false;
-    final rows = <Widget>[];
-    for (final (i, step) in file.steps.indexed) {
-      final children = <Widget>[];
-      final remaining = step.stops.asMap().keys.any((j) => !progress.isStopDone(i, j));
-      for (final (j, stop) in step.stops.indexed) {
-        final complete = progress.isStopDone(i, j);
-        final items = _stopRows(context, plan, stop, i, j, progress, secondary);
-        if (complete) {
-          children.add(
-            ExpansionTile(
-              key: ValueKey('done-$i-$j'),
-              leading: const Icon(Icons.check_circle, color: Colors.green),
-              title: Text('Completed · ${stop.title}'),
-              children: items,
+    final next = progress.nextStop;
+    return OpenPage(
+      title: step == null ? file.title : file.steps[step].title,
+      types: file.gameValue == null ? const ['normal'] : typesOf(file.gameValue!.table['mascot']),
+      topRoom: 34,
+      top: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
+        children: [
+          Row(
+            spacing: 8,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 8,
+                  children: [
+                    Opacity(
+                      opacity: .75,
+                      child: Text(
+                        step == null ? ['Route Plan', ?file.scope].join(' · ') : file.title,
+                        style: Txt.headline,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    OpenTitle(step == null ? file.title : file.steps[step].title),
+                  ],
+                ),
+              ),
+              if (file.gameValue case final g?) SizedBox(width: 100, height: 90, child: FittedBox(child: gameImage(g))),
+            ],
+          ),
+          if (step == null)
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                if (file.gameChoices.isEmpty) OpenChip(child: Text(file.game)),
+                for (final g in file.gameChoices) OpenChip(child: gameText(g)),
+              ],
             ),
-          );
-        } else {
-          children.addAll(items);
-        }
-      }
-      if (line) {
-        rows.addAll(children);
-      } else {
-        rows.add(
-          ExpansionTile(
-            key: ValueKey((i, remaining && !opened)),
-            initiallyExpanded: remaining && !opened,
-            title: _stepHeader(context, step, progress.count(i)),
-            children: [if (step.note != null) Text(step.note!), ...children],
+          Row(
+            spacing: 12,
+            children: [
+              Text('$have / $total', style: Txt.title2.copyWith(fontWeight: FontWeight.w800)),
+              Expanded(
+                child: Builder(
+                  builder: (c) =>
+                      OpenBar(total == 0 ? 0 : have / total, color: Theme.of(c).colorScheme.onSurface, height: 10),
+                ),
+              ),
+            ],
           ),
-        );
-      }
-      if (remaining) opened = true;
-    }
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(file.title),
-        centerTitle: true,
-        actions: [
-          IconButton(
-            tooltip: 'Whole Route',
-            icon: Icon(line ? Icons.view_agenda : Icons.timeline),
-            onPressed: () => store.setLocal('planLine', line ? '' : '1'),
+        ],
+      ),
+      actions: [
+        if (step == null) ...[
+          BarButton(
+            line ? 'Steps' : 'Route Line',
+            line ? Sym.list : Icons.timeline,
+            () => store.setLocal('planLine', line ? '' : '1'),
           ),
-          PopupMenuButton<String>(
-            tooltip: 'More',
-            icon: const Icon(Icons.more_horiz),
-            onSelected: (v) async {
-              if (v == 'export') {
+          BarButton(
+            'More',
+            Sym.more,
+            null,
+            items: () => [
+              Item('Export for Obsidian', Sym.page, () {
                 final name = file.title.replaceAll('/', '-').replaceAll('\\', '-');
-                await exportTextFile(
+                exportTextFile(
                   '$name.md',
                   PlanMarkdown.make(file, progress),
                   mimeType: 'text/markdown',
                   extension: 'md',
                 );
-              } else if (v == 'delete' && context.mounted) {
-                final ok = await confirm(context, 'Delete this plan?', ['Delete Plan']);
-                if (ok == null || !context.mounted) return;
-                Navigator.of(context).pop();
-                store.plans.removeWhere((p) => p.id == plan.id);
-                await store.save();
-              }
-            },
-            itemBuilder: (_) => const [
-              PopupMenuItem(
-                value: 'export',
-                child: ListTile(leading: Icon(Icons.description_outlined), title: Text('Export for Obsidian')),
-              ),
-              PopupMenuItem(
-                value: 'delete',
-                child: ListTile(
-                  leading: Icon(Icons.delete_outline, color: Colors.red),
-                  title: Text('Delete Plan', style: TextStyle(color: Colors.red)),
-                ),
-              ),
+              }),
             ],
           ),
         ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
-        children: [
-          _header(context, file, progress, secondary),
-          for (final game in plan.planGames)
-            if (store.data.profiles.any((p) => p['game'] == game.raw))
-              choice('Profile · ${game.displayName}', linked(store, plan, game) ?? '', {
-                '': 'None',
-                for (final p in store.data.profiles)
-                  if (p['game'] == game.raw) p['id']: p['name'],
-              }, (v) => link(context, store, plan, game, v)),
-          ...rows,
-        ],
-      ),
-    );
-  }
-
-  Widget _header(BuildContext context, PlanFile file, PlanProgress progress, TextStyle secondary) {
-    final (have, total) = progress.count();
-    final next = progress.nextStop;
-    final tint = Theme.of(context).colorScheme.primary;
-    final choices = file.gameChoices;
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              file.gameValue == null ? Text(file.game) : gameText(file.gameValue!),
-              if (file.scope != null) Text(' · ${file.scope}', style: secondary),
-              if (choices.length > 1)
-                Flexible(
-                  child: Text(
-                    ' + ${choices.skip(1).map((g) => g.displayName).join(', ')}',
-                    style: secondary,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+      ],
+      children: [
+        const SizedBox(height: 14),
+        if (step != null) ...[
+          if (file.steps[step].note case final n?) _note(n),
+          ..._line(context, plan, step, progress),
+        ] else ...[
+          if (file.note case final n?) _note(n),
+          if (line)
+            for (final i in file.steps.indexed.map((e) => e.$1)) ...[
+              _stepHeading(file.steps[i], progress.count(i)),
+              if (file.steps[i].note case final n?) _note(n),
+              ..._line(context, plan, i, progress),
+            ]
+          else ...[
+            if (next != null)
+              OpenCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 6,
+                  children: [
+                    Text('Next Stop', style: Txt.caption.semibold.on(look.gold)),
+                    _stopTitle(file.steps[next.$1].stops[next.$2], Txt.title2),
+                    ..._stopContent(context, plan, next.$1, next.$2, progress),
+                  ],
                 ),
-              const Spacer(),
-              Text(
-                '$have / $total',
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  fontFeatures: [FontFeature.tabularFigures()],
+              )
+            else if (total > 0)
+              OpenCard(
+                child: Row(
+                  spacing: 10,
+                  children: [
+                    const Icon(Icons.verified, color: Colors.green),
+                    Text('Plan complete', style: Txt.title3.on(Colors.green)),
+                  ],
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          LinearProgressIndicator(value: total == 0 ? 0 : have / total, color: Colors.green),
-          if (file.note != null) ...[const SizedBox(height: 8), Text(file.note!)],
-          const SizedBox(height: 8),
-          if (next != null)
-            Row(
-              children: [
-                Icon(Icons.arrow_circle_right_outlined, color: tint, size: 18),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    'Next: ${file.steps[next.$1].stops[next.$2].title}',
-                    style: TextStyle(color: tint, fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ],
-            )
-          else if (total > 0)
-            const Row(
-              children: [
-                Icon(Icons.verified, color: Colors.green, size: 18),
-                SizedBox(width: 6),
-                Text(
-                  'Plan complete',
-                  style: TextStyle(color: Colors.green, fontWeight: FontWeight.w600),
-                ),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _stepHeader(BuildContext context, PlanStep step, (int, int) count) {
-    final (have, total) = count;
-    final style = Theme.of(context).textTheme.labelLarge
-        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
-      child: Row(
-        children: [
-          Expanded(child: Text(step.title.toUpperCase(), style: style)),
-          if (total > 0) Text('$have / $total', style: style),
-        ],
-      ),
-    );
-  }
-
-  List<Widget> _stopRows(
-    BuildContext context,
-    RoutePlan plan,
-    PlanStop stop,
-    int step,
-    int j,
-    PlanProgress progress,
-    TextStyle secondary,
-  ) {
-    final done = progress.isStopDone(step, j);
-    return [
-      ListTile(
-        leading: Icon(done ? Icons.check_circle : Icons.circle_outlined, color: done ? Colors.green : secondary.color),
-        title: Row(
-          children: [
-            Flexible(
-              child: Text(stop.title, style: const TextStyle(fontWeight: FontWeight.w600)),
-            ),
-            if (stop.unverified) const Padding(padding: EdgeInsets.only(left: 6), child: UnverifiedBadge()),
+            const DexHeading('Steps'),
+            for (final (i, st) in file.steps.indexed)
+              Padding(padding: const EdgeInsets.only(bottom: 10), child: _stepCard(context, st, i, progress)),
           ],
-        ),
-        subtitle: stop.note == null && stop.sources.isEmpty
-            ? null
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (stop.note != null) Text(stop.note!),
-                  if (stop.sources.isNotEmpty)
-                    Wrap(
-                      spacing: 10,
-                      children: [
-                        for (final s in stop.sources)
-                          InkWell(
-                            onTap: () {
-                              final uri = Uri.tryParse(s.url);
-                              if (uri != null) launchUrl(uri);
-                            },
-                            child: Text(
-                              s.label,
-                              style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.primary),
-                            ),
-                          ),
-                      ],
+          if (plan.planGames.any((g) => store.data.profiles.any((p) => p['game'] == g.raw))) ...[
+            const DexHeading('Save Files'),
+            for (final game in plan.planGames)
+              if (store.data.profiles.any((p) => p['game'] == game.raw))
+                Row(
+                  spacing: 12,
+                  children: [
+                    Expanded(child: gameText(game)),
+                    SizedBox(
+                      width: 220,
+                      child: DropBox<String>(
+                        isExpanded: true,
+                        value: linked(store, plan, game) ?? '',
+                        items: [
+                          const DropdownMenuItem(value: '', child: Text('None')),
+                          for (final p in store.data.profiles)
+                            if (p['game'] == game.raw) DropdownMenuItem(value: p['id'], child: Text(profileTitle(p))),
+                        ],
+                        onChanged: (v) {
+                          if (v != null) link(context, store, plan, game, v);
+                        },
+                      ),
                     ),
+                  ],
+                ),
+          ],
+          const SizedBox(height: 14),
+          OpenFact(
+            'Delete',
+            '',
+            onTap: () async {
+              final nav = Navigator.of(context);
+              if (await confirm(context, 'Delete this plan?', ['Delete']) == null) return;
+              if (!widget.beside) nav.pop();
+              store.plans.removeWhere((p) => p.id == plan.id);
+              await store.save();
+            },
+            child: Icon(Sym.delete, color: Colors.red),
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// Stops opened or closed by hand; otherwise the next one is open.
+  final opened = <(int, int), bool>{};
+
+  /// Steps whose finished stops are unfolded.
+  final unfolded = <int>{};
+
+  Widget _note(String text) => Builder(
+    builder: (c) => Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Text(text, style: Txt.subheadline.on(Look.of(c).secondary)),
+    ),
+  );
+
+  Widget _stopTitle(PlanStop stop, TextStyle style) => Row(
+    spacing: 6,
+    children: [
+      Flexible(child: Text(stop.title, style: style)),
+      if (stop.unverified) UnverifiedBadge(),
+    ],
+  );
+
+  Widget _stepHeading(PlanStep step, (int, int) count) => DexHeading(
+    step.title,
+    trailing: Builder(
+      builder: (c) => count.$2 == 0
+          ? const SizedBox.shrink()
+          : count.$1 == count.$2
+          ? const Icon(Icons.check_circle, color: Colors.green)
+          : Text('${count.$1} / ${count.$2}', style: Txt.headline.on(Look.of(c).secondary)),
+    ),
+  );
+
+  Widget _stepCard(BuildContext context, PlanStep step, int i, PlanProgress progress) {
+    final (have, total) = progress.count(i);
+    final finished = step.stops.indexed.every((e) => progress.isStopDone(i, e.$1));
+    final items = [for (final s in step.stops) ...s.items];
+    final id = (items.where((v) => !v.isHelper).lastOrNull ?? items.lastOrNull)?.pokemon;
+    final look = Look.of(context);
+    return OpenCard(
+      padding: const EdgeInsets.all(10),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => PlanScreen(planID: planID, beside: widget.beside, step: i),
+        ),
+      ),
+      child: Row(
+        spacing: 12,
+        children: [
+          SizedBox.square(
+            dimension: 58,
+            child: id == null ? Icon(Sym.list, color: look.secondary) : SpriteView(id: id, shiny: false, size: 58),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 6,
+              children: [
+                Text(step.title, style: Txt.title3, maxLines: 2, overflow: TextOverflow.ellipsis),
+                OpenBar(
+                  total == 0 ? (finished ? 1 : 0) : have / total,
+                  color: finished ? Colors.green : null,
+                  height: 7,
+                ),
+                Text(
+                  step.stops.length == 1 ? '1 stop' : '${step.stops.length} stops',
+                  style: Txt.caption.on(look.secondary),
+                ),
+              ],
+            ),
+          ),
+          if (total > 0) Text('$have / $total', style: Txt.headline),
+          const OpenArrow(),
+        ],
+      ),
+    );
+  }
+
+  /// A step's stops along a line, the finished ones folded.
+  List<Widget> _line(BuildContext context, RoutePlan plan, int i, PlanProgress progress) {
+    final stops = plan.file.steps[i].stops, look = Look.of(context);
+    final done = [
+      for (var j = 0; j < stops.length; j++)
+        if (progress.isStopDone(i, j)) j,
+    ];
+    final all = done.length == stops.length;
+    final foldable = widget.step != null && all ? const <int>[] : done;
+    final open = unfolded.contains(i);
+    final shown = [
+      for (var j = 0; j < stops.length; j++)
+        if (open || !foldable.contains(j)) j,
+    ];
+    final next = widget.step == null
+        ? progress.nextStop
+        : [
+            for (var j = 0; j < stops.length; j++)
+              if (!done.contains(j)) (i, j),
+          ].firstOrNull;
+    return [
+      if (foldable.isNotEmpty)
+        _OnLine(
+          color: Colors.green,
+          first: true,
+          last: shown.isEmpty,
+          child: Tap(
+            onTap: () => setState(() => open ? unfolded.remove(i) : unfolded.add(i)),
+            child: SizedBox(
+              height: 32,
+              child: Row(
+                children: [
+                  Expanded(child: Text('${foldable.length} Completed', style: Txt.headline.on(look.secondary))),
+                  OpenArrow(open: open),
                 ],
               ),
-      ),
+            ),
+          ),
+        ),
+      for (final j in shown)
+        _OnLine(
+          color: done.contains(j)
+              ? Colors.green
+              : (i, j) == next
+              ? look.gold
+              : const Color(0xff737373),
+          first: foldable.isEmpty && j == shown.first,
+          last: j == shown.last,
+          child: _stopRow(context, plan, i, j, progress, (i, j) == next),
+        ),
+    ];
+  }
+
+  Widget _stopRow(BuildContext context, RoutePlan plan, int i, int j, PlanProgress progress, bool isNext) {
+    final stop = plan.file.steps[i].stops[j], look = Look.of(context);
+    final open = opened[(i, j)] ?? isNext;
+    final count = stop.items.length + stop.tasks.length;
+    final have =
+        stop.items.indexed.where((e) => progress.isItemDone(e.$2, i, j, e.$1)).length +
+        [
+          for (var k = 0; k < stop.tasks.length; k++)
+            if (plan.checked.contains(RoutePlan.taskKey(i, j, k))) k,
+        ].length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Tap(
+          onTap: () => setState(() => opened[(i, j)] = !open),
+          child: Opacity(
+            opacity: have == count && !open ? .55 : 1,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 32),
+                  child: Row(
+                    spacing: 6,
+                    children: [
+                      Expanded(child: _stopTitle(stop, open ? Txt.title2 : Txt.headline)),
+                      if (isNext) Text('Next', style: Txt.caption.semibold.on(look.gold)),
+                      if (count > 0) Text('$have / $count', style: Txt.subheadline.on(look.secondary)),
+                    ],
+                  ),
+                ),
+                if (!open && stop.items.isNotEmpty)
+                  Wrap(
+                    children: [
+                      for (final (k, item) in stop.items.indexed)
+                        SpriteView(
+                          id: item.pokemon,
+                          shiny: false,
+                          dimmed: !progress.isItemDone(item, i, j, k),
+                          size: 46,
+                        ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ),
+        if (open) ..._stopContent(context, plan, i, j, progress),
+      ],
+    );
+  }
+
+  /// A stop's note, sources, Pokémon and tasks.
+  List<Widget> _stopContent(BuildContext context, RoutePlan plan, int step, int j, PlanProgress progress) {
+    final stop = plan.file.steps[step].stops[j], look = Look.of(context);
+    return [
+      if (stop.note != null) Text(stop.note!, style: Txt.subheadline.on(look.secondary)),
+      if (stop.sources.isNotEmpty)
+        Wrap(
+          spacing: 12,
+          children: [
+            for (final s in stop.sources)
+              InkWell(
+                onTap: () {
+                  final uri = Uri.tryParse(s.url);
+                  if (uri != null) launchUrl(uri);
+                },
+                child: Text(s.label, style: Txt.caption.semibold.on(look.gold)),
+              ),
+          ],
+        ),
       for (var k = 0; k < stop.items.length; k++)
-        _itemRow(context, plan, stop.items[k], step, j, k, progress.isItemDone(stop.items[k], step, j, k), secondary),
+        _itemRow(
+          context,
+          plan,
+          stop.items[k],
+          step,
+          j,
+          k,
+          progress.isItemDone(stop.items[k], step, j, k),
+          TextStyle(color: look.secondary),
+        ),
       for (var k = 0; k < stop.tasks.length; k++)
         CheckRow(
           done: plan.checked.contains(RoutePlan.taskKey(step, j, k)),
@@ -282,7 +451,7 @@ class _PlanState extends State<PlanScreen> {
             plan.toggle(RoutePlan.taskKey(step, j, k));
             AppScope.of(context).save();
           },
-          child: Text(stop.tasks[k]),
+          child: Text(stop.tasks[k], style: Txt.headline),
         ),
     ];
   }
@@ -314,7 +483,7 @@ class _PlanState extends State<PlanScreen> {
       ?item.note,
     ];
     return Padding(
-      padding: const EdgeInsets.only(left: 24),
+      padding: EdgeInsets.zero,
       child: CheckRow(
         done: done,
         open: () {
@@ -323,34 +492,42 @@ class _PlanState extends State<PlanScreen> {
           final profile = store.data.profiles
               .where((p) => p['id'] == pid && Progress(p, store.records).total.contains(dex(item.pokemon)))
               .firstOrNull;
-          openPage(
+          if (widget.beside) {
+            shownPlace.value = (id: item.pokemon, profile: profile?['id']);
+            return;
+          }
+          openPage<void>(
             context,
-            Scaffold(
-              appBar: AppBar(title: Text(profile?['name'] ?? 'Collection')),
-              body: Boxes(profile: profile, focus: item.pokemon),
+            Boxes(
+              profile: profile,
+              focus: item.pokemon,
+              page: (_, v) => OpenPage(
+                title: profile == null ? 'Collection' : profileTitle(profile),
+                types: typesOf(item.pokemon),
+                children: [const SizedBox(height: 12), ...v.items],
+              ),
             ),
           );
         },
         onToggle: () => _toggleItem(context, plan, item, step, stop, index, done),
         child: Row(
           children: [
-            SpriteView(id: item.pokemon, dimmed: !done && pending == null, size: 40),
-            const SizedBox(width: 10),
+            SpriteView(id: item.pokemon, shiny: false, dimmed: !done && pending == null, size: 52),
+            SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Flexible(child: Text(Pokedex.shared.name(item.pokemon))),
-                      if (item.unverified == true)
-                        const Padding(padding: EdgeInsets.only(left: 6), child: UnverifiedBadge()),
+                      Flexible(child: Text(Pokedex.shared.name(item.pokemon), style: Txt.headline)),
+                      if (item.unverified == true) Padding(padding: EdgeInsets.only(left: 6), child: UnverifiedBadge()),
                     ],
                   ),
                   if (!done && !item.isHelper && earlier(item.pokemon).isNotEmpty)
                     TextButton.icon(
                       style: TextButton.styleFrom(foregroundColor: Colors.orange),
-                      icon: const Icon(Icons.sync_alt),
+                      icon: Icon(Sym.swap),
                       label: Text(pending == null ? 'Caught an earlier stage?' : 'Evolve ${pending.pokemonName}'),
                       onPressed: () => pending == null
                           ? earlierCatch(context, plan, item, game)
@@ -422,9 +599,6 @@ class _PlanState extends State<PlanScreen> {
     }
   }
 
-  String? linked(AppStore store, RoutePlan plan, Game g) => store.data.profiles
-      .where((p) => p['game'] == g.raw && plan.profileIDs?.contains(p['id']) == true)
-      .firstOrNull?['id'];
   Future<void> link(BuildContext c, AppStore store, RoutePlan plan, Game game, String id) async {
     final ids = Set<String>.from(plan.profileIDs ?? []);
     ids.remove(linked(store, plan, game));
@@ -471,7 +645,7 @@ class _PlanState extends State<PlanScreen> {
     final id = await showDialog<int>(
       context: c,
       builder: (ctx) => SimpleDialog(
-        title: const Text('Which stage?'),
+        title: Text('Which stage?'),
         children: [
           for (final n in earlier(item.pokemon))
             ListTile(title: Text(Pokedex.shared.name(n)), onTap: () => Navigator.pop(ctx, n)),
@@ -505,8 +679,8 @@ class _PlanState extends State<PlanScreen> {
         children: [
           for (final g in file.gameChoices)
             SimpleDialogOption(onPressed: () => Navigator.of(context).pop(g), child: gameText(g)),
-          SimpleDialogOption(onPressed: () => Navigator.of(context).pop('other'), child: const Text('Other Game…')),
-          SimpleDialogOption(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+          SimpleDialogOption(onPressed: () => Navigator.of(context).pop('other'), child: Text('Other Game…')),
+          SimpleDialogOption(onPressed: () => Navigator.of(context).pop(), child: Text('Cancel')),
         ],
       ),
     );
@@ -523,8 +697,8 @@ class _PlanState extends State<PlanScreen> {
             child: GamePicker(game: game, onChanged: (g) => setState(() => game = g)),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
-            TextButton(onPressed: () => Navigator.of(context).pop(game), child: const Text('Add')),
+            TextButton(onPressed: () => Navigator.of(context).pop(), child: Text('Cancel')),
+            TextButton(onPressed: () => Navigator.of(context).pop(game), child: Text('Add')),
           ],
         ),
       ),
@@ -535,39 +709,84 @@ class _PlanState extends State<PlanScreen> {
 /// A row with a checkbox on the right.
 class CheckRow extends StatelessWidget {
   final VoidCallback? open;
-  const CheckRow({super.key, this.open, required this.done, required this.onToggle, required this.child});
+  CheckRow({super.key, this.open, required this.done, required this.onToggle, required this.child});
 
   final bool done;
   final VoidCallback onToggle;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    title: Opacity(opacity: done ? 0.55 : 1, child: child),
-    trailing: IconButton(
-      onPressed: onToggle,
-      icon: Icon(
-        done ? Icons.check_box : Icons.check_box_outline_blank,
-        color: done ? Colors.green : Theme.of(context).colorScheme.onSurfaceVariant,
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: Tap(
+          onTap: open ?? onToggle,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Opacity(opacity: done ? 0.55 : 1, child: child),
+          ),
+        ),
       ),
-    ),
-    onTap: open ?? onToggle,
+      Semantics(
+        checked: done,
+        child: IconButton(
+          onPressed: onToggle,
+          icon: Icon(
+            done ? Icons.check_circle : Sym.circle,
+            size: 26,
+            color: done ? Colors.green : Look.of(context).secondary,
+          ),
+        ),
+      ),
+    ],
   );
 }
 
-class UnverifiedBadge extends StatelessWidget {
-  const UnverifiedBadge({super.key});
+/// A stop on the line of its route.
+class _OnLine extends StatelessWidget {
+  const _OnLine({required this.color, required this.first, required this.last, required this.child});
+  final Color color;
+  final bool first, last;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: _LinePainter(color, first, last, Look.of(context).primary.withValues(alpha: .18)),
+    child: Padding(padding: const EdgeInsets.only(left: 30, bottom: 14), child: child),
+  );
+}
+
+class _LinePainter extends CustomPainter {
+  const _LinePainter(this.color, this.first, this.last, this.line);
+  final Color color, line;
+  final bool first, last;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Paint()
+      ..color = line
+      ..strokeWidth = 4;
+    if (!first) canvas.drawLine(const Offset(9, 0), const Offset(9, 16), path);
+    if (!last) canvas.drawLine(const Offset(9, 16), Offset(9, size.height), path);
+    canvas.drawCircle(const Offset(9, 16), 8, Paint()..color = color);
+  }
 
   @override
-  Widget build(BuildContext context) => const Tooltip(
+  bool shouldRepaint(_LinePainter old) =>
+      old.color != color || old.first != first || old.last != last || old.line != line;
+}
+
+class UnverifiedBadge extends StatelessWidget {
+  UnverifiedBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
     message: 'Unverified',
-    child: Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 16),
+    child: Icon(Sym.warning, color: Colors.orange, size: 16),
   );
 }
 
 /// A plan in the Hunts list.
 class PlanRow extends StatelessWidget {
-  const PlanRow({super.key, required this.plan, required this.caught, this.onTap});
+  PlanRow({super.key, required this.plan, required this.caught, this.onTap});
 
   final RoutePlan plan;
   final Set<int> caught;
@@ -578,44 +797,47 @@ class PlanRow extends StatelessWidget {
     final file = plan.file;
     final progress = PlanProgress(file: file, checked: plan.checked, caught: caught);
     final (have, total) = progress.count();
-    final next = progress.nextStop;
-    return ListTile(
-      onTap: onTap,
-      title: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    final next = progress.nextStop, look = Look.of(context);
+    return Marked(
+      'plan${plan.id}',
+      child: Tap(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+          child: Row(
+            spacing: 12,
             children: [
-              Icon(Icons.map_outlined, color: Theme.of(context).colorScheme.primary),
-              const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  file.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 6,
+                  children: [
+                    Row(
+                      spacing: 8,
+                      children: [
+                        Icon(Sym.place, size: 17),
+                        Expanded(
+                          child: Text(file.title, style: Txt.headline, maxLines: 1, overflow: TextOverflow.ellipsis),
+                        ),
+                        Text('$have / $total', style: Txt.headline),
+                      ],
+                    ),
+                    OpenBar(total == 0 ? 0 : have / total, color: systemGreen, height: 6),
+                    if (next != null)
+                      Text(
+                        'Next: ${file.steps[next.$1].stops[next.$2].title}',
+                        style: Txt.subheadline.on(look.secondary),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                  ],
                 ),
               ),
-              Text(
-                '$have / $total',
-                style: const TextStyle(fontWeight: FontWeight.w600, fontFeatures: [FontFeature.tabularFigures()]),
-              ),
+              const OpenArrow(),
             ],
           ),
-          const SizedBox(height: 6),
-          LinearProgressIndicator(value: total == 0 ? 0 : have / total, color: Colors.green),
-          if (next != null) ...[
-            const SizedBox(height: 4),
-            Text(
-              'Next: ${file.steps[next.$1].stops[next.$2].title}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.onSurfaceVariant),
-            ),
-          ],
-        ],
+        ),
       ),
-      trailing: const Icon(Icons.chevron_right),
     );
   }
 }
@@ -623,7 +845,7 @@ class PlanRow extends StatelessWidget {
 // MARK: - Plan request
 
 class PlanRequestScreen extends StatefulWidget {
-  const PlanRequestScreen({super.key});
+  PlanRequestScreen({super.key});
 
   @override
   State<PlanRequestScreen> createState() => _PlanRequestScreenState();
@@ -668,12 +890,11 @@ class _PlanRequestScreenState extends State<PlanRequestScreen> {
     final request = _request(normalCaught(store.records));
     final disabled = generations.isEmpty;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Plan Request'),
-        centerTitle: true,
+    return AppPage(
+      appBar: PageBar(
+        title: Text('Plan Request'),
         automaticallyImplyLeading: false,
-        actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Done'))],
+        actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text('Done'))],
       ),
       body: ListView(
         children: [
@@ -686,7 +907,7 @@ class _PlanRequestScreenState extends State<PlanRequestScreen> {
             }),
           ),
           FormRow(
-            title: const Text('Also Allowed'),
+            title: Text('Also Allowed'),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -698,7 +919,7 @@ class _PlanRequestScreenState extends State<PlanRequestScreen> {
                     style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                 ),
-                const Icon(Icons.chevron_right),
+                Icon(Sym.forward),
               ],
             ),
             onTap: () async {
@@ -715,7 +936,7 @@ class _PlanRequestScreenState extends State<PlanRequestScreen> {
               }
             },
           ),
-          const SectionHeader('Generations'),
+          SectionHeader('Generations'),
           for (var gen = 1; gen <= 9; gen++)
             SwitchRow(
               title: 'Generation $gen',
@@ -727,13 +948,13 @@ class _PlanRequestScreenState extends State<PlanRequestScreen> {
               }),
             ),
           SwitchRow(title: 'Include Forms', value: includeForms, onChanged: (v) => setState(() => includeForms = v)),
-          const Divider(),
+          Divider(),
           ValueRow(title: 'Missing', value: '${request.missing.length}'),
           ValueRow(title: 'Owned', value: '${request.owned.length}'),
-          const Divider(),
+          Divider(),
           ListTile(
             enabled: !disabled,
-            leading: Icon(sharesFiles ? Icons.ios_share : Icons.save_alt),
+            leading: Icon(sharesFiles ? Sym.share : Sym.save),
             title: Text(sharesFiles ? 'Share Request' : 'Save Request'),
             onTap: () => exportTextFile(
               'Plan Request - ${game.displayName} ${request.scope}.json',
@@ -744,7 +965,7 @@ class _PlanRequestScreenState extends State<PlanRequestScreen> {
           ),
           ListTile(
             enabled: !disabled,
-            leading: Icon(copied ? Icons.check : Icons.copy),
+            leading: Icon(copied ? Sym.check : Sym.copy),
             title: Text(copied ? 'Copied' : 'Copy Request'),
             onTap: () async {
               await Clipboard.setData(ClipboardData(text: request.encode()));
@@ -759,7 +980,7 @@ class _PlanRequestScreenState extends State<PlanRequestScreen> {
 
 /// Other games a plan may use, grouped by generation. Pops the chosen set.
 class AllowedGamesScreen extends StatefulWidget {
-  const AllowedGamesScreen({super.key, required this.main, required this.allowed});
+  AllowedGamesScreen({super.key, required this.main, required this.allowed});
 
   final Game main;
   final Set<Game> allowed;
@@ -777,8 +998,8 @@ class _AllowedGamesScreenState extends State<AllowedGamesScreen> {
     onPopInvokedWithResult: (didPop, _) {
       if (!didPop) Navigator.of(context).pop(allowed);
     },
-    child: Scaffold(
-      appBar: AppBar(title: const Text('Also Allowed'), centerTitle: true),
+    child: AppPage(
+      appBar: PageBar(title: Text('Also Allowed')),
       body: ListView(
         children: [
           for (final (gen, games) in Game.byGeneration) ...[
@@ -787,9 +1008,7 @@ class _AllowedGamesScreenState extends State<AllowedGamesScreen> {
               if (g != widget.main)
                 ListTile(
                   title: gameText(g),
-                  trailing: allowed.contains(g)
-                      ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary)
-                      : null,
+                  trailing: allowed.contains(g) ? Icon(Sym.check, color: Theme.of(context).colorScheme.primary) : null,
                   onTap: () => setState(() => allowed.contains(g) ? allowed.remove(g) : allowed.add(g)),
                 ),
           ],
@@ -803,7 +1022,7 @@ class _AllowedGamesScreenState extends State<AllowedGamesScreen> {
 
 /// Paste a plan copied from a chat. Pops the imported plan file.
 class PlanPasteScreen extends StatefulWidget {
-  const PlanPasteScreen({super.key});
+  PlanPasteScreen({super.key});
 
   @override
   State<PlanPasteScreen> createState() => _PlanPasteScreenState();
@@ -829,29 +1048,27 @@ class _PlanPasteScreenState extends State<PlanPasteScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text('Paste Plan'),
-      centerTitle: true,
+  Widget build(BuildContext context) => AppPage(
+    appBar: PageBar(
+      title: Text('Paste Plan'),
       automaticallyImplyLeading: false,
       leadingWidth: 90,
-      leading: TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+      leading: TextButton(onPressed: () => Navigator.of(context).pop(), child: Text('Cancel')),
       actions: [
         ListenableBuilder(
           listenable: _text,
-          builder: (context, _) =>
-              TextButton(onPressed: _text.text.isEmpty ? null : _load, child: const Text('Import')),
+          builder: (context, _) => TextButton(onPressed: _text.text.isEmpty ? null : _load, child: Text('Import')),
         ),
       ],
     ),
     body: ListView(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16),
       children: [
         Align(
           alignment: Alignment.centerLeft,
           child: FilledButton.tonalIcon(
-            icon: const Icon(Icons.content_paste),
-            label: const Text('Paste'),
+            icon: Icon(Sym.paste),
+            label: Text('Paste'),
             onPressed: () async {
               final data = await Clipboard.getData(Clipboard.kTextPlain);
               if (data?.text == null) return;
@@ -860,23 +1077,23 @@ class _PlanPasteScreenState extends State<PlanPasteScreen> {
             },
           ),
         ),
-        const SectionHeader('Plan JSON'),
+        SectionHeader('Plan JSON'),
         TextField(
           controller: _text,
           minLines: 10,
           maxLines: 24,
-          style: const TextStyle(fontFamily: 'Consolas', fontSize: 12),
-          decoration: const InputDecoration(border: OutlineInputBorder()),
+          style: TextStyle(fontFamily: 'Consolas', fontSize: 12),
+          decoration: InputDecoration(border: OutlineInputBorder()),
         ),
         if (_error != null)
           Padding(
-            padding: const EdgeInsets.only(top: 12),
+            padding: EdgeInsets.only(top: 12),
             child: Row(
               children: [
-                const Icon(Icons.warning_amber_rounded, color: Colors.orange),
-                const SizedBox(width: 8),
+                Icon(Sym.warning, color: Colors.orange),
+                SizedBox(width: 8),
                 Expanded(
-                  child: Text(_error!, style: const TextStyle(color: Colors.orange)),
+                  child: Text(_error!, style: TextStyle(color: Colors.orange)),
                 ),
               ],
             ),
@@ -885,3 +1102,7 @@ class _PlanPasteScreenState extends State<PlanPasteScreen> {
     ),
   );
 }
+
+String? linked(AppStore store, RoutePlan plan, Game g) => store.data.profiles
+    .where((p) => p['game'] == g.raw && plan.profileIDs?.contains(p['id']) == true)
+    .firstOrNull?['id'];

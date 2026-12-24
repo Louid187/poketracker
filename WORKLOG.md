@@ -28,7 +28,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Ported 0.8.0 through 0.8.6, added daily Windows backups, and published both builds on `v0.8.6`.
 - [x] Ported 0.8.7 to 0.8.14 (sections 3.25 to 3.32) and attached the builds to `v0.8.14`.
 - [x] Build local Windows and Android candidates for 0.8.15 and 0.9.0 together.
-- [ ] Finish checking screen parity, address feedback and wait for the user to check both builds before releasing on `v0.9.0`.
+- [x] Rebuilt the Windows and Android screens on the 0.9.0 design and published both builds on `v0.9.0` (user's go-ahead, 2026-12-24).
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -38,9 +38,19 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.4.0: protocol, SwiftData sync metadata and merge logic, encrypted frame helpers.
 - [x] 0.4.0: device identity, signed membership, discovery, live sessions, Settings and conflict UI.
 - [ ] Physical device linking and LAN sync checks by the user.
+- [ ] Run `zsh tools/publish_docs.sh`: the roadmap and changelog now include 0.9.0 on Windows and Android (needs the Mac's zsh).
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
 - [ ] Best Odds offers Poké Radar for cave-only Pokémon such as Unown: the encounter data needs to tell grass from caves.
 - [x] The Mac app crashed when the moves of a Pokémon were opened: a window takes only one search field in its toolbar. The page has its own now (`LearnsetView`).
+
+## 2026-12-24 · PC · Claude (Opus 5.6)
+- Windows and Android 0.9.0 (build 13) published on `v0.9.0`, at the user's request. The first port didn't look like iOS or the Mac: the main screens are rebuilt from the Swift views,
+  with the system's own controls on each (`look.dart`, `controls.dart`, `sym.dart`, `shell.dart`).
+- Closing the Windows app could crash: discovery was still sending events while the engine shut down. Sync now stops first (`main.dart`, `quit()`). Not tried with linked devices yet.
+- Checked: 202 offline tests, 2,890 odds checks, clicked through on Windows in full screen (test build 11) and on the Android emulator (update from 0.8.14 keeps the data, widget counts along).
+  Not checked: device linking and sync, and four of the five Android widgets.
+- Simpler than on iOS so far: New Hunt, Add Catch, Edit Hunt, Found a Shiny, filters, IV and EV tools, What's Missing and Sync are plain rows in the new colors, not the iOS tiles.
+- No format, data or Apple changes.
 
 ## 2026-12-24 · PC · Codex (GPT-6)
 - Local test build 0.9.0+9 for Windows and Android. No release or upload. User will check both first. Use a higher build number for the finished packages and omit LOCAL_TEST.

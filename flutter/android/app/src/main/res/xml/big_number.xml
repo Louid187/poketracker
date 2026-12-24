@@ -1,3 +1,3 @@
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="140dp" android:minHeight="95dp" android:resizeMode="horizontal|vertical"
-    android:updatePeriodMillis="0" android:initialLayout="@layout/hunt_widget" android:widgetCategory="home_screen"/>
+    android:updatePeriodMillis="0" android:initialLayout="@layout/hunt_widget" android:previewLayout="@layout/hunt_widget" android:widgetCategory="home_screen"/>

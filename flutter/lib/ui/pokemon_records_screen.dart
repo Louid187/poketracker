@@ -4,6 +4,8 @@ import '../models/catalog.dart';
 // Port of PokemonRecordsView, RecordRow and Badge (apple/PokeTracker/Features/Collection/RecordViews.swift).
 import 'package:material_ui/material_ui.dart';
 
+import 'look.dart';
+
 import '../models/caught_record.dart';
 import '../models/collection_filter.dart';
 import '../models/pokedex.dart';
@@ -12,7 +14,7 @@ import 'scope.dart';
 import 'sprite_view.dart';
 
 class PokemonRecordsScreen extends StatelessWidget {
-  const PokemonRecordsScreen({super.key, required this.entry, required this.mode});
+  PokemonRecordsScreen({super.key, required this.entry, required this.mode});
 
   final PokemonEntry entry;
   final CollectionMode mode;
@@ -23,13 +25,13 @@ class PokemonRecordsScreen extends StatelessWidget {
     // Listed under the current (evolved) form.
     final records = store.records.where((r) => r.isShiny == mode.isShiny && r.currentPokemonID == entry.id).toList()
       ..sort((a, b) => b.date.compareTo(a.date));
-    return Scaffold(
-      appBar: AppBar(
+    return AppPage(
+      appBar: PageBar(
         title: Text(entry.displayName),
         actions: [
           IconButton(
             tooltip: 'Add',
-            icon: const Icon(Icons.add),
+            icon: Icon(Sym.add),
             onPressed: () => showAddPokemon(context, pokemonID: entry.id, isShiny: mode.isShiny),
           ),
         ],
@@ -40,11 +42,11 @@ class PokemonRecordsScreen extends StatelessWidget {
             child: SpriteView(id: entry.id, shiny: mode.isShiny, size: 160),
           ),
           if (records.isNotEmpty) ...[
-            const SectionHeader('Caught'),
+            SectionHeader('Caught'),
             for (final r in records)
               ListTile(
                 title: RecordRow(record: r),
-                trailing: const Icon(Icons.chevron_right),
+                trailing: Icon(Sym.forward),
                 onTap: () =>
                     Navigator.of(context)
                         .push(MaterialPageRoute<void>(builder: (_) => RecordDetailScreen(recordID: r.id))),
@@ -57,7 +59,7 @@ class PokemonRecordsScreen extends StatelessWidget {
 }
 
 class RecordRow extends StatelessWidget {
-  const RecordRow({super.key, required this.record});
+  RecordRow({super.key, required this.record});
 
   final CaughtRecord record;
 
@@ -75,17 +77,17 @@ class RecordRow extends StatelessWidget {
           runSpacing: 4,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            ballImage(r.extra['ball']),
-            if (effectiveGender(r) == 'female') const Text('♀'),
-            if (effectiveGender(r) == 'male') const Text('♂'),
+            if ((r.extra['ball'] ?? '') != '') ballImage(r.extra['ball']),
+            if (effectiveGender(r) == 'female') Text('♀'),
+            if (effectiveGender(r) == 'male') Text('♂'),
             Text(r.displayName, style: Theme.of(context).textTheme.titleMedium),
             if (r.isPhase)
               PillBadge(
                 text: r.phaseOfPokemonID == null ? 'Phase' : 'Phase of ${dex.name(r.phaseOfPokemonID!)}',
                 color: Colors.orange,
               ),
-            if (r.waiting) const PillBadge(text: 'Needs Evolution', color: Colors.orange),
-            if (r.shinyCharm) const PillBadge(text: 'Charm', color: Colors.amber),
+            if (r.waiting) PillBadge(text: 'Needs Evolution', color: Colors.orange),
+            if (r.shinyCharm) PillBadge(text: 'Charm', color: Colors.amber),
             if (r.evolvedToPokemonID != null)
               PillBadge(text: 'Evolved to ${dex.name(r.evolvedToPokemonID!)}', color: Colors.green),
           ],
@@ -93,7 +95,7 @@ class RecordRow extends StatelessWidget {
         gameText(r.game, text: [r.gameLabel, ?r.methodName].join(' · ')),
         Text(
           r.isShiny && r.encounters > 0 ? '$dateLabel · ${Format.number(r.encounters)} encounters' : dateLabel,
-          style: TextStyle(fontSize: 12, color: secondary, fontFeatures: const [FontFeature.tabularFigures()]),
+          style: TextStyle(fontSize: 12, color: secondary, fontFeatures: [FontFeature.tabularFigures()]),
         ),
       ],
     );
@@ -101,30 +103,31 @@ class RecordRow extends StatelessWidget {
 }
 
 class PillBadge extends StatelessWidget {
-  const PillBadge({super.key, required this.text, required this.color});
+  PillBadge({super.key, required this.text, required this.color});
 
   final String text;
   final Color color;
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+    padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
     decoration: BoxDecoration(color: color.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(20)),
-    child: Text(text, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+    child: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
   );
 }
 
 class SectionHeader extends StatelessWidget {
-  const SectionHeader(this.title, {super.key});
+  SectionHeader(this.title, {super.key});
 
   final String title;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
-    child: Text(
-      title.toUpperCase(),
-      style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+    padding: EdgeInsets.fromLTRB(rowInset(context), 20, rowInset(context), 4),
+    child: Align(
+      alignment: Alignment.centerLeft,
+      heightFactor: 1,
+      child: Semantics(header: true, child: Text(title, style: Txt.title3)),
     ),
   );
 }

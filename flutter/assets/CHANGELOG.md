@@ -136,6 +136,14 @@
 - Marking several Pokémon as caught in another game kept their old save file.
 - Some form names ended in a stray "e", such as "10%e" for Zygarde's 10% Forme.
 
+### Windows and Android
+- Both apps include the updates since 0.8.14. What's New covers the skipped versions.
+- **The redesign**, with Color and No Color. Both apps have the same pages and colors as on iPhone and Mac.
+- **Windows** has a sidebar with your save files and a page beside the list, and uses Windows' own icons, switches, menus and dialogs. The floating counter has the new look.
+- **Android** keeps the tabs at the bottom, with Android's own switches and icons, and has five Home Screen widgets.
+- Forms such as New Hunt and Add Catch ask before closing only when you entered something.
+- The Windows app could crash when you closed it.
+
 ## [0.8.15] – 2026-12-23
 
 ### Added

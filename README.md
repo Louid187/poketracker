@@ -22,7 +22,7 @@ Import Backup.
 release on the phone, open it and allow installing from that source. Newer APKs install over it and
 keep your data.
 
-Windows and Android 0.8.14 include the updates since 0.8.6. Windows saves a dated backup each day it syncs. Settings → Backup shows the folder.
+Windows and Android 0.9.0 include the updates since 0.8.14, with the redesign. Windows saves a dated backup each day it syncs. Settings → Backup shows the folder.
 
 ## Features
 

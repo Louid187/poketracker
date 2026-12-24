@@ -1,10 +1,11 @@
 import 'features.dart';
-import 'pokemon_records_screen.dart' show SectionHeader;
 import '../models/catalog.dart';
 
 // Port of RecordDetailView, AddPokemonView and MassEditView
 // (apple/PokeTracker/Features/Collection/RecordViews.swift).
 import 'package:material_ui/material_ui.dart';
+
+import 'look.dart';
 
 import '../models/caught_record.dart';
 import '../models/game.dart';
@@ -16,7 +17,7 @@ import 'sprite_view.dart';
 
 /// View and edit one catch. Every change is saved right away.
 class RecordDetailScreen extends StatefulWidget {
-  const RecordDetailScreen({super.key, required this.recordID});
+  RecordDetailScreen({super.key, required this.recordID});
 
   final String recordID;
 
@@ -35,46 +36,19 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
   Widget build(BuildContext context) {
     final store = AppScope.of(context);
     final r = store.records.where((x) => x.id == widget.recordID).firstOrNull;
-    if (r == null) return const Scaffold();
+    if (r == null) return const AppPage();
     final evolutions = Pokedex.shared.evolutions(r.pokemonID);
 
-    return Scaffold(
-      appBar: AppBar(
-        flexibleSpace: facets(context, typeColor(Pokedex.shared.entry(r.currentPokemonID)?.types.firstOrNull)),
+    if (!editing) return look(context, r);
+    return AppPage(
+      appBar: PageBar(
+        types: typesOf(r.currentPokemonID),
         title: Text(r.displayName),
-        centerTitle: true,
-        actions: [
-          TextButton(onPressed: () => setState(() => editing = !editing), child: Text(editing ? 'Done' : 'Edit')),
-          IconButton(tooltip: "Share Card", icon: const Icon(Icons.share), onPressed: () => shareCard(context, r)),
-        ],
+        actions: [TextButton(onPressed: () => setState(() => editing = false), child: const Text('Done'))],
       ),
       body: ListView(
         children: [
-          if (r.huntID != null) timeline(context, r.huntID!),
-          Center(
-            child: SpriteView(id: recordSlot(r), shiny: r.isShiny, size: 160),
-          ),
-          if (!editing) ...[
-            Center(child: Text(r.displayName, style: Theme.of(context).textTheme.headlineMedium)),
-            Center(child: gameText(r.game)),
-            const SectionHeader('Catch'),
-            if (!r.dateUnknown) ValueRow(title: 'Date', value: Format.date(r.date)),
-            if (r.encounters > 0) ValueRow(title: 'Encounters', value: Format.number(r.encounters)),
-            if (r.oddsLabel.isNotEmpty) ValueRow(title: 'Odds', value: oddsText(r)),
-            if (r.knownDuration != null) ValueRow(title: 'Time', value: Format.duration(r.knownDuration!)),
-            if (r.notes.isNotEmpty) ListTile(title: Text(r.notes)),
-            for (final group in ['Battle', 'Collector'])
-              ExpansionTile(
-                title: Text(group),
-                children: [
-                  if (group == 'Battle') catchStats(context, r),
-                  for (final e in r.extra.entries)
-                    if ((group == 'Battle') == battleKeys.contains(e.key) &&
-                        !['profileID', 'cleared', 'oddsSoFar'].contains(e.key))
-                      ListTile(title: Text(e.key), subtitle: Text('${e.value}')),
-                ],
-              ),
-          ] else ...[
+          ...[
             ValueRow(title: 'Pokémon', value: r.pokemonName),
             GamePicker(
               game: r.game,
@@ -139,10 +113,10 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
             ],
             SwitchRow(title: 'No Date', value: r.dateUnknown, onChanged: (v) => _edit(r, () => r.dateUnknown = v)),
             if (!r.dateUnknown) DateField(title: 'Date', date: r.date, onChanged: (d) => _edit(r, () => r.date = d)),
-            const Divider(),
+            Divider(),
             SwitchRow(title: 'Shiny', value: r.isShiny, onChanged: (v) => _edit(r, () => r.isShiny = v)),
             ExpansionTile(
-              title: const Text('More'),
+              title: Text('More'),
               initiallyExpanded:
                   r.isPhase || r.waiting || r.evolvedToPokemonID != null || r.nickname.isNotEmpty || r.notes.isNotEmpty,
               children: [
@@ -179,7 +153,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
                     value: r.shinyCharm,
                     onChanged: (v) => _edit(r, () => r.shinyCharm = v),
                   ),
-                const Divider(),
+                Divider(),
                 TextRow(hint: 'Nickname', value: r.nickname, onChanged: (v) => _edit(r, () => r.nickname = v)),
                 TextRow(hint: 'Notes', value: r.notes, multiline: true, onChanged: (v) => _edit(r, () => r.notes = v)),
               ],
@@ -193,16 +167,303 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
             ...details(r.extra, r.pokemonID, () => _edit(r, () {})),
             if (luck(r) != null) ListTile(title: Text(luckLabel(luck(r)!))),
 
-            const Divider(),
+            Divider(),
             ListTile(
-              title: const Text('Delete', style: TextStyle(color: Colors.red)),
+              title: Text('Delete', style: TextStyle(color: Colors.red)),
               onTap: () => _confirmDelete(context, r),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24),
           ],
         ],
       ),
     );
+  }
+
+  int side = 0;
+
+  /// One catch, to look at (CatchPage.swift): big at the top, then how it was caught, its battle or its collector side.
+  Widget look(BuildContext context, CaughtRecord r) {
+    final name = Pokedex.shared.name(r.currentPokemonID), chance = luck(r);
+    final ball = balls.where((b) => b['id'] == r.extra['ball']).firstOrNull;
+    final gender = switch (r.extra['gender']) {
+      'male' => '♂',
+      'female' => '♀',
+      _ => '',
+    };
+    final hunt = [
+      if (r.isShiny && !r.isChance) ...[
+        if (r.encounters > 0) (Format.number(r.encounters), 'Encounters'),
+        if (r.oddsLabel.isNotEmpty) (oddsText(r), 'Odds'),
+        if (chance != null) (Format.percent(1 - chance), 'Chance'),
+        if (r.knownDuration != null) (Format.duration(r.knownDuration!), 'Time'),
+      ],
+    ];
+    return OpenPage(
+      title: r.displayName,
+      types: typesOf(r.currentPokemonID),
+      actions: [
+        BarButton('Share Card', Sym.share, () => shareCard(context, r)),
+        BarButton('Edit', Sym.edit, () => setState(() => editing = true)),
+      ],
+      topRoom: 34,
+      top: Builder(
+        builder: (context) => Column(
+          spacing: 6,
+          children: [
+            SpriteView(id: recordSlot(r), shiny: r.isShiny, size: 160),
+            FittedBox(child: Text(r.nickname.isEmpty ? name : r.nickname, style: Txt.huge(44))),
+            Opacity(
+              opacity: .8,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 8,
+                children: [
+                  if (r.nickname.isNotEmpty || gender.isNotEmpty)
+                    Text([if (r.nickname.isNotEmpty) name, gender].join(' ').trim(), style: Txt.headline),
+                  if (ball != null) SizedBox.square(dimension: 28, child: FittedBox(child: ballImage(ball['id']))),
+                  Text(r.dateUnknown ? 'No Date' : Format.date(r.date), style: Txt.headline),
+                ],
+              ),
+            ),
+            if (hunt.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: blocks(spacing: 6, [
+                  for (final (value, title) in hunt)
+                    Builder(
+                      builder: (c) {
+                        final tint = Look.of(c);
+                        return Container(
+                          constraints: const BoxConstraints(minHeight: 54),
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(color: tint.dim(.42), borderRadius: BorderRadius.circular(14)),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              FittedBox(child: Text(value, style: Txt.headline.on(tint.ink))),
+                              FittedBox(child: Text(title, style: Txt.caption2.on(tint.ink.withValues(alpha: .8)))),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                ]),
+              ),
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: OpenSegments<int>(
+                options: const [(0, 'Catch'), (1, 'Battle'), (2, 'Collector')],
+                shown: side,
+                onColors: true,
+                choose: (v) => setState(() => side = v),
+              ),
+            ),
+          ],
+        ),
+      ),
+      children: switch (side) {
+        0 => caught(context, r),
+        1 => battle(context, r),
+        _ => collectorSide(context, r),
+      },
+    );
+  }
+
+  List<Widget> nothing(String title, IconData icon) => [
+    OpenEmpty(title, icon),
+    Center(child: SizedBox(width: 200, child: OpenButton('Edit', Sym.edit, () => setState(() => editing = true)))),
+  ];
+
+  List<Widget> caught(BuildContext context, CaughtRecord r) {
+    final s = AppScope.of(context), tint = Look.of(context);
+    final hunt = s.hunts.where((h) => h.id == r.huntID).firstOrNull;
+    final save = s.data.profiles.where((p) => p['id'] == r.extra['profileID']).firstOrNull;
+    final evolved = r.evolvedToPokemonID, target = r.extra['evolvesTo'] as int?;
+    final steps = <(IconData, Color, String, String, int?)>[
+      if (hunt != null && (r.dateUnknown || !hunt.startedAt.isAfter(r.date)))
+        (Sym.flag, tint.chosen, 'Hunt Started', Format.date(hunt.startedAt), null),
+      (
+        r.isShiny ? Sym.sparkles : Icons.catching_pokemon,
+        r.isShiny ? systemYellow : tint.chosen,
+        evolved == null ? 'Caught' : 'Caught as ${r.pokemonName}',
+        [
+          r.dateUnknown ? 'No Date' : Format.date(r.date),
+          if (r.isShiny && r.encounters > 0) 'after ${Format.number(r.encounters)}',
+          if (r.isPhase) r.phaseOfPokemonID == null ? 'Phase' : 'Phase of ${Pokedex.shared.name(r.phaseOfPokemonID!)}',
+        ].join(' · '),
+        evolved == null ? null : r.pokemonID,
+      ),
+      if (evolved != null) (Icons.arrow_upward, systemGreen, 'Evolved to ${Pokedex.shared.name(evolved)}', '', evolved),
+      if (r.waiting)
+        (
+          Icons.arrow_upward,
+          systemOrange,
+          target == null ? 'Needs Evolution' : 'Evolves to ${Pokedex.shared.name(target)}',
+          '',
+          target,
+        ),
+      if (r.currentlyInRaw != null) (Icons.home, Colors.cyan, 'In ${r.location.displayName}', '', null),
+    ];
+    return [
+      TypeTile(
+        types: typesOf(r.game.table['mascot']),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Expanded(child: Text(r.game.displayName, style: Txt.title3.bold)),
+              if (r.methodName != null) Text(r.methodName!, style: Txt.headline),
+            ],
+          ),
+        ),
+      ),
+      const SizedBox(height: 18),
+      for (final (i, (icon, color, title, detail, sprite)) in steps.indexed)
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 14,
+            children: [
+              Column(
+                children: [
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                    child: Icon(icon, size: 19, color: Colors.black),
+                  ),
+                  if (i < steps.length - 1) Expanded(child: Container(width: 3, color: tint.track(.25))),
+                ],
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 22, top: 4),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: Txt.title3.bold),
+                      if (detail.isNotEmpty) Text(detail, style: Txt.subheadline.on(tint.secondary)),
+                    ],
+                  ),
+                ),
+              ),
+              if (sprite != null)
+                Align(
+                  alignment: Alignment.topCenter,
+                  child: SpriteView(id: sprite, shiny: r.isShiny, size: 58),
+                ),
+            ],
+          ),
+        ),
+      if (r.huntID != null) timeline(context, r.huntID!),
+      if (save != null) OpenFact('Save File', profileTitle(save)),
+      if (r.totalHuntEncounters > r.encounters) OpenFact('Hunt Total', Format.number(r.totalHuntEncounters)),
+      if (luck(r) != null) OpenFact('Luck', luckLabel(luck(r)!)),
+      if (r.shinyCharm) const OpenFact('Shiny Charm', 'Yes'),
+      if (recordSlot(r) != r.currentPokemonID) OpenFact('Form', slotLabel(recordSlot(r))),
+      if ((r.extra['tags'] as List?)?.isNotEmpty == true) OpenFact('Tags', (r.extra['tags'] as List).join(', ')),
+      if (r.notes.isNotEmpty) ...[const DexHeading('Notes'), SelectableText(r.notes, style: Txt.body)],
+    ];
+  }
+
+  List<Widget> battle(BuildContext context, CaughtRecord r) {
+    final x = r.extra, iv = x['ivs'] as List?, ev = x['evs'] as List?;
+    if (!battleKeys.any((k) => x[k] != null)) return nothing('No Battle Details', Sym.bolt);
+    final ability = x['ability'] == null ? null : facts['abilities']['${x['ability']}']?['n'] ?? '#${x['ability']}';
+    final held = (itemBook['items'] as List).where((i) => i['id'] == x['heldItem']).firstOrNull;
+    final moves = List<int>.from(x['moves'] as List? ?? const []);
+    String at(List? list, int i) => list == null || i >= list.length || list[i] < 0 ? '–' : '${list[i]}';
+    return [
+      catchStats(context, r),
+      const SizedBox(height: 8),
+      blocks(spacing: 6, [
+        OpenBlock('${x['level'] ?? '–'}', 'Level'),
+        OpenBlock(natures.where((n) => n['id'] == x['nature']).firstOrNull?['name'] ?? '–', 'Nature'),
+        OpenBlock(ability ?? '–', 'Ability'),
+      ]),
+      if (moves.isNotEmpty) ...[
+        const DexHeading('Moves'),
+        TileGrid(
+          min: 100,
+          columns: 2,
+          children: [
+            for (final id in moves)
+              Builder(
+                builder: (c) {
+                  final m = moveInfo(id, r.game), t = m['t'] ?? 'normal';
+                  return Tap(
+                    radius: 14,
+                    onTap: () => openPage<void>(c, movePage(id, r.game)),
+                    child: Container(
+                      height: 50,
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: Look.of(c).tile(t), borderRadius: BorderRadius.circular(14)),
+                      child: FittedBox(child: Text('${m['n'] ?? '#$id'}', style: Txt.headline.on(Look.of(c).ink))),
+                    ),
+                  );
+                },
+              ),
+          ],
+        ),
+      ],
+      if (held != null) OpenFact('Held Item', held['n']),
+      if (iv != null || ev != null) ...[
+        const SizedBox(height: 14),
+        for (final (i, row) in [
+          ('Stat', 'IV', 'EV'),
+          for (int i = 0; i < 6; i++) (statNames[i], at(iv, i), at(ev, i)),
+        ].indexed)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            child: DefaultTextStyle.merge(
+              style: i == 0 ? Txt.subheadline.semibold.on(Look.of(context).secondary) : Txt.headline,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(row.$1, style: i == 0 ? null : TextStyle(color: statColors[i - 1])),
+                  ),
+                  if (iv != null) SizedBox(width: 60, child: Text(row.$2, textAlign: TextAlign.end)),
+                  if (ev != null) SizedBox(width: 60, child: Text(row.$3, textAlign: TextAlign.end)),
+                ],
+              ),
+            ),
+          ),
+      ],
+    ];
+  }
+
+  List<Widget> collectorSide(BuildContext context, CaughtRecord r) {
+    final x = Data.from(r.extra['collector'] as Map? ?? const {});
+    final save = AppScope.of(context).data.profiles.where((p) => p['id'] == r.extra['profileID']).firstOrNull;
+    final all = {...Data.from(save?['trainer'] as Map? ?? const {}), ...x}
+      ..removeWhere((k, v) => v == null || v == '' || v == false || v is List && v.isEmpty);
+    if (all.isEmpty) return nothing('No Collector Details', Sym.star);
+    final names = {
+      'name': 'OT',
+      'trainer': 'OT',
+      'id': 'ID No.',
+      'trainerID': 'ID No.',
+      'tera': 'Tera Type',
+      'teraType': 'Tera Type',
+    };
+    String label(String k) =>
+        names[k] ??
+        k
+            .replaceAllMapped(RegExp('([a-z])([A-Z])'), (m) => '${m[1]} ${m[2]}')
+            .replaceFirstMapped(RegExp('^.'), (m) => m[0]!.toUpperCase());
+    return [
+      for (final e in all.entries)
+        if (e.value is! List && !(names[e.key] == 'OT' && e.key == 'name' && all['trainer'] != null))
+          e.key.startsWith('tera')
+              ? OpenFact('Tera Type', '', child: TypeBadge('${e.value}'))
+              : OpenFact(label(e.key), e.value == true ? 'Yes' : '${e.value}'),
+      for (final e in all.entries)
+        if (e.value case final List list) ...[
+          DexHeading(label(e.key), count: list.length),
+          Wrap(spacing: 8, runSpacing: 8, children: [for (final v in list) OpenChip.text('$v')]),
+        ],
+    ];
   }
 
   Future<void> _confirmDelete(BuildContext context, CaughtRecord r) async {
@@ -222,7 +483,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
 
 /// Add a Pokémon caught outside the app's hunts.
 class AddPokemonScreen extends StatefulWidget {
-  const AddPokemonScreen({
+  AddPokemonScreen({
     super.key,
     this.pokemonID,
     required this.isShiny,
@@ -303,31 +564,52 @@ class _AddPokemonScreenState extends State<AddPokemonScreen> {
       defaultSave(store, extra, game);
       if (widget.profile != null) extra['profileID'] = widget.profile!['id'];
     }
-    final evolutions = selected == null ? const <PokemonEntry>[] : Pokedex.shared.evolutions(selected!);
+    final evolutions = selected == null ? <PokemonEntry>[] : Pokedex.shared.evolutions(selected!);
 
     return GuardForm(
-      child: Scaffold(
-        appBar: AppBar(
+      entered: () => [
+        selected,
+        shiny,
+        game,
+        method,
+        chance,
+        encounters,
+        date,
+        noDate,
+        huntSeconds,
+        noDuration,
+        isPhase,
+        shinyCharm,
+        evolvedTo,
+        currentlyIn,
+        phaseOf,
+        needsEvolution,
+        nickname,
+        notes,
+        extra,
+      ],
+      child: AppPage(
+        appBar: PageBar(
           title: Text(shiny ? 'Add Shiny' : 'Add Catch'),
-          centerTitle: true,
+          types: selected == null ? const ['normal'] : typesOf(selected!),
           automaticallyImplyLeading: false,
           leadingWidth: 90,
-          leading: TextButton(onPressed: () => discard(context), child: const Text('Cancel')),
-          actions: [TextButton(onPressed: selected == null ? null : _save, child: const Text('Done'))],
+          leading: TextButton(onPressed: () => Navigator.maybePop(context), child: Text('Cancel')),
+          actions: [TextButton(onPressed: selected == null ? null : _save, child: Text('Done'))],
         ),
         body: ListView(
           children: [
             ListTile(
-              leading: selected == null ? const Icon(Icons.search) : SpriteView(id: selected!, shiny: shiny, size: 44),
+              leading: selected == null ? Icon(Sym.search) : SpriteView(id: selected!, shiny: shiny, size: 44),
               title: Text(selected == null ? 'Choose Pokémon' : Pokedex.shared.name(selected!)),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: Icon(Sym.forward),
               onTap: () async {
                 final id = await pickPokemon(context, selection: selected);
                 if (id != null) _setSelected(id);
               },
             ),
             SwitchRow(title: 'Shiny', value: shiny, onChanged: (v) => setState(() => shiny = v)),
-            const Divider(),
+            Divider(),
             GamePicker(game: game, onChanged: _setGame),
 
             if (shiny) ...[
@@ -345,7 +627,7 @@ class _AddPokemonScreenState extends State<AddPokemonScreen> {
             profileChoice(context, game, extra, () => setState(() {})),
             ...details(extra, selected, () => setState(() {})),
             ExpansionTile(
-              title: const Text('More'),
+              title: Text('More'),
               initiallyExpanded:
                   currentlyIn != null ||
                   isPhase ||
@@ -387,7 +669,7 @@ class _AddPokemonScreenState extends State<AddPokemonScreen> {
                   ),
                 if (shiny && game.hasShinyCharm)
                   SwitchRow(title: 'Shiny Charm', value: shinyCharm, onChanged: (v) => setState(() => shinyCharm = v)),
-                const Divider(),
+                Divider(),
                 TextRow(hint: 'Nickname', value: nickname, onChanged: (v) => nickname = v),
                 TextRow(hint: 'Notes', value: notes, multiline: true, onChanged: (v) => notes = v),
               ],
@@ -395,7 +677,7 @@ class _AddPokemonScreenState extends State<AddPokemonScreen> {
             ...catchExtras(context, extra, game, evolvedTo ?? selected, () => setState(() {})),
             battleEditor(extra, game, selected, () => setState(() {})),
             collector(context, extra, game, () => setState(() {}), location: currentlyIn),
-            const SizedBox(height: 24),
+            SizedBox(height: 24),
           ],
         ),
       ),
@@ -495,13 +777,13 @@ enum MassEditField {
   needsEvolution('Needs Evolution'),
   date('Date');
 
-  const MassEditField(this.displayName);
+  MassEditField(this.displayName);
   final String displayName;
 }
 
 /// Set one field on many Pokémon at once.
 class MassEditScreen extends StatefulWidget {
-  const MassEditScreen({super.key, required this.pokemonIDs, this.isShiny = false});
+  MassEditScreen({super.key, required this.pokemonIDs, this.isShiny = false});
 
   final Set<int> pokemonIDs;
   final bool isShiny;
@@ -534,13 +816,15 @@ class _MassEditScreenState extends State<MassEditScreen> {
         .toList();
     final caughtIDs = {for (final r in selected) recordSlot(r, store)};
 
-    return Scaffold(
-      appBar: AppBar(
+    return AppPage(
+      appBar: PageBar(
         title: Text('Edit ${widget.pokemonIDs.length} Pokémon'),
-        centerTitle: true,
         automaticallyImplyLeading: false,
         leadingWidth: 90,
-        leading: TextButton(onPressed: () => discard(context), child: const Text('Cancel')),
+        leading: TextButton(
+          onPressed: () => fields.isEmpty ? Navigator.pop(context) : discard(context),
+          child: Text('Cancel'),
+        ),
         actions: [
           TextButton(
             onPressed: () async {
@@ -551,7 +835,7 @@ class _MassEditScreenState extends State<MassEditScreen> {
               }
               await _apply(selected);
             },
-            child: const Text('Apply'),
+            child: Text('Apply'),
           ),
         ],
       ),
@@ -559,9 +843,9 @@ class _MassEditScreenState extends State<MassEditScreen> {
         children: [
           ValueRow(title: 'Selected', value: '${widget.pokemonIDs.length}'),
           ValueRow(title: 'Caught', value: '${caughtIDs.length}'),
-          const Divider(),
+          Divider(),
           for (final field in MassEditField.values) ...[
-            SwitchListTile(
+            ToggleRow(
               title: Text(field.displayName),
               subtitle: Text(fields.contains(field) ? 'Set' : 'Keep'),
               value: fields.contains(field),
@@ -584,15 +868,15 @@ class _MassEditScreenState extends State<MassEditScreen> {
                       if (fields.contains(MassEditField.game)
                           ? game.raw == p['game']
                           : selected.any((r) => r.gameRaw == p['game']))
-                        p['id']: "${p['name']} (${p['game']})",
+                        p['id']: "${profileTitle(p)} (${Game.fromRaw(p['game'])?.displayName ?? p['game']})",
                   }, (v) => setState(() => put(extra, 'profileID', v))),
                 ],
                 MassEditField.addTag ||
                 MassEditField.removeTag => [TextRow(hint: 'Tag', value: tag, onChanged: (v) => tag = v)],
                 MassEditField.caught => [
                   ListTile(
-                    title: SegmentedButton<bool>(
-                      segments: const [
+                    title: Segments<bool>(
+                      segments: [
                         ButtonSegment(value: true, label: Text('Caught')),
                         ButtonSegment(value: false, label: Text('Not Caught')),
                       ],
@@ -703,9 +987,5 @@ class _MassEditScreenState extends State<MassEditScreen> {
 }
 
 /// Opens Add Pokémon as a full-screen sheet.
-void showAddPokemon(BuildContext context, {int? pokemonID, required bool isShiny}) => Navigator.of(context).push(
-  MaterialPageRoute<void>(
-    fullscreenDialog: true,
-    builder: (_) => AddPokemonScreen(pokemonID: pokemonID, isShiny: isShiny),
-  ),
-);
+void showAddPokemon(BuildContext context, {int? pokemonID, required bool isShiny}) =>
+    Navigator.of(context).push(sheet<void>((_) => AddPokemonScreen(pokemonID: pokemonID, isShiny: isShiny)));

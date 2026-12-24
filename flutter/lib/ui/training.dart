@@ -90,26 +90,26 @@ Widget natureLabel(Map n) => Wrap(
   children: [
     Text(n['name']),
     if (n['up'] != null && n['up'] != n['down']) ...[
-      Text('+${statNames[n["up"]]}', style: const TextStyle(color: Colors.red)),
-      Text('−${statNames[n["down"]]}', style: const TextStyle(color: Colors.blue)),
+      Text('+${statNames[n["up"]]}', style: TextStyle(color: Colors.red)),
+      Text('−${statNames[n["down"]]}', style: TextStyle(color: Colors.blue)),
     ],
   ],
 );
 Widget natureSelect(String? nature, ValueChanged<String> change) => Builder(
   builder: (c) => ListTile(
-    title: const Text('Nature'),
+    title: Text('Nature'),
     subtitle: nature == null || nature == ''
-        ? const Text('Not Set')
+        ? Text('Not Set')
         : natureLabel(natures.where((v) => v['id'] == nature).firstOrNull ?? {'name': nature}),
     onTap: () async {
       final v = await openPage<String>(
         c,
-        Scaffold(
-          appBar: AppBar(title: const Text('Nature')),
+        AppPage(
+          appBar: PageBar(title: Text('Nature'), types: const ['psychic', 'fairy']),
           body: Builder(
             builder: (ctx) => ListView(
               children: [
-                ListTile(title: const Text('Not Set'), onTap: () => Navigator.pop(ctx, '')),
+                ListTile(title: Text('Not Set'), onTap: () => Navigator.pop(ctx, '')),
                 for (final n in natures) ListTile(title: natureLabel(n), onTap: () => Navigator.pop(ctx, n['id'])),
               ],
             ),
@@ -133,7 +133,7 @@ Widget ivPage(int id, Game initial, {Data? extra}) {
   return StatefulBuilder(
     builder: (c, set) {
       final gen = game.generation, base = List<int>.from(battleFacts(id, gen)['s'] ?? []);
-      if (base.isEmpty) return const Scaffold(body: Center(child: Text('No stats available')));
+      if (base.isEmpty) return const AppPage(body: Center(child: Text('No stats available')));
       final n = natures.where((e) => e['id'] == nature).firstOrNull;
       final options = ivOptions(base, gen, n, rows, judge, int.tryParse(char));
       final power = hiddenPower(options, gen);
@@ -143,8 +143,8 @@ Widget ivPage(int id, Game initial, {Data? extra}) {
         value: row[i],
         onChanged: (v) => set(() => row[i] = (v ?? 0).clamp(i == 0 ? 1 : 0, cap)),
       );
-      return Scaffold(
-        appBar: AppBar(title: const Text('IV Calculator')),
+      return AppPage(
+        appBar: PageBar(title: Text('IV Calculator'), types: const ['psychic', 'steel']),
         body: ListView(
           children: [
             ListTile(
@@ -153,7 +153,7 @@ Widget ivPage(int id, Game initial, {Data? extra}) {
             ),
             Center(
               child: CustomPaint(
-                size: const Size(320, 270),
+                size: Size(320, 270),
                 painter: StatPlot(
                   [for (final values in options) values.isEmpty ? 0 : values.last],
                   Theme.of(c).colorScheme.onSurface,
@@ -194,7 +194,7 @@ Widget ivPage(int id, Game initial, {Data? extra}) {
                         c,
                         [for (final (i, v) in options.indexed) v.singleOrNull ?? extra['ivs']?[i] ?? -1].cast<int>(),
                       ),
-                child: const Text('Use These IVs'),
+                child: Text('Use These IVs'),
               ),
             for (final (index, row) in rows.indexed)
               ExpansionTile(
@@ -217,16 +217,16 @@ Widget ivPage(int id, Game initial, {Data? extra}) {
                     ),
                   ],
                   if (rows.length > 1)
-                    TextButton(onPressed: () => set(() => rows.remove(row)), child: const Text('Delete Reading')),
+                    TextButton(onPressed: () => set(() => rows.remove(row)), child: Text('Delete Reading')),
                 ],
               ),
             TextButton(
               onPressed: () => set(() => rows.add([rows.last.first, ...List.filled(6, 0), ...rows.last.skip(7)])),
-              child: const Text('Add Reading'),
+              child: Text('Add Reading'),
             ),
             if (gen >= 7)
               ExpansionTile(
-                title: const Text('Ratings'),
+                title: Text('Ratings'),
                 children: [
                   for (final (i, t) in statNames.indexed)
                     choice(t, judge[i], {
@@ -245,13 +245,13 @@ Widget ivPage(int id, Game initial, {Data? extra}) {
 Widget abilityPage() {
   var query = '', kind = '';
   return StatefulBuilder(
-    builder: (c, set) => Scaffold(
-      appBar: AppBar(title: const Text('Abilities')),
+    builder: (c, set) => AppPage(
+      appBar: PageBar(title: Text('Abilities'), types: const ['dragon', 'electric']),
       body: ListView(
         children: [
           TextField(
             onChanged: (v) => set(() => query = v),
-            decoration: const InputDecoration(hintText: 'Search abilities'),
+            decoration: InputDecoration(hintText: 'Search abilities'),
           ),
           choice('Kind', kind, {'': 'All', for (final String k in abilityKinds.keys) k: k}, (v) => set(() => kind = v)),
           for (final e in (facts['abilities'] as Map).entries)
@@ -381,8 +381,8 @@ List<(double, String, List<int>)> training(Data file, int stat) {
 Widget trainingPage() {
   var g = Game.scarlet, i = 0, goal = 252;
   return StatefulBuilder(
-    builder: (c, set) => Scaffold(
-      appBar: AppBar(title: const Text('EV Training')),
+    builder: (c, set) => AppPage(
+      appBar: PageBar(title: Text('EV Training'), types: const ['fighting', 'fire']),
       body: ListView(
         children: [
           choice(
@@ -429,7 +429,7 @@ Widget trainingPage() {
                     ),
                     children: [for (final id in list) pokemonLink(id, g)],
                   ),
-                const SectionHeader('Wild Pokémon'),
+                SectionHeader('Wild Pokémon'),
                 for (final id in ids)
                   if (facts['pokemon']['$id']?['y']?['$i'] != null)
                     pokemonLink(id, g, '+${facts["pokemon"]["$id"]["y"]["$i"]} ${statNames[i]}'),
@@ -481,7 +481,7 @@ Widget shinyMissing(BuildContext c, Data p, Set<int> missing) {
           value: hide,
           onChanged: (v) => s.setLocal('hideDynamax', v ? '1' : ''),
         ),
-      if (rows.isEmpty) const ListTile(title: Text('No hunts available')),
+      if (rows.isEmpty) ListTile(title: Text('No hunts available')),
       for (final (id, m, o) in rows)
         ListTile(
           leading: SpriteView(id: id, size: 44),
@@ -507,7 +507,7 @@ Widget startMissing(BuildContext c, Data p, int id, [HuntMethod? method]) {
   if (m == null) return const SizedBox.shrink();
   return IconButton(
     tooltip: 'Start Hunt',
-    icon: const Icon(Icons.track_changes),
+    icon: Icon(Sym.scope),
     onPressed: () => startHunt(c, NewHuntScreen(target: id, initialGame: g, initialMethod: m, initialProfile: p)),
   );
 }
@@ -608,21 +608,28 @@ List<Widget> goalRows(BuildContext c, {bool pins = false}) {
       result.add(
         ListTile(
           title: Text('${pins && shiny ? "✦ " : ""}${e.value}'),
-          subtitle: Text('$count / ${items.length}'),
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Row(
+              spacing: 10,
+              children: [
+                Expanded(child: OpenBar(count / math.max(1, items.length), color: shiny ? systemYellow : systemGreen)),
+                Text('$count / ${items.length}'),
+              ],
+            ),
+          ),
           onTap: () => openPage(
             c,
-            Scaffold(
-              appBar: AppBar(title: Text(e.value)),
+            AppPage(
+              appBar: PageBar(title: Text(e.value), types: const ['psychic']),
               body: ListView.builder(
                 itemCount: items.length,
                 itemBuilder: (ctx, i) {
                   final row = items.entries.elementAt(i), id = row.value;
                   return ListTile(
                     title: Text(row.key),
-                    leading: id == null
-                        ? const Icon(Icons.circle_outlined)
-                        : SpriteView(id: id, shiny: shiny, size: 44),
-                    trailing: id == null ? null : const Icon(Icons.check),
+                    leading: id == null ? Icon(Sym.circle) : SpriteView(id: id, shiny: shiny, size: 44),
+                    trailing: id == null ? null : Icon(Sym.check),
                     onTap: id == null ? null : () => openPage(ctx, PokemonPage(id, initialShiny: shiny)),
                   );
                 },
@@ -630,7 +637,7 @@ List<Widget> goalRows(BuildContext c, {bool pins = false}) {
             ),
           ),
           trailing: IconButton(
-            icon: Icon(pinned.contains(key) ? Icons.push_pin : Icons.push_pin_outlined),
+            icon: Icon(pinned.contains(key) ? Sym.unpin : Sym.pin),
             onPressed: () {
               if (!pinned.add(key)) pinned.remove(key);
               s.setLocal('pinnedGoals', pinned.join(','));
@@ -644,8 +651,8 @@ List<Widget> goalRows(BuildContext c, {bool pins = false}) {
 }
 
 Widget goalScreen() => Builder(
-  builder: (c) => Scaffold(
-    appBar: AppBar(title: const Text('Goals')),
+  builder: (c) => AppPage(
+    appBar: PageBar(title: Text('Goals'), types: const ['psychic']),
     body: ListView(children: goalRows(c)),
   ),
 );

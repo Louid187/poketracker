@@ -7,16 +7,233 @@ class Medal {
   final int value;
   int get tier => goals.where((n) => value >= n).length;
   int get goal => tier == goals.length ? goals.last : goals[tier];
-  Color get color => [
-    Colors.grey,
-    Colors.brown,
-    Colors.blueGrey,
-    Colors.amber,
-    Colors.teal,
-    Colors.blue,
-    Colors.purple,
-    Colors.pink,
-  ][tier];
+
+  /// The metal of each tier: grey while locked, bronze, silver, gold, then gem colors (MedalStyle).
+  static const metals = [
+    [Color(0xff8c8c8c), Color(0xff595959)],
+    [Color(0xffedab73), Color(0xff99572b)],
+    [Color(0xffebf0f7), Color(0xff8591a3)],
+    [Color(0xffffe06b), Color(0xffd18c14)],
+    [Color(0xff73edb8), Color(0xff0a8061)],
+    [Color(0xff80ccff), Color(0xff1a52cc)],
+    [Color(0xffd99eff), Color(0xff6b24c7)],
+    [Color(0xffff99bf), Color(0xffcc1a59)],
+  ];
+  static const symbols = {
+    'shinies': Icons.auto_awesome,
+    'encounters': Icons.add_circle,
+    'hours': Icons.hourglass_full,
+    'species': Icons.apps,
+    'families': Icons.groups,
+    'luck': Icons.casino,
+    'overodds': Icons.local_fire_department,
+    'phases': Icons.nights_stay,
+    'day': Icons.bolt,
+    'games': Icons.public,
+    'methods': Icons.gps_fixed,
+    'generations': Icons.history,
+    'bingo': Icons.grid_on,
+    'wishes': Icons.star,
+    'livingdex': Icons.menu_book,
+    'regional': Icons.emoji_events,
+  };
+  List<Color> get colors => metals[math.min(tier, 7)];
+  Color get color => colors.first;
+  bool get complete => tier == goals.length;
+
+  /// What the tier just reached stands for, such as "10 Shinies".
+  String get reached {
+    final n = goals[math.max(0, tier - 1)];
+    return switch (id) {
+      'luck' => 'Luckier than $n %',
+      'overodds' => '$n× Odds',
+      'day' => '$n Shinies in a Day',
+      _ => '${Format.number(n)} ${n == 1 ? one : unit}',
+    };
+  }
+
+  String get one => switch (unit) {
+    'Shinies' => 'Shiny',
+    'Wishes' => 'Wish',
+    'Regional Dexes' => 'Regional Dex',
+    'Species' => 'Species',
+    _ => unit.substring(0, unit.length - 1),
+  };
+}
+
+/// A round medal with the achievement's symbol; the ring shows the way to the next tier.
+class MedalView extends StatelessWidget {
+  const MedalView(this.medal, {super.key, this.size = 84, this.ring = true});
+  final Medal medal;
+  final double size;
+  final bool ring;
+  @override
+  Widget build(BuildContext context) {
+    final colors = medal.colors;
+    return Opacity(
+      opacity: medal.tier == 0 ? .6 : 1,
+      child: SizedBox.square(
+        dimension: size,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (ring && !medal.complete)
+              CircularProgressIndicator(
+                value: math.min(1, medal.value / medal.goal),
+                strokeWidth: size * .05,
+                strokeAlign: BorderSide.strokeAlignInside,
+                strokeCap: StrokeCap.round,
+                color: Medal.metals[math.min(medal.tier + 1, 7)].first,
+                backgroundColor: Look.of(context).primary.withValues(alpha: .13),
+              ),
+            Padding(
+              padding: EdgeInsets.all(size * .08),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: colors.reversed.toList(),
+                  ),
+                ),
+                child: Padding(
+                  padding: EdgeInsets.all(size * .07),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors),
+                    ),
+                    child: Icon(
+                      Medal.symbols[medal.id],
+                      size: size * .38,
+                      color: Colors.white,
+                      shadows: const [Shadow(color: Colors.black38, blurRadius: 1, offset: Offset(0, 1))],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Full-screen moment for newly reached tiers, one after the other: medal and confetti. Click to go on.
+class MedalMoment extends StatefulWidget {
+  const MedalMoment(this.medals, {super.key});
+  final List<Medal> medals;
+  @override
+  State<MedalMoment> createState() => _MedalMomentState();
+}
+
+class _MedalMomentState extends State<MedalMoment> {
+  int index = 0;
+
+  void next() {
+    if (index + 1 < widget.medals.length) {
+      setState(() => index++);
+    } else {
+      Navigator.pop(context);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final m = widget.medals[index], still = MediaQuery.disableAnimationsOf(context);
+    const palette = [Colors.yellow, Colors.orange, Colors.pink, Colors.tealAccent, Colors.cyan, Colors.purple];
+    return CallbackShortcuts(
+      bindings: {
+        for (final k in [LogicalKeyboardKey.enter, LogicalKeyboardKey.space, LogicalKeyboardKey.escape])
+          SingleActivator(k): next,
+      },
+      child: Focus(
+        autofocus: true,
+        child: Semantics(
+          button: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: next,
+            child: Material(
+              color: Colors.transparent,
+              child: Stack(
+                key: ValueKey(index),
+                fit: StackFit.expand,
+                children: [
+                  if (!still)
+                    TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0, end: 1),
+                      duration: const Duration(seconds: 4),
+                      builder: (_, v, _) => LayoutBuilder(
+                        builder: (_, box) => Stack(
+                          children: [
+                            if (v < 1)
+                              for (int i = 0; i < 90; i++)
+                                Positioned(
+                                  left: (i * 71 % 100) * box.maxWidth / 100 + math.sin(v * 12 + i) * 20,
+                                  top: -20 + (v * (1.5 + i % 5 * .3) - i % 9 / 10) * (box.maxHeight + 40),
+                                  child: Transform.rotate(
+                                    angle: v * (8 + i % 6 * 4),
+                                    child: Container(color: palette[i % 6], width: 6.0 + i % 6, height: 5),
+                                  ),
+                                ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  Center(
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(begin: still ? 1 : 0, end: 1),
+                      duration: const Duration(milliseconds: 900),
+                      builder: (_, v, _) => Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Transform(
+                            alignment: Alignment.center,
+                            transform: Matrix4.identity()
+                              ..setEntry(3, 2, .001)
+                              ..rotateY((1 - Curves.easeOut.transform(v)) * math.pi * 3),
+                            child: Transform.scale(
+                              scale: .2 + .8 * Curves.easeOutBack.transform(v),
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  boxShadow: [BoxShadow(color: m.color.withValues(alpha: .5), blurRadius: 50)],
+                                ),
+                                child: MedalView(m, size: 190, ring: false),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 18),
+                          Opacity(
+                            opacity: v,
+                            child: Column(
+                              spacing: 6,
+                              children: [
+                                Text(m.title, style: Txt.title.on(Colors.white)),
+                                Text(m.reached, style: Txt.title3.on(Colors.white)),
+                                if (widget.medals.length > 1)
+                                  Text(
+                                    '${index + 1} / ${widget.medals.length}',
+                                    style: Txt.subheadline.on(Colors.white70),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 List<Medal> medals(AppStore s) {
@@ -88,42 +305,63 @@ List<Medal> medals(AppStore s) {
   ];
 }
 
-List<Widget> activityLinks(BuildContext c) => [
-  for (final (title, icon, view) in <(String, IconData, Widget)>[
-    ('Done Today', Icons.today, const Activity()),
-    ('Hunting Calendar', Icons.calendar_month, const Activity(calendar: true)),
-    (
-      'Achievements',
-      Icons.emoji_events,
-      Builder(
-        builder: (ctx) => Scaffold(
-          appBar: AppBar(title: const Text('Achievements')),
-          body: ListView(
-            children: [
-              for (final a in medals(AppScope.of(ctx)))
-                ListTile(
-                  leading: Icon(Icons.workspace_premium, size: 38, color: a.color),
-                  title: Text(a.title),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('${a.value} / ${a.goal} ${a.unit}'),
-                      LinearProgressIndicator(value: math.min(1, a.value / a.goal)),
-                    ],
-                  ),
-                  trailing: Text('${a.tier} / ${a.goals.length}'),
-                ),
-            ],
+Widget achievementsPage() => Builder(
+  builder: (c) {
+    final list = medals(AppScope.of(c)), look = Look.of(c);
+    return OpenPage(
+      title: 'Achievements',
+      types: const ['electric'],
+      topRoom: 34,
+      top: Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          const Expanded(child: OpenTitle('Achievements')),
+          Text(
+            '${list.fold(0, (n, m) => n + m.tier)} / ${list.fold(0, (n, m) => n + m.goals.length)}',
+            style: Txt.title2,
           ),
-        ),
+        ],
       ),
-    ),
-  ])
-    ListTile(title: Text(title), leading: Icon(icon), onTap: () => openPage(c, view)),
-];
+      children: [
+        TileGrid(
+          min: 230,
+          children: [
+            for (final a in list)
+              OpenCard(
+                child: Row(
+                  spacing: 12,
+                  children: [
+                    MedalView(a, size: 54),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 4,
+                        children: [
+                          Text(a.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: Txt.headline),
+                          OpenBar(math.min(1, a.value / a.goal), color: a.color),
+                          FittedBox(
+                            child: Text(
+                              '${Format.number(a.value)} / ${Format.number(a.goal)} ${a.unit}',
+                              style: Txt.caption.on(look.secondary),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Text('${a.tier} / ${a.goals.length}', style: Txt.subheadline.semibold),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  },
+);
 
 class Activity extends StatefulWidget {
-  const Activity({super.key, this.calendar = false, this.start});
+  Activity({super.key, this.calendar = false, this.start});
   final bool calendar;
   final DateTime? start;
   @override
@@ -147,16 +385,17 @@ class _Activity extends State<Activity> {
     final rows = days.where((d) => d['day'] == key),
         catches = s.records.where((r) => !r.dateUnknown && dayKey(r.date) == key);
     void step(int n) => setState(() => date = year ? DateTime(date.year + n) : DateTime(date.year, date.month + n, 1));
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Hunting Calendar'),
+    return AppPage(
+      appBar: PageBar(
+        title: Text(widget.calendar ? 'Hunting Calendar' : 'Done Today'),
+        types: const ['grass', 'electric'],
         actions: [TextButton(onPressed: () => setState(() => year = !year), child: Text(year ? 'Month' : 'Year'))],
       ),
       body: ListView(
         children: [
           if (year)
             ExpansionTile(
-              title: const Text('Best Days'),
+              title: Text('Best Days'),
               children: [
                 for (final e
                     in (logged.entries.where((e) => e.key.startsWith('${date.year}-')).toList()
@@ -168,7 +407,7 @@ class _Activity extends State<Activity> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              IconButton(onPressed: () => step(-1), icon: const Icon(Icons.chevron_left)),
+              IconButton(onPressed: () => step(-1), icon: Icon(Sym.left)),
               Text(year ? '${date.year}' : key),
               IconButton(
                 onPressed:
@@ -177,16 +416,15 @@ class _Activity extends State<Activity> {
                         : DateTime(date.year, date.month).isBefore(DateTime(DateTime.now().year, DateTime.now().month)))
                     ? () => step(1)
                     : null,
-                icon: const Icon(Icons.chevron_right),
+                icon: Icon(Sym.forward),
               ),
             ],
           ),
           ...[
-            const Center(child: Text('Logged encounters · ★ Shiny')),
             for (int m = 1; m <= 12; m++)
               if (year || date.month == m) ...[
                 SectionHeader(
-                  const [
+                  [
                     'January',
                     'February',
                     'March',
@@ -201,10 +439,16 @@ class _Activity extends State<Activity> {
                     'December',
                   ][m - 1],
                 ),
-                Wrap(
-                  spacing: 3,
-                  runSpacing: 3,
+                GridView.count(
+                  crossAxisCount: 7,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  childAspectRatio: 1.25,
+                  mainAxisSpacing: 5,
+                  crossAxisSpacing: 5,
                   children: [
+                    for (int i = 1; i < DateTime(date.year, m).weekday; i++) const SizedBox.shrink(),
                     for (int i = 1; i <= DateTime(date.year, m + 1, 0).day; i++)
                       Builder(
                         builder: (c) {
@@ -218,11 +462,25 @@ class _Activity extends State<Activity> {
                               }),
                               child: Container(
                                 alignment: Alignment.center,
-                                width: 42,
-                                height: 36,
-                                color: Theme.of(c).colorScheme.primary
-                                    .withAlpha(n == 0 ? 12 : math.min(195, 40 + (math.log(n + 1) * 20).round())),
-                                child: Text('$i${stars.contains(k) ? "★" : ""}'),
+                                decoration: BoxDecoration(
+                                  color: Look.of(c).colored && stars.contains(k)
+                                      ? Look.of(c).gold
+                                      : Theme.of(c).colorScheme.onSurface.withAlpha(
+                                          n == 0 ? 18 : math.min(150, 40 + (math.log(n + 1) * 14).round()),
+                                        ),
+                                  borderRadius: BorderRadius.circular(9),
+                                  border: !year && k == key
+                                      ? Border.all(color: Theme.of(c).colorScheme.onSurface, width: 2)
+                                      : null,
+                                ),
+                                child: Text(
+                                  '$i',
+                                  style: Txt.headline.on(
+                                    Look.of(c).colored && stars.contains(k)
+                                        ? Colors.black
+                                        : Theme.of(c).colorScheme.onSurface,
+                                  ),
+                                ),
                               ),
                             ),
                           );
@@ -269,46 +527,10 @@ void checkRewards(BuildContext c, AppStore s) {
     HapticFeedback.heavyImpact();
     showDialog<void>(
       context: c,
-      builder: (ctx) => Dialog.fullscreen(
-        child: Stack(
-          children: [
-            TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: 1),
-              duration: const Duration(seconds: 3),
-              builder: (c, v, _) => LayoutBuilder(
-                builder: (_, box) => Stack(
-                  children: [
-                    for (int i = 0; i < 70; i++)
-                      Positioned(
-                        left: (i * 71 % 100) * box.maxWidth / 100,
-                        top: (v * 1.6 - (i % 10) / 18) * box.maxHeight,
-                        child: Transform.rotate(
-                          angle: i * v,
-                          child: Container(color: Colors.primaries[i % Colors.primaries.length], width: 6, height: 12),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            Center(
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (final a in newly) ...[
-                      Icon(Icons.workspace_premium, size: 120, color: a.color),
-                      Text(a.title, style: Theme.of(ctx).textTheme.headlineSmall),
-                      Text('Tier ${a.tier} · ${a.value} ${a.unit}'),
-                    ],
-                    FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('Done')),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+      barrierDismissible: false,
+      barrierColor: Colors.black.withValues(alpha: .8),
+      useSafeArea: false,
+      builder: (_) => MedalMoment(newly),
     );
   }
 }

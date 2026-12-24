@@ -1,5 +1,6 @@
 #include "flutter_window.h"
 
+#include <dwmapi.h>
 #include <optional>
 #include <flutter/method_channel.h>
 #include <flutter/standard_method_codec.h>
@@ -54,6 +55,27 @@ bool FlutterWindow::OnCreate() {
         }
         result->Success();
       });
+
+  flutter::MethodChannel<flutter::EncodableValue> look(
+      flutter_controller_->engine()->messenger(), "poketracker/window",
+      &flutter::StandardMethodCodec::GetInstance());
+  // The title bar in the color of the app's sidebar (Windows 11).
+  look.SetMethodCallHandler([this](const auto& call, auto result) {
+    const auto* values = std::get_if<flutter::EncodableMap>(call.arguments());
+    if (call.method_name() == "look" && values) {
+      const auto dark = values->find(flutter::EncodableValue("dark"));
+      const auto rgb = values->find(flutter::EncodableValue("color"));
+      if (dark != values->end() && rgb != values->end()) {
+        const BOOL is_dark = std::get<bool>(dark->second);
+        const int64_t c = rgb->second.LongValue();
+        const COLORREF color =
+            RGB((c >> 16) & 0xff, (c >> 8) & 0xff, c & 0xff);
+        DwmSetWindowAttribute(GetHandle(), 20, &is_dark, sizeof(is_dark));
+        DwmSetWindowAttribute(GetHandle(), 35, &color, sizeof(color));
+      }
+    }
+    result->Success();
+  });
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
     this->Show();

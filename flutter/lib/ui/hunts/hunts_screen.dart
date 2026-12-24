@@ -1,40 +1,52 @@
 import '../features.dart';
-import '../../models/pokedex.dart';
 
-// Port of apple/PokeTracker/Features/Hunts/HuntsView.swift: Active · Plans · Completed · On Hold.
+// Port of apple/PokeTracker/Features/Hunts/HuntsView.swift.
 import 'dart:convert';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/sprite_store.dart';
-import '../../models/hunt.dart';
 import '../../models/route_plan.dart';
 import '../form_widgets.dart';
+import '../look.dart';
 import '../plans/plan_screen.dart';
-import '../pokemon_records_screen.dart';
 import '../scope.dart';
-import '../settings_screen.dart';
-import '../sprite_view.dart';
-import 'hunt_counter_screen.dart';
+import 'hunt_cards.dart';
 import 'new_hunt_screen.dart';
 
-class HuntsScreen extends StatelessWidget {
-  const HuntsScreen({super.key, required this.downloader});
+export 'hunt_cards.dart';
 
-  final SpriteDownloader downloader;
+class HuntsScreen extends StatefulWidget {
+  const HuntsScreen({super.key, this.settings});
 
-  void _openHunt(BuildContext context, Hunt hunt) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => HuntCounterScreen(huntID: hunt.id)));
+  /// Opens Settings, where no sidebar has them.
+  final VoidCallback? settings;
+  @override
+  State<HuntsScreen> createState() => _HuntsScreenState();
+}
+
+class _HuntsScreenState extends State<HuntsScreen> {
+  /// The hunt at the top. Chosen when the screen opens, so nothing moves while counting on the cards.
+  String? currentID;
+
+  @override
+  void initState() {
+    super.initState();
+    currentTab.addListener(choose);
+  }
+
+  @override
+  void dispose() {
+    currentTab.removeListener(choose);
+    super.dispose();
+  }
+
+  void choose() {
+    if (currentTab.value == 0) currentID = null;
+  }
 
   void _openPlan(BuildContext context, RoutePlan plan) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PlanScreen(planID: plan.id)));
-
-  Future<void> _newHunt(BuildContext context) async {
-    final hunt = await Navigator.of(context)
-        .push<Hunt>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => const NewHuntScreen()));
-    if (hunt != null && context.mounted) _openHunt(context, hunt);
-  }
+      openPage<void>(context, PlanScreen(planID: plan.id), mark: 'plan${plan.id}');
 
   Future<void> _addPlan(BuildContext context, PlanFile file) async {
     final store = AppScope.of(context);
@@ -55,16 +67,15 @@ class HuntsScreen extends StatelessWidget {
       case 'presets':
         await openPage(context, presetPage());
       case 'wish':
-        await openPage(context, const Wishlist());
+        await openPage(context, Wishlist(), mark: 'wishlist');
       case 'new':
-        await _newHunt(context);
+        await startHunt(context, NewHuntScreen());
       case 'paste':
-        final file = await Navigator.of(context)
-            .push<PlanFile>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => const PlanPasteScreen()));
+        final file = await Navigator.of(context).push<PlanFile>(sheet((_) => PlanPasteScreen()));
         if (file != null && context.mounted) await _addPlan(context, file);
       case 'import':
         final picked = await openFile(
-          acceptedTypeGroups: const [
+          acceptedTypeGroups: [
             XTypeGroup(label: 'Plan', extensions: ['json', 'txt', 'md']),
           ],
         );
@@ -76,269 +87,74 @@ class HuntsScreen extends StatelessWidget {
           if (context.mounted) await showMessage(context, "Can't Import", detail: e.toString());
         }
       case 'request':
-        await Navigator.of(context)
-            .push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => const PlanRequestScreen()));
+        await Navigator.of(context).push(sheet<void>((_) => PlanRequestScreen()));
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final store = AppScope.of(context);
-    final open = store.hunts.where((h) => h.completedAt == null).toList()
+    final active = currentHunts(store);
+    if (!active.any((h) => h.id == currentID)) currentID = active.firstOrNull?.id;
+    final current = active.where((h) => h.id == currentID).firstOrNull;
+    final others = active.where((h) => h.id != currentID).toList()..sort((a, b) => b.startedAt.compareTo(a.startedAt));
+    final onHold = store.hunts.where((h) => h.isActive && h.isOnHold).toList()
       ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
-    final completed = store.hunts.where((h) => h.completedAt != null).toList()
+    final completed = store.hunts.where((h) => !h.isActive).toList()
       ..sort((a, b) => b.completedAt!.compareTo(a.completedAt!));
     final plans = [...store.plans]..sort((a, b) => b.importedAt.compareTo(a.importedAt));
-    final active = currentHunts(store);
-    final onHold = open.where((h) => h.isOnHold).toList();
     final caught = normalCaught(store.records);
-    final planDone = {
-      for (final p in plans) p.id: PlanProgress(file: p.file, checked: p.checked, caught: caught).isComplete,
-    };
-    final openPlans = plans.where((p) => !planDone[p.id]!).toList();
-    final donePlans = plans.where((p) => planDone[p.id]!).toList();
-    final empty = open.isEmpty && completed.isEmpty && plans.isEmpty;
+    bool isDone(RoutePlan p) => PlanProgress(file: p.file, checked: p.checked, caught: caught).isComplete;
+    final done = plans.where(isDone).toList(), open = plans.where((p) => !done.contains(p)).toList();
+    final saved = presets(store);
+    Widget row(RoutePlan p) => PlanRow(plan: p, caught: caught, onTap: () => _openPlan(context, p));
 
-    return Scaffold(
-      appBar: AppBar(
-        flexibleSpace: facets(
-          context,
-          active.isEmpty ? Colors.orange : huntColor(context, active.first) ?? Colors.orange,
-        ),
-        title: const Text('Hunts'),
-        centerTitle: true,
-        leading: IconButton(
-          tooltip: 'Settings',
-          icon: Badge(
-            isLabelVisible: (store.sync['conflicts'] ?? {}).isNotEmpty,
-            child: const Icon(Icons.settings_outlined),
-          ),
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => SettingsScreen(downloader: downloader)),
-          ),
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Done Today',
-            onPressed: () => openPage(context, const Activity()),
-            icon: const Icon(Icons.today),
-          ),
-          PopupMenuButton<String>(
-            tooltip: 'Add',
-            icon: const Icon(Icons.add),
-            onSelected: (v) => _menu(context, v),
-            itemBuilder: (_) => const [
-              PopupMenuItem(
-                value: 'presets',
-                child: ListTile(leading: Icon(Icons.bookmarks), title: Text('Presets')),
-              ),
-              PopupMenuItem(
-                value: 'new',
-                child: ListTile(leading: Icon(Icons.track_changes), title: Text('New Hunt')),
-              ),
-              PopupMenuItem(
-                value: 'wish',
-                child: ListTile(leading: Icon(Icons.star_outline), title: Text('Wishlist')),
-              ),
-              PopupMenuDivider(),
-              PopupMenuItem(
-                value: 'paste',
-                child: ListTile(leading: Icon(Icons.content_paste), title: Text('Paste Plan')),
-              ),
-              PopupMenuItem(
-                value: 'import',
-                child: ListTile(leading: Icon(Icons.file_download_outlined), title: Text('Import Plan File')),
-              ),
-              PopupMenuItem(
-                value: 'request',
-                child: ListTile(leading: Icon(Icons.file_upload_outlined), title: Text('Plan Request')),
-              ),
-            ],
-          ),
-        ],
-      ),
-      body: empty && store.data.profiles.isEmpty && store.data.wishes.isEmpty && store.data.cards.isEmpty
-          ? Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.track_changes, size: 48, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                  const SizedBox(height: 8),
-                  Text('No Hunts', style: Theme.of(context).textTheme.titleLarge),
-                  const SizedBox(height: 16),
-                  FilledButton(onPressed: () => _newHunt(context), child: const Text('Start a Hunt')),
-                ],
-              ),
-            )
-          : ListView(
-              padding: const EdgeInsets.only(bottom: 24),
-              children: [
-                if (active.isNotEmpty) ...[
-                  const SectionHeader('Active'),
-                  for (final h in active)
-                    _holdable(context, h, liveHunt(context, h, h == active.first, () => _openHunt(context, h))),
-                ],
-                if (runningEvents(store, open: true).firstOrNull case final Data event)
-                  runningRow(context, event, dismiss: true),
-                playing(context),
-                wishlistCard(context),
-                if (openPlans.isNotEmpty) ...[
-                  const SectionHeader('Plans'),
-                  for (final p in openPlans) PlanRow(plan: p, caught: caught, onTap: () => _openPlan(context, p)),
-                ],
-                if (completed.isNotEmpty || donePlans.isNotEmpty) ...[
-                  const SectionHeader('Completed'),
-                  for (final p in donePlans) PlanRow(plan: p, caught: caught, onTap: () => _openPlan(context, p)),
-                  for (final h in completed) HuntRow(hunt: h, onTap: () => _openHunt(context, h)),
-                ],
-                if (onHold.isNotEmpty) ...[
-                  const SectionHeader('On Hold'),
-                  for (final h in onHold)
-                    _holdable(
-                      context,
-                      h,
-                      Opacity(
-                        opacity: 0.45,
-                        child: HuntRow(hunt: h, onTap: () => _openHunt(context, h)),
-                      ),
-                    ),
-                ],
-              ],
-            ),
-    );
-  }
-
-  /// Long press or right-click for hunt actions.
-  Widget _holdable(BuildContext context, Hunt hunt, Widget row) {
-    final store = AppScope.of(context);
-    void toggle() {
-      hunt.setOnHold(!hunt.isOnHold);
-      store.save();
-    }
-
-    Future<void> menu(Offset position) async {
-      final v = await showMenu<String>(
-        context: context,
-        position: RelativeRect.fromLTRB(position.dx, position.dy, position.dx, 0),
-        items: [
-          if (canWidget(context)) const PopupMenuItem(value: 'widget', child: Text('Show in Widget')),
-          if (!hunt.isOnHold) ...[
-            const PopupMenuItem(value: 'count', child: Text('+1')),
-            if (hunt.phaseEncounters > 0 && (!hunt.isArea || store.areaTaps(hunt).isNotEmpty))
-              const PopupMenuItem(value: 'undo', child: Text('Undo')),
-            PopupMenuItem(value: 'timer', child: Text(hunt.isTimerRunning ? 'Pause Timer' : 'Start Timer')),
+    return OpenPage(
+      title: 'Hunts',
+      types: current == null ? const ['psychic'] : huntTypes(current),
+      leading: widget.settings == null
+          ? null
+          : BarButton('Settings', Sym.settings, widget.settings, badge: (store.sync['conflicts'] as Map? ?? {}).length),
+      actions: [
+        BarButton('Done Today', Sym.calendar, () => openPage<void>(context, Activity(), mark: 'today')),
+        BarButton(
+          'Add',
+          Sym.add,
+          null,
+          items: () => [
+            Item('New Hunt', Sym.scope, () => _menu(context, 'new'), detail: onWindows ? 'Ctrl+N' : null),
+            for (final p in saved) Item(p['name'], Sym.layers, () => startHunt(context, NewHuntScreen(preset: p))),
+            Item(saved.isEmpty ? 'Presets' : 'Edit Presets', Sym.edit, () => _menu(context, 'presets')),
+            Item('Wishlist & Bingo', Sym.star, () => _menu(context, 'wish')),
+            const Item.line(),
+            Item('Paste Plan', Sym.paste, () => _menu(context, 'paste')),
+            Item('Import Plan File', Sym.openFile, () => _menu(context, 'import')),
+            Item('Plan Request', Sym.share, () => _menu(context, 'request')),
           ],
-          PopupMenuItem(
-            value: 'hold',
-            child: ListTile(
-              leading: Icon(hunt.isOnHold ? Icons.play_arrow : Icons.pause),
-              title: Text(hunt.isOnHold ? 'Resume' : 'Hold'),
-            ),
+        ),
+      ],
+      top: current == null ? null : CurrentHuntTop(current),
+      children: [
+        const SizedBox(height: 10),
+        if (active.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: OpenButton('Start a Hunt', Sym.scope, () => _menu(context, 'new')),
           ),
+        for (final h in others) Padding(padding: const EdgeInsets.only(bottom: 10), child: HuntCard(h)),
+        if (others.isNotEmpty) const SizedBox(height: 4),
+        const HuntTiles(),
+        if (open.isNotEmpty) ...[const DexHeading('Plans'), ...open.map(row)],
+        if (completed.isNotEmpty || done.isNotEmpty) ...[
+          DexHeading('Completed', count: completed.length + done.length),
+          ...done.map(row),
+          for (final h in completed) HuntRow(hunt: h),
         ],
-      );
-      if (!context.mounted) return;
-      if (v == 'widget') store.setLocal('widgetHunt', hunt.id);
-      if (v == 'undo' && hunt.phaseEncounters > 0) {
-        if (hunt.isArea) {
-          store.areaTap(hunt, null);
-        } else {
-          hunt.addEncounters(-hunt.increment.clamp(1, hunt.phaseEncounters));
-        }
-        await store.save();
-        return;
-      }
-      if (v == 'hold') toggle();
-      if (v == 'timer') {
-        hunt.isTimerRunning ? hunt.pauseTimer() : hunt.startTimer();
-        await store.save();
-      }
-      if (v == 'count' && context.mounted && hunt.isActive && !hunt.isOnHold) {
-        store.expire();
-        if (hunt.isArea) {
-          final id = await showDialog<int>(
-            context: context,
-            builder: (ctx) => SimpleDialog(
-              title: const Text('Which Pokémon?'),
-              children: [
-                for (final slot in hunt.slots)
-                  ListTile(
-                    title: Text(Pokedex.shared.name(slot.pokemonID)),
-                    onTap: () => Navigator.pop(ctx, slot.pokemonID),
-                  ),
-              ],
-            ),
-          );
-          if (id == null || !context.mounted) return;
-          store.areaTap(hunt, id);
-        } else {
-          hunt.addEncounters(hunt.increment);
-        }
-        hunt.startTimer();
-        await store.save();
-      }
-    }
-
-    return GestureDetector(
-      onLongPressStart: (d) => menu(d.globalPosition),
-      onSecondaryTapUp: (d) => menu(d.globalPosition),
-      child: row,
-    );
-  }
-}
-
-class HuntRow extends StatelessWidget {
-  const HuntRow({super.key, required this.hunt, this.onTap});
-
-  final Hunt hunt;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final secondary = TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant);
-    return ListTile(
-      onTap: onTap,
-      leading: SpriteView(id: hunt.pokemonID, size: 56),
-      title: Row(
-        children: [
-          if (hunt.isTimerRunning) const Icon(Icons.timer, color: Colors.green, size: 18),
-          Expanded(
-            child: Text(
-              hunt.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
-          ),
+        if (onHold.isNotEmpty) ...[
+          DexHeading('On Hold', count: onHold.length),
+          for (final h in onHold) Opacity(opacity: .45, child: HuntRow(hunt: h)),
         ],
-      ),
-      subtitle: gameText(
-        hunt.game,
-        text:
-            '${hunt.isArea ? 'Area · ${hunt.slots.length} Pokémon · ' : ''}'
-            '${hunt.game.displayName} · ${hunt.method.nameIn(hunt.game)}',
-      ),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Text(
-            Format.number(hunt.encounters),
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              fontFeatures: [FontFeature.tabularFigures()],
-            ),
-          ),
-          if (hunt.isActive)
-            Text(
-              hunt.odds.label,
-              style: secondary.copyWith(fontSize: 12, fontFeatures: const [FontFeature.tabularFigures()]),
-            )
-          else
-            const Icon(Icons.auto_awesome, color: Colors.amber, size: 16),
-        ],
-      ),
+      ],
     );
   }
 }

@@ -1,126 +1,5 @@
 part of 'features.dart';
 
-bool colorful(BuildContext c) => AppScope.of(c).local('colorLook') != 'off';
-
-class Facets extends CustomPainter {
-  const Facets(this.color);
-  final Color color;
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width, h = size.height;
-    final fill = Paint()
-      ..shader = ui.Gradient.linear(Offset.zero, Offset(w, h), [
-        Color.alphaBlend(color.withValues(alpha: .62), Colors.black),
-        Color.alphaBlend(color.withValues(alpha: .2), Colors.black),
-      ]);
-    canvas.drawRect(Offset.zero & size, fill);
-    for (final (x, y, z) in [(.0, .32, .13), (.44, .8, .58), (.71, 1.2, .88)]) {
-      canvas.drawPath(
-        Path()
-          ..moveTo(w * x, 0)
-          ..lineTo(w * y, 0)
-          ..lineTo(w * z, h)
-          ..close(),
-        Paint()..color = Colors.white.withValues(alpha: .07),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(Facets old) => old.color != color;
-}
-
-Widget facets(BuildContext c, Color color) =>
-    colorful(c) ? CustomPaint(painter: Facets(color)) : const SizedBox.shrink();
-Widget coloredPanel(BuildContext c, Color color, Widget child) => Padding(
-  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-  child: ClipRRect(
-    borderRadius: BorderRadius.circular(20),
-    child: Stack(
-      children: [
-        Positioned.fill(child: facets(c, color)),
-        child,
-      ],
-    ),
-  ),
-);
-Widget liveHunt(BuildContext c, Hunt h, bool first, VoidCallback open) {
-  final s = AppScope.of(c);
-  void count([int? id]) {
-    s.expire();
-    if (id != null) {
-      s.areaTap(h, id);
-    } else {
-      h.addEncounters(h.increment);
-    }
-    h.startTimer();
-    s.save();
-  }
-
-  return coloredPanel(
-    c,
-    huntColor(c, h) ?? Colors.blue,
-    InkWell(
-      onTap: open,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                SpriteView(id: h.slots.firstOrNull?.pokemonID ?? h.pokemonID, size: first ? 92 : 58),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        h.title,
-                        style: TextStyle(fontSize: first ? 22 : 17, fontWeight: FontWeight.w800),
-                      ),
-                      gameText(h.game),
-                      Text(
-                        '${h.encounters}',
-                        style: TextStyle(fontWeight: FontWeight.w900, fontSize: first ? 40 : 26),
-                      ),
-                    ],
-                  ),
-                ),
-                if (!h.isArea) FilledButton(onPressed: () => count(), child: Text('+${h.increment}')),
-              ],
-            ),
-            if (h.isArea)
-              Wrap(
-                children: [
-                  for (final slot in h.slots)
-                    TextButton.icon(
-                      onPressed: () => count(slot.pokemonID),
-                      icon: SpriteView(id: slot.pokemonID, size: 32),
-                      label: Text('+ ${Pokedex.shared.name(slot.pokemonID)}'),
-                    ),
-                ],
-              ),
-            if (first || h.isTimerRunning)
-              TextButton.icon(
-                onPressed: () {
-                  h.isTimerRunning ? h.pauseTimer() : h.startTimer();
-                  s.save();
-                },
-                icon: Icon(h.isTimerRunning ? Icons.pause : Icons.play_arrow),
-                label: h.isTimerRunning
-                    ? StreamBuilder<int>(
-                        stream: Stream.periodic(const Duration(seconds: 1), (v) => v),
-                        builder: (_, _) => Text(Format.duration(h.elapsed())),
-                      )
-                    : Text('Start Timer · ${Format.duration(h.elapsed())}'),
-              ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
 Widget donutPage() {
   int size = 8;
   String power = 'sparkling';
@@ -141,8 +20,8 @@ Widget donutPage() {
       final score = f.reduce((a, b) => a + b), stars = (donuts['stars'] as List).where((v) => score >= v).length;
       int boosted(String k) => (mix.fold<int>(0, (n, b) => n + (b[k] as int)) * (10 + stars) + 5) ~/ 10;
       final odds = mix.length < 3 ? <String, List<double>>{} : donutChances(f);
-      return Scaffold(
-        appBar: AppBar(title: const Text('Donuts'), flexibleSpace: facets(c, Colors.pink)),
+      return AppPage(
+        appBar: PageBar(title: Text('Donuts'), types: const ['fairy']),
         body: ListView(
           children: [
             choice(
@@ -166,21 +45,27 @@ Widget donutPage() {
                 recipe();
               }),
             ),
-            coloredPanel(
-              c,
-              Colors.pink,
-              ListTile(
-                title: Text('$stars ★   ·   $score points'),
-                subtitle: Text("+${boosted('l')} levels   ·   ${boosted('c')} calories"),
+            RowPad(
+              top: 8,
+              bottom: 8,
+              child: TypeTile(
+                types: const ['fairy'],
+                child: ListTile(
+                  title: Text('$stars ★   ·   $score points'),
+                  subtitle: Text("+${boosted('l')} levels   ·   ${boosted('c')} calories"),
+                ),
               ),
             ),
-            Wrap(
-              children: [
-                for (final (i, b) in mix.indexed)
-                  InputChip(label: Text(b['n']), onDeleted: () => set(() => mix.removeAt(i))),
-              ],
+            RowPad(
+              child: Wrap(
+                spacing: 6,
+                children: [
+                  for (final (i, b) in mix.indexed)
+                    InputChip(label: Text(b['n']), onDeleted: () => set(() => mix.removeAt(i))),
+                ],
+              ),
             ),
-            TextButton(onPressed: () => set(mix.clear), child: const Text('Clear')),
+            TextButton(onPressed: () => set(mix.clear), child: Text('Clear')),
             for (final e in odds.entries)
               ListTile(
                 title: Text(powerNames[e.key]!),
@@ -194,7 +79,7 @@ Widget donutPage() {
               ListTile(
                 title: Text(b['n']),
                 subtitle: Text(b['f'].join('    ')),
-                trailing: const Icon(Icons.add),
+                trailing: Icon(Sym.add),
                 enabled: mix.length < size,
                 onTap: () => set(() => mix.add(b)),
               ),
@@ -241,8 +126,8 @@ Widget effectiveness() {
         );
       }
 
-      return Scaffold(
-        appBar: AppBar(title: const Text('Effectiveness')),
+      return AppPage(
+        appBar: PageBar(title: Text('Effectiveness'), types: const ['fighting', 'water']),
         body: ListView(
           children: [
             choice(
@@ -255,18 +140,41 @@ Widget effectiveness() {
               }),
             ),
             if (attack != '' && target != '')
-              ListTile(title: Text('$attack → $target   ${damage(attack, [target], gen)}×')),
+              ListTile(
+                title: Row(
+                  spacing: 8,
+                  children: [
+                    TypeBadge(attack),
+                    const OpenArrow(),
+                    TypeBadge(target),
+                    Text('${damage(attack, [target], gen)}×', style: Txt.title3),
+                  ],
+                ),
+              ),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Column(
                 children: [
                   Row(
                     children: [
-                      const SizedBox(width: 90),
+                      SizedBox(width: 90),
                       for (final b in types)
                         SizedBox(
                           width: 52,
-                          child: TextButton(onPressed: () => set(() => target = b), child: Text(b.substring(0, 3))),
+                          child: Tap(
+                            tip: b,
+                            onTap: () => set(() => target = b),
+                            child: Container(
+                              height: 26,
+                              margin: const EdgeInsets.all(3),
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(color: typeColor(b), borderRadius: BorderRadius.circular(8)),
+                              child: Text(
+                                b.substring(0, 3).toUpperCase(),
+                                style: Txt.caption2.semibold.on(typeText(b)),
+                              ),
+                            ),
+                          ),
                         ),
                     ],
                   ),
@@ -275,7 +183,7 @@ Widget effectiveness() {
                       children: [
                         SizedBox(
                           width: 90,
-                          child: TextButton(onPressed: () => set(() => attack = a), child: Text(a)),
+                          child: Center(child: TypeBadge(a, onTap: () => set(() => attack = a))),
                         ),
                         for (final b in types) cell(a, b),
                       ],
@@ -304,27 +212,29 @@ const gameRegions = {
   'Kanto': [Game.letsGoPikachu, Game.letsGoEevee, Game.fireRed, Game.leafGreen],
 };
 String regionOf(Game g) => gameRegions.keys.firstWhere((r) => gameRegions[r]!.contains(g));
-String profileTitle(Data p) => p['asRegion'] == true ? regionOf(Game.fromRaw(p['game'])!) : p['name'];
-Widget profileCover(Data p, Game g) {
-  final cover = p['cover'] ?? 0;
-  final id = cover != 0
-      ? cover
-      : p['asRegion'] == true
-      ? const {
-          'Paldea': 1025,
-          'Hisui': 493,
-          'Galar': 893,
-          'Alola': 802,
-          'Kalos': 719,
-          'Unova': 494,
-          'Sinnoh': 493,
-          'Hoenn': 385,
-          'Johto': 251,
-          'Kanto': 151,
-        }[regionOf(g)]
-      : null;
-  return id == null ? gameImage(g) : SpriteView(id: id, shiny: false, size: 54);
+String profileTitle(Data p) {
+  final game = Game.fromRaw(p['game']), name = (p['name'] as String? ?? '').trim();
+  // Its own name comes first; without one, or with just the game's, the region or the game.
+  if (game == null || name.isNotEmpty && name != game.displayName) return name;
+  return p['asRegion'] == true ? regionOf(game) : game.displayName;
 }
+
+const regionCover = {
+  'Paldea': 1025,
+  'Hisui': 493,
+  'Galar': 893,
+  'Alola': 802,
+  'Kalos': 719,
+  'Unova': 494,
+  'Sinnoh': 493,
+  'Hoenn': 385,
+  'Johto': 251,
+  'Kanto': 151,
+};
+Widget profileCover(Data p, Game g) =>
+    (p['cover'] ?? 0) == 0 && (p['asRegion'] != true || regionCover[regionOf(g)] == null)
+    ? gameImage(g)
+    : SpriteView(id: coverOf(p), shiny: false, size: 54);
 
 String costText(Game g, Object key) {
   final index = groupIndex(g);
@@ -377,7 +287,7 @@ class StatPlot extends CustomPainter {
           final text = TextPainter(
             text: TextSpan(
               text: '${statNames[k]}\n${stats[k]}',
-              style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.bold),
+              style: Txt.caption.semibold.copyWith(color: color),
             ),
             textDirection: TextDirection.ltr,
             textAlign: TextAlign.center,
@@ -405,16 +315,17 @@ Widget statDisplay(BuildContext c, List<int> stats, {bool suggest = true}) {
       ListTile(
         title: Text('Total   ${stats.reduce((a, b) => a + b)}'),
         trailing: IconButton(
-          icon: Icon(hex ? Icons.bar_chart : Icons.hexagon_outlined),
+          icon: Icon(hex ? Sym.chart : Icons.hexagon_outlined),
           onPressed: () => s.setLocal('hex', hex ? '' : '1'),
         ),
       ),
       if (hex)
-        CustomPaint(size: const Size(320, 270), painter: StatPlot(stats, Theme.of(c).colorScheme.onSurface))
+        CustomPaint(size: Size(320, 270), painter: StatPlot(stats, Theme.of(c).colorScheme.onSurface))
       else
         for (final (i, label) in statNames.indexed)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+          RowPad(
+            top: 5,
+            bottom: 5,
             child: Row(
               children: [
                 SizedBox(width: 78, child: Text(label)),
@@ -429,7 +340,7 @@ Widget statDisplay(BuildContext c, List<int> stats, {bool suggest = true}) {
               ],
             ),
           ),
-      if (suggest) ListTile(title: const Text('Suggested Natures'), subtitle: Text(suggestions(stats).join(' · '))),
+      if (suggest) ListTile(title: Text('Suggested Natures'), subtitle: Text(suggestions(stats).join(' · '))),
     ],
   );
 }
@@ -452,13 +363,13 @@ Future<void> editList(BuildContext c, String old) async {
       title: Text(old.isEmpty ? 'New List' : 'Rename List'),
       content: TextFormField(initialValue: old, onChanged: (v) => text = v.trim()),
       actions: [
-        if (old.isNotEmpty) TextButton(onPressed: () => Navigator.pop(ctx, ''), child: const Text('Delete List')),
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+        if (old.isNotEmpty) TextButton(onPressed: () => Navigator.pop(ctx, ''), child: Text('Delete List')),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Cancel')),
         FilledButton(
           onPressed: () {
             if (text.isNotEmpty && !names.any((n) => n.toLowerCase() == text.toLowerCase())) Navigator.pop(ctx, text);
           },
-          child: const Text('Done'),
+          child: Text('Done'),
         ),
       ],
     ),
@@ -522,7 +433,7 @@ Widget risks(int id, Game g, int level) => DownloadPanel(learnPath(g), (data) {
     children: [
       for (final e in found.entries)
         ListTile(
-          leading: Icon(Icons.warning_amber, color: e.value.contains(level) ? Colors.orange : null),
+          leading: Icon(Sym.warning, color: e.value.contains(level) ? Colors.orange : null),
           title: Text("${facts['moves']['${e.key}']?['n']} · ${riskType(e.key, ghost)}"),
           subtitle: Text('Lv. ${e.value.first}–${e.value.last}'),
         ),
@@ -543,9 +454,9 @@ Widget trashPage() {
   return StatefulBuilder(
     builder: (c, set) {
       final s = AppScope.of(c);
-      return Scaffold(
-        appBar: AppBar(
-          title: const Text('Trash'),
+      return AppPage(
+        appBar: PageBar(
+          title: Text('Trash'),
           actions: [
             TextButton(
               onPressed: picked.isEmpty
@@ -556,10 +467,10 @@ Widget trashPage() {
                       }
                       if (c.mounted) set(picked.clear);
                     },
-              child: const Text('Restore'),
+              child: Text('Restore'),
             ),
             IconButton(
-              icon: const Icon(Icons.delete_forever),
+              icon: Icon(Sym.delete),
               onPressed: picked.isEmpty
                   ? null
                   : () async {
@@ -572,7 +483,7 @@ Widget trashPage() {
           ],
         ),
         body: s.trash.isEmpty
-            ? const Center(child: Text('Trash is empty'))
+            ? Center(child: Text('Trash is empty'))
             : GridView.extent(
                 maxCrossAxisExtent: 190,
                 mainAxisSpacing: 8,
@@ -587,7 +498,7 @@ Widget trashPage() {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(picked.contains(v) ? Icons.check_circle : Icons.circle_outlined),
+                            Icon(picked.contains(v) ? Icons.check_circle : Sym.circle),
                             if (v['item']['pokemonID'] != null) SpriteView(id: v['item']['pokemonID'], size: 52),
                             Text(v['item']['name'] ?? v['kind'], overflow: TextOverflow.ellipsis),
                             Text(Format.date(DateTime.parse(v['deleted']).toLocal())),
@@ -612,11 +523,11 @@ Widget eggBox(Hunt h) {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              IconButton(onPressed: index == 0 ? null : () => set(() => index--), icon: const Icon(Icons.chevron_left)),
+              IconButton(onPressed: index == 0 ? null : () => set(() => index--), icon: Icon(Sym.left)),
               Text('Box ${index + 1} · $count / 30'),
               IconButton(
                 onPressed: (index + 1) * 30 >= h.encounters ? null : () => set(() => index++),
-                icon: const Icon(Icons.chevron_right),
+                icon: Icon(Sym.forward),
               ),
             ],
           ),
@@ -625,10 +536,7 @@ Widget eggBox(Hunt h) {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 for (int x = 0; x < 6; x++)
-                  Padding(
-                    padding: const EdgeInsets.all(4),
-                    child: Icon(y * 6 + x < count ? Icons.egg : Icons.egg_outlined),
-                  ),
+                  Padding(padding: EdgeInsets.all(4), child: Icon(y * 6 + x < count ? Icons.egg : Icons.egg_outlined)),
               ],
             ),
         ],

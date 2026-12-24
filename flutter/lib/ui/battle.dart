@@ -51,70 +51,25 @@ List<Widget> matchups(List<String> targets, int gen) {
   }
   return [
     for (final n in (groups.keys.toList()..sort((a, b) => b.compareTo(a))))
-      if (n != 1) ListTile(title: Text('$n×'), subtitle: Text(groups[n]!.join(' · '))),
-  ];
-}
-
-Widget typeCheck() {
-  int gen = 9;
-  int? opponent;
-  String a = 'water', b = '';
-  return StatefulBuilder(
-    builder: (c, set) {
-      final types = <String, String>{
-        for (final String t in facts['types'].keys)
-          if (facts['types'][t] <= gen) t: t,
-      };
-      final targets = opponent == null
-          ? [a, if (b != '') b]
-          : List<String>.from(battleFacts(opponent!, gen)['t'] ?? []);
-      return Scaffold(
-        appBar: AppBar(title: const Text('Type Check')),
-        body: ListView(
-          children: [
-            choice(
-              'Generation',
-              '$gen',
-              {for (int i = 1; i <= 9; i++) '$i': '$i'},
-              (v) => set(() {
-                gen = int.parse(v);
-                if (!types.containsKey(a) || facts['types'][a] > gen) a = 'water';
-                if (b != '' && facts['types'][b] > gen) b = '';
-              }),
-            ),
-            ListTile(
-              title: Text(opponent == null ? 'Choose Opponent' : Pokedex.shared.name(opponent!)),
-              onTap: () async {
-                final id = await pickPokemon(c);
-                if (c.mounted) set(() => opponent = id);
-              },
-            ),
-            choice(
-              'First type',
-              a,
-              types,
-              (v) => set(() {
-                a = v;
-                opponent = null;
-                if (b == a) b = '';
-              }),
-            ),
-            choice(
-              'Second type',
-              b,
-              {'': 'None', ...types}..remove(a),
-              (v) => set(() {
-                b = v;
-                opponent = null;
-              }),
-            ),
-            SectionHeader(targets.join(' / ')),
-            ...matchups(targets, gen),
-          ],
+      if (n != 1)
+        RowPad(
+          top: 6,
+          bottom: 6,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 44,
+                child: Text(
+                  '${{.5: '½', .25: '¼', .125: '⅛'}[n] ?? (n == n.roundToDouble() ? n.round() : n)}×',
+                  style: Txt.headline,
+                ),
+              ),
+              Expanded(child: Wrap(spacing: 5, runSpacing: 5, children: [for (final t in groups[n]!) TypeBadge(t)])),
+            ],
+          ),
         ),
-      );
-    },
-  );
+  ];
 }
 
 List<Game> groupGames(List? indexes) => [
@@ -124,7 +79,7 @@ List<Game> groupGames(List? indexes) => [
 String learnPath(Game g) => 'learnsets/${facts['groups'][groupIndex(g)]['id']}.json';
 
 class DownloadPanel extends StatefulWidget {
-  const DownloadPanel(this.path, this.content, {super.key});
+  DownloadPanel(this.path, this.content, {super.key});
   final String path;
   final Widget Function(Data) content;
   @override
@@ -150,7 +105,7 @@ class _PanelState extends State<DownloadPanel> {
   Widget build(BuildContext context) => FutureBuilder(
     future: future,
     builder: (c, s) {
-      if (s.hasError) return TextButton(onPressed: () => setState(load), child: const Text('Download failed · Retry'));
+      if (s.hasError) return TextButton(onPressed: () => setState(load), child: Text('Download failed · Retry'));
       if (s.connectionState != ConnectionState.done) return const LinearProgressIndicator();
       return widget.content(s.requireData);
     },
@@ -158,15 +113,21 @@ class _PanelState extends State<DownloadPanel> {
 }
 
 String placesText(dynamic v) => [...?v?['l'] as List?, ...?v?['s'] as List?].join(' · ');
-Widget gameReference(String title, List<Game> games, Game? initial, List<Widget> Function(Game) rows) {
+Widget gameReference(
+  String title,
+  List<Game> games,
+  Game? initial,
+  List<Widget> Function(Game) rows, {
+  List<String> types = const ['normal'],
+}) {
   Game? current = games.contains(initial) ? initial : games.lastOrNull;
   return StatefulBuilder(
-    builder: (c, set) => Scaffold(
-      appBar: AppBar(title: Text(title)),
+    builder: (c, set) => AppPage(
+      appBar: PageBar(title: Text(title), types: types),
       body: ListView(
         children: [
           if (current == null)
-            const ListTile(title: Text('No game data available'))
+            ListTile(title: Text('No game data available'))
           else ...[
             choice('Game', current!.raw, gameNames(games), (v) => set(() => current = Game.fromRaw(v))),
             ...rows(current!),
@@ -187,36 +148,65 @@ Widget movePage(int id, Game? initial, {int? child}) {
     (g) {
       final m = moveInfo(id, g);
       return [
-        if (m['c'] != 'status')
-          for (final factor in [2.0, .5, 0.0])
-            if ((facts['types'] as Map).keys.any(
-              (t) => facts['types'][t] <= g.generation && damage(m['t'], [t], g.generation) == factor,
-            ))
-              ListTile(
-                title: Text('$factor×'),
-                subtitle: Text(
-                  [
-                    for (final t in facts['types'].keys)
-                      if (facts['types'][t] <= g.generation && damage(m['t'], [t], g.generation) == factor) t,
-                  ].join(' · '),
-                ),
+        RowPad(
+          top: 8,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 10,
+            children: [
+              Wrap(
+                spacing: 6,
+                children: [
+                  TypeBadge(m['t'], large: true),
+                  OpenChip(child: Text("${m['c'][0].toUpperCase()}${m['c'].substring(1)}")),
+                ],
               ),
-        ListTile(title: Text("${m['t']} · ${m['c']}"), subtitle: Text(m['d'] ?? '')),
-        for (final (label, key) in [
-          ('Power', 'p'),
-          ('Accuracy', 'a'),
-          ('PP', 'pp'),
-          ('Priority', 'o'),
-          ('Effect chance', 'e'),
-        ])
-          if (m[key] != null) ValueRow(title: label, value: '${m[key]}'),
+              if ((m['d'] ?? '') != '') Text(m['d'], style: Txt.body),
+              blocks([
+                for (final (label, key) in [
+                  ('Power', 'p'),
+                  ('Accuracy', 'a'),
+                  ('PP', 'pp'),
+                  ('Priority', 'o'),
+                  ('Effect', 'e'),
+                ])
+                  if (m[key] != null) OpenBlock('${m[key]}', label),
+              ]),
+              if (m['c'] != 'status')
+                for (final factor in [2.0, .5, 0.0])
+                  if ([
+                        for (final t in facts['types'].keys)
+                          if (facts['types'][t] <= g.generation && damage(m['t'], [t], g.generation) == factor)
+                            t as String,
+                      ]
+                      case final hit when hit.isNotEmpty)
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(
+                          width: 44,
+                          child: Text(
+                            factor == 2
+                                ? '2×'
+                                : factor == 0
+                                ? '0×'
+                                : '½×',
+                            style: Txt.headline,
+                          ),
+                        ),
+                        Expanded(child: Wrap(spacing: 5, runSpacing: 5, children: [for (final t in hit) TypeBadge(t)])),
+                      ],
+                    ),
+            ],
+          ),
+        ),
         DownloadPanel(
           learnPath(g),
           (file) => Column(
             children: [
               if (child != null)
                 ExpansionTile(
-                  title: const Text('Possible Parents'),
+                  title: Text('Possible Parents'),
                   children: [for (final (p, label) in parents(child, id, file, g)) pokemonLink(p, g, label)],
                 ),
               for (final e in (file['machines'] as Map? ?? {}).entries)
@@ -233,7 +223,7 @@ Widget movePage(int id, Game? initial, {int? child}) {
                       ),
                     ),
                   ),
-              const SectionHeader('Who Learns It'),
+              SectionHeader('Who Learns It'),
               for (final e in (file['pokemon'] as Map).entries)
                 if ((e.value as Map).values.any(
                   (list) => (list as List).any((m) => m is List ? m.last == id : m == id),
@@ -244,11 +234,13 @@ Widget movePage(int id, Game? initial, {int? child}) {
         ),
       ];
     },
+    types: [info['t'] ?? 'normal'],
   );
 }
 
 Widget pokemonLink(int id, Game g, [String? subtitle]) => Builder(
   builder: (c) => ListTile(
+    leading: SpriteView(id: id, shiny: false, size: 40),
     title: Text(Pokedex.shared.name(id)),
     subtitle: subtitle == null ? null : Text(subtitle),
     onTap: () => openPage(c, PokemonPage(id, game: g)),
@@ -258,8 +250,8 @@ Widget pokemonLink(int id, Game g, [String? subtitle]) => Builder(
 Widget itemPage(Data item, Game? initial) {
   final games = [for (final i in item['g'] ?? []) ?Game.fromRaw(itemBook['games'][i])];
   if (games.isEmpty) {
-    return Scaffold(
-      appBar: AppBar(title: Text(item['n'])),
+    return AppPage(
+      appBar: PageBar(title: Text(item['n'])),
       body: ListTile(title: Text(item['d'] ?? '')),
     );
   }
@@ -274,7 +266,7 @@ Widget itemPage(Data item, Game? initial) {
         (file) => ListTile(title: Text(placesText(file['items']?['${item['id']}']))),
       ),
       ExpansionTile(
-        title: const Text('Held in the Wild'),
+        title: Text('Held in the Wild'),
         children: [
           for (final entry in (facts['pokemon'] as Map).entries)
             for (final row in entry.value['i'] ?? [])
@@ -291,106 +283,8 @@ Widget itemPicture(Data e) {
   return FutureBuilder(
     future: SpriteStore.shared.ball({'id': "item-${e['id']}", 'sprite': 'sprites/items/$slug.png'}),
     builder: (c, s) => s.data == null
-        ? const Icon(Icons.inventory_2_outlined)
+        ? SizedBox(width: 38, height: 38, child: Icon(Sym.boxes))
         : Image.memory(s.data!, width: 38, height: 38, filterQuality: FilterQuality.none),
-  );
-}
-
-Widget referenceList(bool moves) {
-  String query = '', kind = '', type = '';
-  return StatefulBuilder(
-    builder: (c, set) {
-      final store = AppScope.of(c), tiles = !moves && store.local('itemTiles') == '1';
-      final entries = moves
-          ? [
-              for (final e in (facts['moves'] as Map).entries) {...e.value as Data, 'id': int.parse(e.key)},
-            ]
-          : List<Data>.from(itemBook['items']);
-      final key = moves ? 'c' : 'k';
-      final rows =
-          entries
-              .where(
-                (e) =>
-                    e['n'].toString().matchesSearch(query) &&
-                    (kind == '' || e[key] == kind) &&
-                    (type == '' || e['t'] == type),
-              )
-              .toList()
-            ..sort((a, b) => a['n'].compareTo(b['n']));
-      return Column(
-        children: [
-          TextField(
-            decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Search'),
-            onChanged: (v) => set(() => query = v.toLowerCase()),
-          ),
-          Row(
-            children: [
-              Expanded(
-                child: choice('Kind', kind, {
-                  '': 'All',
-                  for (final e in entries) e[key]: e[key],
-                }, (v) => set(() => kind = v)),
-              ),
-              if (!moves)
-                IconButton(
-                  icon: Icon(tiles ? Icons.list : Icons.grid_view),
-                  onPressed: () => store.setLocal('itemTiles', tiles ? '' : '1'),
-                ),
-              if (moves)
-                Expanded(
-                  child: choice('Type', type, {
-                    '': 'All',
-                    for (final t in facts['types'].keys) t: t,
-                  }, (v) => set(() => type = v)),
-                ),
-            ],
-          ),
-          Expanded(
-            child: tiles
-                ? GridView.builder(
-                    gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                      maxCrossAxisExtent: 160,
-                      mainAxisExtent: 130,
-                    ),
-                    itemCount: rows.length,
-                    itemBuilder: (ctx, i) {
-                      final e = rows[i];
-                      return Card(
-                        child: InkWell(
-                          onTap: () => openPage(ctx, itemPage(e, null)),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              itemPicture(e),
-                              Text(e['n'], maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  )
-                : ListView.builder(
-                    itemCount: rows.length,
-                    itemBuilder: (ctx, i) {
-                      final e = rows[i];
-                      return ListTile(
-                        leading: moves
-                            ? CircleAvatar(
-                                backgroundColor: typeColor(e['t']),
-                                child: Text(e['t'].toString().substring(0, 1).toUpperCase()),
-                              )
-                            : itemPicture(e),
-                        title: Text(e['n']),
-                        trailing: moves ? Text("${e['p'] ?? '–'}  /  ${e['a'] ?? '–'}  /  ${e['pp'] ?? '–'}") : null,
-                        subtitle: Text([?e['t'], e[key]].join(' · ')),
-                        onTap: () => openPage(ctx, moves ? movePage(e['id'], null) : itemPage(e, null)),
-                      );
-                    },
-                  ),
-          ),
-        ],
-      );
-    },
   );
 }
 
@@ -401,10 +295,10 @@ Widget factsPanel(int id, Game? initial) {
     builder: (c, set) {
       final f = battleFacts(id, g.generation);
       if (f.isEmpty) return const SizedBox.shrink();
-      return ExpansionTile(
-        initiallyExpanded: true,
-        title: const Text('Battle & Moves'),
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const DexHeading('Battle & Moves'),
           choice('Game', g.raw, gameNames(games), (v) => set(() => g = Game.fromRaw(v)!)),
           statDisplay(c, List<int>.from(f['s'])),
           if (hasAbilities(g))
@@ -414,8 +308,8 @@ Widget factsPanel(int id, Game? initial) {
                 subtitle: Text(facts['abilities']['${e.value}']['d'] ?? ''),
                 onTap: () => openPage(
                   c,
-                  Scaffold(
-                    appBar: AppBar(title: const Text('Also Has This Ability')),
+                  AppPage(
+                    appBar: PageBar(title: Text('Also Has This Ability')),
                     body: ListView(
                       children: [
                         for (final p in Pokedex.shared.entries)
@@ -429,7 +323,7 @@ Widget factsPanel(int id, Game? initial) {
           ...matchups(f['t'], g.generation),
           if (games.isNotEmpty)
             ExpansionTile(
-              title: const Text('Moves'),
+              title: Text('Moves'),
               children: [
                 DownloadPanel(learnPath(g), (data) {
                   final row = data['pokemon']['$id'] ?? {};
@@ -477,8 +371,14 @@ Widget factsPanel(int id, Game? initial) {
   );
 }
 
+/// The TM checklist's count, "12 / 229"; empty until its list was downloaded.
+String machineCount(Data p, Game g) {
+  final n = (p['machines'] as List?)?.length ?? 0;
+  return n == 0 ? '' : '$n TMs';
+}
+
 class MachinePage extends StatefulWidget {
-  const MachinePage(this.profile, {super.key});
+  MachinePage(this.profile, {super.key});
   final Data profile;
   @override
   State<MachinePage> createState() => _Machines();
@@ -492,13 +392,14 @@ class _Machines extends State<MachinePage> {
   Widget build(BuildContext c) {
     final s = AppScope.of(c), p = s.data.profiles.where((v) => v['id'] == profile['id']).firstOrNull ?? profile;
     final g = Game.fromRaw(p['game'])!, checked = Set<String>.from(p['machines'] ?? []);
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('TM Checklist'),
+    return AppPage(
+      appBar: PageBar(
+        title: Text('TM Checklist'),
+        types: typesOf(g.table['mascot']),
         actions: [
           IconButton(
             tooltip: 'By Place',
-            icon: Icon(byPlace ? Icons.list : Icons.map),
+            icon: Icon(byPlace ? Sym.list : Sym.place),
             onPressed: () => setState(() => byPlace = !byPlace),
           ),
         ],
@@ -516,19 +417,18 @@ class _Machines extends State<MachinePage> {
               return Column(
                 children: [
                   SectionHeader('${checked.length} / ${machines.length}'),
-                  TextField(
-                    decoration: const InputDecoration(hintText: 'TM, move or place'),
-                    onChanged: (v) => setState(() => query = v),
+                  RowPad(
+                    top: 4,
+                    bottom: 8,
+                    child: OpenSearch(hint: 'TM, move or place', text: query, change: (v) => setState(() => query = v)),
                   ),
-                  Wrap(
-                    children: [
-                      for (final k in ['All', 'Missing', 'Got'])
-                        ChoiceChip(
-                          selected: filter == k,
-                          label: Text(k),
-                          onSelected: (_) => setState(() => filter = k),
-                        ),
-                    ],
+                  RowPad(
+                    bottom: 8,
+                    child: OpenSegments<String>(
+                      options: const [('All', 'All'), ('Missing', 'Missing'), ('Got', 'Got')],
+                      shown: filter,
+                      choose: (v) => setState(() => filter = v),
+                    ),
                   ),
                   for (final k
                       in (machines.keys.toList()..sort(

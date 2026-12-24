@@ -17,8 +17,8 @@ List<Widget> trainerFields(Data data, VoidCallback change, {Data? defaults, bool
   final name = record ? 'trainer' : 'name', number = record ? 'trainerID' : 'id';
   return [
     for (final (key, label) in [(name, 'Original Trainer'), (number, 'ID No.')])
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+      RowPad(
+        bottom: 8,
         child: TextFormField(
           initialValue: data[key],
           decoration: InputDecoration(labelText: label, hintText: defaults?[key == name ? 'name' : 'id']),
@@ -112,7 +112,7 @@ Widget collector(
   );
   final more = [many('ribbons', 'Ribbons'), ...trainerFields(d, save, defaults: inherited, record: true)];
   return ExpansionTile(
-    title: const Text('Collector Details'),
+    title: Text('Collector Details'),
     children: [
       many('marks', 'Marks'),
       if (sv || d['teraType'] != null)
@@ -131,8 +131,7 @@ Widget collector(
             save();
           },
         ),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+      RowPad(
         child: TextFormField(
           initialValue: d['place'],
           decoration: const InputDecoration(labelText: 'Place'),
@@ -145,7 +144,7 @@ Widget collector(
       if (['ribbons', 'trainer', 'trainerID', 'language'].any(d.containsKey))
         ...more
       else
-        ExpansionTile(title: const Text('More'), children: more),
+        ExpansionTile(title: Text('More'), children: more),
     ],
   );
 }
@@ -210,7 +209,7 @@ Future<VoidCallback?> evolveCatch(BuildContext c, int id, List<CaughtRecord> lis
       : await showDialog<CaughtRecord>(
           context: c,
           builder: (ctx) => SimpleDialog(
-            title: const Text('Which catch?'),
+            title: Text('Which catch?'),
             children: [
               for (final r in list)
                 ListTile(
@@ -247,7 +246,7 @@ List<Widget> advancedFilters(BuildContext c, CollectionFilter f, void Function(S
   final a = f.advanced;
   final options = <String, Map<String, String>>{
     'eggGroups': {for (final e in (facts['eggGroups'] as Map? ?? {}).entries) e.key: e.value},
-    'profiles': {for (final p in AppScope.of(c).data.profiles) p['id']: p['name']},
+    'profiles': {for (final p in AppScope.of(c).data.profiles) p['id']: profileTitle(p)},
     'natures': {for (final n in natures) n['id']: n['name']},
     for (final k in ['abilities', 'moves']) k: {for (final e in (facts[k] as Map? ?? {}).entries) e.key: e.value['n']},
     'heldItems': {for (final n in itemBook['items'] ?? []) n['id'].toString(): n['n']},
@@ -258,7 +257,7 @@ List<Widget> advancedFilters(BuildContext c, CollectionFilter f, void Function(S
     'sizes': {for (final t in sizes) t: t},
   };
   return [
-    const SectionHeader('Details'),
+    SectionHeader('Details'),
     for (final (key, label) in [
       ('eggGroups', 'Egg Groups'),
       ('profiles', 'Save Files'),

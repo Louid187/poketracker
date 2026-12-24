@@ -3,6 +3,8 @@ import '../features.dart';
 // Port of apple/PokeTracker/Features/Hunts/HuntEditView.swift. Pops `true` when the hunt was deleted.
 import 'package:material_ui/material_ui.dart';
 
+import '../look.dart';
+
 import '../../models/game.dart';
 import '../../models/odds.dart';
 import '../../models/hunt.dart';
@@ -12,7 +14,7 @@ import '../scope.dart';
 import 'new_hunt_screen.dart';
 
 class HuntEditScreen extends StatefulWidget {
-  const HuntEditScreen({super.key, required this.huntID});
+  HuntEditScreen({super.key, required this.huntID});
 
   final String huntID;
 
@@ -33,16 +35,16 @@ class _HuntEditScreenState extends State<HuntEditScreen> {
   Widget build(BuildContext context) {
     final store = AppScope.of(context);
     final hunt = store.hunts.where((h) => h.id == widget.huntID).firstOrNull;
-    if (hunt == null) return const Scaffold();
+    if (hunt == null) return const AppPage();
     final label = hunt.chainLabel;
     final settings = HuntSettings.fromJson(hunt.settings.toJson());
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Edit Hunt'),
-        centerTitle: true,
+    return AppPage(
+      appBar: PageBar(
+        title: Text('Edit Hunt'),
+        types: typesOf(hunt.pokemonID),
         automaticallyImplyLeading: false,
-        actions: [TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Done'))],
+        actions: [TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text('Done'))],
       ),
       body: ListView(
         children: [
@@ -64,7 +66,7 @@ class _HuntEditScreenState extends State<HuntEditScreen> {
             ),
           ),
           if (hunt.isArea) ...[
-            const Divider(),
+            Divider(),
             TextRow(hint: 'Area Name', value: hunt.areaName, onChanged: (v) => _change(() => hunt.areaName = v)),
             AreaSlotsEditor(
               key: ValueKey('slots-$_version'),
@@ -87,7 +89,7 @@ class _HuntEditScreenState extends State<HuntEditScreen> {
               }),
             ),
           ],
-          const SectionHeader('Counter'),
+          SectionHeader('Counter'),
           NumberRow(
             key: ValueKey('enc-$_version-${hunt.isArea ? hunt.encounters : ''}'),
             title: 'Encounters',
@@ -119,11 +121,11 @@ class _HuntEditScreenState extends State<HuntEditScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton(
-                  icon: const Icon(Icons.remove),
+                  icon: Icon(Sym.minus),
                   onPressed: hunt.increment > 1 ? () => _change(() => hunt.increment--) : null,
                 ),
                 IconButton(
-                  icon: const Icon(Icons.add),
+                  icon: Icon(Sym.add),
                   onPressed: hunt.increment < 100 ? () => _change(() => hunt.increment++) : null,
                 ),
               ],
@@ -138,12 +140,12 @@ class _HuntEditScreenState extends State<HuntEditScreen> {
               hunt.settings = settings;
             }),
           ),
-          const SectionHeader('Notes'),
+          SectionHeader('Notes'),
           TextRow(hint: 'Notes', value: hunt.notes, multiline: true, onChanged: (v) => _change(() => hunt.notes = v)),
-          const Divider(),
+          Divider(),
           if (hunt.isActive && store.records.any((r) => r.huntID == hunt.id))
             ListTile(
-              title: const Text('Mark as Completed'),
+              title: Text('Mark as Completed'),
               onTap: () async {
                 if (await confirm(context, 'Mark as Completed?', ['Complete']) != null && context.mounted) {
                   _change(() {
@@ -155,12 +157,12 @@ class _HuntEditScreenState extends State<HuntEditScreen> {
                 }
               },
             ),
-          ListTile(title: const Text('Reset Counter'), onTap: () => _reset(hunt)),
+          ListTile(title: Text('Reset Counter'), onTap: () => _reset(hunt)),
           ListTile(
-            title: const Text('Delete Hunt', style: TextStyle(color: Colors.red)),
+            title: Text('Delete Hunt', style: TextStyle(color: Colors.red)),
             onTap: () => _delete(hunt),
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: 24),
         ],
       ),
     );
