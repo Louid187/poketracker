@@ -212,7 +212,7 @@ struct LocationView: View {
                     let name = value.flatMap(table.conditionName)
                     HStack(spacing: 6) {
                         Image(systemName: PlaceNeed.icon(c.group, name ?? ""))
-                        Text(usual && !["Time", "Season", "Weekday"].contains(c.group) ? c.group : PlaceNeed.short(name ?? c.group)).lineLimit(1)
+                        Text(usual && !["Time", "Season", "Weekday", EncounterFile.habitat].contains(c.group) ? c.group : PlaceNeed.short(name ?? c.group)).lineLimit(1)
                         Image(systemName: "chevron.down").font(.caption2.bold()).opacity(0.6)
                     }
                     .font(.footnote.weight(.semibold))
@@ -292,6 +292,7 @@ enum PlaceNeed {
             case ["evening"], ["dusk"]: "sunset.fill"
             default: "clock.fill"
             }
+        case EncounterFile.habitat: return "map.fill"
         case "Weather": return "cloud.sun.rain.fill"
         case "Season": return "leaf.fill"
         case "Weekday": return "calendar"
@@ -310,7 +311,7 @@ enum PlaceNeed {
     static func short(_ text: String) -> String {
         let parts = text.components(separatedBy: " or ").enumerated().map { i, part in
             var t = part
-            for start in ["During the ", "During a ", "During ", "In the ", "At ", "Using ", "Enter the "] where t.lowercased().hasPrefix(start.lowercased()) && !t.lowercased().hasPrefix("at least") {
+            for start in ["During the ", "During a ", "During ", "In the ", "At the ", "At ", "In ", "Using ", "Enter the "] where t.lowercased().hasPrefix(start.lowercased()) && !t.lowercased().hasPrefix("at least") {
                 t = String(t.dropFirst(start.count))
                 if i == 0 { t = t.prefix(1).uppercased() + t.dropFirst() }
                 break
@@ -388,13 +389,16 @@ private struct PlaceLine: View {
             let rates = row.rates
             ForEach(rates, id: \.text) { r in
                 VStack(alignment: .trailing, spacing: 3) {
-                    Text(r.text).font(.title3.weight(.bold).monospacedDigit())
+                    // Two versions with their own rate still fit beside the name and level.
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        if rates.count > 1 { r.games.namesText().font(.caption2.weight(.semibold)) }
+                        Text(r.text).font((rates.count > 1 ? Font.subheadline : .title3).weight(.bold).monospacedDigit())
+                    }
                     Capsule().fill(Color.track(0.14)).frame(width: 64, height: 5)
                         .overlay(alignment: .leading) {
                             Capsule().fill(tint ?? .accentColor).frame(width: max(2, 64 * min(r.value, 100) / 100))
                         }
                         .accessibilityHidden(true)
-                    if rates.count > 1 { r.games.namesText().font(.caption2.weight(.semibold)) }
                 }
             }
         }

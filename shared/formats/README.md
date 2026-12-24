@@ -277,7 +277,8 @@ Since 0.7.8 Omega Ruby and Alpha Sapphire come from `tools/build_oras.py` (metho
 Evaluating a table:
 1. **Choices**: a condition group is a choice when one of its used conditions has `default: false`.
    Options are the group's used conditions; a group with a single, non-default condition also gets
-   "None". Start value: the default condition, else "None" if offered, else the first.
+   "None". Start value: the default condition, else "None" if offered, else the first. The group `Habitat` (Scarlet/Violet, since 0.9.2) starts with
+   the habitat that has the most Pokémon.
 2. An entry applies when each of its conditions is in a non-choice group or is the chosen value.
 3. Rates (random tables): group the applying entries by slot; each slot adds its rarity to the total
    and splits it evenly between its entries. Rate = Pokémon's share / total × 100.

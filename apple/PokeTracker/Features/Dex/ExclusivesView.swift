@@ -88,7 +88,6 @@ struct ExclusivesView: View {
             .opacity(only == nil || only == game ? 1 : 0.4)
         }
         .buttonStyle(OpenRowStyle())
-        .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(game.name), \(missing) missing")
         .accessibilityAddTraits(only == game ? [.isButton, .isSelected] : .isButton)
     }

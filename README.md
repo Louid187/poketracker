@@ -44,7 +44,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
   your catches and **where to find it** in each game, with rates and levels.
 - **Places**: a region's locations, versions together, and their encounter tables (time, season, swarm…), with
   **Start Area Hunt** prefilled. Encounter data for every game from Gold/Silver to Legends: Z-A
-  (no wild spawn rates for Legends: Arceus, Scarlet/Violet and Z-A), downloaded per game.
+  (no wild spawn rates for Legends: Arceus and Z-A; Scarlet/Violet per habitat), downloaded per game.
 - **Best Odds**: every game and method a Pokémon can be hunted with, best first.
 - **Shiny-lock warning** when a hunt can't give a shiny (list sourced from Serebii).
 
@@ -60,6 +60,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 - **Large sprites** (0.8.8): normal and shiny, or male and female, side by side with a line to drag. **Possible Parents** for every egg move.
 - **Moves and items**: what a move or item does in each game, who learns it, what it costs and where to get it.
 - **Version Exclusives** (0.9.1): what only one of two versions has, side by side, and what you're still missing.
+- **Global Search** (0.9.2): pull down on any page to search everything at once, also your nicknames, notes and tags, and Pokémon names in other languages.
 - **TM checklist** in game profiles, and the whole **type chart** for any generation.
 - **What's Missing for shinies** (0.8.9): every shiny a save file still needs, with the best method and one tap to start the hunt.
 - **What's Missing** in game profiles: the places with Pokémon you still need, what you can get by evolving, and what you only get once, from eggs or by trading.

@@ -114,6 +114,11 @@ extension EncounterFile {
             let conds = values.compactMap { conditions[$0] }
             guard conds.contains(where: { !$0.default }) else { return nil }
             let sorted = values.sorted()
+            // Starts with the habitat most Pokémon are in.
+            if group == Self.habitat, sorted.count > 1 {
+                let count = { (id: String) in Set(table.entries.filter { $0.c?.contains(id) ?? false }.map(\.p)).count }
+                return EncounterChoice(group: group, options: sorted, initial: sorted.max { (count($0), $1) < (count($1), $0) })
+            }
             if let def = sorted.first(where: { conditions[$0]?.default == true }) {
                 return EncounterChoice(group: group, options: sorted, initial: def)
             }
@@ -202,9 +207,11 @@ extension EncounterFile {
     }
 
     static let safari = "Safari Zone"
+    /// Scarlet/Violet: rates are per habitat (0.9.2).
+    static let habitat = "Habitat"
 
     /// Groups where even the usual condition is worth saying ("During the day").
-    private static let telling: Set<String> = ["Time", "Weather", "Stars", "Honey Tree", "Coins", "Trade", "Item", "Trash Can", "Friend Safari"]
+    private static let telling: Set<String> = [habitat, "Time", "Weather", "Stars", "Honey Tree", "Coins", "Trade", "Item", "Trash Can", "Friend Safari"]
 
     /// What has to hold to meet a Pokémon in a table, its rate then, and the conditions with the best rate if that's higher.
     /// Starts from the usual conditions and changes as few as possible.
@@ -232,7 +239,8 @@ extension EncounterFile {
             for id in e.c ?? [] { if let g = conditions[id]?.group, groups.contains(g) { c.updateValue(id, forKey: g) } }
             if present(c), !tried.contains(c) { tried.append(c) }
         }
-        let rated = tried.map { (chosen: $0, rate: rate($0), changes: changes($0, from: usual).count) }
+        // Any habitat is as good as another: the one with the best rate counts.
+        let rated = tried.map { (chosen: $0, rate: rate($0), changes: changes($0, from: usual).count { $0 != Self.habitat }) }
         guard let start = rated.min(by: { ($0.changes, -($0.rate ?? 0)) < ($1.changes, -($1.rate ?? 0)) }) else {
             return (nil, Set(hits.flatMap { $0.c ?? [] }).compactMap { conditions[$0].map { Requirement(group: $0.group, text: $0.name) } }.sorted { $0.text < $1.text }, nil)
         }
@@ -248,7 +256,7 @@ extension EncounterFile {
             let usualIsFine = fine.contains { $0 == nil || conditions[$0!]?.default == true }
             if fine.count == choice.options.count ? choice.group != "Weekday" || usualIsFine
                 : usualIsFine && !Self.telling.contains(choice.group) { continue }
-            needed.append(.init(group: choice.group, text: choice.group == Self.safari ? either([start.chosen[choice.group] ?? nil]) : either(fine)))
+            needed.append(.init(group: choice.group, text: [Self.safari, Self.habitat].contains(choice.group) ? either([start.chosen[choice.group] ?? nil]) : either(fine)))
         }
         // Conditions every way has, though the table offers no choice.
         for group in Self.telling.subtracting(groups).sorted() {
@@ -278,6 +286,11 @@ extension EncounterFile {
     /// Whether the data shows the Pokémon where this hunting method works; nil = the data can't tell
     /// (breeding, Masuda, Ultra Wormholes…).
     func supports(_ method: HuntMethod, pokemonID: Int) -> Bool? {
+        if method == .pokeRadar {
+            return locations.contains { l in l.areas.contains { a in
+                a.tables.contains { $0.method == "walk" && $0.entries.contains { $0.p == pokemonID } } && Self.hasGrass(l, a)
+            } }
+        }
         let test: (String, Entry) -> Bool
         switch method {
         case .randomEncounter, .numberBattled, .catchCombo, .dexNav:
@@ -285,7 +298,6 @@ extension EncounterFile {
                 (methods[m]?.random ?? false) && m != "tera-raid" && m != "grand-underground" && !m.hasPrefix("hyperspace")
                     || m == "wild-tera"
             }
-        case .pokeRadar: test = { m, _ in m == "walk" }
         case .chainFishing: test = { m, _ in m.hasSuffix("-rod") || m == "super-rod-spots" }
         case .horde: test = { m, _ in m == "horde" }
         case .sosChain: test = { m, _ in m.hasPrefix("sos") }
@@ -316,6 +328,20 @@ extension EncounterFile {
         }
         return locations.contains { $0.areas.contains { $0.tables.contains { t in
             t.entries.contains { $0.p == pokemonID && test(t.method, $0) } } } }
+    }
+
+    /// The Poké Radar needs grass; the data calls walking in a cave or a building the same.
+    private static let noGrass: Set<String> = [
+        "Great Marsh", "Iron Island", "Lost Tower", "Maniac Tunnel", "Old Chateau", "Oreburgh Gate", "Oreburgh Mine", "Ravaged Path", "Ruin Maniac Cave",
+        "Snowpoint Temple", "Solaceon Ruins", "Turnback Cave", "Victory Road", "Wayward Cave",
+        "Connecting Cave", "Friend Safari", "Frost Cavern", "Glittering Cave", "Lost Hotel", "Reflection Cave", "Terminus Cave",
+    ]
+    /// Mostly caves, with grass outside: only where the data has Pokémon for the radar.
+    private static let someGrass: Set<String> = ["Mt. Coronet", "Stark Mountain"]
+
+    private static func hasGrass(_ location: Location, _ area: Area) -> Bool {
+        if someGrass.contains(location.name) { return area.tables.contains { $0.entries.contains { $0.c?.contains("radar-on") ?? false } } }
+        return !noGrass.contains(location.name)
     }
 
     func contains(_ pokemonID: Int) -> Bool {
@@ -400,6 +426,9 @@ final class EncounterStore {
     private func path(_ game: Game) -> URL { folder.appendingPathComponent("\(game.rawValue).json") }
 
     func isDownloaded(_ game: Game) -> Bool { FileManager.default.fileExists(atPath: path(game).path) }
+
+    /// The downloaded files.
+    var urls: [Game: URL] { Dictionary(uniqueKeysWithValues: Self.games.filter(isDownloaded).map { ($0, path($0)) }) }
 
     var downloadedCount: Int { Self.games.filter(isDownloaded).count }
 

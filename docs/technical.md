@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.9.1
+Up to date as of 0.9.2
 
 ## Architecture
 - SwiftUI, iOS 18+ (iPhone only, portrait) and macOS 15+. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -329,7 +329,7 @@ one pixel sprite (`327.png`, normal and shiny), also with the Pokémon HOME styl
 - `Models/CompletionGoal.swift`, `Features/Stats/GoalsView.swift`: worked out from the catches; only the pins are stored (`pinnedGoals`, per device).
 - `Models/RunningEvents.swift`, `Features/Events/RunningEventViews.swift`: `running.json`, dismissed ids in `dismissedEvents` (per device). `EventReminder` plans
   local notifications each time the open events or the switch change. Codes were compared across at least two pages on 2026-12-23 (`sources` per item).
-- **Known gap**: Best Odds offers Poké Radar for Pokémon that only live in caves (Unown), because the encounter data doesn't tell grass from caves.
+- **Poké Radar** needs grass, but the encounter data calls walking in caves the same: `EncounterFile.noGrass` lists the places without grass (0.9.2), by hand. Mt. Coronet and Stark Mountain count only where the data has Pokémon for the radar.
 
 ## Widgets, presets, egg move parents (0.8.8)
 - **Widgets**: target `PokeTrackerWidget` (iPhone only). It never opens the database: `App/WidgetUpdater.swift` writes `WidgetShared/WidgetFile.swift`
@@ -356,9 +356,23 @@ one pixel sprite (`327.png`, normal and shiny), also with the Pokémon HOME styl
   [Project Pokémon's Events Gallery](https://github.com/projectpokemon/EventsGallery). The cards have no dates. Only updated when the user asks.
 - `Models/Herba.swift`; `tools/build_raids.py` reads Serebii's lists of [five](https://www.serebii.net/scarletviolet/teraraidbattles/5star.shtml) and
   [six star raids](https://www.serebii.net/scarletviolet/teraraidbattles/6star.shtml).
-- **Wild rates for Scarlet/Violet: left out.** Looked for on 2026-12-23: [Rotom Labs](https://rotomlabs.net/locations/scarlet-violet/south-province/area-one),
-  [Wild Zone](https://wildzone.com/zone/paldea-south-area-one/) and [Pokémon Database](https://pokemondb.net/location/paldea-south-province-area-one) contradict each
-  other, and none says where its numbers come from.
+- **Wild rates for Scarlet/Violet (0.9.2)**: `python3 -I tools/build_sv_rates.py <dump-dir>` rewrites the `overworld` tables of `scarlet.json` and `violet.json`. Run it after
+  `build_encounters_new.py`, then `build_availability.py` and `build_versions.py`.
+  - **Source**: the games' own spawn table and spawn points as JSON in [Xzonn/PokemonSV-pkNX](https://github.com/Xzonn/PokemonSV-pkNX), read the way [pkNX](https://github.com/kwsch/pkNX) does. Two other
+    copies of the table ([1](https://github.com/ZadenOwer/randomizer-tool), [2](https://github.com/XLuma/SV-Randomizer)) are the same. Only facts are taken.
+  - **Method**: at a spawn point (area, habitat, level range, time) a Pokémon's rate is its weight / the sum of all weights that fit. A habitat's rate is the average over its points.
+  - **Checked** against [Rotom Labs](https://rotomlabs.net/locations/scarlet-violet/south-province/area-one) for South Province (Area One), prairie and riverside: the same numbers.
+    [Wild Zone](https://wildzone.com/zone/paldea-south-area-one/) uses another model and differs.
+  - **Without rates**: Pokémon tied to a named spot ("Some Spots"), Kitakami, the Terarium, Area Zero and small places inside other areas: the borders of those spots aren't public.
+- **Moving sprites (0.9.2)**: all frames of a sprite are on one picture, and the animation moves the visible part (`contentsRect`). With a picture per frame, each new sprite cost the main thread
+  about 4 ms; now 0.2 ms. Sprites that fly past aren't loaded.
+
+- **Global Search (0.9.2)**: `GlobalSearch` makes one list of entries (names, notes, names in other languages) and ranks them: whole name, start, start of a word, inside, then notes. Between equally good ones
+  the order of `Kind` decides. Names in other languages count only when whole, or when no Pokémon fits otherwise. Both steps run off the main thread; `Facts.moves` and `abilityNames` are lazy, so they are
+  made before. `SearchPull` opens it when a pull of 72 points is let go,
+  on every `OpenPage` unless `inSheet` is set (all sheets go through `appSheet`, where pulling down closes the sheet). A `List` never reports its scroll phases, so a Pokémon's page watches the finger itself
+  (`LetGo`), and the counter, which doesn't scroll, uses `SearchDrag`. On the iPhone the search is a clear full-screen cover: the page stays visible, dimmed. When a pull inside the search returns to it, the
+  keyboard waits 0.6 s, otherwise it covers the bar.
 
 ## Stats, moves, items (0.7.5)
 - **Build**: `python3 -I tools/build_facts.py <pokeapi-csv-dir>` writes `facts.json` (bundled) and `learnsets/<group>.json`; then
@@ -430,7 +444,7 @@ Z-A; its header lists the source files. Then run `tools/build_availability.py`.
   [altissimo1.github.io](https://github.com/altissimo1/altissimo1.github.io) commit `85ab988` for BDSP grass,
   surfing, fishing and honey trees with slot rates;
   [PKHeX](https://github.com/kwsch/PKHeX) commit `64cacb5` for everything else. PKHeX lists what is
-  legal where, so the wild tables of the open-world games have no rates.
+  legal where, so the wild tables of the open-world games have no rates (Scarlet/Violet get theirs from `build_sv_rates.py`).
 - **Checks**: the builder compares both sources for BDSP (they agree on every location; it adds the
   daily Pokémon of the Great Marsh and Trophy Garden and Feebas from PKHeX). Version exclusives match
   [Serebii's BDSP list](https://www.serebii.net/brilliantdiamondshiningpearl/exclusives.shtml) and

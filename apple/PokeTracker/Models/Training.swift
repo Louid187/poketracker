@@ -63,7 +63,7 @@ struct Training {
     private static func spot(_ file: EncounterFile, _ loc: EncounterFile.Location, _ area: EncounterFile.Area, _ table: EncounterFile.Table,
                              points: (Int) -> Int) -> Spot? {
         var ways = [(chosen: file.defaultChoice(for: table), names: [String]())]
-        for choice in file.choices(for: table) where ["Time", "Season"].contains(choice.group) {
+        for choice in file.choices(for: table) where ["Time", "Season", EncounterFile.habitat].contains(choice.group) {
             ways = ways.flatMap { way in
                 choice.options.map { o in
                     var c = way.chosen

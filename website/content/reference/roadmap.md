@@ -194,14 +194,20 @@ Every screen is new, in the colors of your Pokémon and games, or plain if you p
 What only one of two versions has, side by side, and what you're still missing. [What's in it](changelog.md#v0.9.1)
 </div>
 
+<div class="tl done" markdown>
+<span class="tl-state">Released on iPhone and Mac</span>
+
+### 0.9.2 · Search everything
+
+One search over Pokémon, places, moves, items and everything of your own, wild rates for Scarlet and Violet, a screen for the Dex's tools and sharing from the Collection. [What's in it](changelog.md#v0.9.2)
+</div>
+
 <div class="tl next" markdown>
 <span class="tl-state">Next</span>
 
-### The next updates
-
+### After 0.9
 
 - **A server** that keeps your devices in sync
-- **Wild rates for Scarlet and Violet**, once there's a source to trust
 </div>
 
 <div class="tl future" markdown>

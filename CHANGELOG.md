@@ -1,5 +1,25 @@
 # Changelog
 
+## [Unreleased]
+
+## [0.9.2] – 2026-12-24
+
+### Added
+- **Global Search**: pull down on any page, even while counting, and a search bar opens at the bottom, with the results above it as you type. It finds Pokémon, hunts, catches, save files, wishes, plans, places, moves, items and abilities, also by nickname, note, tag,
+  trainer or a Pokémon's name in another language. The best match is big, with buttons to open it, add a catch or start a hunt. On the Mac also with Shift-Command-F.
+- **Wild rates for Scarlet and Violet**: a place shows how often each Pokémon appears, per habitat and time of day. Choose the habitat above the list. Kitakami, the Terarium, Area Zero and small spots such as caves have no rates.
+- **Share from the Collection**: hold a caught Pokémon, there or in a save file, and choose **Share**. With several catches you pick which one.
+- **Hunt Stats** on the share card: a switch for encounters, odds and time.
+
+### Changed
+- **Tools** in the Dex have a screen of their own instead of a menu, as a list or as tiles, with the running event at the top.
+- In the list of a place, versions with their own rate take less room.
+
+### Fixed
+- Scrolling through the Collection lagged with moving sprites.
+- Best Odds offered the Poké Radar for Pokémon that only live in caves, such as Unown.
+- On the Mac, VoiceOver couldn't press a version in Version Exclusives, a month in the Hunting Calendar or an evolution on an item's page.
+
 ## [0.9.1] – 2026-12-24
 
 ### Added

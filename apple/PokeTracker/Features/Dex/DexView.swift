@@ -6,9 +6,6 @@ struct DexView: View {
     @AppStorage(DexMode.storageKey) private var modeRaw = DexMode.pokemon.rawValue
     @State private var search = ""
     @State private var path = NavigationPath()
-    @State private var showingCalculator = false
-    @State private var showingChart = false
-    @State private var showingNatures = false
     @AppStorage("dexFilter") private var filterRaw = ""
     @State private var showingFilter = false
     @Query private var records: [CaughtRecord]
@@ -23,20 +20,8 @@ struct DexView: View {
                 case .items: ItemListView()
                 }
             }
-            .environment(\.openDexTool, open)
+            .environment(\.openDexTools) { path = NavigationPath([FactRoute.tools]) }
             .appSheet(isPresented: $showingFilter) { DexFilterSheet(filter: filter, count: { rows($0).count }) }
-            .appSheet(isPresented: $showingCalculator) { OddsCalculatorView() }
-            .appSheet(isPresented: $showingChart) { EffectivenessView() }
-            .appSheet(isPresented: $showingNatures) { NaturesView() }
-        }
-    }
-
-    private func open(_ tool: DexTool) {
-        switch tool {
-        case .effectiveness: showingChart = true
-        case .natures: showingNatures = true
-        case .calculator: showingCalculator = true
-        case .page(let route): path = NavigationPath([route])
         }
     }
 
@@ -186,6 +171,7 @@ struct PokemonPageView: View {
             EntryBackground(types: shown.types, scroll: scroll).environment(\.colorScheme, scheme)
         }
         .onScrollGeometryChange(for: CGFloat.self) { min($0.contentOffset.y + $0.contentInsets.top, 1500) } action: { scroll.y = $1 }
+        .modifier(SearchPull(on: true, scroll: scroll, isList: true))
         .onScrollGeometryChange(for: CGFloat.self) { $0.contentInsets.top } action: { scroll.bars = $1 }
         .pageTitle(figure.displayName)
         .navigationBarTitleDisplayMode(.inline)

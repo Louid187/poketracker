@@ -115,6 +115,7 @@ struct RootView: View {
         }
         .modifier(PairPrompt(sync: sync, settings: false))
         .modifier(UndoBar())
+        .modifier(SearchHost())
         .onChange(of: AppRouter.shared.requests) { show(.hunts) }
         .onChange(of: AppRouter.shared.visit?.id) { _, id in if id != nil { show(.collection) } }
         .achievementPrompts(sync.defaults)

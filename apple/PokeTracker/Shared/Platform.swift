@@ -102,11 +102,11 @@ extension View {
 
     /// A sheet of the app: on the Mac it needs a size, and its links stay inside it.
     func appSheet<C: View>(isPresented: Binding<Bool>, onDismiss: (() -> Void)? = nil, @ViewBuilder content: @escaping () -> C) -> some View {
-        sheet(isPresented: isPresented, onDismiss: onDismiss) { content().sheetFrame() }
+        sheet(isPresented: isPresented, onDismiss: onDismiss) { content().sheetFrame().environment(\.inSheet, true) }
     }
     func appSheet<I: Identifiable, C: View>(item: Binding<I?>, onDismiss: (() -> Void)? = nil,
                                             @ViewBuilder content: @escaping (I) -> C) -> some View {
-        sheet(item: item, onDismiss: onDismiss) { content($0).sheetFrame() }
+        sheet(item: item, onDismiss: onDismiss) { content($0).sheetFrame().environment(\.inSheet, true) }
     }
 
     @ViewBuilder private func sheetFrame() -> some View {

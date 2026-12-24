@@ -1,6 +1,6 @@
 # Porting 0.5.0 and 0.6.0 to Windows and Android (on the PC)
 
-Up to date as of 0.9.1. For the coding agent on the Windows PC, and for you.
+Up to date as of 0.9.2. For the coding agent on the Windows PC, and for you.
 
 iOS 0.5.0 is released (`v0.5.0`, IPA attached). 0.5.0 is a major feature release, so Windows and
 Android get it too: port everything to the Flutter app in `flutter/`, then attach the Windows zip
@@ -430,6 +430,19 @@ Tests: `CatchPageTests`, `CollectionRegionTests`, `EntryLookTests`, `FilterAndMa
   `VersionPair.rows` puts counterparts in one row (`counterparts` in the data); the row stays under Missing until both sides are complete.
   "Missing" = no catch whose current Pokémon is exactly this id, as in the Dex list. Completed lines are dimmed under All.
 - Tests: `ExclusivesTests`. No format, backup or sync change.
+
+### 3.36 iOS and Mac 0.9.2 (Global Search, Tools, Scarlet/Violet rates)
+- **Data**: `scarlet.json` and `violet.json` (revision 3) have rates per habitat: conditions of the group `Habitat`, all with `default: false`. An app without the change below still reads them.
+- `Models/Encounters.swift`: `Habitat` starts with the habitat most Pokémon are in; `need` names the habitats joined with "or" and takes the one with the best rate. `Models/Region.swift`: the rows of the
+  chosen habitat don't repeat it. `Models/Training.swift`: EV Training compares habitats too.
+- **Place list**: with a rate per version, the game's name stands beside its rate.
+- **Poké Radar**: `EncounterFile.noGrass` and `someGrass`.
+- **Share** in the hold menu (`quickMenu(… catches:)`): one catch opens its card, several open a submenu, shinies first. **Hunt Stats** switch on the card, stored per device (`shareHuntStats`), shown only if there are stats.
+- **Global Search**: `Models/GlobalSearch.swift` (what is found and in which order), `Features/Search/`. Opens by pulling down on **every** page and on the counter, but **not where pulling down closes the page**
+  (sheets; user's rule). No tab and no button. It is a small bar at the bottom over the dimmed page; the results panel appears above it only once something is typed. On Windows give it a menu entry and
+  Ctrl+Shift+F as well. `PokemonRoute.profileID` is optional now.
+- **Tools screen** (`Features/Dex/ToolsView.swift`) in place of the tools menu: a list in three groups with the running event on top; a button switches to tiles (`toolTiles`, per device).
+- Moving sprites: one sheet per sprite (`SpriteAnimation`). Tests: `Release092Tests`, `MovingSpriteTests`. No format, backup or sync change.
 
 ## 4. Tests (offline only)
 Mirror the Swift tests in `apple/PokeTrackerTests/ProfileTests.swift` and the updated

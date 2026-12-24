@@ -67,4 +67,6 @@ Deleted things stay in the [trash](../more/backup.md#trash) for 30 days.
 
 ## Share card
 
-The share button on a catch, or on **Found a Shiny**, makes a picture with your encounters as a huge number, the Pokémon, its ball, the game, the date and the odds, ready to send or save. A catch without encounters shows the Pokémon big instead.
+The share button on a catch, or on **Found a Shiny**, makes a picture with your encounters as a huge number, the Pokémon, its ball, the game, the date and the odds, ready to send or save. A catch without encounters shows the Pokémon big instead. **Hunt Stats** turns the encounters, odds and time on or off.
+
+In the Collection and in save files, hold a caught Pokémon and choose **Share**.

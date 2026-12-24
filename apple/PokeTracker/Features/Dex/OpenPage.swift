@@ -12,6 +12,8 @@ struct OpenPage<Top: View, Content: View, Actions: View>: View {
     var find: (() -> Void)?
     /// At the left of the bar on the iPhone.
     var leading: AnyView?
+    /// Pulling it down opens the global search, except in a sheet: there it closes the sheet.
+    var pullsSearch = true
     @ViewBuilder let top: Top
     @ViewBuilder let content: Content
     /// The buttons in the bar.
@@ -53,6 +55,7 @@ struct OpenPage<Top: View, Content: View, Actions: View>: View {
         #endif
         .background { EntryBackground(types: types, scroll: scroll).look(.dark) }
         .onScrollGeometryChange(for: CGFloat.self) { min($0.contentOffset.y + $0.contentInsets.top, 1500) } action: { scroll.y = $1 }
+        .modifier(SearchPull(on: pullsSearch, scroll: scroll))
         .onScrollGeometryChange(for: CGFloat.self) { $0.contentInsets.top } action: { scroll.bars = $1 }
         #if os(iOS)
         .toolbar { if let bigTitle { bigName(bigTitle, dark: bright && !scrolled) } }

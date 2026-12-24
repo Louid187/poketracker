@@ -247,8 +247,8 @@ struct HuntsView: View {
     }
 }
 
-/// The pages opened from Hunts.
-private struct HuntsDestinations: ViewModifier {
+/// The pages opened from Hunts and the global search.
+struct HuntsDestinations: ViewModifier {
     @Binding var path: NavigationPath
     let mode: CollectionMode
 

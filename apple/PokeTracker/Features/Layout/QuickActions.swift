@@ -34,10 +34,10 @@ final class AppRouter {
     var place: Place?
 }
 
-/// A Pokémon's page opened from a save file.
+/// A Pokémon's page opened from a save file, or from the global search without one.
 struct PokemonRoute: Hashable {
     let entry: PokemonEntry
-    let profileID: UUID
+    let profileID: UUID?
 }
 
 /// What the catch form starts with.
@@ -58,6 +58,7 @@ final class QuickActions {
     var adding: CatchRequest?
     var hunting: HuntPrefill?
     var wishing: WishAsk?
+    var sharing: CaughtRecord?
     fileprivate(set) var wishes = WishState()
 }
 
@@ -72,17 +73,20 @@ struct QuickActionHost: ViewModifier {
             .onChange(of: WishState(wishes, empty: empty), initial: true) { _, state in actions.wishes = state }
             .appSheet(item: $actions.adding) { CatchFormView(request: $0) }
             .appSheet(item: $actions.hunting) { NewHuntView(prefill: $0) }
+            .appSheet(item: $actions.sharing) { ShareCardView(record: $0) }
             .modifier(WishCheck(ask: $actions.wishing))
     }
 }
 
-/// Add Catch, Add Shiny, Start Hunt, Wishlist and, in a save file, Registered.
+/// Add Catch, Add Shiny, Start Hunt, Wishlist, Share for what is caught and, in a save file, Registered.
 struct QuickMenu<Extra: View>: ViewModifier {
     let on: Bool
     let pokemonID: Int
     var profile: GameProfile?
     /// nil = the mark doesn't apply (owned, or registered through an evolution).
     var registered: Bool?
+    /// The catches whose card can be shared.
+    var catches: [CaughtRecord] = []
     @ViewBuilder let extra: Extra
     @Environment(QuickActions.self) private var actions: QuickActions?
     @Environment(\.modelContext) private var context
@@ -116,6 +120,15 @@ struct QuickMenu<Extra: View>: ViewModifier {
                             try? context.save()
                         }
                     }
+                    if catches.count == 1 {
+                        Button("Share", systemImage: "square.and.arrow.up") { actions.sharing = catches[0] }
+                    } else if !catches.isEmpty {
+                        Menu("Share", systemImage: "square.and.arrow.up") {
+                            ForEach(catches.sorted { ($0.isShiny ? 1 : 0, $0.date) > ($1.isShiny ? 1 : 0, $1.date) }) { r in
+                                Button(Self.title(r), systemImage: r.isShiny ? "sparkles" : "checkmark") { actions.sharing = r }
+                            }
+                        }
+                    }
                     extra
                 }
             }
@@ -123,12 +136,17 @@ struct QuickMenu<Extra: View>: ViewModifier {
             content
         }
     }
+
+    /// Tells one catch from another: "Sparky · Violet · 812 Enc. · 3 May 2026".
+    private static func title(_ r: CaughtRecord) -> String {
+        [r.nickname, r.game.name, ShareCard.stats(r).first { $0.0 == "Encounters" }.map { "\($0.1) Enc." } ?? "", r.dateUnknown ? "" : Format.date(r.date)].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
 }
 
 extension View {
-    func quickMenu(_ pokemonID: Int, on: Bool = true, profile: GameProfile? = nil, registered: Bool? = nil,
+    func quickMenu(_ pokemonID: Int, on: Bool = true, profile: GameProfile? = nil, registered: Bool? = nil, catches: [CaughtRecord] = [],
                    @ViewBuilder extra: () -> some View = { EmptyView() }) -> some View {
-        modifier(QuickMenu(on: on, pokemonID: pokemonID, profile: profile, registered: registered, extra: extra))
+        modifier(QuickMenu(on: on, pokemonID: pokemonID, profile: profile, registered: registered, catches: catches, extra: extra))
     }
 }
 

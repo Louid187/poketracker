@@ -24,37 +24,10 @@ enum DexMode: String, CaseIterable, Identifiable {
     }
 }
 
-/// The tools in the Dex's menu.
-enum DexTool { case effectiveness, natures, calculator, page(FactRoute) }
-extension EnvironmentValues { @Entry var openDexTool: (DexTool) -> Void = { _ in } }
-
-private struct DexToolsMenu: View {
-    @Environment(\.openDexTool) private var open
-
-    var body: some View {
-        Menu {
-            Section {
-                Button("Effectiveness", systemImage: "tablecells") { open(.effectiveness) }
-                Button("Natures", systemImage: "leaf") { open(.natures) }
-                Button("Abilities", systemImage: "sparkles") { open(.page(.abilities)) }
-                Button("IV Calculator", systemImage: "chart.bar.xaxis") { open(.page(.statCheck(nil, nil))) }
-                Button("EV Training", systemImage: "dumbbell") { open(.page(.training)) }
-            }
-            Section {
-                Button("Version Exclusives", systemImage: "square.split.2x1") { open(.page(.exclusives)) }
-                Button("Catch Chance", systemImage: "circle.circle") { open(.page(.choose(.catchChance))) }
-                Button("Egg Helper", systemImage: "oval.portrait") { open(.page(.choose(.eggs))) }
-            }
-            Section {
-                Button("Odds Calculator", systemImage: "plus.forwardslash.minus") { open(.calculator) }
-                Button("Sandwich", systemImage: "fork.knife") { open(.page(.sandwich)) }
-                Button("Donuts", systemImage: "circle.circle.fill") { open(.page(.donuts)) }
-                Button("Events", systemImage: "gift") { open(.page(.events(nil))) }
-            }
-        } label: {
-            Label("Tools", systemImage: "wrench.and.screwdriver")
-        }
-    }
+/// Opens the tools.
+private struct DexToolsButton: View {
+    @Environment(\.openDexTools) private var open
+    var body: some View { Button("Tools", systemImage: "wrench.and.screwdriver", action: open) }
 }
 
 /// The frame of the Dex's four lists: name, tabs and search on the tab's color (user, 2026-12-23: idea 1, "Colored Top").
@@ -97,7 +70,7 @@ struct DexPage<Content: View, Beside: View, Actions: View>: View {
             Color.clear.frame(height: 14)
             content
         } actions: {
-            DexToolsMenu()
+            DexToolsButton()
             actions
         }
     }

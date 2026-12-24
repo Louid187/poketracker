@@ -29,7 +29,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Ported 0.8.7 to 0.8.14 (sections 3.25 to 3.32) and attached the builds to `v0.8.14`.
 - [x] Build local Windows and Android candidates for 0.8.15 and 0.9.0 together.
 - [x] Rebuilt the Windows and Android screens on the 0.9.0 design and published both builds on `v0.9.0` (user's go-ahead, 2026-12-24).
-- [ ] Port 0.9.1 (section 3.35) and attach the builds to `v0.9.1`.
+- [ ] Port 0.9.1 and 0.9.2 together (sections 3.35 and 3.36) and attach the builds to `v0.9.2`.
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -41,9 +41,15 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [ ] Physical device linking and LAN sync checks by the user.
 - [x] Run `zsh tools/publish_docs.sh`: the roadmap and changelog now include 0.9.0 on Windows and Android (needs the Mac's zsh).
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
-- [ ] Best Odds offers Poké Radar for cave-only Pokémon such as Unown: the encounter data needs to tell grass from caves.
-- [ ] **Scrolling lags on the iPhone** in the Collection (the global one) with the moving sprites (user, 2026-12-24, on 0.9.0). Not looked into yet.
+- [x] (0.9.2) Best Odds offers Poké Radar for cave-only Pokémon such as Unown: the encounter data needs to tell grass from caves.
+- [x] (0.9.2) **Scrolling lags on the iPhone** in the Collection (the global one) with the moving sprites (user, 2026-12-24, on 0.9.0). Fixed with one picture per sprite; measured in the simulator, the user checks it on the iPhone.
 - [x] The Mac app crashed when the moves of a Pokémon were opened: a window takes only one search field in its toolbar. The page has its own now (`LearnsetView`).
+
+## 2026-12-24 · Mac · Claude (Opus 5.6)
+- **0.9.2 released** for iPhone and Mac: Global Search, wild rates for Scarlet/Violet, the Tools screen, Share from the Collection, the Hunt Stats switch and smooth scrolling with moving sprites.
+- For the PC: port notes in `docs/port-0.5.0.md` section 3.36. Port 0.9.1 and 0.9.2 together and attach the builds to **`v0.9.2`**, now the latest release.
+- **Data** (revision 22): `scarlet.json` and `violet.json` have rates per habitat (`tools/build_sv_rates.py`, run after `build_encounters_new.py`). Older versions can read them.
+- The search opens everywhere except where pulling down closes the page (user's rule).
 
 ## 2026-12-24 · Mac · Claude (Opus 5.6)
 - **0.9.1 released** for iPhone and Mac: Version Exclusives in the Dex tools. Port notes: `docs/port-0.5.0.md` section 3.35. Attach the builds to **`v0.9.1`**, now the latest release.

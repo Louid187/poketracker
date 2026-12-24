@@ -316,6 +316,9 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   `cover` (Profile), `lists` (Wish); sync protocol unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.34.
 - **0.9.1: shipped on iOS and Mac (2026-12-24)**: Version Exclusives in the Dex tools (user: "Add version exclusives", then "Like you recommended": side by side, with Missing / All). New key `exclusives` in
   `availability.json`, checked against Serebii; no format or protocol change. Port notes: `docs/port-0.5.0.md` section 3.35.
+- **0.9.2: shipped on iOS and Mac (2026-12-24)** (user, 2026-12-24: "0.9.2 will be the fixes, global search, and the wild rates for scarlett and violett", then "share from collection" and a toggle for the hunt
+  stats on the share card). Rates: `tools/build_sv_rates.py`. The search is **not a tab**: pulling down opens a small bar at the bottom, on every page **except where pulling down closes it** (user). The Dex's tools
+  have their own screen, a list with a button for tiles (user: "3 with toggle to show tiles like in 1"). No format or protocol change. Port notes: `docs/port-0.5.0.md` section 3.36.
 - **Plan of the next updates** (agreed with the user, 2026-12-22; public at `website/content/reference/roadmap.md`: update that page with
   every release and every change of plan, without dates for what's coming):
   - **0.8.0: Finish the Pokédex** (user, 2026-12-22; replaces "Stay up to date"). Windows and Android include this in 0.8.6.
@@ -355,15 +358,15 @@ ball and gender, luck, Year in Shinies, odds curve, game profiles.
 - **Round 3** (rated by the user 2026-12-22, from the testers' feature list for 0.8.2; user notes in quotes). Shipped in 0.8.4: Best Odds higher,
   tappable places, what you own on place pages, hold menu and swipe on a hunt, more collection filters, tappable stats. Shipped in 0.8.5: collector details,
   ball on the share card, ball on a wish. Shipped in 0.8.7: Herba Mystica, catch chance, event switch, stat and IV check. The rest has no version yet:
-  - **Next**: wild rates for Scarlet/Violet, only once a trustworthy source exists (none on 2026-12-23, see `docs/technical.md`).
+  - **Next**: nothing left: wild rates for Scarlet/Violet are in 0.9.2.
   - **Later**: egg move parents; Unown letters, Vivillon patterns, genders; What's Missing for shinies; a running timer in the hunt list.
   - **No**: ball goals, which box a catch is in, duplicates and a trade list.
 - **Round 4** (rated by the user 2026-12-23; replaces earlier ratings where they differ). Shipped in 0.8.8: timer sign, egg move parents, presets, normal vs shiny
   viewer, widgets (in place of the Lock Screen counter). Shipped in 0.8.9: forms and genders, What's Missing for shinies, completion goals, event and gift tracker. **Next**: sync
   server, wild rates for Scarlet/Violet (only with a source). **Later**: Watch, Siri and Shortcuts, Windows hotkey and mini overlay, several hunts on one screen, compare with
   a friend, automatic backups on iOS, Pokémon GO, collection to Obsidian. **No**: CSV and Excel export.
-- **Back on the list** (user, 2026-12-23; was No), not rated yet: **global search**, one search over Pokémon, hunts, places, moves and items. GitHub issue 2
-  also asks for finding Pokémon by their name in another language while the app is in English.
+- **Back on the list** (user, 2026-12-23; was No), rated **Now** the same day, shipped in 0.9.2: **global search**, one search over Pokémon, hunts, places, moves and items. GitHub issue 2
+  also asks for finding Pokémon by their name in another language while the app is in English; the search does that.
 - Rounds 1 and 2: everything rated Now or Next shipped by 0.6.7, and four from Later in 0.7.4.
 - **Later**, in no fixed order (user notes in quotes): Apple Watch app (discussed 2026-12-21, parked: the
   user's own signing certificate has no Apple Watch support, a FlareStore certificate does; switching the

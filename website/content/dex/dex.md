@@ -1,7 +1,12 @@
 # The Dex
 
-Four views, picked at the top of the tab: **Pokémon**, **Places**, **Moves** and **Items**. The tools button at the top left has the
+Four views, picked at the top of the tab: **Pokémon**, **Places**, **Moves** and **Items**. The tools button at the top opens the **Tools** screen, as a list or as tiles. It has the running event, the
 [Effectiveness](#effectiveness) chart, the chart of all **Natures**, [Abilities](#abilities), the [IV Calculator](#iv-calculator), [EV Training](#ev-training), [Version Exclusives](#version-exclusives), **Catch Chance**, the **Egg Helper**, **Sandwich** recipes, [Donuts](../hunting/tools.md#donuts), the [events](#events) and the [odds calculator](../hunting/tools.md#odds-calculator).
+
+## Search everything
+
+Pull down at the top of any page, even on a hunt's counter, and let go once the bar turns white. A search bar opens at the bottom, and the results appear above it as you type. **Global Search** finds Pokémon, places, moves, items and abilities, and your own hunts, catches, save
+files, wishes and plans, also by nickname, note, tag or trainer. Pokémon names work in every language. On the Mac, Shift-Command-F opens it too.
 
 ## Pokémon
 
@@ -128,4 +133,4 @@ and **Add Catch** starts a catch with the details filled in. Already have it? Tu
 ## Game data
 
 Each game's data downloads when you first need it, or all at once under **Settings → Downloads** (about 13 MB). Places cover Gold and Silver to
-Legends: Z-A. Some newer games have no rates for wild Pokémon; you can enter your own in an area hunt.
+Legends: Z-A. Scarlet and Violet have rates per habitat: choose it above the list. Legends: Arceus and Legends: Z-A have no rates for wild Pokémon; you can enter your own in an area hunt.

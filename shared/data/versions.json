@@ -1,6 +1,6 @@
 {
  "format": 1,
- "revision": 21,
+ "revision": 22,
  "date": "2026-12-24",
  "files": {
   "ability-kinds.json": "9cc9fc143ebc9f15bdc826af591c3fa90ec24cfc8b4b838adfff15d7b7abf1ed",
@@ -33,7 +33,7 @@
   "encounters/platinum.json": "9f6d487796f9fde2d207e40b5e55bb6384bb5d8f608f8cc7e75aab2a148e52c6",
   "encounters/ruby.json": "bf8a62f6283cb27f4169d1b3b785c827ea89abd5d58e00403f6d970eba8ce16c",
   "encounters/sapphire.json": "4775ab93328c6ba4a24deb9cc932d3414f50607739f0f0d1cbe257429b113f24",
-  "encounters/scarlet.json": "5e3262becad395d11401f2b0bb19ccfe00b1b8a27bac4b3bae9837a942b8a656",
+  "encounters/scarlet.json": "3bfb7a9227eebf91e9c608b4cdd5ac42e091f6d5b1cf80daba3eae6de4e05640",
   "encounters/shield.json": "8dad193b3ab2cb79899c36ef5b481a0d3c1a7421c926b21c5796b4516d2f50c6",
   "encounters/shiningPearl.json": "1a257d89f52a46e4b0de4739bb9b46750e960177da1d108fb583940da4b006e9",
   "encounters/silver.json": "4389ca67ebf71aef44452ba283dee4e3d75ee1354670c1ce09b27ad01db8b76a",
@@ -42,7 +42,7 @@
   "encounters/sword.json": "3777c2a18733c28a8eafde4a4cf28529d8c5c378e751b5779ce0a99a9192d608",
   "encounters/ultraMoon.json": "ba2dd4da1268122fd435364907e51b80a6d97e44587bc168ee821280af58c29b",
   "encounters/ultraSun.json": "8541ea7b7b109afe9fb4ea305f9649717058b301e312ae7d2db08de0a05e38ef",
-  "encounters/violet.json": "ce562bdf97881352bcbe63e960ba28d7f5cf71e61aa96032dace57353bd15c2c",
+  "encounters/violet.json": "80d18a55d8142cc03a0006434245f8e09db15625d0ca802aef0e09578c814efb",
   "encounters/white.json": "72528aee98b8f174c1445eb31e7a005ade6ee41dc47993fbd01a3a52f384f4cd",
   "encounters/white2.json": "60c5b2a0fecd780821fbce823e7957c40043524809d7c35ec156d1129c5ef4c7",
   "encounters/x.json": "fd1dc978aa1f48a63a73240821d948fe0cd7d85caf4665db78fdca5e1994450a",

@@ -25,6 +25,9 @@ struct HuntCounterView: View {
     @State private var milestone: HuntMilestone?
     @State private var milestoneCount = 0
 
+    /// How far the page is pulled down for the global search.
+    @State private var pull = EntryScroll()
+
     var body: some View {
         screen
         .overlay(alignment: .top) {
@@ -143,6 +146,7 @@ struct HuntCounterView: View {
                 if hunt.isArea { areaPart } else { singlePart }
             }
             .look(bright ? .light : .dark)
+            .modifier(SearchDrag(scroll: pull))
             bottom.padding(.top, 8)
         }
         .padding(.horizontal, 24)
@@ -177,12 +181,13 @@ struct HuntCounterView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contentShape(.rect)
         .onTapGesture { count() }
+        .pullsSearch(pull)
         .accessibilityAction(named: "+\(hunt.increment)") { count() }
     }
 
     private var areaPart: some View {
         VStack(spacing: 0) {
-            top
+            top.contentShape(.rect).pullsSearch(pull)
             // Only the tiles scroll, and only when they don't fit.
             ViewThatFits(in: .vertical) {
                 VStack(spacing: 0) { areaNumbers; areaGrid }
@@ -201,6 +206,8 @@ struct HuntCounterView: View {
             HuntBlocks(hunt: hunt).padding(.top, 8)
             chain
         }
+        .contentShape(.rect)
+        .pullsSearch(pull)
         .padding(.bottom, 14)
     }
 

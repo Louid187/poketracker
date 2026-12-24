@@ -62,7 +62,7 @@ struct BoxPlaceView: View {
                 CollectionTile(entry: e, state: DexState(caught: !recs.isEmpty, shiny: (recs + coming).contains(where: \.isShiny), waiting: !coming.isEmpty,
                                                          evolves: recs.contains(where: \.isWaitingToEvolve)), number: false, radius: 10)
             }
-            .buttonStyle(OpenRowStyle()).roundedPreview(10).quickMenu(e.id)
+            .buttonStyle(OpenRowStyle()).roundedPreview(10).quickMenu(e.id, catches: recs)
             .targetBorder(e.id == route.pokemonID)
         }
     }

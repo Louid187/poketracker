@@ -101,6 +101,11 @@ struct MacCommands: Commands {
                     SidebarState.shared.tab = tab
                 }
             }
+            Button("Global Search") {
+                openWindow(id: "main")
+                SearchState.shared.open()
+            }
+            .keyboardShortcut("f", modifiers: [.command, .shift])
             Divider()
         }
         CommandGroup(before: .windowArrangement) {

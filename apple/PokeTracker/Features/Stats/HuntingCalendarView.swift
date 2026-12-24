@@ -203,8 +203,6 @@ struct HuntingCalendarView: View {
         }
         .buttonStyle(OpenRowStyle())
         .disabled(future)
-        .accessibilityElement(children: .ignore)
-        .accessibilityAddTraits(.isButton)
         .accessibilityLabel("\(calendar.standaloneMonthSymbols[m - 1]), \(data.total(month: m).encounters) encounters, \(shinies) shinies")
     }
 }

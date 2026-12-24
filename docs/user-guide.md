@@ -1,6 +1,15 @@
 # User guide
 
-Up to date as of 0.9.1
+Up to date as of 0.9.2
+
+## Global Search
+- **Pull down** at the top of any page until the bar turns white, then let go, also on a hunt's counter. Pages that a pull down closes, such as Settings and forms, don't have it. On the Mac also **View → Global Search** (Shift-Command-F).
+- The search bar opens at the bottom, over the page you were on. The results appear above it once you type. Close it with **X** or by tapping the page.
+- It finds Pokémon (name, form or Dex number), your hunts, catches, save files, wishes and plans, and places, moves, items and abilities.
+- Your own texts count too: nicknames, notes, tags, trainers, ID numbers, places, events, marks and ribbons of a catch, the lists and notes of a wish, and the stops and tasks of a plan.
+- Pokémon are found by their names in all languages ("Glumanda" finds Charmander).
+- The **best match** comes first; a Pokémon also has **Add Catch** and **Hunt**. Everything else is below, by kind; **All** shows the rest of a kind.
+- Places are found in the games whose places are downloaded.
 
 ## Hunts
 
@@ -295,6 +304,7 @@ shows how many match and closes the filter.
 - **Items**: ten kinds as tiles, such as Balls, Berries and Mega Stones. Each opens its items with pictures, as a list or as tiles
   (the button beside the search). The search on the first page goes through all kinds. The filter shows one game only. An item's page says what it
   does and which Pokémon evolve with it. Choose a game to see its price, where to buy it (cart) or find it (pin), and which wild Pokémon can hold it.
+- **Tools** (tools button at the top of the Dex): every tool in one list, in the groups Pokémon, Catching and Games. The button at the top right switches to tiles. The card above opens an event that is running now. Version Exclusives shows how many you're missing.
 - **Effectiveness** (tools button): the whole type chart, attacks down the side and targets along the top, for any generation. Red 2 hits hard, green ½ doesn't,
   white 0 does nothing. Tap a type for its row or column, or a field for one pair.
 - **Natures** (tools button): all 25 in one chart, the raised stat down the side and the lowered one along the top; gray ones change nothing. Tap a stat for its
@@ -326,8 +336,10 @@ shows how many match and closes the filter.
   card gives, and **Add Catch** starts a catch with everything filled in. A green check means you have one from it. Generations 2 and 3 have only the names.
 
 **Newer games**: Brilliant Diamond/Shining Pearl have full rates, except the Grand Underground.
-Legends: Arceus, Scarlet/Violet and Legends: Z-A list what appears where with levels, but no spawn rates
-in the wild (add your own in the Area Hunt); Tera Raids do have rates. In Scarlet/Violet, **Near
+Scarlet/Violet have rates per habitat (prairie, forest, rivers…) and time of day: choose the habitat above the list. It starts with
+the one most Pokémon are in. A rate is the average over the habitat's spawn points in that area. **Some Spots** lists Pokémon that only
+appear at a named spot; those, Kitakami, the Terarium, Area Zero and small places inside other areas have no rates. Legends: Arceus and Legends: Z-A list what
+appears where with levels, but no spawn rates in the wild (add your own in the Area Hunt). In Scarlet/Violet, **Near
 the Border** lists Pokémon that only wander in from a neighbouring area. **Mass Outbreaks** (Paldea, Kitakami,
 Terarium) list which Pokémon can have an outbreak in which biome, without levels. **Weather** is what a
 place can have; it doesn't decide which Pokémon appear.
@@ -507,8 +519,8 @@ too. The red button deletes them for good, after a question. Holding a tile offe
 device deleted land in this device's trash as well. The trash isn't in backups.
 
 ## Share card
-The share button on a catch, or on Found a Shiny before saving, makes a picture of it on its colors: the encounters as a huge number, sprite, name, ball, game,
-method, date, odds and time (what's known). Without encounters the Pokémon is big instead. **Share** sends or saves it.
+The share button on a catch, or on Found a Shiny before saving, or **Share** when you hold a caught Pokémon in the Collection or a save file, makes a picture of it on its colors: the encounters as a huge number, sprite, name, ball, game,
+method, date, odds and time (what's known). Without encounters the Pokémon is big instead. **Hunt Stats** turns encounters, odds and time on or off. **Share** sends or saves it.
 
 ## Local sync
 

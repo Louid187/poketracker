@@ -184,7 +184,7 @@ struct CollectionView: View {
 
     private func globalScreen(entries: [PokemonEntry], byPokemon: [Int: [CaughtRecord]]) -> some View {
         let to = slots.waiting(byPokemon.values.flatMap { $0 })
-        return ScrollViewReader { proxy in OpenPage(title: "Collection", types: colors, find: { searching = true }) {
+        return ScrollViewReader { proxy in OpenPage(title: "Collection", types: colors, find: { searching = true }, pullsSearch: !fill.active) {
             if fill.active { BoxFillTop(count: fill.marked.count) } else { top(byPokemon: byPokemon, waiting: to) }
         } content: {
             // Below the lowest point of the colors.
@@ -372,11 +372,11 @@ struct CollectionView: View {
     }
 
     /// Opens a Pokémon, or chooses it while selecting.
-    @ViewBuilder private func link(_ e: PokemonEntry, radius: CGFloat, @ViewBuilder label: () -> some View) -> some View {
+    @ViewBuilder private func link(_ e: PokemonEntry, _ byPokemon: [Int: [CaughtRecord]], radius: CGFloat, @ViewBuilder label: () -> some View) -> some View {
         if selecting {
             Button { if selection.remove(e.id) == nil { selection.insert(e.id) } } label: { label() }.buttonStyle(OpenRowStyle())
         } else {
-            PaneLink(value: e) { label() }.buttonStyle(OpenRowStyle()).roundedPreview(radius).quickMenu(e.id)
+            PaneLink(value: e) { label() }.buttonStyle(OpenRowStyle()).roundedPreview(radius).quickMenu(e.id, catches: byPokemon[e.id] ?? [])
         }
     }
 
@@ -403,7 +403,7 @@ struct CollectionView: View {
                 if isOpen {
                     LazyVGrid(columns: Self.columns, spacing: 6) {
                         ForEach(r.entries) { e in
-                            link(e, radius: 14) { CollectionTile(entry: e, state: state(e, byPokemon, waiting)) }
+                            link(e, byPokemon, radius: 14) { CollectionTile(entry: e, state: state(e, byPokemon, waiting)) }
                         }
                     }
                 }
@@ -426,7 +426,7 @@ struct CollectionView: View {
         ForEach(entries) { e in
             let recs = byPokemon[e.id] ?? []
             let s = state(e, byPokemon, waiting)
-            link(e, radius: 16) { CollectionCard(entry: e, state: s, records: recs, waiting: recs.isEmpty ? waiting[e.id] ?? [] : []) }
+            link(e, byPokemon, radius: 16) { CollectionCard(entry: e, state: s, records: recs, waiting: recs.isEmpty ? waiting[e.id] ?? [] : []) }
                 .overlay(alignment: .trailing) {
                     Group {
                         if selecting {
@@ -472,7 +472,7 @@ struct CollectionView: View {
             if fill.active {
                 Button { fill.toggle(e.id) } label: { tile }.buttonStyle(OpenRowStyle()).disabled(!(byPokemon[e.id] ?? []).isEmpty)
             } else {
-                link(e, radius: 10) { tile }
+                link(e, byPokemon, radius: 10) { tile }
             }
         }
     }

@@ -37,7 +37,21 @@ final class MovingSpriteTests: XCTestCase {
         }
         XCTAssertTrue(CGImageDestinationFinalize(out))
         let a = try XCTUnwrap(SpriteAnimation(data: data as Data))
-        XCTAssertEqual(a.frames.count, 3)
+        XCTAssertEqual(a.rects.count, 3)
+        XCTAssertEqual(a.size, CGSize(width: 20, height: 40))
+        // Each frame is whole and in its own place on the sheet.
+        for (rect, red) in zip(a.rects, [0.1, 0.3, 0.0]) {
+            let part = try XCTUnwrap(a.sheet.cropping(to: CGRect(x: rect.minX * Double(a.sheet.width), y: rect.minY * Double(a.sheet.height),
+                                                                 width: rect.width * Double(a.sheet.width), height: rect.height * Double(a.sheet.height)).integral))
+            XCTAssertEqual(part.width, 20)
+            XCTAssertEqual(part.height, 40)
+            var pixel = [UInt8](repeating: 0, count: 4)
+            let c = try XCTUnwrap(CGContext(data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+            c.draw(part, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+            XCTAssertEqual(Double(pixel[0]) / 255, red, accuracy: 0.05)
+            XCTAssertEqual(pixel[3], 255)
+        }
         XCTAssertEqual(a.duration, 0.5, accuracy: 0.001)
         for (t, want) in zip(a.times, [0, 0.2, 0.8, 1]) { XCTAssertEqual(t, want, accuracy: 0.001) }
         XCTAssertEqual(a.times.count, 4)

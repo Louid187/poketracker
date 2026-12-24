@@ -77,7 +77,8 @@ final class SpriteStore {
 
     init() {
         memory.countLimit = 600
-        animations.totalCostLimit = 60_000_000
+        // About 80 sprites: several screens full of them.
+        animations.totalCostLimit = 160_000_000
     }
 
     func folder(style: SpriteStyle, shiny: Bool) -> URL {
@@ -96,6 +97,11 @@ final class SpriteStore {
     /// The sprite if it's in memory already (no disk or network).
     func cached(id: Int, shiny: Bool, style: SpriteStyle) -> UIImage? {
         memory.object(forKey: key(id, shiny, style.still))
+    }
+
+    /// The moving sprite if it's in memory already.
+    func cachedAnimation(id: Int, shiny: Bool) -> SpriteAnimation? {
+        animations.object(forKey: key(id, shiny, .blackWhiteMoving))
     }
 
     /// The moving sprite, or nil when there is none.
@@ -327,6 +333,11 @@ struct SpriteView: View {
         }
         .task(id: "\(key)-\(moves)") {
             guard moves else { return }
+            // Not for sprites that only fly past while scrolling.
+            if SpriteStore.shared.cachedAnimation(id: id, shiny: shiny) == nil {
+                try? await Task.sleep(for: .milliseconds(150))
+                guard !Task.isCancelled else { return }
+            }
             let k = key, a = await SpriteStore.shared.animation(id: id, shiny: shiny)
             guard !Task.isCancelled else { return }
             moving = a

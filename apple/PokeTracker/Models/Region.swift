@@ -127,7 +127,17 @@ struct VersionPlaces {
                 let rest = all.filter { !(there[id]?.contains($0.game) ?? false) }
                 return rest.isEmpty ? nil : Row(pokemonID: id, versions: rest.map { .init(game: $0.game, row: $0.row) })
             }
-            return (now.map(complete), other.sorted { ($0.topRate, -$0.pokemonID) > ($1.topRate, -$1.pokemonID) }.map(complete))
+            // The chosen habitat stands above the list already.
+            func withoutHabitat(_ row: Row) -> Row {
+                var out = row
+                out.needs = []
+                for n in row.needs {
+                    let left = n.needs.filter { $0.group != EncounterFile.habitat }
+                    if let i = out.needs.firstIndex(where: { $0.needs == left }) { out.needs[i].games += n.games } else { out.needs.append((left, n.games)) }
+                }
+                return out
+            }
+            return (now.map { withoutHabitat(complete($0)) }, other.sorted { ($0.topRate, -$0.pokemonID) > ($1.topRate, -$1.pokemonID) }.map(complete))
         }
 
         /// The versions in which this Pokémon can't be shiny when met this way.

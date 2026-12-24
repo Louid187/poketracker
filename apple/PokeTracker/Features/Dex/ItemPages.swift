@@ -286,9 +286,7 @@ struct ItemView: View {
                             .background(Color.box(0.1), in: .rect(cornerRadius: 14))
                         }
                         .buttonStyle(OpenRowStyle())
-                        .accessibilityElement(children: .ignore)
                         .accessibilityLabel("\(Pokedex.shared.name(s.from)) to \(Pokedex.shared.name(s.to))")
-                        .accessibilityAddTraits(.isButton)
                     }
                 }
             }

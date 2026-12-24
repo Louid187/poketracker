@@ -6,6 +6,8 @@ struct ShareCard: View {
     let sprite: UIImage?
     let pixel: Bool
     var ball: UIImage?
+    /// Encounters, odds and time.
+    var huntStats = true
 
     static let size = CGSize(width: 360, height: 450)
 
@@ -20,11 +22,11 @@ struct ShareCard: View {
     }
 
     private var types: [String] { Pokedex.shared.entry(record.pokemonID)?.types ?? ["normal"] }
-    private var counted: Bool { record.isShiny && !record.isChance && record.encounters > 0 }
+    private var counted: Bool { huntStats && record.isShiny && !record.isChance && record.encounters > 0 }
 
     var body: some View {
         // The number is the big one; the rest stands beside the Pokémon.
-        let stats = Self.stats(record).filter { $0.0 != "Encounters" }
+        let stats = huntStats ? Self.stats(record).filter { $0.0 != "Encounters" } : []
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
                 Text(record.displayName).font(counted ? .title2.bold() : .system(size: 40, weight: .heavy)).minimumScaleFactor(0.5)
@@ -74,8 +76,8 @@ struct ShareCard: View {
 
     /// Renders the card as a PNG file named after the Pokémon.
     @MainActor
-    static func render(_ record: CaughtRecord, sprite: UIImage?, pixel: Bool, ball: UIImage? = nil) -> URL? {
-        file(ShareCard(record: record, sprite: sprite, pixel: pixel, ball: ball), name: record.pokemonName)
+    static func render(_ record: CaughtRecord, sprite: UIImage?, pixel: Bool, ball: UIImage? = nil, huntStats: Bool = true) -> URL? {
+        file(ShareCard(record: record, sprite: sprite, pixel: pixel, ball: ball, huntStats: huntStats), name: record.pokemonName)
     }
 
     /// A picture as a PNG file with that name.
@@ -138,6 +140,7 @@ struct ShareCardView: View {
     let record: CaughtRecord
     @Environment(\.dismiss) private var dismiss
     @AppStorage(SpriteStyle.storageKey) private var styleRaw = SpriteStyle.home.rawValue
+    @AppStorage("shareHuntStats") private var huntStats = true
     @State private var sprite: UIImage?
     @State private var ball: UIImage?
     @State private var file: URL?
@@ -146,9 +149,16 @@ struct ShareCardView: View {
         let style = SpriteStyle(rawValue: styleRaw) ?? .home
         NavigationStack {
             VStack(spacing: 24) {
-                ShareCard(record: record, sprite: sprite, pixel: style.isPixel || record.spots != nil, ball: ball)
+                ShareCard(record: record, sprite: sprite, pixel: style.isPixel || record.spots != nil, ball: ball, huntStats: huntStats)
                     .clipShape(.rect(cornerRadius: 26))
                     .shadow(color: .black.opacity(0.6), radius: 18)
+                if !ShareCard.stats(record).isEmpty {
+                    Toggle("Hunt Stats", isOn: $huntStats).rowSwitch()
+                        .font(.headline)
+                        .padding(.horizontal, 18).padding(.vertical, 10)
+                        .background(Color.box(0.12), in: .rect(cornerRadius: 18))
+                        .padding(.horizontal, 24)
+                }
                 if let file {
                     ShareLink(item: file) { ShinyButton("Share", systemImage: "square.and.arrow.up") }
                         .buttonStyle(OpenRowStyle())
@@ -171,7 +181,11 @@ struct ShareCardView: View {
                 let pixel = style.isPixel || record.spots != nil
                 sprite = await ShareCard.sprite(record, style: style)
                 if let b = Ball.named(record.ballRaw) { ball = await BallImages.shared.image(b) }
-                file = ShareCard.render(record, sprite: sprite, pixel: pixel, ball: ball)
+                file = ShareCard.render(record, sprite: sprite, pixel: pixel, ball: ball, huntStats: huntStats)
+            }
+            .onChange(of: huntStats) {
+                guard file != nil else { return }
+                file = ShareCard.render(record, sprite: sprite, pixel: style.isPixel || record.spots != nil, ball: ball, huntStats: huntStats)
             }
         }
     }

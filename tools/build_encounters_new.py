@@ -102,7 +102,7 @@ def natural(text):
 
 # Raise a game's number when its file changes, here and in EncounterStore.revisions: the apps then
 # download it again.
-REVISIONS = {"scarlet": 2, "violet": 2}
+REVISIONS = {"scarlet": 3, "violet": 3}
 
 
 class Game:

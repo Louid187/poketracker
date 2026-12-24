@@ -21,6 +21,8 @@ enum FactRoute: Hashable {
     case events(Int?)
     // Tools of the Dex (0.8.11).
     case abilities, training, sandwich
+    /// All of them (0.9.2).
+    case tools
     /// What only one of two versions has (0.9.1).
     case exclusives
     /// Donuts of Legends: Z-A, and one put together by hand (0.9.0).
@@ -55,6 +57,7 @@ extension View {
             case .statCheck(let entry, let game): StatCheckView(pokemonID: entry?.id, game: game)
             case .events(let dex): EventsView(species: dex)
             case .event(let event): EventView(event: event)
+            case .tools: ToolsView()
             case .abilities: AbilityListView()
             case .training: TrainingView()
             case .sandwich: SandwichView(types: [])

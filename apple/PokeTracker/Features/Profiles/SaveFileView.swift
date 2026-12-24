@@ -116,7 +116,7 @@ struct ProfileDexView: View {
         let to = waiting(bySpecies)
         // Places that already have a catch of this kind (shiny or normal) can't be marked.
         let taken = Set(bySpecies.filter { $0.value.contains { $0.isShiny == mode.isShiny && $0.currentlyIn == nil } }.keys)
-        return ScrollViewReader { proxy in OpenPage(title: profile.displayName, types: profile.cover.flatMap(Pokedex.shared.entry)?.types ?? ["normal"], find: { searching = true }) {
+        return ScrollViewReader { proxy in OpenPage(title: profile.displayName, types: profile.cover.flatMap(Pokedex.shared.entry)?.types ?? ["normal"], find: { searching = true }, pullsSearch: !fill.active) {
             if fill.active { BoxFillTop(count: fill.marked.count) } else { top(total, forms: progress, bySpecies: bySpecies, waiting: to) }
         } content: {
             // Below the lowest point of the colors.
@@ -361,12 +361,12 @@ struct ProfileDexView: View {
         .accessibilityHint(outside ? "Not in this game" : "")
     }
 
-    @ViewBuilder private func link(_ s: Int, _ dex: RegionalDex, _ progress: ProfileProgress, radius: CGFloat, @ViewBuilder label: () -> some View) -> some View {
+    @ViewBuilder private func link(_ s: Int, _ dex: RegionalDex, _ progress: ProfileProgress, _ catches: [CaughtRecord], radius: CGFloat, @ViewBuilder label: () -> some View) -> some View {
         if let route = route(s, dex) {
             PaneLink(value: route) { label() }
                 .buttonStyle(OpenRowStyle())
                 .roundedPreview(radius)
-                .quickMenu(dex.pokemonID(s), profile: profile, registered: mark(s, progress))
+                .quickMenu(dex.pokemonID(s), profile: profile, registered: mark(s, progress), catches: catches)
         }
     }
 
@@ -396,7 +396,7 @@ struct ProfileDexView: View {
                     if open {
                         LazyVGrid(columns: CollectionView.columns, spacing: 6) {
                             ForEach(part.places, id: \.self) { s in
-                                link(s, dex, progress, radius: 14) { tile(s, dex, progress, bySpecies, to, number: numbers[s] ?? 0) }
+                                link(s, dex, progress, bySpecies[s] ?? [], radius: 14) { tile(s, dex, progress, bySpecies, to, number: numbers[s] ?? 0) }
                             }
                         }
                     }
@@ -426,7 +426,7 @@ struct ProfileDexView: View {
             if fill.active {
                 Button { fill.toggle(s) } label: { place }.buttonStyle(OpenRowStyle()).disabled(taken.contains(s))
             } else {
-                link(s, dex, progress, radius: 10) { place }
+                link(s, dex, progress, bySpecies[s] ?? [], radius: 10) { place }
             }
         }
     }
@@ -439,7 +439,7 @@ struct ProfileDexView: View {
             return BoxInfo(number: $0.number, range: $0.range, have: count.have, total: count.total)
         }, target: target.flatMap { t in boxes.first { $0.species.contains(t) }?.number }) { i, slot in
             let s = boxes[i].species[slot]
-            link(s, dex, progress, radius: 10) { tile(s, dex, progress, bySpecies, to) }.targetBorder(s == target)
+            link(s, dex, progress, bySpecies[s] ?? [], radius: 10) { tile(s, dex, progress, bySpecies, to) }.targetBorder(s == target)
         }
     }
 
