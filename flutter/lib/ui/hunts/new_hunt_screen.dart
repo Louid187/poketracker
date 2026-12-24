@@ -74,7 +74,9 @@ class _NewHuntScreenState extends State<NewHuntScreen> {
     if (widget.preset != null) applyPreset(widget.preset!);
   }
 
+  String? presetName;
   void applyPreset(Data p) {
+    presetName = widget.editingPreset ? null : p['name'];
     game = Game.fromRaw(p['game'])!;
     defaultProfile(game);
     method = HuntMethod.fromRaw(p['method'])!;
@@ -168,34 +170,49 @@ class _NewHuntScreenState extends State<NewHuntScreen> {
               ],
               const Divider(),
             ],
-            Wrap(
-              spacing: 6,
-              children: [
-                for (final g in {game, ...AppScope.of(context).hunts.map((h) => h.game)}.take(5))
-                  ActionChip(label: gameText(g), onPressed: () => _setGame(g)),
-              ],
-            ),
-            GamePicker(game: game, onChanged: _setGame),
-            profileChoice(context, game, extra, () => setState(() {})),
-            LabeledRow(
-              title: 'Method',
-              child: GroupedDropdown<HuntMethod>(
-                value: method,
-                groups: [
-                  ('', [for (final m in rankedMethods(game, settings)) (m, rankedLabel(game, m, settings))]),
-                ],
-                onChanged: (m) => setState(() => method = m),
+            if (presetName != null) ...[
+              Card(
+                child: ListTile(
+                  title: Text(presetName!),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [gameText(game), Text(rankedLabel(game, method, settings))],
+                  ),
+                  trailing: const Icon(Icons.edit),
+                  onTap: () => setState(() => presetName = null),
+                ),
               ),
-            ),
-            if (!isArea && pokemonID != null)
-              bestHunt(context, pokemonID!, (g, m) {
-                _setGame(g);
-                setState(() => method = m);
-              }),
-            savePreset(game, method, settings, previous: widget.editingPreset ? widget.preset : null),
-            HuntSettingsEditor(game: game, method: method, settings: settings, onChanged: () => setState(() {})),
-            const Divider(),
-            ValueRow(title: 'Odds', value: OddsCalculator.odds(game, method, settings, 0).label),
+              profileChoice(context, game, extra, () => setState(() {})),
+            ] else ...[
+              Wrap(
+                spacing: 6,
+                children: [
+                  for (final g in {game, ...AppScope.of(context).hunts.map((h) => h.game)}.take(5))
+                    ActionChip(label: gameText(g), onPressed: () => _setGame(g)),
+                ],
+              ),
+              GamePicker(game: game, onChanged: _setGame),
+              profileChoice(context, game, extra, () => setState(() {})),
+              LabeledRow(
+                title: 'Method',
+                child: GroupedDropdown<HuntMethod>(
+                  value: method,
+                  groups: [
+                    ('', [for (final m in rankedMethods(game, settings)) (m, rankedLabel(game, m, settings))]),
+                  ],
+                  onChanged: (m) => setState(() => method = m),
+                ),
+              ),
+              if (!isArea && pokemonID != null)
+                bestHunt(context, pokemonID!, (g, m) {
+                  _setGame(g);
+                  setState(() => method = m);
+                }),
+              savePreset(game, method, settings, previous: widget.editingPreset ? widget.preset : null),
+              HuntSettingsEditor(game: game, method: method, settings: settings, onChanged: () => setState(() {})),
+              const Divider(),
+              ValueRow(title: 'Odds', value: OddsCalculator.odds(game, method, settings, 0).label),
+            ],
             const SizedBox(height: 24),
           ],
         ),

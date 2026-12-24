@@ -659,7 +659,14 @@ class _PokemonState extends State<PokemonPage> {
               InkWell(
                 onTap: e.id == widget.slot
                     ? null
-                    : () => openPage(context, PokemonPage(e.id, game: game, profile: widget.profile)),
+                    : () {
+                        final next = PokemonPage(e.id, game: game, profile: widget.profile, initialShiny: shiny);
+                        if (label == 'Forms' && Navigator.canPop(context)) {
+                          Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => next));
+                        } else {
+                          openPage(context, next);
+                        }
+                      },
                 child: Padding(
                   padding: const EdgeInsets.all(8),
                   child: Column(

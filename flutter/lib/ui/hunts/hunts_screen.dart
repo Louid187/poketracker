@@ -89,7 +89,7 @@ class HuntsScreen extends StatelessWidget {
     final completed = store.hunts.where((h) => h.completedAt != null).toList()
       ..sort((a, b) => b.completedAt!.compareTo(a.completedAt!));
     final plans = [...store.plans]..sort((a, b) => b.importedAt.compareTo(a.importedAt));
-    final active = open.where((h) => !h.isOnHold).toList();
+    final active = currentHunts(store);
     final onHold = open.where((h) => h.isOnHold).toList();
     final caught = normalCaught(store.records);
     final planDone = {
@@ -173,15 +173,15 @@ class HuntsScreen extends StatelessWidget {
           : ListView(
               padding: const EdgeInsets.only(bottom: 24),
               children: [
-                if (runningEvents(store, open: true).firstOrNull case final Data event)
-                  runningRow(context, event, dismiss: true),
-                playing(context),
-                wishlistCard(context),
                 if (active.isNotEmpty) ...[
                   const SectionHeader('Active'),
                   for (final h in active)
                     _holdable(context, h, liveHunt(context, h, h == active.first, () => _openHunt(context, h))),
                 ],
+                if (runningEvents(store, open: true).firstOrNull case final Data event)
+                  runningRow(context, event, dismiss: true),
+                playing(context),
+                wishlistCard(context),
                 if (openPlans.isNotEmpty) ...[
                   const SectionHeader('Plans'),
                   for (final p in openPlans) PlanRow(plan: p, caught: caught, onTap: () => _openPlan(context, p)),

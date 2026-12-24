@@ -3,6 +3,7 @@ import '../features.dart';
 // Port of apple/PokeTracker/Features/Hunts/HuntCounterView.swift: big counter, odds, chain, timer,
 // Area Hunt grid.
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,6 +28,16 @@ class HuntCounterScreen extends StatefulWidget {
 
 class _HuntCounterScreenState extends State<HuntCounterScreen> {
   Timer? _ticker;
+  bool compact = false;
+  static const window = MethodChannel('poketracker/counter');
+  Future<void> resize(bool small) async {
+    await window.invokeMethod<void>(small ? 'compact' : 'restore');
+    if (mounted) {
+      setState(() => compact = small);
+    } else if (small) {
+      await window.invokeMethod<void>('restore');
+    }
+  }
 
   @override
   void initState() {
@@ -39,6 +50,7 @@ class _HuntCounterScreenState extends State<HuntCounterScreen> {
   @override
   void dispose() {
     _ticker?.cancel();
+    if (compact) window.invokeMethod<void>('restore');
     super.dispose();
   }
 
@@ -59,11 +71,29 @@ class _HuntCounterScreenState extends State<HuntCounterScreen> {
   @override
   Widget build(BuildContext context) {
     final hunt = _hunt(context);
+    if (compact) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Counter'),
+          actions: [
+            IconButton(tooltip: 'Restore Window', icon: const Icon(Icons.open_in_full), onPressed: () => resize(false)),
+          ],
+        ),
+        body: ListView(
+          children: [
+            if (hunt != null && hunt.isActive && !hunt.isOnHold)
+              liveHunt(context, hunt, true, () => resize(false))
+            else
+              const ListTile(title: Text('Hunt inactive')),
+          ],
+        ),
+      );
+    }
     if (hunt == null) return const Scaffold();
     final odds = hunt.odds;
     final label = hunt.chainLabel;
 
-    final color = huntColor(context, hunt);
+    final color = AppScope.of(context).local('counterColor') == 'off' ? null : huntColor(context, hunt);
     final base = Theme.of(context);
     return Theme(
       data: color == null
@@ -76,6 +106,12 @@ class _HuntCounterScreenState extends State<HuntCounterScreen> {
           title: Text(hunt.title),
           centerTitle: true,
           actions: [
+            if (Platform.isWindows && hunt.isActive && !hunt.isOnHold)
+              IconButton(
+                icon: const Icon(Icons.picture_in_picture_alt),
+                tooltip: 'Floating Counter',
+                onPressed: () => resize(true),
+              ),
             huntTools(context, hunt),
             IconButton(
               tooltip: 'Odds Curve',

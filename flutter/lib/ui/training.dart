@@ -151,7 +151,16 @@ Widget ivPage(int id, Game initial, {Data? extra}) {
               title: Text(Pokedex.shared.name(id)),
               leading: SpriteView(id: id, shiny: false, size: 48),
             ),
-            statDisplay(c, base, suggest: false),
+            Center(
+              child: CustomPaint(
+                size: const Size(320, 270),
+                painter: StatPlot(
+                  [for (final values in options) values.isEmpty ? 0 : values.last],
+                  Theme.of(c).colorScheme.onSurface,
+                  cap: max,
+                ),
+              ),
+            ),
             choice('Game', game.raw, gameNames(games), (v) => set(() => game = Game.fromRaw(v)!)),
             if (gen >= 3) natureSelect(nature, (v) => set(() => nature = v)),
             if (gen >= 4 && characteristics.isNotEmpty)

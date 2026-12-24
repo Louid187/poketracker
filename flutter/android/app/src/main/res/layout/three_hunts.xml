@@ -1,0 +1,5 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <TextView android:id="@+id/firstHunt" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:paddingHorizontal="10dp" android:gravity="center_vertical" android:textColor="#FFFFFF" android:textStyle="bold" android:maxLines="1"/>
+    <TextView android:id="@+id/secondHunt" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:paddingHorizontal="10dp" android:gravity="center_vertical" android:textColor="#FFFFFF" android:textStyle="bold" android:maxLines="1"/>
+    <TextView android:id="@+id/thirdHunt" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:paddingHorizontal="10dp" android:gravity="center_vertical" android:textColor="#FFFFFF" android:textStyle="bold" android:maxLines="1"/>
+</LinearLayout>

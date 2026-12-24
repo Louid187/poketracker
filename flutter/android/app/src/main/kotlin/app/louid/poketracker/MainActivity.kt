@@ -43,8 +43,9 @@ class MainActivity : FlutterActivity() {
                 }
                 "update" -> {
                     val edit = getSharedPreferences("hunt_widget", Context.MODE_PRIVATE).edit().clear()
-                    for (key in listOf("id", "title", "count", "game", "color", "image","background"))
-                        edit.putString(key, call.argument<String>(key))
+                    for ((key, value) in call.arguments as Map<*, *>) {
+                        if (key is String && value is String) edit.putString(key, value)
+                    }
                     edit.apply()
                     HuntWidget.refresh(this)
                     result.success(null)

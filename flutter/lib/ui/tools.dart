@@ -276,6 +276,16 @@ List<Widget> helpers(BuildContext c, int id, [Hunt? h]) {
             builder: (ctx) {
               AppScope.of(ctx);
               final g = h?.game ?? games.where((g) => g.raw == s.local('eggGame')).firstOrNull ?? games.first;
+              final current =
+                  h ??
+                  currentHunts(s)
+                      .where(
+                        (v) =>
+                            v.game == g &&
+                            v.pokemonID == id &&
+                            [HuntMethod.breeding, HuntMethod.masuda].contains(v.method),
+                      )
+                      .firstOrNull;
               final ability = s.local('ability') != 'off', steps = eggSteps(id, g, ability)!;
               var root = entry;
               while (root?.from != null) {
@@ -292,7 +302,22 @@ List<Widget> helpers(BuildContext c, int id, [Hunt? h]) {
                     ),
                   ValueRow(title: 'Hatches', value: root?.displayName ?? ''),
                   ValueRow(title: 'Steps · 1 or 5 eggs', value: Format.number(steps)),
-                  if (h != null) ...[
+                  if (current == null)
+                    TextButton(
+                      onPressed: () => startHunt(
+                        ctx,
+                        NewHuntScreen(
+                          target: id,
+                          initialGame: g,
+                          initialMethod: g.methods.contains(HuntMethod.masuda)
+                              ? HuntMethod.masuda
+                              : HuntMethod.breeding,
+                        ),
+                      ),
+                      child: const Text('Start Hunt'),
+                    ),
+                  for (final h in [?current]) ...[
+                    eggBox(h),
                     ValueRow(title: 'Eggs', value: '${h.encounters ~/ 30} boxes + ${h.encounters % 30}'),
                     if (h.elapsed() > 0)
                       ValueRow(title: 'Eggs per Hour', value: (3600 * h.encounters / h.elapsed()).toStringAsFixed(1)),

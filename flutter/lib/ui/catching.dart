@@ -258,6 +258,16 @@ Widget catchPage(int id, Game initial) {
               gameNames(Game.values.where((g) => era(g) >= 0)),
               (v) => set(() => g = Game.fromRaw(v)!),
             ),
+            if (rows.isNotEmpty)
+              coloredPanel(
+                c,
+                Colors.teal,
+                ListTile(
+                  leading: ballImage(rows.first.$1['id']),
+                  title: Text(rows.first.$1['name']),
+                  trailing: Text(Format.percent(rows.first.$2), style: Theme.of(c).textTheme.titleLarge),
+                ),
+              ),
             number('level', 'Level', 100, 1),
             if (groupIndex(g) >= 0) risks(id, g, s['level']),
             opts('hp', 'HP', {'one': '1 HP', 'full': 'Full', 'half': 'Half', 'quarter': 'Quarter'}),
@@ -287,7 +297,12 @@ Widget catchPage(int id, Game initial) {
               ],
             ),
             for (final (b, p) in rows)
-              ListTile(leading: ballImage(b['id']), title: Text(b['name']), trailing: Text(Format.percent(p))),
+              ListTile(
+                leading: ballImage(b['id']),
+                title: Text(b['name']),
+                subtitle: LinearProgressIndicator(value: p.clamp(0, 1)),
+                trailing: Text(Format.percent(p)),
+              ),
           ],
         ),
       );

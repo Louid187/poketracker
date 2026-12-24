@@ -356,11 +356,12 @@ List<String> suggestions(List<int> stats) {
 class StatPlot extends CustomPainter {
   final List<int> stats;
   final Color color;
-  StatPlot(this.stats, this.color);
+  final int? cap;
+  StatPlot(this.stats, this.color, {this.cap});
   @override
   void paint(Canvas canvas, Size size) {
     final center = size.center(Offset.zero), radius = size.shortestSide * .34;
-    final maxStat = math.max(180, stats.reduce(math.max));
+    final maxStat = cap ?? math.max(180, stats.reduce(math.max));
     for (final scale in [.25, .5, .75, 1.0, 0.0]) {
       final path = Path();
       for (final (i, k) in [0, 1, 2, 5, 4, 3].indexed) {
@@ -596,6 +597,41 @@ Widget trashPage() {
                     ),
                 ],
               ),
+      );
+    },
+  );
+}
+
+Widget eggBox(Hunt h) {
+  int index = math.max(0, h.encounters - 1) ~/ 30;
+  return StatefulBuilder(
+    builder: (c, set) {
+      final count = (h.encounters - index * 30).clamp(0, 30);
+      return Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              IconButton(onPressed: index == 0 ? null : () => set(() => index--), icon: const Icon(Icons.chevron_left)),
+              Text('Box ${index + 1} · $count / 30'),
+              IconButton(
+                onPressed: (index + 1) * 30 >= h.encounters ? null : () => set(() => index++),
+                icon: const Icon(Icons.chevron_right),
+              ),
+            ],
+          ),
+          for (int y = 0; y < 5; y++)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (int x = 0; x < 6; x++)
+                  Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: Icon(y * 6 + x < count ? Icons.egg : Icons.egg_outlined),
+                  ),
+              ],
+            ),
+        ],
       );
     },
   );

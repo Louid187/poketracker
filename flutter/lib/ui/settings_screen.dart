@@ -82,6 +82,11 @@ class SettingsScreen extends StatelessWidget {
                                         onChanged: (v) => AppScope.of(context).setLocal('colorLook', v ? 'on' : 'off'),
                                       ),
                                       ...extraSettings(context).take(4),
+                                      SwitchRow(
+                                        title: 'Counter Colors',
+                                        value: AppScope.of(context).local('counterColor') != 'off',
+                                        onChanged: (v) => AppScope.of(context).setLocal('counterColor', v ? '' : 'off'),
+                                      ),
                                     ],
                                     if (title == 'Downloads') ...[
                                       const SectionHeader('Downloads'),

@@ -1,6 +1,8 @@
 #include "flutter_window.h"
 
 #include <optional>
+#include <flutter/method_channel.h>
+#include <flutter/standard_method_codec.h>
 
 #include "flutter/generated_plugin_registrant.h"
 
@@ -26,6 +28,32 @@ bool FlutterWindow::OnCreate() {
   }
   RegisterPlugins(flutter_controller_->engine());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
+  flutter::MethodChannel<flutter::EncodableValue> counter(
+      flutter_controller_->engine()->messenger(), "poketracker/counter",
+      &flutter::StandardMethodCodec::GetInstance());
+  // Keep the original display and maximized state when leaving compact mode.
+  counter.SetMethodCallHandler(
+      [this, saved = WINDOWPLACEMENT{}](const auto& call, auto result) mutable {
+        const HWND window = GetHandle();
+        if (call.method_name() == "compact" && !saved.length) {
+          saved.length = sizeof(WINDOWPLACEMENT);
+          if (!GetWindowPlacement(window, &saved)) {
+            saved.length = 0;
+            result->Error("placement", "Could not read window placement");
+            return;
+          }
+          ShowWindow(window, SW_RESTORE);
+          const int dpi = static_cast<int>(GetDpiForWindow(window));
+          SetWindowPos(window, HWND_TOPMOST, 0, 0, MulDiv(360, dpi, 96),
+                       MulDiv(320, dpi, 96), SWP_NOMOVE | SWP_NOACTIVATE);
+        } else if (call.method_name() == "restore" && saved.length) {
+          SetWindowPos(window, HWND_NOTOPMOST, 0, 0, 0, 0,
+                       SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+          SetWindowPlacement(window, &saved);
+          saved.length = 0;
+        }
+        result->Success();
+      });
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
     this->Show();

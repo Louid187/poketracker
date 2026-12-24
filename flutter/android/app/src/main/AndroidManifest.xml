@@ -13,6 +13,22 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/hunt_widget"/>
         </receiver>
+        <receiver android:name=".BigNumberWidget" android:exported="false" android:label="PokeTracker Big Number">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/big_number"/>
+        </receiver>
+        <receiver android:name=".ChanceWidget" android:exported="false" android:label="PokeTracker Chance">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/chance"/>
+        </receiver>
+        <receiver android:name=".WideHuntWidget" android:exported="false" android:label="PokeTracker Wide Hunt">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/wide_hunt"/>
+        </receiver>
+        <receiver android:name=".ThreeHuntsWidget" android:exported="false" android:label="PokeTracker Three Hunts">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/three_hunts"/>
+        </receiver>
         <receiver android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" android:exported="false"/>
         <receiver android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver" android:exported="false">
             <intent-filter>

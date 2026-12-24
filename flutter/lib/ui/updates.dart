@@ -3,15 +3,28 @@ part of 'features.dart';
 const widgetBridge = MethodChannel('poketracker/widget');
 Hunt? widgetHunt(AppStore s) {
   final selected = s.hunts.where((h) => h.id == s.local('widgetHunt')).firstOrNull;
-  final active = s.hunts.where((h) => h.isActive && !h.isOnHold).toList()
-    ..sort((a, b) => b.encounters.compareTo(a.encounters));
-  return selected ?? active.where((h) => h.isTimerRunning).firstOrNull ?? active.firstOrNull;
+  return selected ?? currentHunts(s).firstOrNull;
 }
+
+List<Hunt> currentHunts(AppStore s) => s.hunts.where((h) => h.isActive && !h.isOnHold).toList()
+  ..sort((a, b) {
+    if (a.isTimerRunning != b.isTimerRunning) return a.isTimerRunning ? -1 : 1;
+    return (b.lastEncounterAt ?? b.startedAt).compareTo(a.lastEncounterAt ?? a.startedAt);
+  });
+String widgetBackground(AppStore s, Hunt h) =>
+    (s.local('colorLook') == 'off'
+            ? const Color(0xff171d2c)
+            : Color.alphaBlend((themeColor('type', h) ?? Colors.blue).withValues(alpha: .5), Colors.black))
+        .toARGB32()
+        .toString();
 
 Future<void> syncWidget(BuildContext c, AppStore s) async {
   if (!Platform.isAndroid || s.testing) return;
   void launch(String? id) {
-    if (c.mounted && s.hunts.any((h) => h.id == id)) openPage(c, HuntCounterScreen(huntID: id!));
+    if (c.mounted && !s.closed && s.hunts.any((h) => h.id == id)) {
+      Navigator.of(c).popUntil((route) => route.isFirst);
+      openPage(c, HuntCounterScreen(huntID: id!));
+    }
   }
 
   widgetBridge.setMethodCallHandler((call) async {
@@ -26,12 +39,14 @@ Future<void> syncWidget(BuildContext c, AppStore s) async {
       if (h != null) ...{
         'id': h.id,
         'title': h.title,
-        'background':
-            (s.local('colorLook') == 'off'
-                    ? const Color(0xff171d2c)
-                    : Color.alphaBlend((themeColor('type', h) ?? Colors.blue).withValues(alpha: .5), Colors.black))
-                .toARGB32()
-                .toString(),
+        'background': widgetBackground(s, h),
+        'chance': Format.percent(h.chance(h.phaseEncounters)),
+        'ratio': '${(1000 * h.chance(h.phaseEncounters)).round()}',
+        for (final (i, item) in currentHunts(s).take(3).indexed) ...{
+          'id$i': item.id,
+          'label$i': '${item.title}    ·    ${Format.number(item.encounters)}',
+          'bg$i': widgetBackground(s, item),
+        },
         'count': '${h.isActive ? "" : "✦ "}${Format.number(h.encounters)}',
         'game': h.game.displayName,
         'color': (0xff000000 | int.parse(h.game.table['color'].substring(1), radix: 16)).toString(),
@@ -407,36 +422,63 @@ Widget presetPage({bool pick = false}) {
       return Scaffold(
         appBar: AppBar(
           title: const Text('Presets'),
-          actions: [TextButton(onPressed: () => set(() => edit = !edit), child: Text(edit ? 'Done' : 'Edit Presets'))],
+          actions: [
+            IconButton(
+              icon: Icon(s.local('presetTiles') == '1' ? Icons.list : Icons.grid_view),
+              onPressed: () => s.setLocal('presetTiles', s.local('presetTiles') == '1' ? '' : '1'),
+            ),
+            TextButton(onPressed: () => set(() => edit = !edit), child: Text(edit ? 'Done' : 'Edit Presets')),
+          ],
         ),
-        body: ListView(
+        body: GridView.extent(
+          maxCrossAxisExtent: s.local('presetTiles') == '1' ? 320 : MediaQuery.sizeOf(c).width,
+          mainAxisExtent: 160,
           children: [
             if (list.isEmpty) const ListTile(title: Text('No Presets')),
             for (final p in list)
-              ListTile(
-                title: Text(p['name']),
-                subtitle: gameText(Game.fromRaw(p['game'])!),
-                trailing: edit
-                    ? IconButton(
-                        icon: const Icon(Icons.delete_outline),
-                        onPressed: () {
-                          list.remove(p);
-                          s.setLocal('presets', jsonEncode(list));
-                        },
-                      )
-                    : null,
-                onTap: () {
-                  if (pick && !edit) {
-                    Navigator.pop(c, p);
-                    return;
-                  }
-                  final screen = NewHuntScreen(preset: p, editingPreset: edit);
-                  if (edit) {
-                    openPage(c, screen);
-                  } else {
-                    startHunt(c, screen);
-                  }
-                },
+              coloredPanel(
+                c,
+                Color(0xff000000 | int.parse(Game.fromRaw(p['game'])!.table['color'].substring(1), radix: 16)),
+                ListTile(
+                  title: Text(p['name']),
+                  subtitle: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      gameText(Game.fromRaw(p['game'])!),
+                      Text(
+                        rankedLabel(
+                          Game.fromRaw(p['game'])!,
+                          HuntMethod.fromRaw(p['method'])!,
+                          HuntSettings.fromJson(p['settings']),
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                  trailing: edit
+                      ? IconButton(
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () {
+                            list.remove(p);
+                            s.setLocal('presets', jsonEncode(list));
+                          },
+                        )
+                      : null,
+                  onTap: () {
+                    if (pick && !edit) {
+                      Navigator.pop(c, p);
+                      return;
+                    }
+                    final screen = NewHuntScreen(preset: p, editingPreset: edit);
+                    if (edit) {
+                      openPage(c, screen);
+                    } else {
+                      startHunt(c, screen);
+                    }
+                  },
+                ),
               ),
           ],
         ),
