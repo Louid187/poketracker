@@ -27,7 +27,8 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Ported 0.7.2 through 0.7.9 and the unified layout to Windows and Android.
 - [x] Ported 0.8.0 through 0.8.6, added daily Windows backups, and published both builds on `v0.8.6`.
 - [x] Ported 0.8.7 to 0.8.14 (sections 3.25 to 3.32) and attached the builds to `v0.8.14`.
-- [ ] Port 0.8.15 and 0.9.0, the redesign, together (sections 3.33 and 3.34) and attach the builds to `v0.9.0`.
+- [x] Build local Windows and Android candidates for 0.8.15 and 0.9.0 together.
+- [ ] Finish checking screen parity, address feedback and wait for the user to check both builds before releasing on `v0.9.0`.
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -40,6 +41,12 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
 - [ ] Best Odds offers Poké Radar for cave-only Pokémon such as Unown: the encounter data needs to tell grass from caves.
 - [x] The Mac app crashed when the moves of a Pokémon were opened: a window takes only one search field in its toolbar. The page has its own now (`LearnsetView`).
+
+## 2026-12-24 · PC · Codex (GPT-6)
+- Local test build 0.9.0+9 for Windows and Android. No release or upload. User will check both first. Use a higher build number for the finished packages and omit LOCAL_TEST.
+- Used Swift and the port notes with the user's approval. Grouped forms, revision 19, optional fields on protocol 4, redesign, Dex tools, multiple wishlists, five Android widgets and a compact Windows counter. What's New covers 0.8.15 and 0.9.0.
+- Offline suite passed (192), then targeted tests passed (96) after further changes. Clean analysis, 2,890 odds checks, verified archives, signing continuity and widget registrations. No simulator, emulator or live pairing.
+- Remaining review includes fine layout differences, place conditions and alternate rates, grouping version places, catch form presentation, Windows side page behavior, OS widgets and floating counter. No Apple format changes needed.
 
 ## 2026-12-24 · Mac · Claude (Opus 5.6)
 - **0.9.0 released** for iPhone and Mac: the redesign of every screen, in Color or No Color, with new tools, prices, several wishlists and eight widgets.

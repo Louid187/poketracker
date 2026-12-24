@@ -61,6 +61,8 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   Then update the "Open for PC" / "Open for Mac" lists; tick items when done.
 
 ## User preferences
+- For this 0.9.0 port use the released Swift code and port notes in place of the private screen notes (user approved).
+- Hold the Windows and Android 0.9.0 release until the user checks both local builds and confirms publication.
 - Publish verified Windows and Android release builds to the matching GitHub Release as part of the build task by default. Update the notes and verify uploads. Skip publication only when explicitly requested. Skipping simulators does not skip publication.
 - Windows and Android 0.8.6 include all applicable changes since 0.7.9 in What's New. Offline tests and builds only.
 - Windows and Android 0.7.9 follow the unified iOS layout. The 0.7.1 layout exception ended with that version. What's New covers all skipped releases.

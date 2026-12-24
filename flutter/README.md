@@ -4,6 +4,12 @@ Flutter app, one codebase for Windows and Android. Feature spec: `../docs/user-g
 rules and build order: `../docs/windows-start.md`. File formats it must read and write exactly:
 `../shared/formats/README.md`.
 
+## 0.9.0 local review
+
+Build 9 is for testing only. Both targets use `--release --dart-define=LOCAL_TEST=true` to leave the last finished release marker alone. Use a higher build number for the eventual release without the local flag. Wait for the user to check both platforms before publishing.
+
+The port includes the 0.8.15 forms, revision 19, Color and No Color, five Android home screen widgets and the Windows compact counter. Protocol 4 carries optional EVs, region presentation, cover and wish lists. The Android widgets share a snapshot and do not read Test Mode data.
+
 ## 0.8.14
 
 Includes 0.8.7 through 0.8.14 in What's New. The Android home screen widget uses a private snapshot of the chosen hunt and opens it on tap. Test Mode leaves the snapshot alone. Event reminders and presets stay on the device. Sync stays at protocol 4 with optional catch fields for forms, patterns and events.
