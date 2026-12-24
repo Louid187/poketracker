@@ -29,6 +29,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Ported 0.8.7 to 0.8.14 (sections 3.25 to 3.32) and attached the builds to `v0.8.14`.
 - [x] Build local Windows and Android candidates for 0.8.15 and 0.9.0 together.
 - [x] Rebuilt the Windows and Android screens on the 0.9.0 design and published both builds on `v0.9.0` (user's go-ahead, 2026-12-24).
+- [ ] Port 0.9.1 (section 3.35) and attach the builds to `v0.9.1`.
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -38,10 +39,16 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.4.0: protocol, SwiftData sync metadata and merge logic, encrypted frame helpers.
 - [x] 0.4.0: device identity, signed membership, discovery, live sessions, Settings and conflict UI.
 - [ ] Physical device linking and LAN sync checks by the user.
-- [ ] Run `zsh tools/publish_docs.sh`: the roadmap and changelog now include 0.9.0 on Windows and Android (needs the Mac's zsh).
+- [x] Run `zsh tools/publish_docs.sh`: the roadmap and changelog now include 0.9.0 on Windows and Android (needs the Mac's zsh).
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
 - [ ] Best Odds offers Poké Radar for cave-only Pokémon such as Unown: the encounter data needs to tell grass from caves.
+- [ ] **Scrolling lags on the iPhone** in the Collection (the global one) with the moving sprites (user, 2026-12-24, on 0.9.0). Not looked into yet.
 - [x] The Mac app crashed when the moves of a Pokémon were opened: a window takes only one search field in its toolbar. The page has its own now (`LearnsetView`).
+
+## 2026-12-24 · Mac · Claude (Opus 5.6)
+- **0.9.1 released** for iPhone and Mac: Version Exclusives in the Dex tools. Port notes: `docs/port-0.5.0.md` section 3.35. Attach the builds to **`v0.9.1`**, now the latest release.
+- **Data** (revision 21): `availability.json` has the new keys `exclusives` and `counterparts` (pairs such as Zangoose and Seviper, chosen by hand) and corrected lists. Older versions can read it.
+- Published the docs site after the Windows and Android 0.9.0 release.
 
 ## 2026-12-24 · PC · Claude (Opus 5.6)
 - Windows and Android 0.9.0 (build 13) published on `v0.9.0`, at the user's request. The first port didn't look like iOS or the Mac: the main screens are rebuilt from the Swift views,

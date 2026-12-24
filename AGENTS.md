@@ -314,6 +314,8 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   **Color / No Color** (user, 2026-12-24: "No Color is the same layouts as Color but in native look"): one switch, no themes. Every new screen must work in both
   and use the colors in `AppLook.swift`. Gone: Type Check, Where Can It Go?, the 10 seconds of grey after a tick in a route plan (0.8.2). New optional fields `evs` (Record), `asRegion` and
   `cover` (Profile), `lists` (Wish); sync protocol unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.34.
+- **0.9.1: shipped on iOS and Mac (2026-12-24)**: Version Exclusives in the Dex tools (user: "Add version exclusives", then "Like you recommended": side by side, with Missing / All). New key `exclusives` in
+  `availability.json`, checked against Serebii; no format or protocol change. Port notes: `docs/port-0.5.0.md` section 3.35.
 - **Plan of the next updates** (agreed with the user, 2026-12-22; public at `website/content/reference/roadmap.md`: update that page with
   every release and every change of plan, without dates for what's coming):
   - **0.8.0: Finish the Pokédex** (user, 2026-12-22; replaces "Stay up to date"). Windows and Android include this in 0.8.6.

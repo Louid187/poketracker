@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.9.1] – 2026-12-24
+
+### Added
+- **Version Exclusives**, in the Dex's tools: what only one of two versions has, side by side, from Gold · Silver to Scarlet · Violet. Counterparts such as Zangoose and Seviper face each
+  other, evolution lines share a tile, and a check marks what you own. Switch between **Missing** and **All**, or tap a version at the top to see only that one. With Crystal, Emerald or Platinum, a tile says if that version has it too.
+
+### Fixed
+- Fossils that only the other version has, such as Shieldon in Diamond, counted as available in both.
+- Let's Go listed evolutions it doesn't have, such as Scizor and Sylveon.
+- Pokémon from swarms in Black, White, Black 2 and White 2, such as Houndour and Mightyena, were missing from what these games have.
+- Solgaleo, Lunala, Flapple and Appletun counted as available in both versions of their games.
+
 ## [0.9.0] – 2026-12-24
 
 ### Added

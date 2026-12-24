@@ -1,7 +1,7 @@
 # The Dex
 
 Four views, picked at the top of the tab: **Pokémon**, **Places**, **Moves** and **Items**. The tools button at the top left has the
-[Effectiveness](#effectiveness) chart, the chart of all **Natures**, [Abilities](#abilities), the [IV Calculator](#iv-calculator), [EV Training](#ev-training), **Catch Chance**, the **Egg Helper**, **Sandwich** recipes, [Donuts](../hunting/tools.md#donuts), the [events](#events) and the [odds calculator](../hunting/tools.md#odds-calculator).
+[Effectiveness](#effectiveness) chart, the chart of all **Natures**, [Abilities](#abilities), the [IV Calculator](#iv-calculator), [EV Training](#ev-training), [Version Exclusives](#version-exclusives), **Catch Chance**, the **Egg Helper**, **Sandwich** recipes, [Donuts](../hunting/tools.md#donuts), the [events](#events) and the [odds calculator](../hunting/tools.md#odds-calculator).
 
 ## Pokémon
 
@@ -97,6 +97,15 @@ For Generations 2 to 7 it also shows the type of **Hidden Power** as soon as it'
 Choose a stat and a game. **Best Places** shows where each battle gives the most points on average, how to find the Pokémon there and the best time of day or season. Enter
 the EVs you have and want to see how many battles each place takes, without items or Pokérus. A button switches between list and tiles. Below
 that is every wild Pokémon that gives points for the stat.
+
+## Version Exclusives
+
+In the tools. Pick a pair of games, such as Scarlet · Violet, and see side by side what only one of them has. The big numbers say how many you're still missing.
+
+- Counterparts, such as Zangoose and Seviper, stand next to each other.
+- **Missing** hides them once you have both evolution lines completely. **All** shows everything, with a check on what you own.
+- Tap a version at the top to see only that one, and again for both.
+- Tap a Pokémon to open its page.
 
 ## Events
 

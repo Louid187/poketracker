@@ -267,18 +267,26 @@ enum BingoMaker {
 /// What each game can get on its own (bundled `availability.json`), for exclusive hints and bingo pools.
 final class Availability {
     static let shared = Availability()
-    private struct File: Decodable { let games: [String: [Int]] }
+    private struct File: Decodable { let games: [String: [Int]]; let exclusives: [String: [Int]]?; let counterparts: [[Int]]? }
     private let games: [String: Set<Int>]
+    private let only: [String: [Int]]
+    /// First stages of lines that face each other in two versions, such as Zangoose and Seviper. The first pair that fits wins.
+    let counterparts: [[Int]]
 
     init(data: Data? = DataFiles.url("availability")
             .flatMap { try? Data(contentsOf: $0) }) {
         let file = data.flatMap { try? JSONDecoder().decode(File.self, from: $0) }
         games = (file?.games ?? [:]).mapValues(Set.init)
+        only = file?.exclusives ?? [:]
+        counterparts = file?.counterparts?.filter { $0.count == 2 } ?? []
     }
 
     func hasData(_ game: Game) -> Bool { games[game.rawValue] != nil }
 
     func pokemon(in game: Game) -> Set<Int> { games[game.rawValue] ?? [] }
+
+    /// What the game has and the other version of its pair doesn't.
+    func exclusives(of game: Game) -> [Int] { only[game.rawValue] ?? [] }
 
     private lazy var species: [String: Set<Int>] = games.mapValues { ids in
         Set(ids.compactMap { Pokedex.shared.entry($0)?.dex })

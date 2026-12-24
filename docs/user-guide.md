@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.9.0
+Up to date as of 0.9.1
 
 ## Hunts
 
@@ -313,6 +313,10 @@ shows how many match and closes the filter.
   battle, the points per battle on average and how many battles it takes from the EVs you have to those you want; a horde counts as five Pokémon. Items such as the
   Macho Brace and Pokérus are not counted. The button beside the EVs switches between list and tiles. Below are all wild Pokémon that give points. Scarlet and Violet have no wild rates, so only
   the Pokémon are listed.
+- **Version Exclusives** (tools button): what only one of two versions has, side by side. It opens with the game you used last; the button at the top has all pairs. The big numbers say how
+  many you don't have in any game, shiny or not. Counterparts such as Zangoose and Seviper stand side by side. **Missing** hides them once you have both completely, **All** shows everything; complete lines are dimmed. A check marks what you own; tap a Pokémon for its page. Tap a version
+  at the top to see only that one, and again for both. For Gold · Silver, Ruby · Sapphire and Diamond · Pearl, **Also in** names the third version if it has it. Left out: Pokémon that the Friend
+  Safari, an in-game trade or Dynamax Adventures give both versions, and Pokémon only from events or special raids, such as Walking Wake.
 - **Catch Chance** and **Egg Helper** (tools button): choose a Pokémon first. **Sandwich** opens with every type to choose from.
 - **Donuts** (tools button): see [Donuts](#donuts).
 - **Running Now**, at the top of **Events** (tools button): events and gift codes with their last day. Open one for how to get it and the code, with a copy button. **Add Catch**

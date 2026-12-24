@@ -59,6 +59,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 - **Black/White sprites** (0.8.13), still or moving, besides Pokémon HOME and Pixel.
 - **Large sprites** (0.8.8): normal and shiny, or male and female, side by side with a line to drag. **Possible Parents** for every egg move.
 - **Moves and items**: what a move or item does in each game, who learns it, what it costs and where to get it.
+- **Version Exclusives** (0.9.1): what only one of two versions has, side by side, and what you're still missing.
 - **TM checklist** in game profiles, and the whole **type chart** for any generation.
 - **What's Missing for shinies** (0.8.9): every shiny a save file still needs, with the best method and one tap to start the hunt.
 - **What's Missing** in game profiles: the places with Pokémon you still need, what you can get by evolving, and what you only get once, from eggs or by trading.

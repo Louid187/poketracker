@@ -352,6 +352,10 @@ missing. **Version exclusive hints**: in a game profile, a missing species whose
 from the profile's game but present in a counterpart game (the generation's other versions) shows
 that counterpart.
 
+`exclusives` (0.9.1): game id → ids that game has and the other version of its pair doesn't, for the 15 pairs in the script. It isn't just the difference of two `games` lists: X and Y are
+compared without the Friend Safari, and Black 2/White 2 without the Pokémon behind the other version's key. The third version of a generation has no entry.
+`counterparts` (0.9.1): pairs of first-stage ids that face each other in Version Exclusives, either way round. Go through them in order; the first pair whose two lines are still free wins.
+
 ## Pokémon names (`shared/data/names.json`, 0.6.2)
 `languages[]`: `{code, name, species, forms}`. `species`: national dex number → name (complete). `forms`: Pokémon id →
 form name; missing = the English form. Shown as "Name (Form)". English stays in `pokedex.json`.

@@ -1,10 +1,10 @@
 {
  "format": 1,
- "revision": 19,
+ "revision": 21,
  "date": "2026-12-24",
  "files": {
   "ability-kinds.json": "9cc9fc143ebc9f15bdc826af591c3fa90ec24cfc8b4b838adfff15d7b7abf1ed",
-  "availability.json": "a0ab748fb6ac7c28c9fb0f3f5c1e695c7d6438ef24092e39e62d3753064de9b3",
+  "availability.json": "894a251c3ba75e6440feb3bf76d764c0ce607151e1edfed0d88a8aece63926a6",
   "balls.json": "74067de644e9d45adbc6bd582407e0fa9f0fbc41b4d4d59dcc31176f9f166199",
   "catching.json": "f9fc3d4b44348040a4487137a53d03717038cfa359022d5f76c947daff3b6fb2",
   "dex-forms.json": "eb21173bd3b64b2b8c5e10282a160f6eecead5ec9ff204fcc873e3821c5b8098",

@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.9.0
+Up to date as of 0.9.1
 
 ## Architecture
 - SwiftUI, iOS 18+ (iPhone only, portrait) and macOS 15+. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -223,7 +223,10 @@ records, Random Shiny and sprite URLs.
   can get (encounters, evolutions within the game's generation, breeding from Gen 2). Spot-checked
   against the known Gold/Silver, HeartGold/SoulSilver, Black/White, Sun/Moon and Sword/Shield
   exclusives. X/Y and ORAS are thin in PokeAPI (Friend Safari, hordes), so their hints are incomplete.
-  Re-run after `build_encounters.py`.
+  Re-run after `build_encounters.py`. **Version exclusives** (0.9.1, key `exclusives`): all 15 pairs compared with Serebii's exclusives pages on 2026-12-24
+  (`serebii.net/<game>/exclusives.shtml`). The script's tables `NOT_HERE`, `ALSO_HERE`, `BLOCKED` and `NEEDS_OTHER` hold what the encounter data gets wrong or lacks: fossils of the other
+  version, swarms, evolutions tied to a version. Different from Serebii on purpose: Pokémon both versions get by in-game trade, Hidden Grotto or Dynamax Adventure aren't exclusive;
+  Gigantamax and Totem forms, Shellos' seas and event raids (Walking Wake, Iron Leaves) are left out; Latias (HeartGold) and Latios (SoulSilver) are in, which Serebii doesn't list.
 - Color and No Color (0.9.0): `AppLook.shared.colored` (`Features/Themes/AppLook.swift`, per device, `colorLook`, not synced; it replaced `AppTheme` and
   `HuntTheme`). Screens never use plain white, black or fixed dark boxes, but what is defined there: `Color.ink` (text on tiles), `box`, `track`, `dim`,
   `chosen`, `mark`, `gold`, `page`, `card`, `wash`, `CornerFill`, and `.look(.dark)` in place of a fixed color scheme. Check new screens in both looks, No Color in light mode too.

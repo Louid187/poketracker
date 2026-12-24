@@ -41,6 +41,7 @@ private struct DexToolsMenu: View {
                 Button("EV Training", systemImage: "dumbbell") { open(.page(.training)) }
             }
             Section {
+                Button("Version Exclusives", systemImage: "square.split.2x1") { open(.page(.exclusives)) }
                 Button("Catch Chance", systemImage: "circle.circle") { open(.page(.choose(.catchChance))) }
                 Button("Egg Helper", systemImage: "oval.portrait") { open(.page(.choose(.eggs))) }
             }

@@ -1,6 +1,6 @@
 # Porting 0.5.0 and 0.6.0 to Windows and Android (on the PC)
 
-Up to date as of 0.9.0. For the coding agent on the Windows PC, and for you.
+Up to date as of 0.9.1. For the coding agent on the Windows PC, and for you.
 
 iOS 0.5.0 is released (`v0.5.0`, IPA attached). 0.5.0 is a major feature release, so Windows and
 Android get it too: port everything to the Flutter app in `flutter/`, then attach the Windows zip
@@ -421,6 +421,15 @@ sheets have their buttons on the page itself (`SheetBar.swift`), and the floatin
 
 Tests: `CatchPageTests`, `CollectionRegionTests`, `EntryLookTests`, `FilterAndMassEditTests`, `PlanRowsTests`, `RegionTests`, `SaveFileTests`, plus the changed `WishlistTests`, `CollectionTests` and
 `ToolTests`. `PlanTicksTests` is gone.
+
+### 3.35 iOS and Mac 0.9.1 (Version Exclusives)
+- **Data**: `availability.json` has a new key `exclusives` (`shared/formats/README.md`), and corrected `games` lists. Data revision 21. Bundle the new file.
+- `Models/Exclusives.swift`: `VersionPair.all` (from the version groups, oldest first), `start` (the pair of the last used game, else the newest), `lines` (evolution lines within the list; by the
+  exact form where `evolutions.json` names it, so Galarian Farfetch'd → Sirfetch'd).
+- `Features/Dex/ExclusivesView.swift`, opened from the Dex tools above Catch Chance. Colors: the first type of each box-art Pokémon. A tap on a side shows only that version in two columns.
+  `VersionPair.rows` puts counterparts in one row (`counterparts` in the data); the row stays under Missing until both sides are complete.
+  "Missing" = no catch whose current Pokémon is exactly this id, as in the Dex list. Completed lines are dimmed under All.
+- Tests: `ExclusivesTests`. No format, backup or sync change.
 
 ## 4. Tests (offline only)
 Mirror the Swift tests in `apple/PokeTrackerTests/ProfileTests.swift` and the updated
