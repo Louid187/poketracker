@@ -28,8 +28,12 @@ void main() {
     expect(rows.first, (NoteKind.heading, 'Added'));
     expect(rows, contains((NoteKind.version, '0.8.15')));
     // Wrapped lines of the changelog run on in one bullet.
-    expect(rows[1].$2, startsWith('**Several wishlists**'));
-    expect(rows[1].$2, contains('on several of them.'));
+    final lists = rows.firstWhere((r) => r.$2.startsWith('**Several wishlists**'));
+    expect(lists.$2, contains('on several of them.'));
+    // Only what these two apps have.
+    expect(text, contains('0.9.8'));
+    expect(text, isNot(contains('On the Mac')));
+    expect(text, isNot(contains('iOS 26')));
   });
   test('Dex excludes battle forms from catches', () {
     expect(Pokedex.shared.entries.length, 1158);

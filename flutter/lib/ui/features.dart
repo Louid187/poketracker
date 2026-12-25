@@ -2,6 +2,7 @@ import '../models/donuts.dart';
 
 import 'dart:math' as math;
 import 'dart:async';
+import 'dart:isolate';
 import 'dart:typed_data' show Float32List;
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -12,6 +13,7 @@ import 'dart:convert';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart';
 
 import '../models/stats.dart';
@@ -19,7 +21,13 @@ import '../models/game_data.dart';
 
 import 'dart:io';
 
-import '../models/route_plan.dart' show counterparts;
+import '../models/route_plan.dart';
+import 'plans/plan_screen.dart';
+
+import 'package:flutter/foundation.dart' show listEquals;
+
+import 'package:share_plus/share_plus.dart';
+
 import 'export_file.dart';
 import 'settings_screen.dart' show SettingsScreen;
 import 'sync_screen.dart';
@@ -32,6 +40,17 @@ import '../data/app_store.dart';
 import '../data/sprite_store.dart';
 
 import '../models/catalog.dart';
+import '../models/battle_facts.dart';
+import '../models/places.dart';
+import '../models/run.dart';
+import '../models/safari.dart';
+import '../models/showdown.dart';
+import '../models/team.dart';
+import '../models/terms.dart';
+import '../models/customizing.dart';
+import '../models/exclusives.dart';
+import '../models/global_search.dart';
+import '../models/plan_maker.dart';
 import '../models/caught_record.dart';
 import '../models/collection_filter.dart';
 import '../models/game.dart';
@@ -48,6 +67,8 @@ import 'hunts/hunt_counter_screen.dart';
 
 import 'collection_screen.dart' show profilesMenu;
 import 'filter_sheet.dart' show MultiSelectLink, FilterSheet, OptionalNumberRow;
+part 'forms.dart';
+part 'plans/own_plans.dart';
 part 'collect.dart';
 part 'catching.dart';
 part 'updates.dart';
@@ -64,6 +85,12 @@ part 'boxes.dart';
 part 'battle.dart';
 part 'missing.dart';
 part 'unified.dart';
+part 'toolbox.dart';
+part 'places.dart';
+part 'search.dart';
+part 'teams.dart';
+part 'safari.dart';
+part 'runs.dart';
 
 Future<void> Function(bool, bool)? switchMode;
 
@@ -73,11 +100,20 @@ typedef Data = Map<String, dynamic>;
 final currentTab = ValueNotifier(0);
 
 /// Each tab keeps its own side page.
-final paneNavs = List.generate(4, (_) => GlobalKey<NavigatorState>());
+final paneNavs = List.generate(5, (_) => GlobalKey<NavigatorState>());
 GlobalKey<NavigatorState> get detailNav => paneNavs[currentTab.value];
 
 /// What stands in the side page of each tab, to mark its row in the list.
 final opened = ValueNotifier<Map<int, Object?>>({});
+
+/// Asked for by a shortcut: the Collection starts to fill boxes.
+final askFill = ValueNotifier(false);
+
+/// The colors of a main page: its own one (Page Colors), or as usual.
+List<String> ownTypes(AppStore s, String tab, List<String> usual) {
+  final own = readPageColors(s.local('pageColors'))[tab];
+  return own == null ? usual : [own];
+}
 
 /// Hidden while Pokémon are chosen or marked.
 final tabBarHidden = ValueNotifier(false);

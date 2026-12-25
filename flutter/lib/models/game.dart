@@ -6,6 +6,9 @@ final games = {for (final g in oddsTable['games']) g['id']: g as Map};
 // Port of apple/PokeTracker/Models/Game.swift and HuntMethod.swift (names, generations, methods).
 // Raw names are the Swift enum cases: backups use them.
 
+/// Raw name → name in the chosen language; empty in English.
+Map<String, String> gameNamesNow = {};
+
 enum Game {
   gold('Gold', 2),
   silver('Silver', 2),
@@ -45,9 +48,10 @@ enum Game {
   violet('Violet', 9),
   legendsZA('Legends: Z-A', 9);
 
-  const Game(this.displayName, this.generation);
+  const Game(this.english, this.generation);
 
-  final String displayName;
+  final String english;
+  String get displayName => gameNamesNow[name] ?? english;
   final int generation;
 
   String get raw => name;

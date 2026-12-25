@@ -153,8 +153,49 @@ Widget actionsFor(BuildContext c, int id, {Game? game, Data? profile}) {
   );
 }
 
-Future<void> quickMenu(BuildContext c, Offset at, int id, {Game? game, Data? profile}) =>
-    openMenu(c, at, [Item.heading(slotLabel(id)), ...actionItems(c, id, game: game, profile: profile)]);
+Future<void> quickMenu(
+  BuildContext c,
+  Offset at,
+  int id, {
+  Game? game,
+  Data? profile,
+  List<CaughtRecord> catches = const [],
+}) {
+  // Shinies first, the newest of each first.
+  final own = [...catches]
+    ..sort(
+      (a, b) => a.isShiny != b.isShiny
+          ? a.isShiny
+                ? -1
+                : 1
+          : b.date.compareTo(a.date),
+    );
+  return openMenu(c, at, [
+    Item.heading(slotLabel(id)),
+    ...actionItems(c, id, game: game, profile: profile),
+    if (own.isNotEmpty)
+      Item('Share', Sym.share, () {
+        if (own.length == 1) {
+          shareCard(c, own.first);
+          return;
+        }
+        openMenu(c, at, [
+          const Item.heading('Share'),
+          for (final r in own)
+            Item(
+              [
+                if (r.nickname.isNotEmpty) r.nickname,
+                if (r.isShiny) 'Shiny',
+                r.game.displayName,
+                if (!r.dateUnknown) Format.date(r.date),
+              ].join(' · '),
+              null,
+              () => shareCard(c, r),
+            ),
+        ]);
+      }),
+  ]);
+}
 
 /// The same menu from a row that only knows it was held.
 Future<void> quickActions(BuildContext c, int id, {Game? game, Data? profile}) {

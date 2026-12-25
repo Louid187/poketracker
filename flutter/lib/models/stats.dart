@@ -1,4 +1,5 @@
 // Port of ShinyStats (apple/PokeTracker/Features/Stats/StatsView.swift).
+import 'catalog.dart';
 import 'caught_record.dart';
 import 'game.dart';
 import 'hunt.dart';
@@ -21,12 +22,11 @@ class ShinyStats {
         ..sort((a, b) => a.$2 != b.$2 ? b.$2.compareTo(a.$2) : tie(a, b));
     }
 
-    CaughtRecord? pick(bool Function(int a, int b) better) {
-      CaughtRecord? best;
-      for (final r in counted) {
-        if (best == null || better(r.encounters, best.encounters)) best = r;
-      }
-      return best;
+    // By the odds, not by the number: 2 outbreak resets are far less rare than 2 random encounters.
+    final ranking = luckRanking(records);
+    CaughtRecord? longest;
+    for (final r in counted) {
+      if (longest == null || r.encounters > longest.encounters) longest = r;
     }
 
     return ShinyStats._(
@@ -41,8 +41,8 @@ class ShinyStats {
       totalSeconds: hunts.fold(0.0, (a, h) => a + h.elapsed()) + manual.fold(0.0, (a, r) => a + (r.knownDuration ?? 0)),
       averageSeconds: timed.isEmpty ? null : timed.fold(0.0, (a, b) => a + b) / timed.length,
       averageEncounters: counted.isEmpty ? null : counted.fold(0, (a, r) => a + r.encounters) ~/ counted.length,
-      luckiest: pick((a, b) => a < b),
-      unluckiest: pick((a, b) => a > b),
+      ranking: ranking,
+      longest: longest,
       byGame: grouped<Game>(records.map((r) => r.game), (a, b) => a.$1.displayName.compareTo(b.$1.displayName)),
       byLocation: !records.any((r) => r.currentlyInRaw != null)
           ? const []
@@ -63,8 +63,8 @@ class ShinyStats {
     required this.averageEncounters,
     required this.totalSeconds,
     required this.averageSeconds,
-    required this.luckiest,
-    required this.unluckiest,
+    required this.ranking,
+    required this.longest,
     required this.byGame,
     required this.byMethod,
     required this.byLocation,
@@ -80,8 +80,14 @@ class ShinyStats {
 
   /// Average time per shiny, over shinies with a known hunt time.
   final double? averageSeconds;
-  final CaughtRecord? luckiest;
-  final CaughtRecord? unluckiest;
+
+  /// Luckiest first.
+  final List<(CaughtRecord, double)> ranking;
+  CaughtRecord? get luckiest => ranking.firstOrNull?.$1;
+  CaughtRecord? get unluckiest => (ranking.lastOrNull?.$2 ?? 1) < .5 ? ranking.last.$1 : null;
+
+  /// The most encounters.
+  final CaughtRecord? longest;
   final List<(Game, int)> byGame;
   final List<(String, int)> byMethod;
 

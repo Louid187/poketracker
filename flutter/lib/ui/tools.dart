@@ -21,8 +21,8 @@ List<Widget> extraSettings(BuildContext c) {
   final s = AppScope.of(c);
   return [
     SectionHeader('Names and Pictures'),
-    choice('Pokémon Names', language, {'': 'English', for (final k in languages.keys) k: languages[k]['name']}, (v) {
-      language = v;
+    choice('Names', language, {'': 'English', for (final k in languages.keys) k: languages[k]['name']}, (v) {
+      setLanguage(v);
       s.setLocal('language', v);
     }),
     ToggleRow(
@@ -62,74 +62,94 @@ List<Widget> extraSettings(BuildContext c) {
 }
 
 Future<void> shareCard(BuildContext c, CaughtRecord r) {
-  final key = GlobalKey();
+  final key = GlobalKey(), s = AppScope.of(c);
+  final hasStats = r.encounters > 0 || r.oddsLabel.isNotEmpty || r.knownDuration != null;
   return showDialog<void>(
     context: c,
-    builder: (ctx) => AlertDialog(
-      scrollable: true,
-      content: RepaintBoundary(
-        key: key,
-        child: Container(
-          width: 300,
-          padding: EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Theme.of(c).colorScheme.primaryContainer, Theme.of(c).colorScheme.surface],
-            ),
-          ),
-          child: Column(
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, set) {
+        final stats = hasStats && s.local('shareHuntStats') != 'off';
+        return AlertDialog(
+          scrollable: true,
+          content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Flexible(child: Text(r.displayName, style: Theme.of(c).textTheme.headlineSmall)),
-                  if (r.extra['ball'] != null) ballImage(r.extra['ball']),
-                ],
-              ),
-              if (r.currentPokemonID == 327 && validSpot(r.extra['spots']))
-                pattern(int.parse(r.extra['spots'], radix: 16), r.isShiny, 160)
-              else
-                SpriteView(
-                  id: recordSlot(r),
-                  shiny: r.isShiny,
-                  size: 160,
-                  fixedStyle: SpriteStyle.fromRaw(AppScope.of(c).spriteStyle).still,
+              RepaintBoundary(
+                key: key,
+                child: Container(
+                  width: 300,
+                  padding: EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Theme.of(c).colorScheme.primaryContainer, Theme.of(c).colorScheme.surface],
+                    ),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Flexible(child: Text(r.displayName, style: Theme.of(c).textTheme.headlineSmall)),
+                          if (r.extra['ball'] != null) ballImage(r.extra['ball']),
+                        ],
+                      ),
+                      if (r.currentPokemonID == 327 && validSpot(r.extra['spots']))
+                        pattern(int.parse(r.extra['spots'], radix: 16), r.isShiny, 160)
+                      else
+                        SpriteView(
+                          id: recordSlot(r),
+                          shiny: r.isShiny,
+                          size: 160,
+                          fixedStyle: SpriteStyle.fromRaw(AppScope.of(c).spriteStyle).still,
+                        ),
+                      gameText(r.game),
+                      if (!r.dateUnknown) Text(Format.date(r.date)),
+                      if (stats && r.encounters > 0) Text('${Format.number(r.encounters)} encounters'),
+                      if (stats && r.oddsLabel.isNotEmpty) Text(oddsText(r)),
+                      if (stats && r.knownDuration != null) Text(Format.duration(r.knownDuration!)),
+                      SizedBox(height: 14),
+                      Text('PokeTracker'),
+                    ],
+                  ),
                 ),
-              gameText(r.game),
-              if (!r.dateUnknown) Text(Format.date(r.date)),
-              if (r.encounters > 0) Text('${Format.number(r.encounters)} encounters'),
-              if (r.oddsLabel.isNotEmpty) Text(oddsText(r)),
-              if (r.knownDuration != null) Text(Format.duration(r.knownDuration!)),
-              SizedBox(height: 14),
-              Text('PokeTracker'),
+              ),
+              if (hasStats)
+                ToggleRow(
+                  title: const Text('Hunt Stats'),
+                  value: stats,
+                  onChanged: (v) {
+                    s.setLocal('shareHuntStats', v ? '' : 'off');
+                    set(() {});
+                  },
+                ),
             ],
           ),
-        ),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Close')),
-        FilledButton(
-          onPressed: () async {
-            final image = await (key.currentContext!.findRenderObject() as RenderRepaintBoundary).toImage(
-              pixelRatio: 3,
-            );
-            final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-            image.dispose();
-            if (bytes != null) {
-              await exportBytes(
-                'PokeTracker-${r.pokemonID}.png',
-                bytes.buffer.asUint8List(),
-                mimeType: 'image/png',
-                extension: 'png',
-              );
-            }
-          },
-          child: Text('Share'),
-        ),
-      ],
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Close')),
+            FilledButton(
+              onPressed: () async {
+                final image = await (key.currentContext!.findRenderObject() as RenderRepaintBoundary).toImage(
+                  pixelRatio: 3,
+                );
+                final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+                image.dispose();
+                if (bytes != null) {
+                  await exportBytes(
+                    'PokeTracker-${r.pokemonID}.png',
+                    bytes.buffer.asUint8List(),
+                    mimeType: 'image/png',
+                    extension: 'png',
+                  );
+                }
+              },
+              child: Text('Share'),
+            ),
+          ],
+        );
+      },
     ),
   );
 }

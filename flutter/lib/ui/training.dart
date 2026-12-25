@@ -256,18 +256,12 @@ Widget abilityPage() {
           choice('Kind', kind, {'': 'All', for (final String k in abilityKinds.keys) k: k}, (v) => set(() => kind = v)),
           for (final e in (facts['abilities'] as Map).entries)
             if (kind == '' || abilityKinds[kind].contains(int.parse(e.key)))
-              if (e.value['n'].toString().matchesSearch(query))
-                ExpansionTile(
+              if ('${e.value['n']} ${e.value['en']}'.matchesSearch(query))
+                ListTile(
                   title: Text(e.value['n']),
-                  subtitle: Text(e.value['d'] ?? ''),
-                  children: [
-                    for (final p in Pokedex.shared.entries)
-                      if (facts['pokemon']['${p.id}']?['a']?.containsValue(int.parse(e.key)) == true)
-                        pokemonLink(p.id, Game.scarlet),
-                    for (final f in battleForms.values)
-                      if (facts['pokemon']['${f['id']}']?['a']?.containsValue(int.parse(e.key)) == true)
-                        ListTile(title: Text(f['title']), onTap: () => openPage(c, PokemonPage(f['id']))),
-                  ],
+                  subtitle: language.isEmpty ? Text(e.value['d'] ?? '') : null,
+                  trailing: const OpenArrow(),
+                  onTap: () => openPage<void>(c, AbilityDetail(int.parse(e.key))),
                 ),
         ],
       ),
@@ -343,7 +337,7 @@ List<(double, String, List<int>)> training(Data file, int stat) {
         }
         final table = TableData(file, t);
         var ways = [Map<String, String>.of(table.initial)];
-        for (final k in ['Time', 'Season']) {
+        for (final k in ['Time', 'Season', habitat]) {
           if (table.options[k] != null) {
             ways = [
               for (final prev in ways)
@@ -368,7 +362,12 @@ List<(double, String, List<int>)> training(Data file, int stat) {
         if (high > 0) {
           out.add((
             high,
-            [location['name'], area['name'], file['methods'][method]['name'], when].where((s) => s != '').join(' · '),
+            [
+              placeName(location['name']),
+              area['name'],
+              file['methods'][method]['name'],
+              when,
+            ].where((s) => s != '').join(' · '),
             ids,
           ));
         }
@@ -618,24 +617,7 @@ List<Widget> goalRows(BuildContext c, {bool pins = false}) {
               ],
             ),
           ),
-          onTap: () => openPage(
-            c,
-            AppPage(
-              appBar: PageBar(title: Text(e.value), types: const ['psychic']),
-              body: ListView.builder(
-                itemCount: items.length,
-                itemBuilder: (ctx, i) {
-                  final row = items.entries.elementAt(i), id = row.value;
-                  return ListTile(
-                    title: Text(row.key),
-                    leading: id == null ? Icon(Sym.circle) : SpriteView(id: id, shiny: shiny, size: 44),
-                    trailing: id == null ? null : Icon(Sym.check),
-                    onTap: id == null ? null : () => openPage(ctx, PokemonPage(id, initialShiny: shiny)),
-                  );
-                },
-              ),
-            ),
-          ),
+          onTap: () => openPage<void>(c, goalPage(key)),
           trailing: IconButton(
             icon: Icon(pinned.contains(key) ? Sym.unpin : Sym.pin),
             onPressed: () {
@@ -649,6 +631,29 @@ List<Widget> goalRows(BuildContext c, {bool pins = false}) {
   }
   return result;
 }
+
+/// "shiny.dex": everything a goal needs, with what is there.
+Widget goalPage(String key) => Builder(
+  builder: (c) {
+    final id = key.split('.').last, shiny = key.startsWith('shiny');
+    final items = goalTargets(id, shiny, AppScope.of(c).records);
+    return AppPage(
+      appBar: PageBar(title: Text(goalTitles[id]!), types: const ['psychic']),
+      body: ListView.builder(
+        itemCount: items.length,
+        itemBuilder: (ctx, i) {
+          final row = items.entries.elementAt(i), at = row.value;
+          return ListTile(
+            title: Text(row.key),
+            leading: at == null ? Icon(Sym.circle) : SpriteView(id: at, shiny: shiny, size: 44),
+            trailing: at == null ? null : Icon(Sym.check),
+            onTap: at == null ? null : () => openPage(ctx, PokemonPage(at, initialShiny: shiny)),
+          );
+        },
+      ),
+    );
+  },
+);
 
 Widget goalScreen() => Builder(
   builder: (c) => AppPage(

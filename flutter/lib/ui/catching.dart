@@ -238,11 +238,11 @@ Widget catchPage(int id, Game initial) {
     builder: (c, set) {
       final names = {
         for (final item in itemBook['items'])
-          if (item['g']?.contains(itemBook['games'].indexOf(g.raw)) == true) item['n'],
+          if (item['g']?.contains(itemBook['games'].indexOf(g.raw)) == true) (item['en'] ?? item['n']),
       };
       final rows = [
         for (final b in balls)
-          if (names.contains(b['name'])) (b, catchChance(id, g, b['id'], s)),
+          if (names.contains(b['en'] ?? b['name'])) (b, catchChance(id, g, b['id'], s)),
       ]..sort((a, b) => b.$2.compareTo(a.$2));
       Widget number(String k, String title, int cap, [int min = 0]) =>
           NumberRow(title: title, value: s[k] ?? 0, onChanged: (v) => set(() => s[k] = (v ?? min).clamp(min, cap)));

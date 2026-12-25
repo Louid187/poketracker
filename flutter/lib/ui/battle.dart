@@ -1,49 +1,5 @@
 part of 'features.dart';
 
-const statNames = ['HP', 'Attack', 'Defense', 'Sp. Atk', 'Sp. Def', 'Speed'];
-bool hasAbilities(Game g) =>
-    g.generation >= 3 && ![Game.letsGoPikachu, Game.letsGoEevee, Game.legendsArceus, Game.legendsZA].contains(g);
-int groupIndex(Game g) => (facts['groups'] as List).indexWhere((v) => v['games'].contains(g.raw));
-Data battleFacts(int id, int gen) {
-  final raw = facts['pokemon']['$id'] ?? facts['pokemon']['${dex(id)}'];
-  if (raw == null) return {};
-  final stats = List<int>.from(raw['s']), slots = Map.of(raw['a'] ?? {});
-  var types = Pokedex.shared.entry(id)?.types ?? List<String>.from(battleForms[id]?['types'] ?? []);
-  for (final old in (raw['past'] as List? ?? []).reversed) {
-    if (gen > old['g']) continue;
-    for (final k in (old['s'] ?? {}).keys) {
-      stats[int.parse(k)] = old['s'][k];
-    }
-    slots.addAll(old['a'] ?? {});
-    if (old['t'] != null) types = List<String>.from(old['t']);
-  }
-  slots.removeWhere((k, v) => v == 0 || gen < 3 || (facts['abilities']['$v']?['g'] ?? 10) > gen || k == '3' && gen < 5);
-  return {'s': stats, 'a': slots, 't': types};
-}
-
-Data moveInfo(int id, Game g) {
-  final m = Data.of(facts['moves']['$id']);
-  final index = groupIndex(g);
-  for (final old in (m['past'] as List? ?? []).reversed) {
-    if (index >= 0 && index < old['u']) m.addAll(old);
-  }
-  if (g.generation < 4 && m['c'] != 'status') {
-    m['c'] = ['normal', 'fighting', 'flying', 'poison', 'ground', 'rock', 'bug', 'ghost', 'steel'].contains(m['t'])
-        ? 'physical'
-        : 'special';
-  }
-  return m;
-}
-
-double damage(String type, List<String> targets, int gen) {
-  double result = 1;
-  for (final t in targets) {
-    final old = (facts['chartPast'] as List).where((v) => v[0] == type && v[1] == t && gen <= v[3]).firstOrNull;
-    result *= (old?[2] ?? facts['chart'][type]?[t] ?? 100) / 100;
-  }
-  return result;
-}
-
 List<Widget> matchups(List<String> targets, int gen) {
   final groups = <double, List<String>>{};
   for (final String t in facts['types'].keys) {
@@ -71,12 +27,6 @@ List<Widget> matchups(List<String> targets, int gen) {
         ),
   ];
 }
-
-List<Game> groupGames(List? indexes) => [
-  for (final int i in indexes ?? [])
-    for (final g in facts['groups'][i]['games']) ?Game.fromRaw(g),
-];
-String learnPath(Game g) => 'learnsets/${facts['groups'][groupIndex(g)]['id']}.json';
 
 class DownloadPanel extends StatefulWidget {
   DownloadPanel(this.path, this.content, {super.key});
@@ -161,7 +111,7 @@ Widget movePage(int id, Game? initial, {int? child}) {
                   OpenChip(child: Text("${m['c'][0].toUpperCase()}${m['c'].substring(1)}")),
                 ],
               ),
-              if ((m['d'] ?? '') != '') Text(m['d'], style: Txt.body),
+              GameText('move', '$id', m['d'] ?? '', style: Txt.body),
               blocks([
                 for (final (label, key) in [
                   ('Power', 'p'),
@@ -252,7 +202,7 @@ Widget itemPage(Data item, Game? initial) {
   if (games.isEmpty) {
     return AppPage(
       appBar: PageBar(title: Text(item['n'])),
-      body: ListTile(title: Text(item['d'] ?? '')),
+      body: ListTile(title: GameText('item', '${item['id']}', item['d'] ?? '')),
     );
   }
   return gameReference(
@@ -260,7 +210,7 @@ Widget itemPage(Data item, Game? initial) {
     games,
     initial,
     (g) => [
-      ListTile(title: Text(item['d'] ?? ''), subtitle: Text(costText(g, item['id']))),
+      ListTile(title: GameText('item', '${item['id']}', item['d'] ?? ''), subtitle: Text(costText(g, item['id']))),
       DownloadPanel(
         'items/${g.raw}.json',
         (file) => ListTile(title: Text(placesText(file['items']?['${item['id']}']))),
@@ -279,7 +229,7 @@ Widget itemPage(Data item, Game? initial) {
 }
 
 Widget itemPicture(Data e) {
-  final slug = e['n'].toString().toLowerCase().replaceAll('é', 'e').replaceAll(RegExp('[^a-z0-9]+'), '-');
+  final slug = (e['en'] ?? e['n']).toString().toLowerCase().replaceAll('é', 'e').replaceAll(RegExp('[^a-z0-9]+'), '-');
   return FutureBuilder(
     future: SpriteStore.shared.ball({'id': "item-${e['id']}", 'sprite': 'sprites/items/$slug.png'}),
     builder: (c, s) => s.data == null

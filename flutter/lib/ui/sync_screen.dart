@@ -428,6 +428,24 @@ List<(String, String)> releaseNotes(String text, String previous) {
           .replaceAll(RegExp(r'- \*\*More widgets[^\n]*(?:\n  [^\n]*)?'), '')
           .replaceAll('plain look of iOS', 'system look');
     }
+    if (version == '0.9.2') {
+      body = body
+          .replaceFirst(' On the Mac also with Shift-Command-F.', Platform.isWindows ? ' Also with Ctrl+Shift+F.' : '')
+          .replaceAll(RegExp(r'- On the Mac, [^\n]*(?:\n  [^\n]*)*\n?'), '');
+    }
+    if (version == '0.9.8') {
+      body = body.replaceAll(', on iPhone', '').replaceAll(' (iOS 26.1 or newer)', '');
+      if (Platform.isWindows) {
+        body =
+            '### Added\n'
+            '- **Customize** in Settings: the order, icons and colors of the sidebar, with a Teams tab if you like. Copy yours for a friend, or paste theirs.\n'
+            "- **App Icon Shortcuts**: up to four when you right-click PokeTracker in the taskbar.\n"
+            '- **Start Page**: open PokeTracker on any tab or right in your current hunt.\n'
+            '- **Page Colors**: your own color for each main page.\n'
+            "- **Hunts Page**, **Hunt Screen** and **Pokémon Page**: move the parts, hide what you don't need. The hunt screen can also show the time hunted and today's encounters.\n"
+            '- **Counting**: a click sound, and the steps new hunts count in.';
+      }
+    }
     if (version == '0.8.7') body = body.split('### Fixed').first;
     if (version == '0.8.8') {
       body = body.replaceFirst(RegExp(r'- \*\*Home Screen widget[\s\S]*?(?=- \*\*Hunt presets)'), '');
@@ -469,9 +487,29 @@ List<(NoteKind, String)> noteRows(List<(String, String)> notes) {
 }
 
 /// After an update: what changed since the version before (WhatsNewView in Updates.swift).
-class WhatsNewPage extends StatelessWidget {
-  const WhatsNewPage({super.key, required this.notes});
+class WhatsNewPage extends StatefulWidget {
+  const WhatsNewPage({super.key, required this.notes, this.older});
   final List<(String, String)> notes;
+
+  /// Opened from Settings: the bundled changelog, for every version.
+  final String? older;
+  @override
+  State<WhatsNewPage> createState() => _WhatsNewState();
+}
+
+/// The newest version's notes, with the older ones behind a button.
+Future<void> openWhatsNew(BuildContext context) async {
+  final text = await rootBundle.loadString('assets/CHANGELOG.md');
+  if (!context.mounted) return;
+  await Navigator.of(
+    context,
+    rootNavigator: true,
+  ).push(sheet<void>((_) => WhatsNewPage(notes: releaseNotes(text, '0.0.0').take(1).toList(), older: text)));
+}
+
+class _WhatsNewState extends State<WhatsNewPage> {
+  late var notes = widget.notes;
+  late bool more = widget.older != null;
 
   Widget _text(String s) => Text.rich(
     TextSpan(
@@ -541,7 +579,21 @@ class WhatsNewPage extends StatelessWidget {
           SpriteView(id: 25, size: 116),
         ],
       ),
-      children: children,
+      children: [
+        ...children,
+        if (more)
+          Padding(
+            padding: const EdgeInsets.only(top: 20),
+            child: OpenButton(
+              'Older Versions',
+              null,
+              () => setState(() {
+                notes = releaseNotes(widget.older!, '0.0.0');
+                more = false;
+              }),
+            ),
+          ),
+      ],
     );
   }
 }

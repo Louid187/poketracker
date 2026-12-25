@@ -1,4 +1,5 @@
 import 'features.dart';
+import '../models/terms.dart';
 import '../models/caught_record.dart' show cleanTags;
 import '../models/catalog.dart';
 
@@ -35,8 +36,6 @@ const pokemonTypes = [
   'steel',
   'fairy',
 ];
-
-String typeName(String id) => id[0].toUpperCase() + id.substring(1);
 
 typedef OptionGroup = (String title, List<(String value, String name)> options);
 

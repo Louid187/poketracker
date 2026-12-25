@@ -61,7 +61,7 @@ Widget donutPage() {
                 spacing: 6,
                 children: [
                   for (final (i, b) in mix.indexed)
-                    InputChip(label: Text(b['n']), onDeleted: () => set(() => mix.removeAt(i))),
+                    InputChip(label: Text(berryName(b['n'])), onDeleted: () => set(() => mix.removeAt(i))),
                 ],
               ),
             ),
@@ -77,7 +77,7 @@ Widget donutPage() {
             SectionHeader((donuts['flavors'] as List).join(' · ')),
             for (final b in berries)
               ListTile(
-                title: Text(b['n']),
+                title: Text(berryName(b['n'])),
                 subtitle: Text(b['f'].join('    ')),
                 trailing: Icon(Sym.add),
                 enabled: mix.length < size,
@@ -216,7 +216,7 @@ String profileTitle(Data p) {
   final game = Game.fromRaw(p['game']), name = (p['name'] as String? ?? '').trim();
   // Its own name comes first; without one, or with just the game's, the region or the game.
   if (game == null || name.isNotEmpty && name != game.displayName) return name;
-  return p['asRegion'] == true ? regionOf(game) : game.displayName;
+  return p['asRegion'] == true ? regionName(regionOf(game)) : game.displayName;
 }
 
 const regionCover = {

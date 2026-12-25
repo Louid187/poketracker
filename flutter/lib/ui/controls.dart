@@ -165,7 +165,7 @@ class _AppPageState extends State<AppPage> {
                     child: MediaQuery.removePadding(
                       context: context,
                       removeTop: bar != null,
-                      child: widget.body ?? const SizedBox.shrink(),
+                      child: PullSearch(child: widget.body ?? const SizedBox.shrink()),
                     ),
                   ),
                 ),

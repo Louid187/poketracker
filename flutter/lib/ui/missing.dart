@@ -50,7 +50,7 @@ List<Data> placeDetails(Data file, Data loc, Data area, Data table, int id) {
       if (conditions != '') conditions,
     ].join(' · ');
     out.add({
-      'name': [loc['name'], area['name']].where((v) => v != '').join(' · '),
+      'name': [placeName(loc['name']), area['name']].where((v) => v != '').join(' · '),
       'area': area['name'],
       'loc': loc,
       'info': detail,
@@ -108,7 +108,7 @@ class _HintsState extends State<PlanHints> {
           children: [
             for (final v in planPlaces(data, widget.id, widget.stop))
               InkWell(
-                onTap: () => openPage(c, LocationPage(widget.game, data, v['loc'])),
+                onTap: () => openPage(c, LocationPage([widget.game], v['loc']['name'], area: v['area'])),
                 child: Text("${v['name']} · ${v['info']}", style: Theme.of(c).textTheme.bodySmall),
               ),
           ],
@@ -264,7 +264,7 @@ class _Missing extends State<MissingPage> {
                                 'squirt-bottle',
                                 'wailmer-pail',
                               ].contains(table['method'])) {
-                                once[n] ??= "${loc['name']} · ${data['methods'][table['method']]['name']}";
+                                once[n] ??= "${placeName(loc['name'])} · ${data['methods'][table['method']]['name']}";
                               } else {
                                 regular.add(n);
                                 best[n] ??= loc['name'];
@@ -276,7 +276,7 @@ class _Missing extends State<MissingPage> {
                         if (tab == 'Places' && entries.isNotEmpty) {
                           rows.add(
                             ExpansionTile(
-                              title: Text(loc['name']),
+                              title: Text(placeName(loc['name'])),
                               subtitle: Text('${entries.map((e) => e.$1).toSet().length} missing'),
                               children: [
                                 Builder(
@@ -303,7 +303,7 @@ class _Missing extends State<MissingPage> {
                                 n,
                                 best[n] ??
                                     once[n] ??
-                                    ways.where((w) => w.$1 == n).firstOrNull?.$3 ??
+                                    stepText(ways.where((w) => w.$1 == n).firstOrNull?.$3 ?? '').nullIfEmpty ??
                                     exclusive(game, n) ??
                                     'Other',
                               ),
@@ -329,7 +329,7 @@ class _Missing extends State<MissingPage> {
                             final how = evolutions
                                 .where((v) => v['to'] == n && v['games']?.contains(game.raw) != false)
                                 .firstOrNull?['how'];
-                            detail = "${Pokedex.shared.name(parent)} · ${how ?? ''}";
+                            detail = "${Pokedex.shared.name(parent)} · ${how == null ? '' : stepText(how)}";
                           } else {
                             label = 'Eggs';
                             final from = Pokedex.shared

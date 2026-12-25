@@ -238,7 +238,9 @@ Game? parseGame(String text) {
       .where((c) => RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(c))
       .join();
   final key = squash(text);
-  return Game.values.where((g) => squash(g.raw) == key || squash(g.displayName) == key).firstOrNull;
+  return Game.values
+      .where((g) => squash(g.raw) == key || squash(g.english) == key || squash(g.displayName) == key)
+      .firstOrNull;
 }
 
 // MARK: - Stored plan
@@ -384,11 +386,11 @@ class PlanRequest {
     final scope = contiguous ? 'Gen ${gens.first}–${gens.last}' : 'Gen ${gens.join(', ')}';
     return PlanRequest(
       game: game.raw,
-      gameName: game.displayName,
+      gameName: game.english,
       scope: scope,
       allowedGames: [
         for (final g in allowed)
-          if (g != game) g.displayName,
+          if (g != game) g.english,
       ],
       missing: [
         for (final e in pool)
@@ -509,7 +511,7 @@ Rules:
 class PlanMarkdown {
   static String make(PlanFile file, PlanProgress progress) {
     final out = StringBuffer(
-      '---\ntags:\n  - pokemon\n  - living-dex\ngame: ${file.gameValue?.displayName ?? file.game}\n',
+      '---\ntags:\n  - pokemon\n  - living-dex\ngame: ${file.gameValue?.english ?? file.game}\n',
     );
     if (file.scope != null) out.write('scope: ${file.scope}\n');
     out.write('---\n\n# ${file.title}\n\n');
@@ -533,7 +535,7 @@ class PlanMarkdown {
           var l = '    - [$b] ${Pokedex.shared.name(item.pokemon)}';
           final gameLabel = switch (item.target) {
             PlanGameTarget() => null,
-            GameTarget(:final game) => game.displayName,
+            GameTarget(:final game) => game.english,
             UnknownTarget() => 'other game',
           };
           final extra = [if (item.isHelper) 'helper', ?item.action, ?gameLabel, ?item.note];

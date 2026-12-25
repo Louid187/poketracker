@@ -7,6 +7,7 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../models/terms.dart';
 import 'scope.dart';
 import 'sym.dart';
 
@@ -67,7 +68,12 @@ const _typeHex = {
   'bug': 0xa6b91a,
   'rock': 0xb6a136, 'ghost': 0x735797, 'dragon': 0x6f35fc, 'dark': 0x705746, 'steel': 0xb7b7ce, 'fairy': 0xd685ad,
 };
-Color typeColor(String? type) => Color(0xff000000 | (_typeHex[type] ?? 0x888888));
+
+/// Also takes a page's own color, "#rrggbb", which stands where a type would.
+Color typeColor(String? type) => Color(
+  0xff000000 |
+      ((type?.startsWith('#') == true ? int.tryParse(type!.substring(1), radix: 16) : _typeHex[type]) ?? 0x888888),
+);
 
 /// Black text reads better on it than white.
 bool isBright(String type) => typeColor(type).computeLuminance() > .18;
@@ -767,7 +773,11 @@ class OpenPage extends StatefulWidget {
     this.padding = 24,
     this.onColorsTap,
     this.topRoom = 0,
+    this.pullsSearch = true,
   });
+
+  /// Pulling the page down opens the global search on a phone.
+  final bool pullsSearch;
   final String title;
   final List<String> types;
 
@@ -909,41 +919,44 @@ class _OpenPageState extends State<OpenPage> {
                 controller: scroll,
                 child: ScrollConfiguration(
                   behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
-                  child: CustomScrollView(
-                    controller: scroll,
-                    slivers: [
-                      SliverToBoxAdapter(
-                        child: GestureDetector(
-                          onTap: widget.onColorsTap,
-                          child: CustomPaint(
-                            painter: look.colored ? Facets.of(types) : null,
-                            child: Padding(
-                              // The room the points of the colors take is only there with colors.
-                              padding: EdgeInsets.fromLTRB(
-                                pad,
-                                bars + 6,
-                                pad,
-                                widget.top != null && look.colored
-                                    ? 24 + widget.topRoom
-                                    : look.colored
-                                    ? 24
-                                    : widget.top != null
-                                    ? 12
-                                    : 0,
+                  child: PullSearch(
+                    on: widget.pullsSearch,
+                    child: CustomScrollView(
+                      controller: scroll,
+                      slivers: [
+                        SliverToBoxAdapter(
+                          child: GestureDetector(
+                            onTap: widget.onColorsTap,
+                            child: CustomPaint(
+                              painter: look.colored ? Facets.of(types) : null,
+                              child: Padding(
+                                // The room the points of the colors take is only there with colors.
+                                padding: EdgeInsets.fromLTRB(
+                                  pad,
+                                  bars + 6,
+                                  pad,
+                                  widget.top != null && look.colored
+                                      ? 24 + widget.topRoom
+                                      : look.colored
+                                      ? 24
+                                      : widget.top != null
+                                      ? 12
+                                      : 0,
+                                ),
+                                child: themed(head, top),
                               ),
-                              child: themed(head, top),
                             ),
                           ),
                         ),
-                      ),
-                      for (final s in widget.slivers ?? [SliverList.list(children: widget.children)])
-                        SliverPadding(
-                          padding: EdgeInsets.symmetric(horizontal: pad),
-                          // On a phone, rows begin where their headings do. On Windows they keep room for the hover.
-                          sliver: onWindows ? s : ListTileTheme.merge(contentPadding: EdgeInsets.zero, child: s),
-                        ),
-                      const SliverToBoxAdapter(child: SizedBox(height: 32)),
-                    ],
+                        for (final s in widget.slivers ?? [SliverList.list(children: widget.children)])
+                          SliverPadding(
+                            padding: EdgeInsets.symmetric(horizontal: pad),
+                            // On a phone, rows begin where their headings do. On Windows they keep room for the hover.
+                            sliver: onWindows ? s : ListTileTheme.merge(contentPadding: EdgeInsets.zero, child: s),
+                          ),
+                        const SliverToBoxAdapter(child: SizedBox(height: 32)),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -956,14 +969,141 @@ class _OpenPageState extends State<OpenPage> {
   }
 }
 
+/// Set by the search itself.
+void Function(BuildContext)? pullSearch;
+
+/// Pulling the page inside down past its top opens the global search, except in a form.
+class PullSearch extends StatefulWidget {
+  const PullSearch({super.key, this.on = true, this.still = false, required this.child});
+  final bool on;
+
+  /// For a page that doesn't scroll.
+  final bool still;
+  final Widget child;
+  static const distance = 72.0;
+  @override
+  State<PullSearch> createState() => _PullState();
+}
+
+class _PullState extends State<PullSearch> {
+  final pulled = ValueNotifier(0.0);
+
+  @override
+  void dispose() {
+    pulled.dispose();
+    super.dispose();
+  }
+
+  void pull(double by) {
+    final before = pulled.value;
+    pulled.value = math.max(0, before + by);
+    if (before < PullSearch.distance && pulled.value >= PullSearch.distance) HapticFeedback.mediumImpact();
+  }
+
+  void let() {
+    final open = pulled.value >= PullSearch.distance;
+    pulled.value = 0;
+    if (open) pullSearch?.call(context);
+  }
+
+  bool scrolled(ScrollNotification n) {
+    if (n.metrics.axis != Axis.vertical || n.depth != 0) return false;
+    if (n is OverscrollNotification && n.dragDetails != null && n.overscroll < 0) pull(-n.overscroll);
+    if (n is ScrollUpdateNotification && pulled.value > 0) pull(-(n.scrollDelta ?? 0));
+    if (n is ScrollEndNotification) let();
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final route = ModalRoute.of(context);
+    if (onWindows || !widget.on || route is PageRoute && route.fullscreenDialog) return widget.child;
+    final look = Look.of(context);
+    return Stack(
+      children: [
+        if (widget.still)
+          GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onVerticalDragUpdate: (d) => pull(d.delta.dy),
+            onVerticalDragEnd: (_) => let(),
+            onVerticalDragCancel: let,
+            child: widget.child,
+          )
+        else
+          NotificationListener<ScrollNotification>(onNotification: scrolled, child: widget.child),
+        ValueListenableBuilder(
+          valueListenable: pulled,
+          builder: (_, v, _) => v == 0
+              ? const SizedBox.shrink()
+              : Positioned(
+                  top: MediaQuery.paddingOf(context).top + math.min(v, 90) / 2,
+                  left: 24,
+                  right: 24,
+                  child: IgnorePointer(
+                    child: Opacity(
+                      opacity: math.min(1, v / PullSearch.distance),
+                      child: Container(
+                        height: 44,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        decoration: BoxDecoration(
+                          color: v >= PullSearch.distance ? look.chosen : look.page,
+                          borderRadius: BorderRadius.circular(22),
+                        ),
+                        child: Row(
+                          spacing: 8,
+                          children: [
+                            Icon(Sym.search, color: v >= PullSearch.distance ? look.onChosen : look.primary),
+                            Text(
+                              'Global Search',
+                              style: Txt.body.on(v >= PullSearch.distance ? look.onChosen : look.primary),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+        ),
+      ],
+    );
+  }
+}
+
 /// The big name at the top of an open page.
 class OpenTitle extends StatelessWidget {
   const OpenTitle(this.title, {super.key});
   final String title;
   @override
-  Widget build(BuildContext context) => Semantics(
-    header: true,
-    child: Text(title, style: Txt.largeTitle, maxLines: 2, overflow: TextOverflow.ellipsis),
+  Widget build(BuildContext context) => Semantics(header: true, child: WordText(title, Txt.largeTitle));
+}
+
+/// Text on two lines that gets smaller rather than broken inside its longest word.
+class WordText extends StatelessWidget {
+  const WordText(this.text, this.style, {super.key});
+  final String text;
+  final TextStyle style;
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final full = DefaultTextStyle.of(context).style.merge(style), scaler = MediaQuery.textScalerOf(context);
+      double widest = 0;
+      for (final word in text.split(' ')) {
+        final p = TextPainter(
+          text: TextSpan(text: word, style: full),
+          textDirection: TextDirection.ltr,
+          textScaler: scaler,
+        )..layout();
+        widest = math.max(widest, p.width);
+        p.dispose();
+      }
+      final fit = widest > box.maxWidth ? math.max(.5, (box.maxWidth - 1) / widest) : 1.0;
+      return Text(
+        text,
+        style: style.copyWith(fontSize: full.fontSize! * fit),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      );
+    },
   );
 }
 
@@ -1434,14 +1574,22 @@ class DexHeading extends StatelessWidget {
       children: [
         Flexible(
           // With something at the end, the title takes the room so that it stands at the edge.
-          fit: trailing != null && count == null ? FlexFit.tight : FlexFit.loose,
-          child: DefaultTextStyle.merge(
-            style: Txt.title2,
-            child: Semantics(header: true, child: child ?? Text(title, style: Txt.title2)),
+          fit: trailing != null ? FlexFit.tight : FlexFit.loose,
+          child: Row(
+            mainAxisSize: trailing != null ? MainAxisSize.max : MainAxisSize.min,
+            spacing: 8,
+            children: [
+              Flexible(
+                child: DefaultTextStyle.merge(
+                  style: Txt.title2,
+                  child: Semantics(header: true, child: child ?? Text(title, style: Txt.title2)),
+                ),
+              ),
+              if (count != null) Text('$count', style: Txt.headline.on(Look.of(context).secondary)),
+            ],
           ),
         ),
-        if (count != null) Text('$count', style: Txt.headline.on(Look.of(context).secondary)),
-        if (trailing != null) ...[if (count != null) const Spacer(), trailing!],
+        ?trailing,
       ],
     ),
   );
@@ -1509,7 +1657,7 @@ class TypeBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
       ),
       child: Text(
-        type.isEmpty ? '' : type[0].toUpperCase() + type.substring(1),
+        typeName(type),
         style: (large ? Txt.subheadline : Txt.caption).bold.on(dimmed ? Colors.white : typeText(type)),
       ),
     );

@@ -1,5 +1,116 @@
 # Changelog
 
+## [Unreleased]
+
+## [0.9.8] – 2026-12-25
+
+### Added
+- **Customize** in Settings, on iPhone: make the tab bar your own, with a preview at the bottom while you choose. Start from a ready-made one, or drag the tabs into another order and pick an icon and color for each.
+- **Your hunt above the tabs**: the count with **+1** on every page (iOS 26.1 or newer). It can show the timer, the chance so far or your route plan instead, or nothing.
+- **An extra button** beside the tabs: Search, Count +1, New Hunt or any other shortcut.
+- Also for the tab bar: a **Teams tab**, a dot or number for active hunts, and a bar that shrinks while you scroll.
+- **Share your tab bar**: copy yours, or paste a friend's.
+- **Customize the rest of the app**, too. Customize opens on tiles, one per topic:
+  - **Tab Shortcuts**: what shows when you hold a tab, up to five in your order, also a save file, route plan or Dex tool. Tapping the open tab again can open one as well.
+  - **App Icon Shortcuts**: up to four when you hold the app's icon on the Home Screen.
+  - **Start Page**: open PokeTracker on any tab or right in your current hunt.
+  - **Page Colors**: your own color for each main page.
+  - **Hunts Page**, **Hunt Screen** and **Pokémon Page**: move the parts, hide what you don't need. The hunt screen can also show the time hunted and today's encounters.
+  - **Counting**: vibration, a click sound, and the steps new hunts count in.
+  - **Hunt Swipes**: swipe a hunt left to undo the last count, right to start or pause the timer, or pick something else.
+- **Zygarde app icons**: four new ones in Settings → Look, shiny Zygarde as 50%, 10%, Complete and Mega.
+
+### Changed
+- The tab bar has new icons, one color per tab and a search button. **Classic** in Customize brings the old icons back.
+
+### Windows and Android
+- Both apps include all updates since 0.9.0: Version Exclusives, Global Search, Customize Stats, your own route plans, Nuzlocke and Soul Link, the Safari Zone tool, the Team Builder and Pokémon, moves and items in eight more languages. What's New covers the skipped versions.
+- **Android** has all of Customize. App Icon Shortcuts show when you hold the app's icon.
+- **Windows** has the sidebar's order, icons and colors, Start Page, Page Colors, Hunts Page, Hunt Screen, Counting with a click sound and Pokémon Page. App Icon Shortcuts show when you right-click PokeTracker in the taskbar. There is no vibration and there are no hunt swipes.
+- The four **Zygarde app icons** are on Android. Windows keeps its icon.
+
+## [0.9.7] – 2026-12-25
+
+### Added
+- **Team Builder** in the Dex tools: as many teams as you like, each with up to six Pokémon, their moves, level, ability, item, nature, EVs and IVs. Only moves the Pokémon can learn in that game are offered, and **Use My Catch** fills in the rest from a catch.
+- The team page shows every moveset, how many types the team hits hard, and a **type table** for defense and attack.
+- **Link a team to a save file**: it shows who is in your team already, where to get the others as early as possible, and which moves they still have to learn.
+- **New Team in the Collection** and in save files: tap up to six Pokémon, and what you know of your catches is filled in.
+- **Pokémon Showdown**: paste a team to import it, and export a whole team, a single Pokémon or the team of a Nuzlocke.
+- Teams are in backups, sync and Global Search. Your other devices need this version to show them.
+
+## [0.9.6] – 2026-12-25
+
+### Added
+- **Safari Zone** in the Dex tools, for Ruby, Sapphire, Emerald, FireRed, LeafGreen, Diamond, Pearl, Platinum, HeartGold and SoulSilver. It lists what you're still missing there, with the chance to catch each Pokémon and the best first throw.
+- Tap a Pokémon to **play the encounter turn by turn**: tap what you throw and how the Pokémon reacts, and see the best next throw, the chance per ball and the chance that it flees. The best pattern and a comparison are below.
+- It **counts your balls**, and how many you caught and how many fled, for the whole visit. **Caught** opens the catch form with the Safari Ball filled in.
+- **HeartGold and SoulSilver**: the blocks a Pokémon needs, how many you placed, and how much they count after some days.
+
+## [0.9.5] – 2026-12-25
+
+### Added
+- **Nuzlocke**: start a run in a save file with **⋯ → New Run**. It shows your team of six, the box, the next place, and how many are alive and lost. Choose your own rules, such as First Encounter Only, No Duplicates or a level cap you enter yourself.
+- **First encounters**: choose the place and tap what you met from the Pokémon that live there, with their rates. Caught, Missed or None. What you catch goes into your collection like any other catch, or you use one you already added.
+- **Places** lists every first encounter of the run, and the **Graveyard** everyone you lost, with who beat them. Lost Pokémon stay in your collection.
+- **Soul Link**: the same with a partner. Every place links two Pokémon, and losing one loses both. For now you enter your partner's side yourself.
+
+## [0.9.4] – 2026-12-25
+
+### Added
+- **New Plan**: make a route plan yourself. Choose the game and tap the places in the order you want to visit them, or let **Fill for Me** choose them, with the fewest places or the best rates. Every place shows the Pokémon you're still missing there.
+- **Edit any plan**, also one from an AI: the pencil on a plan lets you move, add, rename and remove steps, stops, Pokémon, tasks and notes. What you've ticked stays ticked.
+- **Game names in your language**: with another language chosen in Settings, moves, abilities, items, balls, natures, types, egg groups, games, regions and many places have their name from that language too, and what a move, ability or item does is
+  downloaded in it. The app's own buttons stay English.
+- **Global Search in every language** for moves, items, abilities and places, whatever language you chose.
+- Two new tiles for Stats: **Unluckiest** and **Luck Ranking**, with all your shinies from the luckiest to the unluckiest.
+- **What's New** in Settings shows the changes again, also those of older versions.
+
+### Changed
+- Luckiest and Unluckiest show how rare the find was, such as "1 in 2,048". Outbreaks in Legends: Arceus say "≥" or "≤", because one reset shows several Pokémon.
+- The setting **Pokémon Names** is now **Names**.
+
+### Fixed
+- **Luckiest** went by the fewest encounters and ignored the odds, so an easy find could beat a much rarer one.
+
+## [0.9.3] – 2026-12-24
+
+### Added
+- **Customize Stats**: tap the pencil on the Stats page to change it right there. Hold and drag a tile to move it, tap the minus to remove it, and drag the corner to resize it, from small to large (or tap the corner for the next size).
+  The rest waits under **Add**. **Change** picks the big number and the Pokémon at the top, and **Reset** brings the usual page back. Every device keeps its own page.
+- Two new tiles: **By Ball** and **By Type**.
+- Large tiles show more, such as your next medals, today's hunts or your shinies by month.
+
+## [0.9.2] – 2026-12-24
+
+### Added
+- **Global Search**: pull down on any page, even while counting, and a search bar opens at the bottom, with the results above it as you type. It finds Pokémon, hunts, catches, save files, wishes, plans, places, moves, items and abilities, also by nickname, note, tag,
+  trainer or a Pokémon's name in another language. The best match is big, with buttons to open it, add a catch or start a hunt. On the Mac also with Shift-Command-F.
+- **Wild rates for Scarlet and Violet**: a place shows how often each Pokémon appears, per habitat and time of day. Choose the habitat above the list. Kitakami, the Terarium, Area Zero and small spots such as caves have no rates.
+- **Share from the Collection**: hold a caught Pokémon, there or in a save file, and choose **Share**. With several catches you pick which one.
+- **Hunt Stats** on the share card: a switch for encounters, odds and time.
+
+### Changed
+- **Tools** in the Dex have a screen of their own instead of a menu, as a list or as tiles, with the running event at the top.
+- In the list of a place, versions with their own rate take less room.
+
+### Fixed
+- Scrolling through the Collection lagged with moving sprites.
+- Best Odds offered the Poké Radar for Pokémon that only live in caves, such as Unown.
+- On the Mac, VoiceOver couldn't press a version in Version Exclusives, a month in the Hunting Calendar or an evolution on an item's page.
+
+## [0.9.1] – 2026-12-24
+
+### Added
+- **Version Exclusives**, in the Dex's tools: what only one of two versions has, side by side, from Gold · Silver to Scarlet · Violet. Counterparts such as Zangoose and Seviper face each
+  other, evolution lines share a tile, and a check marks what you own. Switch between **Missing** and **All**, or tap a version at the top to see only that one. With Crystal, Emerald or Platinum, a tile says if that version has it too.
+
+### Fixed
+- Fossils that only the other version has, such as Shieldon in Diamond, counted as available in both.
+- Let's Go listed evolutions it doesn't have, such as Scizor and Sylveon.
+- Pokémon from swarms in Black, White, Black 2 and White 2, such as Houndour and Mightyena, were missing from what these games have.
+- Solgaleo, Lunala, Flapple and Appletun counted as available in both versions of their games.
+
 ## [0.9.0] – 2026-12-24
 
 ### Added

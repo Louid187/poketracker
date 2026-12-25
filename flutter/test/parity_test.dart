@@ -117,7 +117,7 @@ void main() {
 
   test('hunted without a count is not chance and not averaged', () {
     final noCount = rec(1, Game.scarlet, HuntMethod.randomEncounter);
-    final counted = rec(2, Game.scarlet, HuntMethod.randomEncounter, encounters: 400);
+    final counted = rec(2, Game.scarlet, HuntMethod.randomEncounter, encounters: 400)..oddsLabel = '1/512';
     final random = rec(3, Game.scarlet, null);
     expect(noCount.isChance, isFalse);
     expect(random.isChance, isTrue);

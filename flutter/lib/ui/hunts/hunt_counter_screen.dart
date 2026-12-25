@@ -3,6 +3,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/app_store.dart';
+import '../../models/customizing.dart';
 import '../../models/hunt.dart';
 import '../../models/pokedex.dart';
 import '../features.dart';
@@ -138,7 +140,12 @@ class _HuntCounterScreenState extends State<HuntCounterScreen> {
                           padding: const EdgeInsets.fromLTRB(24, 4, 24, 12),
                           child: Column(
                             children: [
-                              Expanded(child: hunt.isArea ? area(hunt, conflict) : single(hunt, conflict)),
+                              Expanded(
+                                child: PullSearch(
+                                  still: !hunt.isArea,
+                                  child: hunt.isArea ? area(hunt, conflict) : single(hunt, conflict),
+                                ),
+                              ),
                               const SizedBox(height: 8),
                               bottom(hunt),
                             ],
@@ -435,7 +442,7 @@ class HuntBlocks extends StatelessWidget {
   final Hunt hunt;
   @override
   Widget build(BuildContext context) {
-    final h = hunt, look = Look.of(context), running = h.isActive && !h.isOnHold;
+    final h = hunt, running = h.isActive && !h.isOnHold;
     final speed = running ? pace(AppScope.of(context), h) : null;
     String left(int n) {
       final missing = h.threshold(n / 100, targets: true) - h.phaseEncounters;
@@ -444,7 +451,40 @@ class HuntBlocks extends StatelessWidget {
       return minutes < 60 ? '$minutes min' : '${Format.number((minutes / 60).round())} h';
     }
 
-    Widget block(String value, String title) => Container(
+    final store = AppScope.of(context), list = PartList(PageParts.boxes, store.local(PageParts.boxes.key)).shown;
+    // Running hunts show it on the timer button.
+    if (!running && !list.contains('time')) list.insert(list.length < 2 ? list.length : 2, 'time');
+    final paced = speed != null && speed > 0;
+    return HuntBlockRows([
+      for (final box in list)
+        ?switch (box) {
+          'odds' => ((h.targetOdds ?? h.odds).label, h.targetOdds == null ? 'Odds' : 'Target'),
+          'now' => (Format.percent(chanceNow(h)), 'by Now'),
+          'hour' => paced ? (Format.number(speed.round()), 'per Hour') : null,
+          'half' => paced ? (left(50), 'to 50 %') : null,
+          'most' => paced ? (left(90), 'to 90 %') : null,
+          'time' => (Format.duration(h.elapsed()), 'Time'),
+          _ => (Format.number(countedToday(store, h)), 'Today'),
+        },
+    ]);
+  }
+}
+
+int countedToday(AppStore s, Hunt h) {
+  final today = dayKey(DateTime.now());
+  return s.data.days
+      .where((d) => d['day'] == today && d['huntID'] == h.id)
+      .fold(0, (n, d) => n + (d['encounters'] as num).toInt());
+}
+
+/// Beside each other, in two rows when there are more than five.
+class HuntBlockRows extends StatelessWidget {
+  const HuntBlockRows(this.list, {super.key});
+  final List<(String, String)> list;
+  @override
+  Widget build(BuildContext context) {
+    final look = Look.of(context), half = list.length > 5 ? (list.length + 1) ~/ 2 : list.length;
+    Widget block((String, String) b) => Container(
       constraints: const BoxConstraints(minHeight: 54),
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(color: look.dim(.42), borderRadius: BorderRadius.circular(14)),
@@ -456,28 +496,26 @@ class HuntBlocks extends StatelessWidget {
           children: [
             FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text(value, style: Txt.headline),
+              child: Text(b.$1, style: Txt.headline),
             ),
             Opacity(
               opacity: .8,
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(title, style: Txt.caption2),
+                child: Text(b.$2, style: Txt.caption2),
               ),
             ),
           ],
         ),
       ),
     );
-    return blocks(spacing: 6, [
-      block((h.targetOdds ?? h.odds).label, h.targetOdds == null ? 'Odds' : 'Target'),
-      block(Format.percent(chanceNow(h)), 'by Now'),
-      if (!running) block(Format.duration(h.elapsed()), 'Time'),
-      if (speed != null && speed > 0) ...[
-        block(Format.number(speed.round()), 'per Hour'),
-        for (final n in [50, 90]) block(left(n), 'to $n %'),
+    return Column(
+      spacing: 6,
+      children: [
+        if (list.isNotEmpty) blocks(spacing: 6, [...list.take(half).map(block)]),
+        if (half < list.length) blocks(spacing: 6, [...list.skip(half).map(block)]),
       ],
-    ]);
+    );
   }
 }
 

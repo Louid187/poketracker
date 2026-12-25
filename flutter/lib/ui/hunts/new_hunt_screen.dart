@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../look.dart';
 
+import '../../models/customizing.dart';
 import '../../models/game.dart';
 import '../../models/hunt.dart';
 import '../../models/odds.dart';
@@ -271,6 +272,7 @@ class _NewHuntScreenState extends State<NewHuntScreen> {
     store.charmGames = games;
 
     final hunt = Hunt(pokemonID: id, game: game, method: method, settings: settings.copy());
+    hunt.increment = startStep(AppScope.of(context).local('newHuntStep'), hunt.increment);
     if (isArea) {
       hunt.areaName = areaName.trim();
       hunt.slots = slots;

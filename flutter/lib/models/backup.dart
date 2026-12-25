@@ -7,7 +7,7 @@ import 'hunt.dart';
 import 'route_plan.dart';
 
 /// Everything the app stores, in the backup format. The app's own data file uses it too.
-const sections = {'profile': 'profiles', 'wish': 'wishes', 'bingo': 'bingoCards'};
+const sections = {'profile': 'profiles', 'wish': 'wishes', 'bingo': 'bingoCards', 'team': 'teams'};
 typedef Payload = Map<String, dynamic>;
 bool validItem(String kind, Payload v) {
   if (v['id'] is! String || v['createdAt'] is! String || DateTime.tryParse(v['createdAt']) == null) return false;
@@ -24,6 +24,12 @@ bool validItem(String kind, Payload v) {
           v['cells'].length == v['size'] * v['size'] &&
           (v['cells'] as List).every((n) => n is int && n >= 0),
     'wish' => v['pokemonID'] is int && ['high', 'medium', 'low'].contains(v['priority']) && v['notes'] is String,
+    'team' =>
+      v['name'] is String &&
+          v['game'] is String &&
+          v['members'] is List &&
+          v['members'].length <= 6 &&
+          (v['members'] as List).every((m) => m is Map && m['id'] is String && m['pokemon'] is int),
     _ => false,
   };
 }
@@ -32,6 +38,17 @@ Payload canonicalItem(String kind, Payload v) => {
   ...v,
   'id': (v['id'] as String).toUpperCase(),
   if (kind == 'profile') 'registered': Set<int>.from(v['registered']).toList()..sort(),
+  if (kind == 'team') ...{
+    if (v['profile'] is String) 'profile': (v['profile'] as String).toUpperCase(),
+    'members': [
+      for (final m in v['members'])
+        <String, dynamic>{
+          ...m,
+          'id': (m['id'] as String).toUpperCase(),
+          if (m['record'] is String) 'record': (m['record'] as String).toUpperCase(),
+        },
+    ],
+  },
 };
 
 class Backup {
@@ -40,6 +57,7 @@ class Backup {
   List<Payload> get profiles => items['profile']!;
   List<Payload> get wishes => items['wish']!;
   List<Payload> get cards => items['bingo']!;
+  List<Payload> get teams => items['team']!;
 
   Backup({
     this.version = currentVersion,

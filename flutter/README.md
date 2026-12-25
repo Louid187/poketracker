@@ -4,6 +4,14 @@ Flutter app, one codebase for Windows and Android. Feature spec: `../docs/user-g
 rules and build order: `../docs/windows-start.md`. File formats it must read and write exactly:
 `../shared/formats/README.md`.
 
+## 0.9.8
+
+Covers 0.9.1 to 0.9.8 (release build 14). Catalog revision 24, protocol 4, with the sync kind `team`, which only goes to devices that announce it.
+
+The tab bar, sidebar and shortcuts live in `lib/ui/tabs.dart` and `lib/models/customizing.dart`, the pages behind Settings → Customize in `lib/ui/customize.dart`, and `shell.dart` runs a shortcut from anywhere. The channel `poketracker/shortcuts` connects them to the system: launcher shortcuts in `MainActivity.kt`, the taskbar's jump list in `windows/runner/jump_list.cpp`. A jump list entry starts the app with `--shortcut=<id>`, which is handed to the window that is already open.
+
+`test/port98_screens_test.dart` opens every new page on a phone and in a window, in Color and No Color, and draws them when `SHOTS` is set.
+
 ## 0.9.0
 
 Test builds use `--release --dart-define=LOCAL_TEST=true`, which leaves the last finished release marker alone. The release (build 13) is built without it.

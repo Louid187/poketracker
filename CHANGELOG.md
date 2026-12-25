@@ -23,6 +23,12 @@
 ### Changed
 - The tab bar has new icons, one color per tab and a search button. **Classic** in Customize brings the old icons back.
 
+### Windows and Android
+- Both apps include all updates since 0.9.0: Version Exclusives, Global Search, Customize Stats, your own route plans, Nuzlocke and Soul Link, the Safari Zone tool, the Team Builder and Pokémon, moves and items in eight more languages. What's New covers the skipped versions.
+- **Android** has all of Customize. App Icon Shortcuts show when you hold the app's icon.
+- **Windows** has the sidebar's order, icons and colors, Start Page, Page Colors, Hunts Page, Hunt Screen, Counting with a click sound and Pokémon Page. App Icon Shortcuts show when you right-click PokeTracker in the taskbar. There is no vibration and there are no hunt swipes.
+- The four **Zygarde app icons** are on Android. Windows keeps its icon.
+
 ## [0.9.7] – 2026-12-25
 
 ### Added

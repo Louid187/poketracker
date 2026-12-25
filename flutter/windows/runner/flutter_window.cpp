@@ -1,5 +1,7 @@
 #include "flutter_window.h"
 
+#include "jump_list.h"
+
 #include <dwmapi.h>
 #include <optional>
 #include <flutter/method_channel.h>
@@ -77,6 +79,31 @@ bool FlutterWindow::OnCreate() {
     result->Success();
   });
 
+  shortcuts_ = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+      flutter_controller_->engine()->messenger(), "poketracker/shortcuts",
+      &flutter::StandardMethodCodec::GetInstance());
+  shortcuts_->SetMethodCallHandler([](const auto& call, auto result) {
+    if (call.method_name() == "sound") {
+      const auto* kind = std::get_if<std::string>(call.arguments());
+      PlayClick(kind && *kind == "high");
+    } else if (const auto* list =
+                   std::get_if<flutter::EncodableList>(call.arguments());
+               list && call.method_name() == "set") {
+      std::vector<std::pair<std::string, std::string>> items;
+      for (const auto& entry : *list) {
+        const auto* item = std::get_if<flutter::EncodableMap>(&entry);
+        if (!item) continue;
+        const auto id = item->find(flutter::EncodableValue("id"));
+        const auto name = item->find(flutter::EncodableValue("name"));
+        if (id == item->end() || name == item->end()) continue;
+        items.emplace_back(std::get<std::string>(id->second),
+                           std::get<std::string>(name->second));
+      }
+      SetJumpList(items);
+    }
+    result->Success();
+  });
+
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
     this->Show();
   });
@@ -90,6 +117,7 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  shortcuts_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }
@@ -101,6 +129,16 @@ LRESULT
 FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               WPARAM const wparam,
                               LPARAM const lparam) noexcept {
+  if (message == WM_COPYDATA && shortcuts_) {
+    const auto* data = reinterpret_cast<const COPYDATASTRUCT*>(lparam);
+    if (data && data->dwData == kShortcutMessage && data->cbData < 200) {
+      shortcuts_->InvokeMethod(
+          "run", std::make_unique<flutter::EncodableValue>(std::string(
+                     static_cast<const char*>(data->lpData), data->cbData)));
+      return TRUE;
+    }
+  }
+
   // Give Flutter, including plugins, an opportunity to handle window messages.
   if (flutter_controller_) {
     std::optional<LRESULT> result =

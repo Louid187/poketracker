@@ -50,6 +50,24 @@ class AppStore extends ChangeNotifier {
   Future<void> undo(Payload v) async {
     final Payload row = v['item'];
     if (!snapshot().containsKey(row['id'])) {
+      final links = v['links'] as Map?;
+      if (links != null) {
+        // Deleting a save file unlinked these.
+        for (final (id, extra) in [for (final h in hunts) (h.id, h.extra), for (final r in records) (r.id, r.extra)]) {
+          if ((links['own'] as List).contains(id) && extra['profileID'] == null) extra['profileID'] = row['id'];
+        }
+        for (final t in data.teams) {
+          final since = links['teams'][t['id']];
+          if (since == null || t['profile'] != null) continue;
+          t['profile'] = row['id'];
+          if (since != '') t['currentSince'] = since;
+        }
+      }
+      if (v['kind'] == 'team' && !data.profiles.any((p) => p['id'] == row['profile'])) {
+        row
+          ..remove('profile')
+          ..remove('currentSince');
+      }
       switch (v['kind']) {
         case 'record':
           records.add(CaughtRecord.fromJson(row));
@@ -289,10 +307,29 @@ class AppStore extends ChangeNotifier {
   String local(String key) => _get(key, '');
   void setLocal(String key, String value) => _set(key, value);
   Future<void> deleteProfile(String id) async {
+    final links = {
+      'own': [
+        for (final h in hunts)
+          if (h.extra['profileID'] == id) h.id,
+        for (final r in records)
+          if (r.extra['profileID'] == id) r.id,
+      ],
+      'teams': {
+        for (final t in data.teams)
+          if (t['profile'] == id) t['id']: t['currentSince'] ?? '',
+      },
+    };
     data.profiles.removeWhere((p) => p['id'] == id);
     for (final extra in [...hunts.map((h) => h.extra), ...records.map((r) => r.extra)]) {
       if (extra['profileID'] == id) extra.remove('profileID');
     }
+    for (final t in data.teams.where((t) => t['profile'] == id)) {
+      t
+        ..remove('profile')
+        ..remove('currentSince');
+    }
+    await save();
+    if (deleted?['item']['id'] == id) deleted!['links'] = links;
     await save();
   }
 

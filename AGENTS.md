@@ -136,7 +136,7 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
     so the higher count wins automatically. Protocol: `shared/formats/sync.md`.
   - Protocol, pairing and merge rules get written in `shared/formats/` first; iOS and Flutter build
     against it; tested Mac ↔ PC on the home network.
-- **Windows and Android apps: ported through iOS 0.9.0 with the redesign, automatic Windows backups and Android home screen widgets** (Flutter, `flutter/`; zip and APK on `v0.9.0`). Next on the PC: porting each new iOS version. Hand-over notes: `docs/windows-start.md`.
+- **Windows and Android apps: ported through iOS 0.9.8 with Customize, automatic Windows backups and Android home screen widgets** (Flutter, `flutter/`; zip and APK on `v0.9.8`). Next on the PC: porting each new iOS version. Hand-over notes: `docs/windows-start.md`.
 - **Route plans: shipped in 0.3.0.** Design kept for reference:
   - The app exports a **plan request**: game + the missing Pokémon (ids, names) only. **No encounter
     data in it**: locations, methods, times, items are the agent's own research (with sources).
@@ -365,7 +365,7 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
     collection, battling and training, Winds and Waves, GO, cards, Watch, sync server.
   - **Soul Link between two devices** (later; the runs themselves shipped in 0.9.5): only the run is shared, with a code, never through device linking (that merges whole collections); each player writes only their own side.
     Connection: direct at home or over Tailscale, later the sync server with encrypted runs. Proposed, not decided. Still missing: story order of places and level caps (no source).
-  - **Zygarde as an app icon: in iOS and Mac 0.9.8; Windows and Android still to do** (user, 2026-12-25: "Add to the notes for the next patch and also on android and windows to add zygarde as app icon"): on iOS, Windows and Android, shiny
+  - **Zygarde as an app icon: shipped in 0.9.8 on iOS, Mac and Android** (Windows has one fixed icon) (user, 2026-12-25: "Add to the notes for the next patch and also on android and windows to add zygarde as app icon"): on iOS, Windows and Android, shiny
     and drawn like the others (`docs/technical.md`, App icons). "Do all forms": four icons, 50% (718), 10% (10181), Complete (10120) and Mega (10301).
   - **Custom Page** (user, 2026-12-25: "note for later: Custom Page: Pin a page of choosing to the fifth button, or any button in that way"): any page pinned to the
     tab bar's fifth button, or to another button, so it opens as its own page there. The extra button's shortcuts (see Customize) are the start of it. No version yet.

@@ -9,6 +9,7 @@ import 'pokedex.dart';
 import 'caught_record.dart';
 import 'odds.dart';
 import 'route_plan.dart';
+import 'terms.dart';
 
 Map prices = {}, abilityKinds = {}, donuts = {};
 Map<int, Map> battleForms = {};
@@ -22,6 +23,11 @@ Map eggs = {}, logos = {};
 Map recipes = {};
 bool showLogos = true;
 List balls = [];
+
+/// Game → ids the other version of its pair doesn't have, and first stages that face each other.
+Map exclusiveIDs = {}, safariBook = {};
+List facingPairs = [];
+List<int> exclusivesOf(Game g) => List<int>.from(exclusiveIDs[g.raw] ?? []);
 Set<int> mythical = {};
 Future<void> loadCatalog([Directory? folder]) async {
   Future<dynamic> file(String name) async => jsonDecode(await catalogText(folder, '$name.json'));
@@ -50,10 +56,16 @@ Future<void> loadCatalog([Directory? folder]) async {
   final regional = await file('regional-dexes');
   regions = regional['games'];
   mythical = Set<int>.from(regional['mythical']);
-  availability = (await file('availability'))['games'];
+  final available = await file('availability');
+  availability = available['games'];
+  exclusiveIDs = available['exclusives'] ?? {};
+  facingPairs = available['counterparts'] ?? [];
+  safariBook = await file('safari');
+  terms = {for (final l in (await file('terms'))['languages']) l['code']: l};
   locks = await file('shiny-locks');
   balls = (await file('balls'))['balls'];
   species = {for (final p in await file('pokedex')) p['id']: p};
+  keepEnglish();
 }
 
 List<String> genders(int? id) => switch (species[id]?['gender']) {
@@ -83,6 +95,15 @@ int dex(int id) => Pokedex.shared.entry(id)?.dex ?? battleForms[id]?['dex'] ?? i
 int dexGen(Game g) => g.table['dexGeneration'] ?? g.generation;
 bool inProfile(Payload p, int id) =>
     p['newOnly'] != true || Pokedex.shared.entry(id)?.generation == dexGen(Game.fromRaw(p['game'])!);
+
+/// Gifts and set encounters, and the Ultra Beasts of Sun and Moon. Others of its kind in the wild aren't locked.
+String? encounterWarning(int id, Game g, String method) =>
+    locks['always']?.contains(id) == true ||
+        method == 'static' ||
+        method == 'gift' ||
+        (g == Game.sun || g == Game.moon) && id >= 793 && id <= 806
+    ? warning(id, g)
+    : null;
 bool lockApplies(HuntMethod m) =>
     [HuntMethod.randomEncounter, HuntMethod.softReset, HuntMethod.runAway, HuntMethod.hyperspace].contains(m);
 String? huntWarning(int id, Game g, HuntMethod m) {
@@ -219,6 +240,41 @@ String oddsText(CaughtRecord r) => historyOf(r).isEmpty
 double overOdds(CaughtRecord r) => historyOf(r).isEmpty
     ? r.encounters / (double.tryParse(r.oddsLabel.split('/').last) ?? double.infinity)
     : historyOf(r).fold<double>(0, (n, e) => n + e['odds'] * e['encounters']);
+
+/// The shinies that have a luck, luckiest first.
+List<(CaughtRecord, double)> luckRanking(Iterable<CaughtRecord> records) => [
+  for (final r in records)
+    if (luck(r) case final v?) (r, v),
+]..sort((a, b) => a.$2 == b.$2 ? b.$1.date.compareTo(a.$1.date) : b.$2.compareTo(a.$2));
+
+/// A reset in Legends: Arceus shows several Pokémon, nobody knows how many: the real chance was at least this high.
+bool luckIsAtLeast(CaughtRecord r) =>
+    r.game == Game.legendsArceus && ['massOutbreak', 'massiveMassOutbreak'].contains(r.methodRaw);
+
+/// How rare a find this lucky is, or a hunt this unlucky: "1 in 2,048".
+String? luckOneIn(CaughtRecord r) {
+  final v = luck(r), rare = v == null ? 0 : (v >= .5 ? 1 - v : v);
+  if (v == null || rare <= 0) return null;
+  final n = (1 / rare).round().toString().replaceAllMapped(RegExp(r'(?<=\d)(?=(\d{3})+$)'), (_) => ',');
+  return "${luckIsAtLeast(r) && v >= .5 ? '≤ ' : ''}1 in $n";
+}
+
+/// The chance to have it by then: "0.05 %", for a reset with several Pokémon "≥ 1.3 %".
+String? luckChance(CaughtRecord r) {
+  final v = luck(r);
+  if (v == null) return null;
+  final c = (1 - v) * 100;
+  String text;
+  if (c < 1 && c > 0) {
+    text = double.parse(c.toStringAsPrecision(2)).toString();
+    if (text.contains('e')) text = c.toStringAsFixed(10).replaceFirst(RegExp(r'0+$'), '');
+  } else {
+    text = c.toStringAsFixed(1);
+    if (text.endsWith('.0')) text = text.substring(0, text.length - 2);
+  }
+  return "${luckIsAtLeast(r) ? '≥ ' : ''}$text %";
+}
+
 double? luck(CaughtRecord r) {
   if (r.isShiny && !r.isChance && historyOf(r).isNotEmpty) {
     return historyOf(r).fold<double>(1, (n, e) => n * pow(1 - e['odds'], e['encounters']));
@@ -277,6 +333,9 @@ class Encounters {
 
 List<Game> get encounterGames => Game.values.where((g) => availability.containsKey(g.raw)).toList();
 
+/// Scarlet and Violet: rates are per habitat.
+const habitat = 'Habitat';
+
 class TableData {
   final Payload data, table;
   final options = <String, List<String>>{};
@@ -292,6 +351,15 @@ class TableData {
     options.removeWhere((k, v) => v.every((c) => data['conditions'][c]['default'] == true));
     options.forEach((g, v) {
       v.sort();
+      // Starts with the habitat most Pokémon are in.
+      if (g == habitat && v.length > 1) {
+        int count(String c) => {
+          for (final e in table['entries'])
+            if ((e['c'] ?? []).contains(c)) e['p'],
+        }.length;
+        initial[g] = v.reduce((a, b) => count(b) > count(a) ? b : a);
+        return;
+      }
       if (v.length == 1) v.insert(0, '');
       initial[g] = v.where((c) => data['conditions'][c]?['default'] == true).firstOrNull ?? v.first;
     });
@@ -376,10 +444,8 @@ HuntMethod encounterMethod(Game g, String m) {
 }
 
 bool supports(String method, String m, bool random, List conditions) => switch (method) {
-  'randomEncounter' ||
-  'numberBattled' ||
-  'catchCombo' ||
-  'dexNav' => random && !['tera-raid', 'grand-underground'].contains(m) && !m.startsWith('hyperspace'),
+  'randomEncounter' || 'numberBattled' || 'catchCombo' || 'dexNav' =>
+    (random || m == 'wild-tera') && !['tera-raid', 'grand-underground'].contains(m) && !m.startsWith('hyperspace'),
   'pokeRadar' => m == 'walk',
   'chainFishing' => m.endsWith('-rod') || m == 'super-rod-spots',
   'horde' => m == 'horde',

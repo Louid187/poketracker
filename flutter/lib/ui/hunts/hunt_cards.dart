@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/app_store.dart';
 import '../../models/catalog.dart';
+import '../../models/customizing.dart';
 import '../../models/game.dart';
 import '../../models/hunt.dart';
 import '../../models/pokedex.dart';
@@ -13,10 +14,32 @@ import '../features.dart';
 import '../look.dart';
 import '../scope.dart';
 import '../sprite_view.dart';
+import 'found_shiny_screen.dart';
 import 'hunt_counter_screen.dart';
+import 'hunt_edit_screen.dart';
 
 List<String> huntTypes(Hunt h) => Pokedex.shared.entry(h.pokemonID)?.types ?? const ['normal'];
 double chanceNow(Hunt h) => h.chance(h.phaseEncounters, targets: true);
+
+const _feel = MethodChannel('poketracker/shortcuts');
+
+/// The vibration and sound of a count, as chosen under Customize.
+void countFeedback(AppStore s) {
+  if (!onWindows) {
+    switch (s.local('countVibration')) {
+      case 'off':
+        break;
+      case 'strong':
+        HapticFeedback.heavyImpact();
+      default:
+        HapticFeedback.lightImpact();
+    }
+  }
+  final sound = s.local('countSound');
+  if (sound == 'low' || sound == 'high') {
+    _feel.invokeMethod<void>('sound', sound).catchError((Object _) {}, test: (e) => e is MissingPluginException);
+  }
+}
 
 /// Counts an encounter and starts the timer.
 void countHunt(BuildContext c, Hunt h, [int? pokemonID]) {
@@ -28,7 +51,7 @@ void countHunt(BuildContext c, Hunt h, [int? pokemonID]) {
     h.addEncounters(h.increment);
   }
   h.startTimer();
-  HapticFeedback.lightImpact();
+  countFeedback(s);
   final fresh = h.milestones.difference(before);
   if (fresh.isNotEmpty && s.local('milestones') != 'off') toast(c, fresh.last);
   s.save();
@@ -473,7 +496,7 @@ class HuntTiles extends StatelessWidget {
             child: corner(Sym.sort),
           ),
         ),
-      if (event != null)
+      if (event != null && s.local('huntsShowsEvent') != 'off')
         tile(
           'event',
           Text(event['title']),
@@ -488,7 +511,7 @@ class HuntTiles extends StatelessWidget {
             if (events.length > 1) Item('Dismiss All', Sym.close, () => dismiss(events)),
           ]),
         ),
-      if (s.data.wishes.isNotEmpty || s.data.cards.isNotEmpty)
+      if (s.local('huntsShowsWishlist') != 'off' && (s.data.wishes.isNotEmpty || s.data.cards.isNotEmpty))
         tile(
           'wishlist',
           const Text('Wishlist'),
@@ -504,6 +527,129 @@ class HuntTiles extends StatelessWidget {
         : IntrinsicHeight(
             child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: tiles),
           );
+  }
+}
+
+IconData swipeIcon(String s) => switch (s) {
+  'count' => Sym.add,
+  'undo' => Sym.undo,
+  'timer' => Sym.timer,
+  'hold' => Icons.pause_circle,
+  'found' => Sym.sparkles,
+  'edit' => Sym.edit,
+  _ => Icons.block,
+};
+String swipeOf(AppStore s, String side) {
+  final own = s.local(side);
+  return huntSwipes.containsKey(own)
+      ? own
+      : side == swipeLeft
+      ? 'undo'
+      : 'timer';
+}
+
+void runSwipe(BuildContext c, Hunt h, String swipe) {
+  final s = AppScope.of(c);
+  Future<void> form(Widget w) => Navigator.of(c, rootNavigator: true).push(sheet<void>((_) => w));
+  switch (swipe) {
+    // Which Pokémon of an area it was is chosen on its page.
+    case 'count':
+      h.isArea && h.slots.length > 1
+          ? openHunt(c, h)
+          : countHunt(c, h, h.isArea ? h.slots.firstOrNull?.pokemonID : null);
+    case 'undo':
+      if (canTakeBack(s, h)) takeBack(c, h);
+    case 'timer':
+      toggleTimer(c, h);
+    case 'hold':
+      h.setOnHold(true);
+      s.save();
+    case 'found':
+      form(h.isArea ? AreaFoundShinyScreen(huntID: h.id) : FoundShinyScreen(huntID: h.id));
+    case 'edit':
+      form(HuntEditScreen(huntID: h.id));
+  }
+}
+
+/// Swiping a hunt on the Hunts page. The card follows the finger and shows what letting go does.
+class HuntSwiping extends StatefulWidget {
+  const HuntSwiping(this.hunt, {super.key, required this.child});
+  final Hunt hunt;
+  final Widget child;
+  @override
+  State<HuntSwiping> createState() => _HuntSwipingState();
+}
+
+class _HuntSwipingState extends State<HuntSwiping> {
+  static const far = 84.0;
+  double x = 0;
+  bool held = false;
+
+  @override
+  Widget build(BuildContext context) {
+    if (onWindows) return widget.child;
+    final s = AppScope.of(context), left = swipeOf(s, swipeLeft), right = swipeOf(s, swipeRight);
+    if (left == 'none' && right == 'none') return widget.child;
+    final swipe = x < 0 ? left : right, ready = x.abs() >= far;
+    void end(bool act) {
+      final go = act && x.abs() >= far;
+      setState(() {
+        x = 0;
+        held = false;
+      });
+      if (go) runSwipe(context, widget.hunt, swipe);
+    }
+
+    return GestureDetector(
+      onHorizontalDragUpdate: (d) => setState(() {
+        final before = x.abs() >= far;
+        held = true;
+        x = (x + d.delta.dx).clamp(left == 'none' ? 0 : -110, right == 'none' ? 0 : 110);
+        if (before != (x.abs() >= far)) HapticFeedback.selectionClick();
+      }),
+      onHorizontalDragEnd: (_) => end(true),
+      onHorizontalDragCancel: () => end(false),
+      child: Stack(
+        children: [
+          if (x != 0 && swipe != 'none')
+            Positioned.fill(
+              child: Align(
+                alignment: x < 0 ? Alignment.centerRight : Alignment.centerLeft,
+                child: Container(
+                  width: 74,
+                  decoration: BoxDecoration(
+                    color: ready ? systemYellow : const Color(0xff4d4d4d),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  padding: const EdgeInsets.all(4),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      spacing: 4,
+                      children: [
+                        Icon(swipeIcon(swipe), size: 22, color: ready ? Colors.black : Colors.white),
+                        SizedBox(
+                          width: 66,
+                          child: Text(
+                            huntSwipes[swipe]!,
+                            textAlign: TextAlign.center,
+                            style: Txt.caption.bold.on(ready ? Colors.black : Colors.white),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          AnimatedContainer(
+            duration: Duration(milliseconds: held ? 0 : 180),
+            transform: Matrix4.translationValues(x, 0, 0),
+            child: widget.child,
+          ),
+        ],
+      ),
+    );
   }
 }
 

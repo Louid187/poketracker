@@ -78,6 +78,19 @@ class Pokedex {
 
   PokemonEntry? entry(int id) => _byID[id];
 
+  /// By species: what it evolves from, and what evolves directly from it.
+  int? parent(int species) => _parentOf[species];
+  late final _childrenOf = () {
+    final out = <int, List<int>>{};
+    _parentOf.forEach((child, from) => (out[from] ??= []).add(child));
+    return out;
+  }();
+  List<int> children(int species) => _childrenOf[species] ?? const [];
+
+  /// The default form of a species.
+  late final _baseOf = {for (final e in entries.reversed.where((e) => e.id == e.dex || e.form == null)) e.dex: e};
+  PokemonEntry? base(int species) => _baseOf[species] ?? entries.where((e) => e.dex == species).firstOrNull;
+
   /// Every Pokémon (all forms) that the given one can evolve into, directly or later.
   List<PokemonEntry> evolutions(int id) {
     final start = _byID[id]?.dex;

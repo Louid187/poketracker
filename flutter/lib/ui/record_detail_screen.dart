@@ -1,4 +1,6 @@
 import 'features.dart';
+import '../models/battle_facts.dart';
+import '../models/terms.dart';
 import '../models/catalog.dart';
 
 // Port of RecordDetailView, AddPokemonView and MassEditView

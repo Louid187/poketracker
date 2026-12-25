@@ -119,6 +119,7 @@ Json? joinItems(Json local, Json other, Json Function(Json item) canonical) {
           'trainer',
           'asRegion',
           'cover',
+          'run',
           'lists',
           'event',
           'form',
@@ -136,6 +137,11 @@ Json? joinItems(Json local, Json other, Json Function(Json item) canonical) {
         merged[key] = a[key] ?? b[key];
         continue;
       }
+    }
+    // Two teams chosen at the same time: the later one is the save file's team.
+    if (local['kind'] == 'team' && key == 'currentSince' && a[key] is String && b[key] is String) {
+      merged[key] = DateTime.parse(b[key]).isAfter(DateTime.parse(a[key])) ? b[key] : a[key];
+      continue;
     }
     if (key == 'timerStartedAtMS' || _fieldEqual(a, b, key)) continue;
     final Map left = fields[key] ?? (fields.isEmpty ? local['version'] : {});
@@ -295,7 +301,7 @@ class Ledger {
     final Json payload = switch (item['kind']) {
       'hunt' => Hunt.fromJson(p).toJson(store: true),
       'record' => CaughtRecord.fromJson(p).toJson(),
-      'profile' || 'wish' || 'bingo' => canonicalItem(item['kind'], p),
+      'profile' || 'wish' || 'bingo' || 'team' => canonicalItem(item['kind'], p),
       'plan' => RoutePlan.fromJson(p).toJson(),
       'filter' => SavedFilter.fromJson(p).toJson(),
       'preference' => preference(p['key'], p['value']),
@@ -310,7 +316,7 @@ class Ledger {
     if (p != null) {
       final Map? oldPayload = current[k]?['payload'];
       final keep = switch (item['kind']) {
-        'profile' => ['goal', 'machines', 'newOnly', 'trainer', 'asRegion', 'cover'],
+        'profile' => ['goal', 'machines', 'newOnly', 'trainer', 'asRegion', 'cover', 'run'],
         'wish' => ['ball', 'lists'],
         'record' => ['event', 'form', 'spots', 'collector', 'evolvesTo', 'oddsSoFar'],
         'plan' => ['profileIDs'],
@@ -369,6 +375,7 @@ class Ledger {
       case 'profile':
       case 'wish':
       case 'bingo':
+      case 'team':
         replace<Json>(store.data.items[item['kind']]!, (v) => v, (v) => v['id']);
       case 'plan':
         replace(store.plans, RoutePlan.fromJson, (v) => v.id);
@@ -418,7 +425,7 @@ class Ledger {
     final Map? version = x['version'];
     final Json? p = x['payload'];
     final ok =
-        const {'hunt', 'record', 'plan', 'profile', 'wish', 'bingo', 'filter', 'preference'}.contains(x['kind']) &&
+        const {'hunt', 'record', 'plan', 'profile', 'wish', 'bingo', 'team', 'filter', 'preference'}.contains(x['kind']) &&
         x['id'] is String &&
         _uuid.hasMatch(x['id']) &&
         _validVector(version) &&

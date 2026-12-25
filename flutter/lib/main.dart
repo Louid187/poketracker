@@ -6,6 +6,8 @@ import 'data/sync.dart';
 import 'dart:convert';
 
 import 'models/catalog.dart';
+import 'models/customizing.dart';
+import 'models/terms.dart';
 import 'models/game_data.dart';
 import 'ui/features.dart';
 
@@ -25,8 +27,10 @@ import 'ui/sync_screen.dart';
 /// A copy of shared/data/pokedex.json (Flutter can't bundle files outside its folder).
 const pokedexAsset = 'assets/pokedex.json';
 
-Future<void> main() async {
+Future<void> main([List<String> args = const []]) async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Started from the taskbar's list.
+  startShortcut = args.where((a) => a.startsWith('--shortcut=')).map((a) => Shortcut.read(a.substring(11))).firstOrNull;
 
   // A build made with --dart-define=DATA_DIR=... keeps its data in that folder, for trying the app beside the real one.
   const own = String.fromEnvironment('DATA_DIR');
@@ -80,7 +84,7 @@ Future<void> launch(Directory base, bool test, {bool clear = false}) async {
     SpriteStore.shared = SpriteStore(folder);
     final store = await AppStore.open(folder);
     store.testing = test;
-    language = store.local('language');
+    setLanguage(store.local('language'));
     showLogos = store.local('logos') != 'off';
     store.expire();
     switchMode = (on, clear) => launch(base, on, clear: clear);

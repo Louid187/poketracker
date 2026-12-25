@@ -244,7 +244,7 @@ class _ProfileState extends State<ProfilePage> {
         title: profileTitle(p),
         types: typesOf(cover),
         bottom: v.bottom,
-        actions: v.marked != null
+        actions: v.marked != null || v.picking
             ? const []
             : [BarButton('Profile', Sym.more, null, items: () => menu(context, p, game, missingOnly))],
         top: v.marked != null
@@ -317,7 +317,39 @@ class _ProfileState extends State<ProfilePage> {
               ),
         children: [
           const SizedBox(height: 14),
-          if (v.marked == null) ...[
+          if (v.marked == null && !v.picking) ...[
+            if (Run.of(p) case final run?)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Marked(
+                  'run',
+                  radius: 16,
+                  child: _tool(
+                    look,
+                    run.name,
+                    '${run.alive.length} alive · ${run.graveyard.length} lost',
+                    run.isSoulLink ? Icons.link : Icons.favorite,
+                    Colors.red,
+                    () => openPage<void>(context, RunPage(p['id']), mark: 'run'),
+                  ),
+                ),
+              ),
+            if (currentTeam(p['id'], s.data.teams) case final team?)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Marked(
+                  'team',
+                  radius: 16,
+                  child: _tool(
+                    look,
+                    teamName(team),
+                    '${teamOwners(team, s.records).length} of ${teamMembers(team).length} in your team',
+                    Icons.groups,
+                    Colors.cyan,
+                    () => openPage<void>(context, TeamInSave(p['id']), mark: 'team'),
+                  ),
+                ),
+              ),
             blocks([
               if (progress.done < progress.total.length)
                 _tool(
@@ -338,6 +370,8 @@ class _ProfileState extends State<ProfilePage> {
                   () => openPage<void>(context, MachinePage(p), mark: 'tms'),
                 ),
             ]),
+          ],
+          if (v.marked == null)
             PlacesControls(
               query: query,
               search: (q) => setState(() => query = q),
@@ -349,7 +383,6 @@ class _ProfileState extends State<ProfilePage> {
               layout: layout,
               choose: (l) => s.setLocal('profileBoxes', const {'boxes': '1', 'list': 'list'}[l] ?? ''),
             ),
-          ],
           ...v.items,
         ],
       ),
@@ -409,6 +442,9 @@ class _ProfileState extends State<ProfilePage> {
       set(regionOf(game), 'asRegion', true, p['asRegion'] == true),
       const Item.line(),
       Item('Missing Only', null, () => s.setLocal('profileMissingOnly', missingOnly ? '' : '1'), on: missingOnly),
+      if (Run.of(p) == null)
+        Item('New Run', Icons.favorite_border, () => openForm<void>(context, RunSettings(p['id']))),
+      Item('New Team', Icons.groups, () => pickingTeam.value = p['id']),
       Item('Edit Profile', Sym.edit, () async {
         final gone = await Navigator.of(context, rootNavigator: true).push(sheet<bool>((_) => ProfileForm(profile: p)));
         if (gone == true && context.mounted && !widget.embedded) Navigator.pop(context);

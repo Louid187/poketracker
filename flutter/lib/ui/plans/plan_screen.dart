@@ -13,7 +13,8 @@ import '../features.dart'
         gameText,
         PlanHints,
         addRecord,
-        gameImage;
+        gameImage,
+        PlanEditor;
 
 // Port of apple/PokeTracker/Features/Plans/PlanView.swift: plan checklist, plan request, paste.
 import 'package:flutter/services.dart';
@@ -28,6 +29,7 @@ import '../../models/caught_record.dart';
 import '../../models/game.dart';
 import '../../models/pokedex.dart';
 import '../../models/route_plan.dart';
+import '../../models/terms.dart';
 import '../export_file.dart';
 import '../form_widgets.dart';
 import '../pokemon_records_screen.dart';
@@ -57,11 +59,13 @@ class PlanScreen extends StatefulWidget {
 
 class _PlanState extends State<PlanScreen> {
   String get planID => widget.planID;
+  bool editing = false;
   @override
   Widget build(BuildContext context) {
     final store = AppScope.of(context);
     final plan = store.plans.where((p) => p.id == planID).firstOrNull;
     if (plan == null) return const AppPage();
+    if (editing) return PlanEditor(plan, done: () => setState(() => editing = false));
     final file = plan.file;
     final progress = PlanProgress(file: file, checked: plan.checked, caught: normalCaught(store.records));
     final look = Look.of(context), step = widget.step;
@@ -125,6 +129,7 @@ class _PlanState extends State<PlanScreen> {
       ),
       actions: [
         if (step == null) ...[
+          BarButton('Edit Plan', Sym.edit, () => setState(() => editing = true)),
           BarButton(
             line ? 'Steps' : 'Route Line',
             line ? Sym.list : Icons.timeline,
@@ -248,7 +253,7 @@ class _PlanState extends State<PlanScreen> {
   Widget _stopTitle(PlanStop stop, TextStyle style) => Row(
     spacing: 6,
     children: [
-      Flexible(child: Text(stop.title, style: style)),
+      Flexible(child: Text(placeName(stop.title), style: style)),
       if (stop.unverified) UnverifiedBadge(),
     ],
   );

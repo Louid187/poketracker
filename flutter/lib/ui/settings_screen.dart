@@ -14,6 +14,7 @@ import '../data/sprite_store.dart';
 import '../models/backup.dart';
 import '../models/pokedex.dart';
 import 'app_icon_screen.dart';
+import 'customize.dart';
 import 'export_file.dart';
 import 'form_widgets.dart';
 import 'scope.dart';
@@ -22,6 +23,7 @@ import 'stats_screen.dart';
 
 import '../data/sync.dart';
 import 'sync_screen.dart';
+import 'tabs.dart';
 
 class SettingsScreen extends StatelessWidget {
   SettingsScreen({super.key, required this.downloader});
@@ -60,6 +62,27 @@ class SettingsScreen extends StatelessWidget {
             ],
           ),
           children: [
+            ColorTile(
+              color: const Color.fromRGBO(140, 31, 102, 1),
+              height: 122,
+              onTap: () => openPage<void>(context, const CustomizePage()),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(height: 40, child: TabIcons(tabLayout(AppScope.of(context)))),
+                  const Spacer(),
+                  Text('Customize', style: Txt.headline),
+                  Opacity(
+                    opacity: .8,
+                    child: Text(
+                      '${onWindows ? 'Sidebar' : 'Tab Bar'}, Shortcuts, Pages and Hunts',
+                      style: Txt.caption.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
             _tiles(context),
             const SizedBox(height: 14),
             reminderTile(context),
@@ -68,6 +91,7 @@ class SettingsScreen extends StatelessWidget {
               value: AppScope.of(context).checks,
               onChanged: (v) => AppScope.of(context).checks = v,
             ),
+            OpenFact("What's New", '', onTap: () => openWhatsNew(context)),
             ...extraSettings(context).skip(5),
             const SizedBox(height: 18),
             Builder(

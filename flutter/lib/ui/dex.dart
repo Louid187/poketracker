@@ -100,36 +100,6 @@ class _DexTab extends State<DexScreen> {
   bool forms = true;
   String query = '', kind = '', moveType = '';
 
-  Future<void> tool(String v) async {
-    final id = ['IV Calculator', 'Catch Chance', 'Egg Helper'].contains(v) ? await pickPokemon(context) : 25;
-    if (id == null || !context.mounted) return;
-    final g = AppScope.of(context).lastGame;
-    openPage(context, switch (v) {
-      'IV Calculator' => ivPage(id, g),
-      'EV Training' => trainingPage(),
-      'Catch Chance' => catchPage(id, g),
-      'Events' => eventsPage(),
-      'Abilities' => abilityPage(),
-      'Natures' => naturePage(),
-      'Effectiveness' => effectiveness(),
-      'Donuts' => donutPage(),
-      'Sandwich Helper' || 'Egg Helper' => AppPage(
-        appBar: PageBar(title: Text(v)),
-        body: Builder(
-          builder: (ctx) {
-            final tiles = helpers(ctx, id).whereType<ExpansionTile>().where((w) => (w.title as Text).data == v);
-            return ListView(
-              children: [
-                if (tiles.isEmpty) ListTile(title: Text('Not available')) else for (final w in tiles) ...w.children,
-              ],
-            );
-          },
-        ),
-      ),
-      _ => Calculator(),
-    });
-  }
-
   void filters() => showDialog<void>(
     context: context,
     builder: (ctx) => StatefulBuilder(
@@ -172,7 +142,7 @@ class _DexTab extends State<DexScreen> {
                 }, (v) => update(() => generation = v)),
                 choice('Type', type, {
                   '': 'All',
-                  for (final t in facts['types'].keys) t: t,
+                  for (final String t in facts['types'].keys) t: typeName(t),
                 }, (v) => update(() => type = v)),
                 choice('Game', available, {
                   '': 'All',
@@ -200,28 +170,6 @@ class _DexTab extends State<DexScreen> {
   int get active =>
       [ability, egg, status, type, generation, available].where((v) => v.isNotEmpty).length + (forms ? 0 : 1);
 
-  List<Item> tools() => [
-    for (final (i, group) in const [
-      [
-        ('Effectiveness', Icons.grid_on),
-        ('Natures', Icons.eco),
-        ('Abilities', Icons.auto_awesome),
-        ('IV Calculator', Icons.bar_chart),
-        ('EV Training', Icons.fitness_center),
-      ],
-      [('Catch Chance', Icons.catching_pokemon), ('Egg Helper', Icons.egg)],
-      [
-        ('Odds Calculator', Icons.calculate),
-        ('Sandwich Helper', Icons.restaurant),
-        ('Donuts', Icons.donut_large),
-        ('Events', Icons.card_giftcard),
-      ],
-    ].indexed) ...[
-      if (i > 0) const Item.line(),
-      for (final (title, icon) in group) Item(title == 'Sandwich Helper' ? 'Sandwich' : title, icon, () => tool(title)),
-    ],
-  ];
-
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context), mode = (int.tryParse(s.local('dexMode')) ?? 0).clamp(0, 3);
@@ -230,11 +178,11 @@ class _DexTab extends State<DexScreen> {
     return OpenPage(
       key: ValueKey(mode),
       title: 'Dex',
-      types: [color],
+      types: ownTypes(s, 'dex', [color]),
       barTitle: name,
       bigTitle: 'Dex',
       actions: [
-        BarButton('Tools', Sym.tools, null, items: tools),
+        BarButton('Tools', Sym.tools, () => openPage<void>(context, const ToolsPage(), mark: 'tools')),
         if (mode == 0) BarButton('Filters', Sym.filter, filters, on: active > 0, badge: active),
         if (mode == 2)
           BarButton(
@@ -253,7 +201,7 @@ class _DexTab extends State<DexScreen> {
               const Item.heading('Type'),
               for (final t in ['', ...facts['types'].keys])
                 Item(
-                  t.isEmpty ? 'All Types' : _capital(t),
+                  t.isEmpty ? 'All Types' : typeName(t),
                   null,
                   () => setState(() => moveType = t),
                   on: moveType == t,
@@ -446,7 +394,8 @@ class _DexTab extends State<DexScreen> {
       for (final region in gameRegions.keys)
         if (gameRegions[region]!.where(encounterGames.contains).toList() case final List<Game> games
             when games.isNotEmpty &&
-                (region.matchesSearch(query) || games.any((g) => g.displayName.matchesSearch(query))))
+                ('$region ${regionName(region)}'.matchesSearch(query) ||
+                    games.any((g) => '${g.displayName} ${g.raw}'.matchesSearch(query))))
           (region, games),
     ];
     if (rows.isEmpty) return empty('No Regions', Sym.place);
@@ -482,7 +431,7 @@ class _DexTab extends State<DexScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         spacing: 3,
                         children: [
-                          Text(region, style: Txt.title3.bold),
+                          Text(regionName(region), style: Txt.title3.bold),
                           for (final set in gameSets(games)) gameNames2(set),
                         ],
                       ),
@@ -501,7 +450,7 @@ class _DexTab extends State<DexScreen> {
   List<Widget> moves(BuildContext context) {
     final rows = [
       for (final e in (facts['moves'] as Map).entries)
-        if (e.value['n'].toString().matchesSearch(query) &&
+        if ('${e.value['n']} ${e.value['en'] ?? ''}'.matchesSearch(query) &&
             (kind.isEmpty || e.value['c'] == kind) &&
             (moveType.isEmpty || e.value['t'] == moveType))
           (int.parse(e.key), e.value as Map),
@@ -570,7 +519,7 @@ class _DexTab extends State<DexScreen> {
   List<Widget> items(BuildContext context) {
     final kinds = <String, List<Data>>{};
     for (final e in List<Data>.from(itemBook['items'])) {
-      if (e['n'].toString().matchesSearch(query)) (kinds[e['k'].toString()] ??= []).add(e);
+      if ('${e['n']} ${e['en'] ?? ''}'.matchesSearch(query)) (kinds[e['k'].toString()] ??= []).add(e);
     }
     if (kinds.isEmpty) return empty('No Items', Sym.boxes);
     if (query.isEmpty) {
@@ -696,7 +645,7 @@ class _ItemKind extends State<ItemKindPage> {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context), tiles = s.local('itemTiles') == '1', title = _capital(widget.kind);
-    final list = widget.items.where((e) => e['n'].toString().matchesSearch(query)).toList()
+    final list = widget.items.where((e) => '${e['n']} ${e['en'] ?? ''}'.matchesSearch(query)).toList()
       ..sort((a, b) => a['n'].compareTo(b['n']));
     return OpenPage(
       title: title,
@@ -809,22 +758,20 @@ class _RegionState extends State<RegionPage> {
       for (final g in shown)
         if (files.read(g) case final Data d) g: d,
     };
-    final places = <String, Map<Game, Data>>{};
-    for (final MapEntry(key: g, value: d) in data.entries) {
-      for (final Data loc in d['locations']) {
-        if (loc['name'].toString().matchesSearch(query)) (places[loc['name']] ??= {})[g] = loc;
-      }
-    }
-    final rows = places.entries.toList();
+    final rows = [
+      if (data.length == shown.length)
+        for (final p in VersionPlaces(data).places)
+          if ('${p.$1} ${placeName(p.$1)}'.matchesSearch(query)) p,
+    ];
     return OpenPage(
-      title: widget.region,
+      title: regionName(widget.region),
       types: const ['grass'],
       topRoom: 34,
       top: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
         children: [
-          OpenTitle(widget.region),
+          OpenTitle(regionName(widget.region)),
           OpenSearch(hint: 'Location', text: query, change: (v) => setState(() => query = v.toLowerCase())),
         ],
       ),
@@ -882,13 +829,12 @@ class _RegionState extends State<RegionPage> {
           SliverList.builder(
             itemCount: rows.length,
             itemBuilder: (c, i) {
-              final MapEntry(key: name, value: at) = rows[i];
-              final g = at.keys.first;
+              final (name, games) = rows[i];
               return Marked(
                 'place$name',
                 child: Tap(
                   radius: 10,
-                  onTap: () => openPage<void>(c, LocationPage(g, data[g]!, at[g]!), mark: 'place$name'),
+                  onTap: () => openPage<void>(c, LocationPage(games, name), mark: 'place$name'),
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 48),
                     padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -896,9 +842,9 @@ class _RegionState extends State<RegionPage> {
                       spacing: 10,
                       children: [
                         Expanded(
-                          child: Text(name, style: Txt.body.copyWith(fontWeight: FontWeight.w500)),
+                          child: Text(placeName(name), style: Txt.body.copyWith(fontWeight: FontWeight.w500)),
                         ),
-                        if (at.length < shown.length) gameNames2(at.keys.toList()),
+                        if (games.length < shown.length) gameNames2(games),
                         const OpenArrow(),
                       ],
                     ),
@@ -917,101 +863,6 @@ String levels(Data row) => row['min'] == 0
     : row['min'] == row['max']
     ? 'Lv. ${row['min']}'
     : 'Lv. ${row['min']}–${row['max']}';
-
-class LocationPage extends StatefulWidget {
-  LocationPage(this.game, this.data, this.location, {super.key, this.index = 0, this.profile});
-  final int index;
-  final Data? profile;
-  final Game game;
-  final Data data, location;
-  @override
-  State<LocationPage> createState() => _LocationState();
-}
-
-class _LocationState extends State<LocationPage> {
-  late int area = widget.index;
-  int methodIndex = 0;
-  final selected = <int, Map<String, String>>{};
-  @override
-  Widget build(BuildContext context) {
-    final areas = widget.location['areas'] as List;
-    final tables = List.of(areas[area]['tables'])..sort((a, b) => outbreak(a).compareTo(outbreak(b)));
-    final data = widget.data, g = widget.game;
-    final ids = <int>{
-      for (final t in tables)
-        for (final e in t['entries']) e['p'],
-    };
-    return AppPage(
-      appBar: PageBar(title: Text(widget.location['name'])),
-      body: ListView(
-        children: [
-          if (widget.location['weather'] != null)
-            ListTile(title: Text('Weather'), subtitle: Text(widget.location['weather'].join(', '))),
-          if (areas.length > 1)
-            choice(
-              'Area',
-              '$area',
-              {for (int i = 0; i < areas.length; i++) '$i': areas[i]['name'] == '' ? 'All' : areas[i]['name']},
-              (v) => setState(() {
-                area = int.parse(v);
-                methodIndex = 0;
-                selected.clear();
-              }),
-            ),
-          if (tables.length > 1)
-            choice('Method', '$methodIndex', {
-              for (final (i, t) in tables.indexed) '$i': data['methods'][t['method']]['name'],
-            }, (v) => setState(() => methodIndex = int.parse(v))),
-          if (tables.isNotEmpty) ...table(TableData(data, tables[methodIndex]), selected[methodIndex] ??= {}),
-          if (ids.any((id) => warning(id, g) != null)) ...[
-            SectionHeader('Shiny Locked'),
-            for (final id in ids)
-              if (warning(id, g) != null) ListTile(title: Text(warning(id, g)!)),
-          ],
-        ],
-      ),
-    );
-  }
-
-  List<Widget> table(TableData t, Map<String, String> picks) {
-    final g = widget.game;
-    final rows = t.rows(picks);
-    final m = t.table['method'];
-    final name = [widget.location['name'], widget.location['areas'][area]['name']].where((s) => s != '').join(' · ');
-    return [
-      SectionHeader(t.data['methods'][m]['name']),
-      for (final e in t.options.entries)
-        choice(e.key, picks[e.key] ?? t.initial[e.key], {
-          for (final v in e.value) v: v.isEmpty ? 'None' : t.data['conditions'][v]['name'],
-        }, (v) => setState(() => picks[e.key] = v)),
-      for (final r in rows)
-        ListTile(
-          leading: SpriteView(id: r['id'], shiny: false, size: 42),
-          title: Wrap(children: [Text(Pokedex.shared.name(r['id'])), placeMark(context, r['id'], widget.profile)]),
-          subtitle: Text([levels(r), ?warning(r['id'], g)].join(' · ')),
-          trailing: r["rate"] > 0 ? Text(Format.percent(r['rate'] / 100)) : null,
-          onTap: () => openPage(context, PokemonPage(r['id'], game: g, profile: widget.profile)),
-          onLongPress: () => quickActions(context, r['id'], game: g),
-        ),
-      if (t.random && rows.length > 1)
-        ListTile(
-          leading: Icon(Sym.scope),
-          title: Text('Start Area Hunt'),
-          onTap: () => startHunt(
-            context,
-            NewHuntScreen(
-              initialGame: g,
-              initialMethod: encounterMethod(g, m),
-              area: name,
-              initialSlots: [
-                for (final r in rows) AreaSlot(pokemonID: r['id'], rate: r["rate"] > 0 ? r["rate"] : null),
-              ],
-            ),
-          ),
-        ),
-    ];
-  }
-}
 
 Iterable<(Data, Data, Data)> matches(Data data, int id) sync* {
   for (final Data loc in data['locations']) {
@@ -1066,6 +917,7 @@ List<(Game, HuntMethod, Odds)> ranking(Encounters files, PokemonEntry e, {Game? 
           ].contains(m.raw) &&
           !found.any((match) {
             final t = match.$3;
+            if (m == HuntMethod.pokeRadar && !hasGrass(match.$1, match.$2)) return false;
             return t['entries'].any(
               (entry) =>
                   entry['p'] == e.id &&
@@ -1202,6 +1054,136 @@ class _PokemonState extends State<PokemonPage> {
               when places.isNotEmpty)
             g: (file, places),
     };
+    final parts = <String, List<Widget>>{
+      'catches': [
+        if (mine.isNotEmpty) ...[
+          DexHeading('Your Catches', count: mine.length),
+          for (final r in mine)
+            OpenCard(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              onTap: () => openPage<void>(context, RecordDetailScreen(recordID: r.id)),
+              child: RecordRow(record: r),
+            ),
+        ],
+      ],
+      'battle': [factsPanel(shown, widget.game)],
+      'evolutions': [
+        if (chain.length > 1) ...[
+          const DexHeading('Evolutions'),
+          SideScroll(
+            children: [
+              for (final (i, v) in chain.indexed) ...[
+                if (i > 0) Icon(Sym.forward, size: 16, color: Look.of(context).label(look.types.first)),
+                Tap(
+                  radius: 12,
+                  onTap: v.id == id
+                      ? null
+                      : () => openPage<void>(
+                          context,
+                          PokemonPage(v.id, game: widget.game, profile: widget.profile, initialShiny: shiny),
+                        ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(6),
+                    child: Column(
+                      children: [
+                        SpriteView(id: v.id, shiny: shiny, size: 72),
+                        Text(v.displayName, style: v.id == id ? Txt.caption.bold : Txt.caption),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ],
+      'details': [...moreFacts(context, shown, game, chain.map((v) => v.dex).toSet())],
+      'entry': [dexText(e.dex)],
+      'odds': [
+        if (rows.isNotEmpty) ...[
+          DexHeading('Best Odds'),
+          for (final group in groups.entries.take(all ? groups.length : 3))
+            ListTile(
+              leading: gameImage(group.value.first),
+              title: Wrap(
+                spacing: 6,
+                children: [
+                  for (final g in group.value) ...[if (g != group.value.first) Text('·'), gameText(g)],
+                ],
+              ),
+              subtitle: Text(
+                [group.key.$2, bestNeed(group.value.first, group.key.$1)].where((v) => v.isNotEmpty).join(' · '),
+              ),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 6,
+                children: [
+                  if (group.key.$4) Icon(Sym.lock, size: 16, color: systemOrange),
+                  Text(group.key.$3.label, style: Txt.headline),
+                ],
+              ),
+              onTap: () async {
+                Game? g = group.value.first;
+                if (group.value.length > 1) {
+                  g = await showDialog<Game>(
+                    context: context,
+                    builder: (c) => SimpleDialog(
+                      title: Text('Which game?'),
+                      children: [
+                        for (final v in group.value) ListTile(title: gameText(v), onTap: () => Navigator.pop(c, v)),
+                      ],
+                    ),
+                  );
+                }
+                if (g != null && context.mounted) {
+                  startHunt(context, NewHuntScreen(target: id, initialGame: g, initialMethod: group.key.$1));
+                }
+              },
+            ),
+          if (groups.length > 3)
+            TextButton(onPressed: () => setState(() => all = !all), child: Text(all ? 'Show Less' : 'Show All')),
+        ],
+      ],
+      'places': [
+        const DexHeading('Where to Find'),
+        if (loading) const LinearProgressIndicator(),
+        if (error != null) ListTile(title: Text(error!), onTap: load),
+        if (encounterGames.any((g) => !files.has(g)))
+          ExpansionTile(
+            title: const Text('Download All Games'),
+            children: [EncounterSettings(onComplete: () => setState(() {}))],
+          )
+        else if (found.isEmpty)
+          Text('Not found in the wild', style: Txt.body.on(Look.of(context).secondary)),
+        for (final MapEntry(key: g, value: (file, places)) in found.entries.take(allPlaces ? 99 : 3))
+          ExpansionTile(
+            key: PageStorageKey(g),
+            leading: SizedBox.square(dimension: 32, child: FittedBox(child: gameImage(g))),
+            title: gameText(g),
+            subtitle: Text(
+              places.map((v) => v.$1['name']).toSet().length == 1
+                  ? '1 place'
+                  : '${places.map((v) => v.$1['name']).toSet().length} places',
+            ),
+            children: [
+              if (warning(id, g) != null)
+                ListTile(
+                  leading: Icon(Sym.lock, color: systemOrange),
+                  title: Text(warning(id, g)!),
+                ),
+              for (final (loc, area, t) in places) ...whereRows(file, loc, area, t, id),
+            ],
+          ),
+        if (found.length > 3)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: () => setState(() => allPlaces = !allPlaces),
+              child: Text(allPlaces ? 'Show Less' : 'Show All ${found.length}'),
+            ),
+          ),
+      ],
+    };
     return OpenPage(
       title: look.displayName,
       types: look.types,
@@ -1293,126 +1275,7 @@ class _PokemonState extends State<PokemonPage> {
               ),
             ],
           ),
-        if (mine.isNotEmpty) ...[
-          DexHeading('Your Catches', count: mine.length),
-          for (final r in mine)
-            OpenCard(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              onTap: () => openPage<void>(context, RecordDetailScreen(recordID: r.id)),
-              child: RecordRow(record: r),
-            ),
-        ],
-        factsPanel(shown, widget.game),
-        if (chain.length > 1) ...[
-          const DexHeading('Evolutions'),
-          SideScroll(
-            children: [
-              for (final (i, v) in chain.indexed) ...[
-                if (i > 0) Icon(Sym.forward, size: 16, color: Look.of(context).label(look.types.first)),
-                Tap(
-                  radius: 12,
-                  onTap: v.id == id
-                      ? null
-                      : () => openPage<void>(
-                          context,
-                          PokemonPage(v.id, game: widget.game, profile: widget.profile, initialShiny: shiny),
-                        ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(6),
-                    child: Column(
-                      children: [
-                        SpriteView(id: v.id, shiny: shiny, size: 72),
-                        Text(v.displayName, style: v.id == id ? Txt.caption.bold : Txt.caption),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ],
-        ...moreFacts(context, shown, game, chain.map((v) => v.dex).toSet()),
-        dexText(e.dex),
-        if (rows.isNotEmpty) ...[
-          DexHeading('Best Odds'),
-          for (final group in groups.entries.take(all ? groups.length : 3))
-            ListTile(
-              leading: gameImage(group.value.first),
-              title: Wrap(
-                spacing: 6,
-                children: [
-                  for (final g in group.value) ...[if (g != group.value.first) Text('·'), gameText(g)],
-                ],
-              ),
-              subtitle: Text(
-                [group.key.$2, bestNeed(group.value.first, group.key.$1)].where((v) => v.isNotEmpty).join(' · '),
-              ),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 6,
-                children: [
-                  if (group.key.$4) Icon(Sym.lock, size: 16, color: systemOrange),
-                  Text(group.key.$3.label, style: Txt.headline),
-                ],
-              ),
-              onTap: () async {
-                Game? g = group.value.first;
-                if (group.value.length > 1) {
-                  g = await showDialog<Game>(
-                    context: context,
-                    builder: (c) => SimpleDialog(
-                      title: Text('Which game?'),
-                      children: [
-                        for (final v in group.value) ListTile(title: gameText(v), onTap: () => Navigator.pop(c, v)),
-                      ],
-                    ),
-                  );
-                }
-                if (g != null && context.mounted) {
-                  startHunt(context, NewHuntScreen(target: id, initialGame: g, initialMethod: group.key.$1));
-                }
-              },
-            ),
-          if (groups.length > 3)
-            TextButton(onPressed: () => setState(() => all = !all), child: Text(all ? 'Show Less' : 'Show All')),
-        ],
-        const DexHeading('Where to Find'),
-        if (loading) const LinearProgressIndicator(),
-        if (error != null) ListTile(title: Text(error!), onTap: load),
-        if (encounterGames.any((g) => !files.has(g)))
-          ExpansionTile(
-            title: const Text('Download All Games'),
-            children: [EncounterSettings(onComplete: () => setState(() {}))],
-          )
-        else if (found.isEmpty)
-          Text('Not found in the wild', style: Txt.body.on(Look.of(context).secondary)),
-        for (final MapEntry(key: g, value: (file, places)) in found.entries.take(allPlaces ? 99 : 3))
-          ExpansionTile(
-            key: PageStorageKey(g),
-            leading: SizedBox.square(dimension: 32, child: FittedBox(child: gameImage(g))),
-            title: gameText(g),
-            subtitle: Text(
-              places.map((v) => v.$1['name']).toSet().length == 1
-                  ? '1 place'
-                  : '${places.map((v) => v.$1['name']).toSet().length} places',
-            ),
-            children: [
-              if (warning(id, g) != null)
-                ListTile(
-                  leading: Icon(Sym.lock, color: systemOrange),
-                  title: Text(warning(id, g)!),
-                ),
-              for (final (loc, area, t) in places) ...whereRows(file, loc, area, t, id),
-            ],
-          ),
-        if (found.length > 3)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(
-              onPressed: () => setState(() => allPlaces = !allPlaces),
-              child: Text(allPlaces ? 'Show Less' : 'Show All ${found.length}'),
-            ),
-          ),
+        for (final part in PartList(PageParts.pokemon, s.local(PageParts.pokemon.key)).shown) ...parts[part]!,
         if (widget.profile != null && exclusive(game, dex(id)) != null)
           ListTile(title: const Text('Version Exclusive'), subtitle: Text(exclusive(game, dex(id))!)),
         ...helpers(context, id),
@@ -1438,10 +1301,10 @@ class _PokemonState extends State<PokemonPage> {
           onTap: () => openPage(
             context,
             LocationPage(
-              Game.fromRaw(data['game']) ?? game,
-              data,
-              loc,
-              index: (loc['areas'] as List).indexOf(area),
+              [Game.fromRaw(data['game']) ?? game],
+              loc['name'],
+              area: area['name'],
+              method: methodName(data, t['method']),
               profile: widget.profile,
             ),
           ),
@@ -1573,14 +1436,15 @@ List<Widget> moreFacts(BuildContext c, int id, Game game, Set<int> family) {
       ExpansionTile(
         title: Text('How to Evolve'),
         children: [
-          if (scoped) ListTile(title: gameText(game), subtitle: Text(localSteps.map((v) => v['how']).join(' · '))),
+          if (scoped)
+            ListTile(title: gameText(game), subtitle: Text(localSteps.map((v) => stepText(v['how'])).join(' · '))),
           for (final rule in familySteps)
             ListTile(
               title: Text('${Pokedex.shared.name(rule["from"].first)} → ${Pokedex.shared.name(rule["to"])}'),
               subtitle: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(rule['how']),
+                  Text(stepText(rule['how'])),
                   Wrap(
                     spacing: 6,
                     children: [

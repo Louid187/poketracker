@@ -113,7 +113,7 @@ void main() {
       testWidgets('Pokemon', (t) async => show(t, PokemonPage(25, game: Game.gold)));
       testWidgets('Location', (t) async {
         final data = jsonDecode(Encounters(store.folder).file(Game.gold).readAsStringSync());
-        await show(t, LocationPage(Game.gold, data, data['locations'][0]));
+        await show(t, LocationPage(const [Game.gold], data['locations'][0]['name'], data: {Game.gold: data}));
       });
       testWidgets('Game Profile', (t) async => show(t, ProfilePage(store.data.profiles.first['id'])));
       testWidgets('Wishlist and Bingo', (t) async {

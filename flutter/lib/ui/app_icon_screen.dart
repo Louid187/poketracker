@@ -12,7 +12,29 @@ import 'form_widgets.dart';
 import 'sprite_view.dart';
 
 class AppIcons {
-  static const iconPokemon = [130, 6, 25, 94, 133, 149, 150, 151, 197, 249, 384, 445, 448, 658, 700, 1007, 1008];
+  static const iconPokemon = [
+    130,
+    6,
+    25,
+    94,
+    133,
+    149,
+    150,
+    151,
+    197,
+    249,
+    384,
+    445,
+    448,
+    658,
+    700,
+    1007,
+    1008,
+    718,
+    10181,
+    10120,
+    10301,
+  ];
 
   /// The primary icon (shiny Gyarados).
   static const defaultPokemon = 130;

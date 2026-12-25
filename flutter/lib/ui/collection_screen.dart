@@ -75,12 +75,16 @@ class _CollectionScreenState extends State<CollectionScreen> {
       select: (id) => setState(() => selected!.add(id) || selected!.remove(id)),
       page: (_, v) => OpenPage(
         title: 'Collection',
-        types: combined
-            ? const ['grass', 'electric']
-            : kind.isShiny
-            ? const ['electric']
-            : const ['grass'],
-        actions: v.marked != null
+        types: ownTypes(
+          store,
+          'collection',
+          combined
+              ? const ['grass', 'electric']
+              : kind.isShiny
+              ? const ['electric']
+              : const ['grass'],
+        ),
+        actions: v.marked != null || v.picking
             ? const []
             : selected != null
             ? [BarButton('Done', Sym.check, () => choosing(false), text: true)]
@@ -88,13 +92,14 @@ class _CollectionScreenState extends State<CollectionScreen> {
                 BarButton(
                   'Add',
                   Sym.add,
-                  combined ? null : () => showAddPokemon(context, isShiny: kind.isShiny),
-                  items: !combined
-                      ? null
-                      : () => [
-                          Item('Add Catch', Sym.add, () => showAddPokemon(context, isShiny: false)),
-                          Item('Add Shiny', Icons.auto_awesome, () => showAddPokemon(context, isShiny: true)),
-                        ],
+                  null,
+                  items: () => [
+                    if (combined || !kind.isShiny)
+                      Item('Add Catch', Sym.add, () => showAddPokemon(context, isShiny: false)),
+                    if (combined || kind.isShiny)
+                      Item('Add Shiny', Icons.auto_awesome, () => showAddPokemon(context, isShiny: true)),
+                    Item('New Team', Icons.groups, () => pickingTeam.value = ''),
+                  ],
                 ),
               ],
         bottom:

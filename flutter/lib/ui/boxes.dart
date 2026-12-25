@@ -312,7 +312,19 @@ class RegionHeader extends StatelessWidget {
 
 /// What a page around the places gets to know.
 class PlacesState {
-  const PlacesState(this.items, this.owned, this.total, this.shinies, this.toEvolve, this.marked, this.bottom);
+  const PlacesState(
+    this.items,
+    this.owned,
+    this.total,
+    this.shinies,
+    this.toEvolve,
+    this.marked,
+    this.bottom, {
+    this.picking = false,
+  });
+
+  /// Pokémon are being picked for a team.
+  final bool picking;
   final List<Widget> items;
   final int owned, total, shinies, toEvolve;
 
@@ -368,6 +380,54 @@ class _Boxes extends State<Boxes> {
   Game? game;
   DateTime? date;
 
+  /// Up to six for a new team.
+  final pick = TeamPick();
+  String get place => widget.profile?['id'] ?? '';
+
+  @override
+  void initState() {
+    super.initState();
+    pickingTeam.addListener(picked);
+    askFill.addListener(asked);
+    WidgetsBinding.instance.addPostFrameCallback((_) => asked());
+  }
+
+  @override
+  void dispose() {
+    pickingTeam.removeListener(picked);
+    askFill.removeListener(asked);
+    if (pick.active) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        pickingTeam.value = null;
+        tabBarHidden.value = false;
+      });
+    }
+    super.dispose();
+  }
+
+  void picked() {
+    final on = pickingTeam.value == place && widget.focus == null && widget.page != null;
+    if (on == pick.active) return;
+    setState(() => on ? pick.active = true : pick.stop());
+    if (!onWindows) tabBarHidden.value = on;
+  }
+
+  void asked() {
+    if (!mounted || !askFill.value || place != '' || widget.focus != null || widget.page == null) return;
+    if (widget.layout != 'boxes') return;
+    askFill.value = false;
+    startFill(AppScope.of(context).lastGame);
+  }
+
+  void startFill(Game start) {
+    setState(() {
+      filling = true;
+      date = null;
+      game = start;
+    });
+    if (!onWindows) tabBarHidden.value = true;
+  }
+
   void stop() => setState(() {
     marked.clear();
     filling = false;
@@ -378,7 +438,7 @@ class _Boxes extends State<Boxes> {
   Widget build(BuildContext context) {
     final s = AppScope.of(context), p = widget.profile, d = Pokedex.shared, look = Look.of(context);
     final focused = widget.focus != null;
-    final mode = focused ? 'All' : boxMode(s), shinyOnly = mode == 'Shiny';
+    final picking = pick.active, mode = focused ? 'All' : boxMode(s), shinyOnly = mode == 'Shiny';
     final saveGame = Game.fromRaw(p?['game']), gen = saveGame?.generation ?? 99;
     final filter = focused
         ? CollectionFilter()
@@ -493,10 +553,10 @@ class _Boxes extends State<Boxes> {
     DexState state(int id) {
       final n = key(id), here = owned[n] ?? const <CaughtRecord>[], caught = here.isNotEmpty;
       final later = caught ? const <CaughtRecord>[] : coming[id] ?? const [];
-      final on = marked.contains(id);
+      final on = picking ? pick.places.contains(id) : marked.contains(id);
       return DexState(
         caught: caught,
-        shiny: on ? shinyOnly : (caught ? here : later).any((r) => r.isShiny),
+        shiny: on && !picking ? shinyOnly : (caught ? here : later).any((r) => r.isShiny),
         waiting: later.isNotEmpty,
         evolves: here.any((r) => r.waiting),
         marked: on,
@@ -538,10 +598,14 @@ class _Boxes extends State<Boxes> {
           label: slotLabel(id),
           onTap: shut
               ? null
+              : picking
+              ? () => setState(() => pick.toggle(id))
               : filling
               ? () => setState(() => marked.add(id) || marked.remove(id))
               : () => open(id),
-          onMenu: filling ? null : (at) => quickMenu(context, at, id, game: saveGame, profile: p),
+          onMenu: filling || picking
+              ? null
+              : (at) => quickMenu(context, at, id, game: saveGame, profile: p, catches: owned[key(id)] ?? const []),
           child: CollectionTile(
             id,
             now,
@@ -624,12 +688,18 @@ class _Boxes extends State<Boxes> {
                 radius: 18,
                 child: Tap(
                   radius: 16,
-                  onTap: choosing ? () => widget.select!(id) : () => open(id),
-                  onMenu: choosing ? null : (at) => quickMenu(context, at, id, game: saveGame, profile: p),
+                  onTap: choosing
+                      ? () => widget.select!(id)
+                      : picking
+                      ? () => setState(() => pick.toggle(id))
+                      : () => open(id),
+                  onMenu: choosing || picking
+                      ? null
+                      : (at) => quickMenu(context, at, id, game: saveGame, profile: p, catches: here),
                   child: CollectionCard(
                     id,
                     now,
-                    selected: chosen,
+                    selected: picking ? pick.places.contains(id) : chosen,
                     records: here,
                     detail: [
                       '#$no',
@@ -642,7 +712,9 @@ class _Boxes extends State<Boxes> {
                         if (here.length > 1) '×${here.length}',
                       ],
                     ].join(' · '),
-                    add: here.isNotEmpty
+                    add: picking
+                        ? () => setState(() => pick.toggle(id))
+                        : here.isNotEmpty
                         ? () => open(id)
                         : () => openPage<void>(
                             context,
@@ -735,23 +807,14 @@ class _Boxes extends State<Boxes> {
       if (boxes.isEmpty) {
         items.add(empty());
       } else {
-        if (!focused && !filling) {
+        if (!focused && !filling && !picking) {
           items.add(
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Row(
                 spacing: 8,
                 children: [
-                  Expanded(
-                    child: _wide(look, 'Fill Boxes', Sym.edit, () {
-                      setState(() {
-                        filling = true;
-                        date = null;
-                        game = saveGame ?? s.lastGame;
-                      });
-                      if (!onWindows) tabBarHidden.value = true;
-                    }),
-                  ),
+                  Expanded(child: _wide(look, 'Fill Boxes', Sym.edit, () => startFill(saveGame ?? s.lastGame))),
                   if (!single)
                     Expanded(
                       child: MenuTap(
@@ -837,7 +900,30 @@ class _Boxes extends State<Boxes> {
       every.where((id) => owned[key(id)]?.any((r) => r.isShiny) == true).length,
       coming.entries.where((e) => !owned.containsKey(key(e.key))).length,
       filling ? marked.length : null,
-      filling ? _bar(context, s, look, shinyOnly) : null,
+      filling
+          ? _bar(context, s, look, shinyOnly)
+          : picking
+          ? TeamPickBar(
+              TeamPick.members(pick.places, sourceID, (id) {
+                final here = owned[key(id)];
+                if (here != null) return here;
+                // Shiny or normal, whichever there is; the shown kind first.
+                return [
+                  for (final r in s.records)
+                    if (p == null
+                        ? key(recordSlot(r, s, gen)) == key(id)
+                        : r.extra['profileID'] == p['id'] &&
+                              r.currentlyInRaw == null &&
+                              key(recordSlot(r, s, gen)) == key(id))
+                      r,
+                ];
+              }),
+              profile: p?['id'],
+              remove: (i) => setState(() => pick.toggle(pick.places[i])),
+              stop: () => pickingTeam.value = null,
+            )
+          : null,
+      picking: picking,
     );
     return widget.page?.call(context, result) ??
         ListView(padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12), children: items);

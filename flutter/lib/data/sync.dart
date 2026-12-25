@@ -13,7 +13,7 @@ import 'app_store.dart';
 import 'channel.dart';
 import 'ledger.dart';
 
-const appVersion = '0.9.0';
+const appVersion = '0.9.8';
 
 const versions = {'protocol': 4, 'dataVersion': 4};
 bool compatible(Map m) => m['protocol'] == 4 && m['dataVersion'] == 4;
@@ -397,11 +397,24 @@ class Sync extends ChangeNotifier {
     await announce();
   }
 
+  /// Kinds that came after protocol 4: only sent to a device whose summary lists them.
+  static const announced = ['team'];
+  final kinds = Expando<Set<String>>();
+
+  /// What a device with this inventory doesn't have yet.
+  static List<MapEntry<String, Json>> missing(Map<String, Json> current, Map inventory, Set<String> kinds) => [
+    for (final x in current.entries)
+      if ((!announced.contains(x.value['kind']) || kinds.contains(x.value['kind'])) &&
+          !covers(inventory[x.key] ?? {}, x.value['version']))
+        x,
+  ];
+
   Json get summary => {
     'type': 'summary',
     'members': members,
     'items': ledger.summary(false),
     'tombstones': ledger.summary(true),
+    'kinds': announced,
   };
   Future<void> announce([Channel? except]) async {
     if (ledger.refresh()) await store.save();
@@ -500,6 +513,7 @@ class Sync extends ChangeNotifier {
           await announce(c);
         }
         check(member(who) != null);
+        kinds[c] = {...?(frame['kinds'] as List?)?.whereType<String>()};
         known[c] = <String, dynamic>{...frame['items'], ...frame['tombstones']};
         error = null;
         scheduleBackup();
@@ -568,9 +582,7 @@ class Sync extends ChangeNotifier {
         final c = e.value;
         final inventory = known[c];
         if (inventory == null || member(e.key) == null) continue;
-        final changes = ledger.current.entries
-            .where((x) => !covers(inventory[x.key] ?? {}, x.value['version']))
-            .toList();
+        final changes = missing(ledger.current, inventory, kinds[c] ?? {});
         if (changes.isNotEmpty) await publish(c, changes, inventory);
         if (ticks % 30 == 0) await c.send({'type': 'ping'});
       }
