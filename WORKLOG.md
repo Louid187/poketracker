@@ -30,6 +30,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Build local Windows and Android candidates for 0.8.15 and 0.9.0 together.
 - [x] Rebuilt the Windows and Android screens on the 0.9.0 design and published both builds on `v0.9.0` (user's go-ahead, 2026-12-24).
 - [ ] Port 0.9.1 to 0.9.8 together (sections 3.35 to 3.42) and attach the builds to `v0.9.8`.
+- [ ] Add **Zygarde** as an app icon on Windows and Android (user, 2026-12-25), the same picture as on iOS. The Mac draws it in the next patch: take it from `apple/PokeTracker/Resources/Assets.xcassets/`.
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -43,7 +44,11 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] 0.5.0: Pokédex + everything rated Next + Game profiles (released on iOS 2026-12-20).
 - [x] (0.9.2) Best Odds offers Poké Radar for cave-only Pokémon such as Unown: the encounter data needs to tell grass from caves.
 - [x] (0.9.2) **Scrolling lags on the iPhone** in the Collection (the global one) with the moving sprites (user, 2026-12-24, on 0.9.0). Fixed with one picture per sprite; measured in the simulator, the user checks it on the iPhone.
+- [ ] Next patch: add **Zygarde** (718, shiny) as an app icon (user, 2026-12-25). Draw it like the others, then tell the PC in the worklog.
 - [x] The Mac app crashed when the moves of a Pokémon were opened: a window takes only one search field in its toolbar. The page has its own now (`LearnsetView`).
+
+## 2026-12-25 · Mac · Claude (Opus 5.6)
+- Notes only: Zygarde as an app icon for the next patch, on iOS, Windows and Android. Added to both open lists and the roadmap in `AGENTS.md`.
 
 ## 2026-12-25 · Mac · Claude (Opus 5.6)
 - **0.9.8 released** for iPhone and Mac: Customize in Settings (tab bar, tab and app icon shortcuts, start page, page colors, Hunts page, hunt screen, Pokémon page, counting, swipes). iPhone only; the Mac build
