@@ -366,7 +366,7 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   - **Soul Link between two devices** (later; the runs themselves shipped in 0.9.5): only the run is shared, with a code, never through device linking (that merges whole collections); each player writes only their own side.
     Connection: direct at home or over Tailscale, later the sync server with encrypted runs. Proposed, not decided. Still missing: story order of places and level caps (no source).
   - **Next patch: Zygarde as an app icon** (user, 2026-12-25: "Add to the notes for the next patch and also on android and windows to add zygarde as app icon"): on iOS, Windows and Android, shiny
-    and drawn like the others (`docs/technical.md`, App icons). Zygarde's usual form (718) unless the user picks another one.
+    and drawn like the others (`docs/technical.md`, App icons). "Do all forms": four icons, 50% (718), 10% (10181), Complete (10120) and Mega (10301).
   - **Custom Page** (user, 2026-12-25: "note for later: Custom Page: Pin a page of choosing to the fifth button, or any button in that way"): any page pinned to the
     tab bar's fifth button, or to another button, so it opens as its own page there. The extra button's shortcuts (see Customize) are the start of it. No version yet.
   - **The UI in other languages** (user, 2026-12-25: "Translating UI will come later"): no version yet. Everything from the games is translated since 0.9.4.
