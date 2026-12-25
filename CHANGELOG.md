@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.9.9] – 2026-12-25
+
+### Added
+- **Maps** in the Dex tools: the first version. Move around a town, route or cave, as a little landscape with trees, houses, slopes and shadows, from above or in 3D, and go through its doors to the next map. Tap people, items and trainers to see who or what they are. So far for FireRed and LeafGreen: Kanto and the Sevii Islands, downloaded the first time you open Maps.
+- **Pokémon on the map**: every way to find them there with the rates. Tap a Pokémon to light up the spots where it appears.
+- **Pull Down for Global Search** in Settings: turn it off if you don't want pulling down to open the search. On iPhone, the app asks when you choose Search as the extra button.
+- **Newest Release on GitHub** at the bottom of Settings.
+
 ## [0.9.8] – 2026-12-25
 
 ### Added

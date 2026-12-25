@@ -1,9 +1,9 @@
 # User guide
 
-Up to date as of 0.9.8
+Up to date as of 0.9.9
 
 ## Global Search
-- **Pull down** at the top of any page until the bar turns white, then let go, also on a hunt's counter. Pages that a pull down closes, such as Settings and forms, don't have it. On the Mac also **View → Global Search** (Shift-Command-F).
+- **Pull down** at the top of any page until the bar turns white, then let go, also on a hunt's counter. Pages that a pull down closes, such as Settings and forms, don't have it. On the Mac also **View → Global Search** (Shift-Command-F). **Settings → Pull Down for Global Search** turns the pull off.
 - The search bar opens at the bottom, over the page you were on. The results appear above it once you type. Close it with **X** or by tapping the page.
 - It finds Pokémon (name, form or Dex number), your hunts, catches, save files, wishes and plans, and places, moves, items and abilities.
 - Your own texts count too: nicknames, notes, tags, trainers, ID numbers, places, events, marks and ribbons of a catch, the lists and notes of a wish, and the stops and tasks of a plan.
@@ -327,6 +327,10 @@ shows how many match and closes the filter.
   many you don't have in any game, shiny or not. Counterparts such as Zangoose and Seviper stand side by side. **Missing** hides them once you have both completely, **All** shows everything; complete lines are dimmed. A check marks what you own; tap a Pokémon for its page. Tap a version
   at the top to see only that one, and again for both. For Gold · Silver, Ruby · Sapphire and Diamond · Pearl, **Also in** names the third version if it has it. Left out: Pokémon that the Friend
   Safari, an in-game trade or Dynamax Adventures give both versions, and Pokémon only from events or special raids, such as Walking Wake.
+- **Maps** (tools button): choose a game, then its region (Kanto or the Sevii Islands) and a town, route or place, or search all of the game. Drag to move, pinch or tap twice to zoom; the buttons at the top show the whole map and switch between flat and 3D. In 3D, turn the map with two fingers or with the round button for a quarter turn. Where a place has several heights, **Levels** hides the higher ones. Tap a door or
+  way out to see where it leads, then **Go** (or tap it again). Tap a person, trainer or item for its name. Below the map are the ways to find Pokémon there, with rates and what you've caught: tap a Pokémon to light up its
+  spots, tap grass or water for what appears in it. The maps are downloaded the first time you open Maps and then work offline; newer ones come with the game data.
+  Pokémon Centers have a red roof, Poké Marts a blue one and Gyms a golden one. Stairs and slopes are where you can walk up; steep edges can't be crossed, and an arrow on a ledge shows where you jump down.
 - **Safari Zone** (tools button): choose the game. The list shows what you're missing there (or **All**), with the chance to catch each Pokémon with 30 balls and the best first throw; the button at the top right sorts. **Balls Left** counts down as you
   throw, − and + correct it, and **New Visit** starts again with all balls. Tap a Pokémon to play the encounter: tap what you throw, then what the Pokémon does, and the best next throw is marked **BEST**. The number on each throw is the chance to catch it in the end if you
   go on in the best way. **Caught** opens the catch form with the Safari Ball, **Fled** ends the encounter, and the arrow at the top takes back a turn. **Compared** shows how much each first throw is worth. A Pokémon decides to flee before your throw counts, so bait, mud,
@@ -530,7 +534,7 @@ Open Settings with the **gear** at the top left of the Hunts screen. Tiles show 
   - **Colors**: One per Tab, Same for All, or Like the Pages (the color of the page you're on). **Color Only the Open Tab** leaves the others white.
   - **Above the Tabs**: the count, timer or chance of your hunt with **+1**, or your route plan. With several active hunts it's the one you counted last;
     hold it to switch. It disappears while no hunt is active, and on a hunt's own page. Needs iOS 26.1.
-  - **Extra Button**: Search, Count +1, New Hunt, another shortcut under **Other**, or none. Five fit in the bar, so the Teams tab and the extra button switch each other off.
+  - **Extra Button**: Search, Count +1, New Hunt, another shortcut under **Other**, or none. Five fit in the bar, so the Teams tab and the extra button switch each other off. When you change it to Search, the app asks whether pulling down should still open Global Search.
   - **Active Hunts on the Hunts Tab**: a red dot or their number.
   - **When You Scroll**: the bar keeps its size, or shrinks on the way down or up. Needs iOS 26.
   - **Copy Mine** and **Paste a Friend's** share a bar as a short code. **Back to Default** starts over.
@@ -580,6 +584,7 @@ Open Settings with the **gear** at the top left of the Hunts screen. Tiles show 
 - **Test Mode**: see [Test Mode](#test-mode).
 - **Menu Bar Counter** (Mac only): the count of the current hunt in the menu bar.
 - **What's New**: the first time you open a new version, a page shows what changed since your last one. In Settings you can open it again, and **Older Versions** shows all of them. A plus is something new, a tool something fixed.
+- **Newest Release on GitHub**: opens the page of the newest release.
 
 ## Trash
 Deleting a hunt, catch, route plan, profile, wish or bingo card shows an **Undo** bar for a few seconds and

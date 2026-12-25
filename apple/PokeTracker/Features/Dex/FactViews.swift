@@ -35,6 +35,8 @@ enum FactRoute: Hashable {
     case safariPokemon(Int, Game)
     /// The Team Builder.
     case teams
+    /// The maps of the games, one folder of them, and one map (0.9.9).
+    case maps, mapFolder(String), map(String)
     /// Choose a Pokémon for a tool first.
     case choose(PokemonTool)
     case event(EventList.Event)
@@ -71,6 +73,9 @@ extension View {
             case .safari: SafariView()
             case .safariPokemon(let id, let game): if let entry = Pokedex.shared.entry(id) { SafariPokemonView(entry: entry, game: game) }
             case .teams: TeamListView()
+            case .maps: MapsView()
+            case .mapFolder(let id): MapFolderView(id: id)
+            case .map(let id): MapView(start: id)
             case .donuts: DonutsView()
             case .donutMix(let mix): DonutMixView(start: mix)
             case .gameEvents(let game): GameEventsView(game: game)

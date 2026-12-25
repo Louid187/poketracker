@@ -5,7 +5,7 @@ import SwiftUI
 enum DexTool: String, CaseIterable, Identifiable {
     case effectiveness, natures, abilities, ivs, training, teams
     case exclusives, catchChance, safari, eggs, odds
-    case sandwich, donuts, events
+    case maps, sandwich, donuts, events
 
     enum Group: String, CaseIterable, Identifiable {
         case pokemon = "Pokémon", catching = "Catching", games = "Games"
@@ -14,7 +14,7 @@ enum DexTool: String, CaseIterable, Identifiable {
             switch self {
             case .pokemon: [.effectiveness, .natures, .abilities, .ivs, .training, .teams]
             case .catching: [.exclusives, .catchChance, .safari, .eggs, .odds]
-            case .games: [.sandwich, .donuts, .events]
+            case .games: [.maps, .sandwich, .donuts, .events]
             }
         }
     }
@@ -34,6 +34,7 @@ enum DexTool: String, CaseIterable, Identifiable {
         case .safari: "Safari Zone"
         case .eggs: "Egg Helper"
         case .odds: "Odds Calculator"
+        case .maps: "Maps"
         case .sandwich: "Sandwich"
         case .donuts: "Donuts"
         case .events: "Events"
@@ -53,6 +54,7 @@ enum DexTool: String, CaseIterable, Identifiable {
         case .safari: "binoculars.fill"
         case .eggs: "oval.portrait.fill"
         case .odds: "plus.forwardslash.minus"
+        case .maps: "map.fill"
         case .sandwich: "fork.knife"
         case .donuts: "circle.circle.fill"
         case .events: "gift.fill"
@@ -73,6 +75,7 @@ enum DexTool: String, CaseIterable, Identifiable {
         case .safari: "rock"
         case .eggs: "fairy"
         case .odds: "ghost"
+        case .maps: "steel"
         case .sandwich: "ground"
         case .donuts: "bug"
         case .events: "ice"
@@ -91,6 +94,7 @@ enum DexTool: String, CaseIterable, Identifiable {
         case .catchChance: .choose(.catchChance)
         case .safari: .safari
         case .eggs: .choose(.eggs)
+        case .maps: .maps
         case .sandwich: .sandwich
         case .donuts: .donuts
         case .events: .events(nil)

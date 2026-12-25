@@ -284,6 +284,7 @@ struct DownloadsPage: View {
     private let encounters = EncounterStore.shared
     private let data = GameDataStore.shared
     private let updater = DataUpdater.shared
+    private let maps = MapStore.shared
 
     private func missing(_ style: SpriteStyle) -> Bool { have[style, default: 0] < totals[style, default: 0] }
 
@@ -319,11 +320,12 @@ struct DownloadsPage: View {
 
     @ViewBuilder private var gameData: some View {
         let loading = encounters.downloadingAll || data.downloadingAll
-        let have = encounters.downloadedCount + data.downloadedCount
+        let have = encounters.downloadedCount + data.downloadedCount + (maps.isDownloaded ? 1 : 0)
         VStack(alignment: .leading, spacing: 0) {
             DexHeading(title: Text("Game Data")).padding(.top, 12)
             line("Encounters", encounters.downloadedCount, EncounterStore.games.count)
             line("Moves and Items", data.downloadedCount, GameDataStore.allPaths.count)
+            line("Maps", maps.isDownloaded ? 1 : 0, 1)
             HStack {
                 Text("Data From").font(.headline)
                 Spacer()
@@ -339,9 +341,9 @@ struct DownloadsPage: View {
             if loading {
                 HStack(spacing: 8) { ProgressView(); Text("Downloading…").font(.headline) }.frame(maxWidth: .infinity, minHeight: 46).padding(.top, 10)
             } else {
-                if have < EncounterStore.games.count + GameDataStore.allPaths.count {
+                if have < EncounterStore.games.count + GameDataStore.allPaths.count + 1 {
                     OpenButton("Download All", systemImage: "arrow.down.circle") {
-                        Task { await encounters.downloadAll(); await data.downloadAll(); refresh += 1 }
+                        Task { await maps.load(); await encounters.downloadAll(); await data.downloadAll(); refresh += 1 }
                     }
                     .padding(.top, 10)
                 }
@@ -350,7 +352,7 @@ struct DownloadsPage: View {
         }
         .id(refresh)
         .confirmationDialog("Delete all downloaded game data?", isPresented: $deletingData, titleVisibility: .visible) {
-            Button("Delete", role: .destructive) { encounters.deleteAll(); data.deleteAll(); GameTexts.shared.deleteAll(); DexEntryStore.shared.deleteAll(); refresh += 1 }
+            Button("Delete", role: .destructive) { encounters.deleteAll(); data.deleteAll(); maps.deleteAll(); GameTexts.shared.deleteAll(); DexEntryStore.shared.deleteAll(); refresh += 1 }
         }
         .background {
             Color.clear.confirmationDialog("Delete all downloaded \(deletingSprites?.name ?? "") sprites?", isPresented: Binding(

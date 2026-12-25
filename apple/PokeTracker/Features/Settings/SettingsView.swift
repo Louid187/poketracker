@@ -6,6 +6,7 @@ struct SettingsView: View {
     @Environment(SyncService.self) private var sync
     @Environment(\.dismiss) private var dismiss
     @AppStorage(UpdateCheck.enabledKey) private var checkForUpdates = true
+    @AppStorage(SearchPull.key) private var pullForSearch = true
     @AppStorage(HuntMilestone.enabledKey) private var milestones = true
     @AppStorage(EventReminder.key) private var eventReminders = false
     @AppStorage(SpriteStyle.storageKey) private var styleRaw = SpriteStyle.home.rawValue
@@ -42,6 +43,7 @@ struct SettingsView: View {
                 #endif
                 tiles
                 VStack(spacing: 2) {
+                    SettingSwitch("Pull Down for Global Search", isOn: $pullForSearch)
                     SettingSwitch("Remind Me Before Events End", isOn: $eventReminders)
                         .onChange(of: eventReminders) { _, on in
                             guard on else { return }
@@ -60,6 +62,11 @@ struct SettingsView: View {
                 .padding(.top, 14)
                 Button { showsNews = true } label: {
                     HStack { Text("What's New"); Spacer(); Image(systemName: "chevron.right").font(.subheadline.bold()).opacity(0.5) }
+                        .font(.headline).frame(minHeight: 42).contentShape(.rect)
+                }
+                .buttonStyle(OpenRowStyle())
+                Link(destination: UpdateCheck.releasePage) {
+                    HStack { Text("Newest Release on GitHub"); Spacer(); Image(systemName: "arrow.up.right").font(.subheadline.bold()).opacity(0.5) }
                         .font(.headline).frame(minHeight: 42).contentShape(.rect)
                 }
                 .buttonStyle(OpenRowStyle())

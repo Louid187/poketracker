@@ -34,6 +34,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [ ] Luckiest without odds: `ShinyStats` in `StatsView.swift` takes the counted catch with the fewest encounters when no catch has a luck
   (`ranking.first?.record ?? counted.min…`). `luckiest` in `flutter/lib/models/stats.dart` gives nothing then. Add the fallback in the next version and
   put the test back to a catch without odds.
+- [ ] Port 0.9.9 (section 3.43 in `docs/port-0.5.0.md`): Maps, the switch for pulling down for Global Search, the link to the newest release. With the next release for Windows and Android.
 
 ## Open for Mac
 - [x] Run `zsh tools/publish_docs.sh`: the changelog now has Windows and Android in 0.9.8.
@@ -51,6 +52,12 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] (0.9.2) **Scrolling lags on the iPhone** in the Collection (the global one) with the moving sprites (user, 2026-12-24, on 0.9.0). Fixed with one picture per sprite; measured in the simulator, the user checks it on the iPhone.
 - [x] Next patch: add **Zygarde** in all four forms, shiny, as app icons (user, 2026-12-25): 50% (718), 10% (10181), Complete (10120) and Mega (10301). Draw them like the others, then tell the PC in the worklog.
 - [x] The Mac app crashed when the moves of a Pokémon were opened: a window takes only one search field in its toolbar. The page has its own now (`LearnsetView`).
+
+## 2026-12-25 · Mac · Claude (Opus 5.6)
+- Released 0.9.9 for iPhone and Mac: Maps for FireRed and LeafGreen in the Dex tools, and the two wishes for this patch (pull down switch, link to the newest release).
+- The maps are in a public repo of their own, `Louid187/poketracker-maps`, and are downloaded by the app. New maps need no app update.
+- For the PC: section 3.43 of the port notes. `MapLand.swift` holds the rules of the look, `MapScene.swift` is Metal and needs a counterpart. The Luckiest point is still open.
+- All iOS tests pass. Seen in the simulator, not measured on an iPhone. The Mac app was only built and installed.
 
 ## 2026-12-25 · Mac · Claude (Opus 5.6)
 - Notes only, nothing built: two wishes for the next patch are in the roadmap in `AGENTS.md` ("For the next patch"): a setting that turns pulling down for

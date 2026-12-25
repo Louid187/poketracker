@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.9.8
+Up to date as of 0.9.9
 
 ## Architecture
 - SwiftUI, iOS 18+ (iPhone only, portrait) and macOS 15+. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -182,6 +182,11 @@ records, Random Shiny and sprite URLs.
 - `lastSeenRelease` (0.9.0) is written only by finished builds: debug builds carry the number of the version they lead to, so `lastSeenVersion` alone would hide the notice and What's New.
 
 ## Pokédex data (0.5.0)
+- **Maps** (0.9.9): in the public repo `Louid187/poketracker-maps`, one JSON file per pair of games (format 1, `folders` and `maps`) and `versions.json` with their SHA-256, like the one in `shared/data`.
+  `MapStore` downloads them the first time Maps is opened (Application Support/Maps) and looks for newer ones with the daily data check; newer maps are used the next time Maps is opened.
+  `MapLand` turns any map into triangles (nothing is drawn by hand, so new maps get the same look): trees two by two, houses cut into rectangles with one per door, their roof from the map behind the door,
+  steps and waterfalls as slopes between the ground at both ends, open ground in line with a row of ledges as a ramp, every other edge steep. `MapScene` draws it with Metal; the shader is a string, because
+  .metal files need an extra Xcode download. It only draws when something moves. From above the map is drawn once as a picture and only that picture moves, to save power; very close up the landscape itself is drawn.
 - **Encounters**: `tools/build_encounters.py <pokeapi-csv-dir>` writes `shared/data/encounters/<game>.json`
   (format in `shared/formats/README.md`). The app downloads them from the repo's raw GitHub URL on
   first use (`EncounterStore`, Application Support/Encounters) and keeps them. PokeAPI covers Gen 2–8;

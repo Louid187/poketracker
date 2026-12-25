@@ -109,6 +109,8 @@ struct TabBarLayout: Codable, Equatable {
         self.side = side
         if side != .off { tabs.removeAll { $0 == .teams } }
     }
+    /// Search was just put on the extra button, so pulling down for it may not be needed any more.
+    func addsSearch(to old: TabBarLayout) -> Bool { button == .search && old.button != .search }
     /// What the extra button does.
     var button: Shortcut? {
         switch side {

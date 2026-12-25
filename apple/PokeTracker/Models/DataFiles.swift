@@ -112,13 +112,15 @@ final class DataUpdater {
     private let fetch: (URL) async throws -> Data
     private let encounters: EncounterStore
     private let gameData: GameDataStore
+    private let maps: MapStore
 
-    init(files: DataFiles = .shared, encounters: EncounterStore? = nil, gameData: GameDataStore? = nil,
+    init(files: DataFiles = .shared, encounters: EncounterStore? = nil, gameData: GameDataStore? = nil, maps: MapStore? = nil,
          fetch: @escaping (URL) async throws -> Data = DataUpdater.fresh) {
         self.files = files
         self.fetch = fetch
         self.encounters = encounters ?? .shared
         self.gameData = gameData ?? .shared
+        self.maps = maps ?? .shared
     }
 
     /// Past the device's own cache, which could still have the version from before.
@@ -164,7 +166,9 @@ final class DataUpdater {
                 if let hash = latest.files["\(name).json"], hash != files.active.files["\(name).json"] { waiting = true }
             }
             let first = try await encounters.refresh(latest.files), second = try await gameData.refresh(latest.files)
-            return waiting ? .nextStart : first || second ? .updated : .current
+            // From a repo of their own: if that can't be reached, the rest still counts.
+            let third = (try? await maps.refresh()) ?? false
+            return waiting ? .nextStart : first || second || third ? .updated : .current
         } catch {
             return .failed
         }

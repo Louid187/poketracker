@@ -225,6 +225,10 @@ Build teams with moves and a type table, link one to your playthrough, and impor
 
 Make the app your own: the tab bar, shortcuts, page colors, page layouts, counting and swipes. Windows and Android include everything since 0.9.0. [What's in it](changelog.md#v0.9.8)
 
+### 0.9.9 · Maps
+
+Towns, routes and caves of FireRed and LeafGreen as little landscapes, flat or in 3D, with the spots where each Pokémon appears. For iPhone and Mac. [What's in it](changelog.md#v0.9.9)
+
 </div>
 
 <div class="tl next" markdown>
@@ -233,6 +237,7 @@ Make the app your own: the tab bar, shortcuts, page colors, page layouts, counti
 ### After 0.9
 
 - **The app in your language**: its own buttons and menus too, after everything from the games.
+- **Maps of more games**, HeartGold and SoulSilver first
 - **Custom Page**: pin any page to a button in the tab bar
 - **A server** that keeps your devices in sync
 - **Soul Link together**: both players' devices connected, so nobody types in the other side

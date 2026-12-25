@@ -59,7 +59,7 @@ final class Release078Tests: XCTestCase {
         let files = DataFiles(folder: folder.appendingPathComponent("Data"))
         let store = EncounterStore(folder: old, fetch: fetch)
         let updater = DataUpdater(files: files, encounters: store,
-                                  gameData: GameDataStore(folder: folder.appendingPathComponent("GameData"), fetch: fetch), fetch: fetch)
+                                  gameData: GameDataStore(folder: folder.appendingPathComponent("GameData"), fetch: fetch), maps: MapStore(folder: folder.appendingPathComponent("M"), fetch: fetch), fetch: fetch)
 
         // A damaged download changes nothing.
         let first = await updater.check()
@@ -109,7 +109,7 @@ final class Release078Tests: XCTestCase {
             let files = DataFiles(folder: folder.appendingPathComponent("Data"))
             let events = RunningEvents(data: files.url("running").flatMap { try? Data(contentsOf: $0) })
             let updater = DataUpdater(files: files, encounters: EncounterStore(folder: folder.appendingPathComponent("E"), fetch: fetch),
-                                      gameData: GameDataStore(folder: folder.appendingPathComponent("G"), fetch: fetch), fetch: fetch)
+                                      gameData: GameDataStore(folder: folder.appendingPathComponent("G"), fetch: fetch), maps: MapStore(folder: folder.appendingPathComponent("M"), fetch: fetch), fetch: fetch)
             return (events.all.contains { $0.id == "mistake" }, await updater.check())
         }
         var now = await start()
@@ -136,7 +136,7 @@ final class Release078Tests: XCTestCase {
             return url.lastPathComponent == "versions.json" ? live : places
         }
         let updater = DataUpdater(files: DataFiles(folder: folder.appendingPathComponent("Data")), encounters: EncounterStore(folder: old, fetch: fetch),
-                                  gameData: GameDataStore(folder: folder.appendingPathComponent("G"), fetch: fetch), fetch: fetch)
+                                  gameData: GameDataStore(folder: folder.appendingPathComponent("G"), fetch: fetch), maps: MapStore(folder: folder.appendingPathComponent("M"), fetch: fetch), fetch: fetch)
         let outcome = await updater.check()
         XCTAssertEqual(outcome, .current)
         XCTAssertEqual(asked, ["versions.json"])
@@ -149,7 +149,7 @@ final class Release078Tests: XCTestCase {
         let own = try JSONEncoder().encode(DataFiles.shared.bundled)
         let fetch: (URL) async throws -> Data = { _ in checks += 1; return own }
         let updater = DataUpdater(files: DataFiles(folder: folder), encounters: EncounterStore(folder: folder, fetch: fetch),
-                                  gameData: GameDataStore(folder: folder, fetch: fetch), fetch: fetch)
+                                  gameData: GameDataStore(folder: folder, fetch: fetch), maps: MapStore(folder: folder.appendingPathComponent("M"), fetch: fetch), fetch: fetch)
         defaults.set(false, forKey: UpdateCheck.enabledKey)
         await updater.checkDaily(defaults: defaults)
         XCTAssertEqual(checks, 0)

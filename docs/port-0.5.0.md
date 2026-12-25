@@ -1,6 +1,6 @@
 # Porting 0.5.0 and 0.6.0 to Windows and Android (on the PC)
 
-Up to date as of 0.9.8. For the coding agent on the Windows PC, and for you.
+Up to date as of 0.9.9. For the coding agent on the Windows PC, and for you.
 
 iOS 0.5.0 is released (`v0.5.0`, IPA attached). 0.5.0 is a major feature release, so Windows and
 Android get it too: port everything to the Flutter app in `flutter/`, then attach the Windows zip
@@ -522,6 +522,17 @@ Tab Bar in detail:
 - **Not possible:** Apple's Liquid Glass. Android keeps its own bar with the colored pill behind the open tab. Full Color When Open works, without the sliding glass.
 
 **Order:** port 0.9.1 to 0.9.7 first, Customize last. The Teams tab needs the Team Builder (0.9.7), and shortcuts to newer Dex tools need those tools.
+
+### 3.43 iOS 0.9.9 (Maps)
+No backup or sync change. Reference `Models/GameMaps.swift` and `Features/Maps/`; mirror `GameMapTests.swift` and the new cases in `TabBarTests.swift`. How it works: `docs/technical.md` → Pokédex data → Maps.
+- **Maps** in the Dex tools, group Games. One entry per pair of games, then a page with the region (Kanto | Sevii Islands), a search over the whole game, and Towns and Cities, Routes, Places.
+- **Data**: `versions.json` and one file per pair of games from `https://raw.githubusercontent.com/Louid187/poketracker-maps/main/`. Downloaded when Maps is first opened, checked against its SHA-256, newer ones with the daily
+  data check. Write `versions.json` last, take only plain file names, and leave out single maps that can't be read. Also a line in the downloads in Settings, and part of Delete.
+- **Pokémon**: `MapWild` joins `encounters/<game>.json` to the map: `place` and `area` say where, the ground or the thing says how. Rates are never in the maps.
+- **One map**: drag, zoom, Whole Map, 2D and 3D, Levels, a door card with Go, cards for people, trainers and items, the ways to find Pokémon with their rates, tap one to light up its spots. In 3D turn with two fingers or the round button.
+- **The look** is made from the data by `MapLand`: port its rules one to one, so a map looks the same everywhere. `MapScene` is Metal and has to be written anew. 2D has to save power: one picture that moves, drawn again only when needed.
+- **Pull Down for Global Search** in Settings (`pullForSearch`, on by default, per device). When Search becomes the extra button, ask "Keep Pulling Down for Global Search?" with Keep and Turn Off (`TabBarLayout.addsSearch`).
+- **Newest Release on GitHub** at the bottom of Settings: https://github.com/Louid187/poketracker/releases/latest.
 
 ## 4. Tests (offline only)
 Mirror the Swift tests in `apple/PokeTrackerTests/ProfileTests.swift` and the updated

@@ -8,6 +8,12 @@ struct TabBarPage: View {
     /// The tab whose symbol and color are shown.
     @State private var tab = BarTab.hunts
     @State private var message: String?
+    @AppStorage(SearchPull.key) private var pulls = true
+    /// Asks whether pulling down should still open the search.
+    @State private var asksPull = false
+    /// Search was chosen on the page of all shortcuts: asked once that is closed.
+    @State private var asksLater = false
+    @State private var pullNote = ""
 
     private var layout: Binding<TabBarLayout> { Binding { TabBarLayout(raw: raw) } set: { raw = $0.raw } }
 
@@ -65,10 +71,15 @@ struct TabBarPage: View {
                 }
                 DexHeading(title: Text("Extra Button"))
                 OpenSegments(options: [(.off, "None"), (.search, "Search"), (.plus, "Count +1"), (.hunt, "New Hunt"), (.own, "Other")], shown: Binding { l.side } set: { new in
-                    if new != .off, l.tabs.contains(.teams) { message = "Five fit in the bar. The Teams tab is now off." }
+                    let note = new != .off && l.tabs.contains(.teams) ? "Five fit in the bar. The Teams tab is now off." : nil
                     layout.wrappedValue.set(side: new)
+                    // One alert at a time.
+                    if pulls, layout.wrappedValue.addsSearch(to: l) { pullNote = note ?? ""; asksPull = true } else { message = note }
                 })
-                if l.side == .own { OwnButtonRow(layout: layout) }
+                if l.side == .own { OwnButtonRow(layout: Binding { l } set: { new in
+                    asksLater = pulls && new.addsSearch(to: l)
+                    layout.wrappedValue = new
+                }) }
                 DexHeading(title: Text("Active Hunts on the Hunts Tab"))
                 OpenSegments(options: [(.off, "Hidden"), (.dot, "Red Dot"), (.number, "Number")], shown: layout.badge)
                 if TabBarSupport.shrinks {
@@ -96,6 +107,16 @@ struct TabBarPage: View {
             BarPreview(layout: l, tab: $tab).padding(.horizontal, 16).padding(.top, 22)
                 .background { LinearGradient(colors: [Color.page.opacity(0), Color.page, Color.page], startPoint: .top, endPoint: .bottom).ignoresSafeArea() }
         }
+        .onAppear {
+            guard asksLater else { return }
+            asksLater = false
+            pullNote = ""
+            asksPull = true
+        }
+        .alert("Keep Pulling Down for Global Search?", isPresented: $asksPull) {
+            Button("Keep") {}
+            Button("Turn Off") { pulls = false }
+        } message: { if !pullNote.isEmpty { Text(pullNote) } }
         .onChange(of: l.tabs) { _, tabs in if !tabs.contains(tab) { tab = .hunts } }
         .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) { Button("OK") { message = nil } }
     }

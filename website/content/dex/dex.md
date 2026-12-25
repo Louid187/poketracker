@@ -1,7 +1,7 @@
 # The Dex
 
 Four views, picked at the top of the tab: **Pokémon**, **Places**, **Moves** and **Items**. The tools button at the top opens the **Tools** screen, as a list or as tiles. It has the running event, the
-[Effectiveness](#effectiveness) chart, the chart of all **Natures**, [Abilities](#abilities), the [IV Calculator](#iv-calculator), [EV Training](#ev-training), [Version Exclusives](#version-exclusives), **Catch Chance**, the [Safari Zone](#safari-zone), the [Team Builder](#team-builder), the **Egg Helper**, **Sandwich** recipes, [Donuts](../hunting/tools.md#donuts), the [events](#events) and the [odds calculator](../hunting/tools.md#odds-calculator).
+[Effectiveness](#effectiveness) chart, the chart of all **Natures**, [Abilities](#abilities), the [IV Calculator](#iv-calculator), [EV Training](#ev-training), [Version Exclusives](#version-exclusives), **Catch Chance**, the [Safari Zone](#safari-zone), the [Team Builder](#team-builder), the **Egg Helper**, the [Maps](#maps), **Sandwich** recipes, [Donuts](../hunting/tools.md#donuts), the [events](#events) and the [odds calculator](../hunting/tools.md#odds-calculator).
 
 ## Search everything
 
@@ -111,6 +111,16 @@ In the tools. Pick a pair of games, such as Scarlet · Violet, and see side by s
 - **Missing** hides them once you have both evolution lines completely. **All** shows everything, with a check on what you own.
 - Tap a version at the top to see only that one, and again for both.
 - Tap a Pokémon to open its page.
+
+## Maps
+
+In the tools: towns, routes and places of a game, flat or in 3D. Go through doors to the next map, and tap people, trainers and items for their names.
+
+Below the map is every way to find Pokémon there, with the rates and what you've caught. Tap a Pokémon to light up its spots.
+
+Pokémon Centers have a red roof, Poké Marts a blue one and Gyms a golden one. Stairs and slopes are where you can walk up; steep edges can't be crossed, and an arrow on a ledge shows where you jump down.
+
+So far there are maps for FireRed and LeafGreen: Kanto and the Sevii Islands. The app downloads them the first time you open Maps, then they work offline.
 
 ## Safari Zone
 

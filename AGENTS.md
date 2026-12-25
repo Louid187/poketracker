@@ -335,6 +335,10 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   only sent to devices that announce it; sync protocol unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.41.
 - **0.9.8: Customize, shipped on iOS and Mac (2026-12-25; Customize is iPhone only)** (user, 2026-12-25: "I really like the idea of customizing the app as much as possible", "Make it easily accessible and understandable for end users", "The task is finished when a normal user
   will be able to understand the menu"): Settings → Customize, with the user's own mix as the default. "all of them. when tapping customize there will be sub-menu tiles": tab bar, tab and app icon shortcuts, start page, page colors, Hunts page, hunt screen, counting, swipes and Pokémon page. Plain words and pictures for every option there. Only Apple's own bar. No format or protocol change. Port notes: `docs/port-0.5.0.md` section 3.42.
+- **0.9.9: Maps, shipped on iOS and Mac (2026-12-25)** (user, 2026-12-25: "Add the maps as a tool under Dex-> tools", "order the maps per game"): FireRed/LeafGreen, 411 maps, 2D and 3D, with doors, levels and the Pokémon of each place.
+  Downloaded from the public repo `Louid187/poketracker-maps`, not bundled. The look (user: "I like the art style little world but with trees from facets"): Little World with angular trees and rocks, slopes where one can walk ("Can we show the ground
+  that we can walk on while it changes height as a slope?"), "The 2d view should be a power efficient view". Made from the map data alone, so every new map gets it. Also a switch for pulling down for Global Search, with a question when Search becomes the extra
+  button, and a link to the newest release in Settings. No format or sync change. Port notes: `docs/port-0.5.0.md` section 3.43.
 - **Plan of the next updates** (agreed with the user, 2026-12-22; public at `website/content/reference/roadmap.md`: update that page with
   every release and every change of plan, without dates for what's coming):
   - **0.8.0: Finish the Pokédex** (user, 2026-12-22; replaces "Stay up to date"). Windows and Android include this in 0.8.6.
@@ -367,17 +371,13 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
     Connection: direct at home or over Tailscale, later the sync server with encrypted runs. Proposed, not decided. Still missing: story order of places and level caps (no source).
   - **Zygarde as an app icon: shipped in 0.9.8 on iOS, Mac and Android** (Windows has one fixed icon) (user, 2026-12-25: "Add to the notes for the next patch and also on android and windows to add zygarde as app icon"): on iOS, Windows and Android, shiny
     and drawn like the others (`docs/technical.md`, App icons). "Do all forms": four icons, 50% (718), 10% (10181), Complete (10120) and Mega (10301).
-  - **For the next patch** (user, 2026-12-25; not built yet):
-    - "Setting to disable swipe to global search, will be prompted if i have search as 5th icon": a switch that turns pulling down for Global Search off.
-      When Search is picked as the tab bar's fifth button, the app asks whether to turn it off. The pull stays on until the user says so.
-    - "Github link on the bottom of settings to the newest release": opens https://github.com/Louid187/poketracker/releases/latest.
   - **Custom Page** (user, 2026-12-25: "note for later: Custom Page: Pin a page of choosing to the fifth button, or any button in that way"): any page pinned to the
     tab bar's fifth button, or to another button, so it opens as its own page there. The extra button's shortcuts (see Customize) are the start of it. No version yet.
   - **The UI in other languages** (user, 2026-12-25: "Translating UI will come later"): no version yet. Everything from the games is translated since 0.9.4.
   - **Ten ideas for new Dex tools** (2026-12-25, the last two from the user): Color Finder, Time Machine, Safari, Life Size, Shiny Eye, 1,000 Hunters, Pokémon Detective, Connections, Safari Zone Helper (shipped in 0.9.6), Interactive Maps
     (user: "big feature"). On the private page https://claude.ai/artifact/YB9MbaBijuEAeGMfwb97YA (collection `ideas`: the user's rating, priority and notes). Not decided; don't build before the user picks.
-  - **Interactive Maps, how** (user, 2026-12-25: "One standardised format for a map, then you can do the rough sketch, I perfect it manually", then "We do that later"): our own drawn maps in one JSON format, no game pictures. The agent
-    sketches, the user perfects each map once. Proposed, not decided: region maps first with a format that allows maps inside places, starting with HeartGold and SoulSilver.
+  - **Interactive Maps** (user, 2026-12-25: "One standardised format for a map, then you can do the rough sketch, I perfect it manually"): first version shipped in 0.9.9. Our own drawn maps in one JSON format, no game pictures.
+    The agent sketches, the user perfects each map by hand: never write over their maps. Next: HeartGold/SoulSilver, then Gold/Silver/Crystal, then Let's Go. New maps need no app update, only a new version in `Louid187/poketracker-maps`.
   - **1.0 is the "feature complete for now" release, not the final one** (user, 2026-12-22): updates go on after it. Never call it final.
     Don't plan the way there yet. After 0.9 comes 0.10.
 

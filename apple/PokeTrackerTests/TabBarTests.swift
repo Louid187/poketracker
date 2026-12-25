@@ -62,6 +62,18 @@ final class TabBarTests: XCTestCase {
         XCTAssertNil(TabBarLayout(code: "TB1-9111000040049ac0123-ff375f6bbf54ffd60a408cf29e66e6"))
     }
 
+    /// The question about pulling down comes only when Search is new on the button.
+    func testAddsSearch() {
+        let search = TabBarLayout()
+        var other = search
+        other.set(button: .count)
+        XCTAssertTrue(search.addsSearch(to: other))
+        XCTAssertFalse(search.addsSearch(to: search))
+        XCTAssertFalse(other.addsSearch(to: search))
+        other.set(teams: true)
+        XCTAssertTrue(search.addsSearch(to: other))
+    }
+
     /// Apple's bar has five places.
     func testFivePlaces() {
         var l = TabBarLayout()

@@ -19,7 +19,7 @@ The bar at the bottom of the page shows every change right away.
 - **Colors**: One per Tab, Same for All, or Like the Pages (the color of the page you're on). **Color Only the Open Tab** leaves the others white.
 - **Above the Tabs**: the count, timer or chance of your hunt with **+1**, or your route plan. With several active hunts it's the one you counted last;
   hold it to switch. It disappears while no hunt is active, and on a hunt's own page. Needs iOS 26.1.
-- **Extra Button**: Search, Count +1, New Hunt, another shortcut under **Other**, or none. Five fit in the bar, so the Teams tab and the extra button switch each other off.
+- **Extra Button**: Search, Count +1, New Hunt, another shortcut under **Other**, or none. Five fit in the bar, so the Teams tab and the extra button switch each other off. When you change it to Search, the app asks whether pulling down should still open Global Search.
 - **Active Hunts on the Hunts Tab**: a red dot or their number.
 - **When You Scroll**: the bar keeps its size, or shrinks on the way down or up. Needs iOS 26.
 - **Copy Mine** and **Paste a Friend's** share a bar as a short code. **Back to Default** starts over.
@@ -66,6 +66,8 @@ They have their own pages: [Sync](sync.md), [Backup and trash](backup.md).
 ## Switches
 
 - **Remind Me Before Events End** sends a notification two days before a [running event](../dex/dex.md#events) ends. Off at first.
+- **Pull Down for Global Search**: with it off, pulling a page down no longer opens the search.
+- **Newest Release on GitHub**: opens the page of the newest release.
 - **Check for Updates**: with it off, the app never looks for updates or new data.
 - **Menu Bar Counter** shows the [count in the menu bar](mac.md#menu-bar-counter). Only on the Mac.
 

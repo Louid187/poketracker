@@ -13,6 +13,8 @@ enum UpdateCheck {
     static let isDebug = false
     #endif
     static let latestURL = URL(string: "https://api.github.com/repos/Louid187/poketracker/releases/latest")!
+    /// The page of the newest release.
+    static let releasePage = URL(string: "https://github.com/Louid187/poketracker/releases/latest")!
     /// File this platform ships as on a release.
     static func isOurs(_ name: String) -> Bool {
         #if os(macOS)

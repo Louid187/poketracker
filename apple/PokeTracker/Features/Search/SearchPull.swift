@@ -50,6 +50,9 @@ struct SearchHost: ViewModifier {
 /// Pulling any page down shows the search bar; letting go opens it (user, 2026-12-24: "When i pull down the search bar should open").
 struct SearchPull: ViewModifier {
     static let distance: CGFloat = 72
+    /// Off = pulling down does nothing.
+    static let key = "pullForSearch"
+    @AppStorage(Self.key) private var pulls = true
     let on: Bool
     let scroll: EntryScroll
     /// A List doesn't say when it is let go.
@@ -58,7 +61,7 @@ struct SearchPull: ViewModifier {
     @State private var ready = false
 
     func body(content: Content) -> some View {
-        let on = on && !inSheet
+        let on = on && pulls && !inSheet
         content
             .overlay(alignment: .top) { if on { PulledSearchBar(scroll: scroll) } }
             .onScrollPhaseChange { old, new, context in
@@ -135,6 +138,7 @@ private struct LetGo: UIGestureRecognizerRepresentable {
 private struct SearchDragArea: ViewModifier {
     let scroll: EntryScroll
     @Environment(\.inSheet) private var inSheet
+    @AppStorage(SearchPull.key) private var pulls = true
     @GestureState private var dragging = false
 
     func body(content: Content) -> some View {
@@ -149,7 +153,7 @@ private struct SearchDragArea: ViewModifier {
                 .onEnded { _ in
                     if scroll.y <= -SearchPull.distance { SearchState.shared.open() }
                     back()
-                }, isEnabled: !inSheet)
+                }, isEnabled: pulls && !inSheet)
             // Also when the system takes the drag away.
             .onChange(of: dragging) { _, on in if !on { back() } }
     }
