@@ -48,7 +48,8 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] The Mac app crashed when the moves of a Pokémon were opened: a window takes only one search field in its toolbar. The page has its own now (`LearnsetView`).
 
 ## 2026-12-25 · Mac · Claude (Opus 5.6)
-- The four Zygarde app icons are drawn (`AppIcon-718`, `-10181`, `-10120`, `-10301`) and in the iOS choice. Not released yet: they come with the next patch.
+- The four Zygarde app icons are drawn (`AppIcon-718`, `-10181`, `-10120`, `-10301`) and in the iOS choice. The user had them added to 0.9.8: its iPhone and Mac files were replaced the same day. The tag `v0.9.8` stays on the first build,
+  so take the code from `main`.
 - New `tools/draw_icon.swift` draws an icon from a shiny HOME sprite, the same way as all the others.
 - For the PC: `tools/make_flutter_icons.ps1` makes the Android sizes from them. Each also needs its `activity-alias` in the manifest and its place in the app's icon list.
 

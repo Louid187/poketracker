@@ -2,9 +2,6 @@
 
 ## [Unreleased]
 
-### Added
-- **Zygarde app icons**: four new ones in Settings → Look, shiny Zygarde as 50%, 10%, Complete and Mega.
-
 ## [0.9.8] – 2026-12-25
 
 ### Added
@@ -21,6 +18,7 @@
   - **Hunts Page**, **Hunt Screen** and **Pokémon Page**: move the parts, hide what you don't need. The hunt screen can also show the time hunted and today's encounters.
   - **Counting**: vibration, a click sound, and the steps new hunts count in.
   - **Hunt Swipes**: swipe a hunt left to undo the last count, right to start or pause the timer, or pick something else.
+- **Zygarde app icons**: four new ones in Settings → Look, shiny Zygarde as 50%, 10%, Complete and Mega.
 
 ### Changed
 - The tab bar has new icons, one color per tab and a search button. **Classic** in Customize brings the old icons back.
