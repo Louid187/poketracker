@@ -70,6 +70,7 @@ final class SyncStore {
         var profiles: [UUID: GameProfile] = [:]
         var wishes: [UUID: Wish] = [:]
         var cards: [UUID: BingoCard] = [:]
+        var teams: [UUID: Team] = [:]
     }
 
     private func scan() throws -> Snapshot {
@@ -84,13 +85,15 @@ final class SyncStore {
         for p in profiles { state.profiles[p.id] = p }
         let wishes = try context.fetch(FetchDescriptor<Wish>())
         let cards = try context.fetch(FetchDescriptor<BingoCard>())
+        let teams = try context.fetch(FetchDescriptor<Team>())
+        for t in teams { state.teams[t.id] = t }
         for w in wishes { state.wishes[w.id] = w }
         for c in cards { state.cards[c.id] = c }
         for h in hunts { state.hunts[h.id] = h }
         for r in records { state.records[r.id] = r }
         for p in plans { state.plans[p.id] = p }
         let backup = Backup(hunts: hunts, shinies: records, plans: plans, profiles: profiles,
-                            wishes: wishes, bingoCards: cards)
+                            wishes: wishes, bingoCards: cards, teams: teams)
         func add(_ kind: SyncItem.Kind, _ id: UUID, _ dto: some Encodable) throws {
             let item = SyncItem(kind: kind, id: id, payload: try Backup.encoder.encode(dto))
             guard state.items[item.key] == nil else { throw SyncError.duplicateID }
@@ -110,6 +113,7 @@ final class SyncStore {
         for p in backup.profiles ?? [] { try add(.profile, p.id, p) }
         for w in backup.wishes ?? [] { try add(.wish, w.id, w) }
         for c in backup.bingoCards ?? [] { try add(.bingo, c.id, c) }
+        for t in backup.teams ?? [] { try add(.team, t.id, t) }
         for meta in state.metadata.values where state.items[meta.key] == nil {
             guard let kind = SyncItem.Kind(rawValue: meta.kindRaw) else { throw SyncError.invalidItem }
             state.items[meta.key] = SyncItem(kind: kind, id: meta.itemID, payload: nil)
@@ -259,6 +263,12 @@ final class SyncStore {
                 dto.apply(to: c)
                 if state.cards[id] == nil { context.insert(c) }
                 state.cards[id] = c
+            case .team:
+                let dto = try Backup.decoder.decode(Backup.TeamDTO.self, from: payload)
+                let t = state.teams[id] ?? Team(name: dto.name, game: .scarlet)
+                dto.apply(to: t)
+                if state.teams[id] == nil { context.insert(t) }
+                state.teams[id] = t
             }
         } else {
             switch item.kind {
@@ -270,6 +280,7 @@ final class SyncStore {
             case .profile: if let p = state.profiles.removeValue(forKey: id) { Trash.keep(p, in: context); context.delete(p) }
             case .wish: if let w = state.wishes.removeValue(forKey: id) { Trash.keep(w, in: context); context.delete(w) }
             case .bingo: if let c = state.cards.removeValue(forKey: id) { Trash.keep(c, in: context); context.delete(c) }
+            case .team: if let t = state.teams.removeValue(forKey: id) { Trash.keep(t, in: context); context.delete(t) }
             }
         }
         let meta = state.metadata[item.key] ?? SyncMeta(item)

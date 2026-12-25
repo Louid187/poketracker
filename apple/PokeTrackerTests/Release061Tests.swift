@@ -5,7 +5,7 @@ import XCTest
 @MainActor
 final class Release061Tests: XCTestCase {
     private func container() throws -> ModelContainer {
-        try ModelContainer(for: Hunt.self, CaughtRecord.self, RoutePlan.self, GameProfile.self, Wish.self, BingoCard.self,
+        try ModelContainer(for: Hunt.self, CaughtRecord.self, RoutePlan.self, GameProfile.self, Wish.self, BingoCard.self, Team.self,
                            HuntDay.self, SyncMeta.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
     }
 

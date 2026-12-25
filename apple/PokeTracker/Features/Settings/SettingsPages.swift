@@ -199,6 +199,7 @@ struct BackupPage: View {
     @Query private var wishes: [Wish]
     @Query private var bingoCards: [BingoCard]
     @Query private var huntDays: [HuntDay]
+    @Query private var teams: [Team]
     @State private var exportDoc: BackupDocument?
     @State private var showingExport = false
     @State private var showingImport = false
@@ -230,6 +231,7 @@ struct BackupPage: View {
                 OpenBlock(value: Format.number(plans.count), title: "Route Plans")
                 OpenBlock(value: Format.number(wishes.count), title: "Wishes")
                 OpenBlock(value: Format.number(bingoCards.count), title: "Bingo Cards")
+                if !teams.isEmpty { OpenBlock(value: Format.number(teams.count), title: "Teams") }
             }
         } actions: {}
         .fileExporter(isPresented: $showingExport, document: exportDoc, contentType: .json,
@@ -245,7 +247,7 @@ struct BackupPage: View {
     private func export() {
         do {
             exportDoc = BackupDocument(data: try Backup(hunts: hunts, shinies: records, plans: plans, profiles: profiles,
-                                                         wishes: wishes, bingoCards: bingoCards, huntDays: huntDays).data())
+                                                         wishes: wishes, bingoCards: bingoCards, huntDays: huntDays, teams: teams).data())
             showingExport = true
         } catch {
             message = error.localizedDescription

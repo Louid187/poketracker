@@ -14,7 +14,7 @@ extension SyncService {
         try refresh()
         let inventory = SyncInventory(snapshot)
         try peer.send(SyncSummary(members: group.members, items: inventory.items,
-                                  tombstones: inventory.tombstones), finish: finish)
+                                  tombstones: inventory.tombstones, kinds: SyncItem.Kind.announced), finish: finish)
     }
 
     private func publish(to peer: SyncPeer) throws {
@@ -26,7 +26,7 @@ extension SyncService {
     }
 
     private func sendChanges(_ changes: ArraySlice<SyncItem>, to peer: SyncPeer) throws {
-        let batch = SyncBatch(Dictionary(uniqueKeysWithValues: changes.map { ($0.key, $0) }), missingFrom: .init())
+        let batch = SyncBatch(Dictionary(uniqueKeysWithValues: changes.map { ($0.key, $0) }), missingFrom: .everything)
         let data = try Backup.encoder.encode(batch)
         if data.count <= SyncFrame.maximum - 16 {
             try peer.sendBytes(data)
@@ -101,7 +101,7 @@ extension SyncService {
                     broadcast(roster, except: peer)
                 }
                 guard roster.active(id) != nil else { peer.end(); return }
-                peer.inventory = SyncInventory(items: summary.items, tombstones: summary.tombstones)
+                peer.inventory = SyncInventory(items: summary.items, tombstones: summary.tombstones, kinds: Set(summary.kinds ?? []))
                 peer.phase = .live
                 online.insert(id)
                 try refresh()
@@ -157,9 +157,13 @@ extension SyncService {
 }
 
 extension SyncInventory {
-    init(items: [String: VersionVector], tombstones: [String: VersionVector]) {
+    /// Has nothing and knows every kind.
+    static var everything: SyncInventory { SyncInventory(items: [:], tombstones: [:], kinds: Set(SyncItem.Kind.announced)) }
+
+    init(items: [String: VersionVector], tombstones: [String: VersionVector], kinds: Set<String> = []) {
         self.items = items
         self.tombstones = tombstones
+        self.kinds = kinds
     }
 
     mutating func note(_ item: SyncItem) {

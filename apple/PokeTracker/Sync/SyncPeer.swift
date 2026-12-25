@@ -29,6 +29,8 @@ struct SyncSummary: Codable {
     let members: [SyncMember]
     let items: [String: VersionVector]
     let tombstones: [String: VersionVector]
+    /// Kinds added since protocol 4 that this device knows; missing = none.
+    var kinds: [String]?
 }
 
 @MainActor

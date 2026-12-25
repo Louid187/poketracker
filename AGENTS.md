@@ -330,6 +330,9 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   protocol unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.39.
 - **0.9.6: shipped on iOS and Mac (2026-12-25)** (user, 2026-12-25: "3 as start and when I tap a Pokemon a merge of 1 and 2 opens. I want to track how many balls I have and so on from 1"): the Safari Zone tool: the zone's list first, then one
   page per Pokémon with the best throw every turn, the balls of the visit and the Johto blocks. The visit is per device. Not for BDSP (no source). No format or protocol change. Port notes: `docs/port-0.5.0.md` section 3.40.
+- **0.9.7: shipped on iOS and Mac (2026-12-25)** (user, 2026-12-25: "How about a new tool: team builder. You could link a team to a playthrough. With showdown import and export", then "also add a way to add a team from the
+  collection screen"): moves in rows with a type table below, any number of teams, one current team per save file, New Team also in the Collection and save files. Planned Pokémon never count as caught. New sync kind `team`,
+  only sent to devices that announce it; sync protocol unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.41.
 - **Plan of the next updates** (agreed with the user, 2026-12-22; public at `website/content/reference/roadmap.md`: update that page with
   every release and every change of plan, without dates for what's coming):
   - **0.8.0: Finish the Pokédex** (user, 2026-12-22; replaces "Stay up to date"). Windows and Android include this in 0.8.6.
@@ -365,7 +368,6 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
     (user: "big feature"). On the private page https://claude.ai/artifact/YB9MbaBijuEAeGMfwb97YA (collection `ideas`: the user's rating, priority and notes). Not decided; don't build before the user picks.
   - **Interactive Maps, how** (user, 2026-12-25: "One standardised format for a map, then you can do the rough sketch, I perfect it manually", then "We do that later"): our own drawn maps in one JSON format, no game pictures. The agent
     sketches, the user perfects each map once. Proposed, not decided: region maps first with a format that allows maps inside places, starting with HeartGold and SoulSilver.
-  - **Showdown import and export** (user, 2026-12-24): on the goals page, no version yet. A catch or a team as Pokémon Showdown text, both ways.
   - **1.0 is the "feature complete for now" release, not the final one** (user, 2026-12-22): updates go on after it. Never call it final.
     Don't plan the way there yet. After 0.9 comes 0.10.
 

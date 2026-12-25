@@ -16,6 +16,10 @@ once, such as game, ball, gender, date and tags. What you don't touch stays. The
 
     **Not Caught** in this editor removes those Pokémon from the collection.
 
+## New Team
+
+**New Team** in the view menu makes a [team](../dex/dex.md#team-builder) right here: tap up to six Pokémon, then the button at the bottom. It works in the grid, list and boxes.
+
 ## Own slots for forms and genders
 
 Normally Unown has one place, whatever its letter. In the view menu, **Own Slots** changes that:

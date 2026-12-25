@@ -248,6 +248,7 @@ struct BoxScroll<Place: View>: View {
     let jump: (String) -> Void
     /// Only to look at one place: nothing to fill.
     var looking = false
+    @Environment(\.pickingTeam) private var picking
     /// The places of the box at this index.
     @ViewBuilder let place: (_ box: Int, _ slot: Int) -> Place
 
@@ -256,7 +257,7 @@ struct BoxScroll<Place: View>: View {
             ContentUnavailableView("No Pokémon", systemImage: "archivebox")
         } else {
             HStack(spacing: 8) {
-                if !fill.active && !looking {
+                if !fill.active && !looking && !picking {
                     Button { withAnimation(.snappy) { fill = BoxFill(active: true) } } label: { button("Fill Boxes", "checkmark.circle") }.buttonStyle(OpenRowStyle())
                 }
                 if boxes.count > 1 {
@@ -313,6 +314,8 @@ struct BoxPager<Place: View>: View {
     /// The places of the box at this index.
     @ViewBuilder let place: (_ box: Int, _ slot: Int) -> Place
     @State private var showingAll = false
+
+    @Environment(\.pickingTeam) private var picking
 
     var body: some View {
         let index = boxes.firstIndex { $0.number == box } ?? 0
@@ -382,7 +385,9 @@ struct BoxPager<Place: View>: View {
     }
 
     @ViewBuilder private func filling(_ index: Int) -> some View {
-        if !fill.active {
+        if picking {
+            // Only picking a team now.
+        } else if !fill.active {
             row("Fill Boxes", "checkmark.circle", arrow: true) { withAnimation(.snappy) { fill = BoxFill(active: true) } }
         } else {
             let open = markable(index)

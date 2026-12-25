@@ -33,6 +33,8 @@ enum FactRoute: Hashable {
     /// The Safari Zones and the Great Marsh (0.9.6).
     case safari
     case safariPokemon(Int, Game)
+    /// The Team Builder.
+    case teams
     /// Choose a Pokémon for a tool first.
     case choose(PokemonTool)
     case event(EventList.Event)
@@ -68,6 +70,7 @@ extension View {
             case .exclusives: ExclusivesView()
             case .safari: SafariView()
             case .safariPokemon(let id, let game): if let entry = Pokedex.shared.entry(id) { SafariPokemonView(entry: entry, game: game) }
+            case .teams: TeamListView()
             case .donuts: DonutsView()
             case .donutMix(let mix): DonutMixView(start: mix)
             case .gameEvents(let game): GameEventsView(game: game)
@@ -76,6 +79,7 @@ extension View {
             }
         }
         .navigationDestination(for: RunningEvents.Item.self) { RunningEventView(item: $0) }
+        .navigationDestination(for: TeamRoute.self) { TeamRouteView(route: $0) }
         .navigationDestination(for: PlaceRoute.self) { LocationView(route: $0) }
         .navigationDestination(for: DexEntriesRoute.self) { DexEntriesView(route: $0) }
     }

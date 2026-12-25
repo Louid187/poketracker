@@ -6,7 +6,7 @@ import SwiftData
 @Model
 final class TrashItem {
     var id: UUID = UUID()
-    /// "Hunt", "Catch", "Plan", "Profile", "Wish" or "Bingo Card".
+    /// "Hunt", "Catch", "Plan", "Profile", "Wish", "Bingo Card" or "Team".
     var kind: String = ""
     var title: String = ""
     /// The picture; 0 = none.
@@ -61,6 +61,8 @@ enum Trash {
         case let w as Wish:
             made = ("Wish", Pokedex.shared.name(w.pokemonID), w.pokemonID, true, Backup(hunts: [], shinies: [], wishes: [w]))
         case let c as BingoCard: made = ("Bingo Card", c.name, 0, false, Backup(hunts: [], shinies: [], bingoCards: [c]))
+        case let t as Team:
+            made = ("Team", t.displayName, t.members.first?.pokemon ?? 0, t.members.first?.isShiny ?? false, Backup(hunts: [], shinies: [], teams: [t]))
         default: return nil
         }
         guard let data = try? made.4.data() else { return nil }
@@ -83,6 +85,8 @@ enum Trash {
                 where linked.contains(r.id) && r.profileID == nil && r.gameRaw == profile.game { r.profileID = profile.id }
                 for h in try context.fetch(FetchDescriptor<Hunt>())
                 where linked.contains(h.id) && h.profileID == nil && h.gameRaw == profile.game { h.profileID = profile.id }
+                for t in try context.fetch(FetchDescriptor<Team>())
+                where linked.contains(t.id) && t.profileID == nil && t.gameRaw == profile.game { t.profileID = profile.id }
             }
             // The profile may have been deleted in the meantime.
             let ids = Set(backup.shinies.map(\.id) + backup.hunts.map(\.id))
@@ -91,6 +95,9 @@ enum Trash {
                 where ids.contains(r.id) && r.profileID.map({ !profiles.contains($0) }) ?? false { r.profileID = nil }
                 for h in try context.fetch(FetchDescriptor<Hunt>())
                 where ids.contains(h.id) && h.profileID.map({ !profiles.contains($0) }) ?? false { h.profileID = nil }
+            }
+            for t in backup.teams ?? [] where t.profile.map({ !profiles.contains($0) }) ?? false {
+                try context.fetch(FetchDescriptor<Team>()).first { $0.id == t.id }?.profileID = nil
             }
             context.delete(item)
         }

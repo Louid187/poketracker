@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.9.6
+Up to date as of 0.9.7
 
 ## Architecture
 - SwiftUI, iOS 18+ (iPhone only, portrait) and macOS 15+. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -530,6 +530,16 @@ Bait and mud do the opposite in Sinnoh and Johto; that is in the code, not a mis
 - Hoenn: a first Pokéblock it is curious about takes all 3 off the flee factor, and with 0 it never flees. One it likes more leaves 1. That is how the games' code works.
 - Kanto: bait and rocks last 2 to 6 turns and add up to 6. The catch factor goes back to normal after being angry, but not after eating.
 - Shown chances assume the best throw every turn; Compared shows every first throw followed by the best play, and throwing only balls. Tests: `SafariTests`.
+
+## Teams (0.9.7)
+- `Models/Team.swift`: `Team` keeps its members as JSON, one field for sync. `TeamTypes` works out the table (only abilities that stop a type completely count, such as Levitate, not ones that halve it, such as Thick Fat; Hidden Power, set damage and status moves don't hit
+  hard). `TeamProgress` pairs members with catches, finds the way to a missing one and the moves still to learn. The place with the lowest level is taken as the earliest, because there is no
+  order of the story; places under 5 % only when there is nothing else.
+- `Models/Showdown.swift` reads and writes Showdown text in English. No level means 100. Mega forms become their base Pokémon. Generation 1 and 2 have no EVs, and their IVs count double in Showdown.
+  The type of a Hidden Power isn't kept.
+- Sync: `team` is the first **announced kind** (`shared/formats/sync.md`), so older versions can go on syncing everything else.
+- `Features/Teams/`: `TeamViews` (list, team, save file), `TeamForms` (team, Pokémon, import, export) and `TeamPick` (picking in the Collection and save files; `pickingTeam` in the environment hides Fill Boxes). Rows of different `ForEach`es with the same number ids get mixed up in the lazy page: put each block in a
+  `VStack`. Tests: `TeamTests`.
 
 ## Plans made in the app (0.9.4)
 - `Models/PlanMaker.swift`: `EncounterFile.spots` lists what is missing at each place with the best way to get it. `PlanRoute` keeps the order and gives every Pokémon to the first stop that has it; `filled` picks the place with the most new Pokémon again

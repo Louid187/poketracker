@@ -21,13 +21,14 @@ struct SearchView: View {
     @Query private var records: [CaughtRecord]
     @Query private var profiles: [GameProfile]
     @Query private var wishes: [Wish]
+    @Query private var teams: [Team]
     @Query private var plans: [RoutePlan]
 
     var body: some View {
         NavigationStack(path: $state.path) {
             search
                 .modifier(HuntsDestinations(path: $state.path, mode: .shiny))
-                .onAppear { own = GlobalSearch.own(hunts: hunts, records: records, profiles: profiles, wishes: wishes, plans: plans) }
+                .onAppear { own = GlobalSearch.own(hunts: hunts, records: records, profiles: profiles, wishes: wishes, plans: plans, teams: teams) }
         }
         .appSheet(item: $adding) { CatchFormView(request: $0) }
         .appSheet(item: $prefill) { NewHuntView(prefill: $0) }
@@ -301,6 +302,7 @@ struct SearchView: View {
         case .catches:
             if let r = record(hit) { Text("\(r.nickname.isEmpty ? "" : "\(Pokedex.shared.name(r.currentPokemonID)) · ")\(r.game.nameText)") }
         case .saveFiles: if let p = profile(hit), p.displayName != p.game.name { p.game.nameText }
+        case .teams: if let t = team(hit) { t.game.nameText }
         case .places: if case .place(_, let games) = hit.target { games.namesText() }
         case .moves:
             if let m = move(hit) {
@@ -325,6 +327,7 @@ struct SearchView: View {
                 if let h = hunt(hit) { SpriteView(id: h.pokemonID) }
                 else if let r = record(hit) { SpriteView(id: r.currentPokemonID, shiny: r.isShiny) }
                 else if let w = wish(hit) { SpriteView(id: w.pokemonID) }
+                else if let m = team(hit)?.members.first { SpriteView(id: m.pokemon, shiny: m.isShiny) }
                 else if let p = profile(hit), let cover = p.cover { SpriteView(id: cover, shiny: false) }
                 else { symbol("map.fill", types(hit)[0], size) }
             case .place: symbol("map.fill", types(hit)[0], size)
@@ -355,7 +358,7 @@ struct SearchView: View {
             if let h = hunt(hit) { return h.title }
             if let r = record(hit) { return r.nickname.isEmpty ? Pokedex.shared.name(r.currentPokemonID) : r.nickname }
             if let w = wish(hit) { return Pokedex.shared.name(w.pokemonID) }
-            return profile(hit)?.displayName ?? plan(hit)?.file.title ?? ""
+            return profile(hit)?.displayName ?? team(hit)?.displayName ?? plan(hit)?.file.title ?? ""
         }
     }
 
@@ -363,7 +366,7 @@ struct SearchView: View {
         guard let hit else { return ["water"] }
         let id: Int? = switch hit.target {
         case .id(let id): hit.kind == .pokemon ? id : nil
-        case .own: hunt(hit)?.pokemonID ?? record(hit)?.currentPokemonID ?? wish(hit)?.pokemonID ?? profile(hit)?.cover
+        case .own: hunt(hit)?.pokemonID ?? record(hit)?.currentPokemonID ?? wish(hit)?.pokemonID ?? team(hit)?.members.first?.pokemon ?? profile(hit)?.cover
         case .place: nil
         }
         if let id, let entry = Self.entry(id) { return entry.types }
@@ -390,12 +393,13 @@ struct SearchView: View {
     private func record(_ hit: GlobalSearch.Hit) -> CaughtRecord? { own(hit, .catches, records, \.id) }
     private func profile(_ hit: GlobalSearch.Hit) -> GameProfile? { own(hit, .saveFiles, profiles, \.id) }
     private func wish(_ hit: GlobalSearch.Hit) -> Wish? { own(hit, .wishes, wishes, \.id) }
+    private func team(_ hit: GlobalSearch.Hit) -> Team? { own(hit, .teams, teams, \.id) }
     private func plan(_ hit: GlobalSearch.Hit) -> RoutePlan? { own(hit, .plans, plans, \.id) }
 
     /// Your own things may be deleted on a page opened from here.
     private func exists(_ hit: GlobalSearch.Hit) -> Bool {
         guard case .own = hit.target else { return true }
-        return hunt(hit) != nil || record(hit) != nil || profile(hit) != nil || wish(hit) != nil || plan(hit) != nil
+        return hunt(hit) != nil || record(hit) != nil || profile(hit) != nil || wish(hit) != nil || plan(hit) != nil || team(hit) != nil
     }
 
     private func go(_ hit: GlobalSearch.Hit) {
@@ -413,6 +417,7 @@ struct SearchView: View {
             if let h = hunt(hit) { state.path.append(h) }
             else if let r = record(hit) { state.path.append(r) }
             else if let p = profile(hit) { state.path.append(p) }
+            else if let t = team(hit) { state.path.append(TeamRoute.team(t.id)) }
             else if let p = plan(hit) { state.path.append(p) }
             else if wish(hit) != nil { state.path.append(WishlistRoute.list) }
         }

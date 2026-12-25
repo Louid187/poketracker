@@ -52,6 +52,7 @@ extension SyncItem {
         case .profile: return try encode(Backup.ProfileDTO.self)
         case .wish: return try encode(Backup.WishDTO.self)
         case .bingo: return try encode(Backup.BingoDTO.self)
+        case .team: return try encode(Backup.TeamDTO.self)
         case .filter: return try encode(SavedFilter.self)
         case .preference: return try encode(SyncPreference.self)
         }
@@ -80,6 +81,11 @@ extension SyncItem {
                 || (kind == .plan && key == "profileIDs") || (kind == .wish && ["ball", "lists"].contains(key)),
                a[key] == nil || b[key] == nil {
                 merged[key] = a[key] ?? b[key]
+                continue
+            }
+            // Two teams became current at the same time: the later one wins.
+            if kind == .team, key == "currentSince", let x = a[key] as? String, let y = b[key] as? String {
+                merged[key] = max(x, y)
                 continue
             }
             guard kind == .hunt, version.covers(other.decreases[key] ?? [:]),

@@ -253,6 +253,13 @@ Peers on protocol 3 get the update prompt and exchange nothing.
   filters may carry `tags` (sorted string array, omitted when empty; `"none"` = no tags).
 - Not synced (per device): the hunt screen theme.
 
+### Announced kinds (0.9.7, protocol 4 stays)
+Apps before this can't decode a kind they don't know, so a new kind is only sent to devices that say they know it: the `summary` frame has an optional
+`"kinds": ["team"]`. Items and tombstones of an announced kind go only to a device whose summary lists it. Its keys (`team:<id>`) may stand in every summary; older apps
+ignore them. Without `kinds` in the summary: send none. Every kind added from now on works like this.
+
+- New kind `team`: id = team UUID, payload = the backup Team. Fields merge one by one, `members` is a single field. Concurrent `currentSince`: the later one wins.
+
 ### Added in 0.7.0 (protocol 4 stays)
 Hunt payloads may carry `oddsSoFar` (see README.md), one field. Never a conflict: concurrent changes take the list of the side
 with more `encounters`. A payload without it comes from an app before 0.7.0: keep the local list and make it add up again.

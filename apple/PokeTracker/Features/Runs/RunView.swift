@@ -116,6 +116,7 @@ struct RunView: View {
     @Query private var allRecords: [CaughtRecord]
     @State private var sheet: RunSheet?
     @State private var deleting = false
+    @State private var export: TeamSheet?
 
     var body: some View {
         let records = allRecords.filter { $0.profileID == profile.id }
@@ -149,6 +150,13 @@ struct RunView: View {
         } actions: {
             Menu {
                 Button("Edit Run", systemImage: "slider.horizontal.3") { sheet = .settings }
+                if !team.isEmpty {
+                    Button("Export Team", systemImage: "square.and.arrow.up") {
+                        export = .export(team.compactMap { e in
+                            e.record.flatMap { id in records.first { $0.id == id } }.map(TeamMember.init) ?? e.pokemon.map(TeamMember.init(pokemon:))
+                        }, profile.game)
+                    }
+                }
                 Button("Delete Run", systemImage: "trash", role: .destructive) { deleting = true }
             } label: { Label("Run", systemImage: "ellipsis") }
             .confirmationDialog("Delete this run? Its Pokémon stay in your collection.", isPresented: $deleting, titleVisibility: .visible) {
@@ -159,6 +167,7 @@ struct RunView: View {
             }
         }
         .modifier(RunSheets(profile: profile, sheet: $sheet))
+        .teamSheets($export)
     }
 
     /// The first of the team, in a Soul Link with the partner's.

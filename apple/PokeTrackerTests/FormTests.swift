@@ -80,7 +80,7 @@ final class FormTests: XCTestCase {
     }
 
     @MainActor func testSavedRecordsNeverHoldASlot() throws {
-        let context = ModelContext(try ModelContainer(for: CaughtRecord.self, Hunt.self, GameProfile.self, RoutePlan.self, Wish.self, BingoCard.self,
+        let context = ModelContext(try ModelContainer(for: CaughtRecord.self, Hunt.self, GameProfile.self, RoutePlan.self, Wish.self, BingoCard.self, Team.self,
                                                       configurations: ModelConfiguration(isStoredInMemoryOnly: true)))
         BoxFill.add([201, 3 * FormList.step + 201, FormList.step + 521], isShiny: false, game: .white, date: nil, existing: [], in: context)
         let saved = try context.fetch(FetchDescriptor<CaughtRecord>()).sorted { $0.pokemonID < $1.pokemonID }

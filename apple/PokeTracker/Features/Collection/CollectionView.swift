@@ -62,6 +62,9 @@ struct CollectionView: View {
     private let slotSettings = FormSlotSettings()
     private var slots: FormSlots { slotSettings.value }
     @State private var fill = BoxFill()
+    @State private var pick = TeamPick()
+    /// Marking Pokémon: nothing else can be changed.
+    private var busy: Bool { fill.active || selecting || pick.active }
     /// Boxes show shiny and normal catches together, like the Dex in the games.
     @AppStorage("boxesCombined") private var boxesCombined = true
     @State private var adding: AddKind?
@@ -121,9 +124,11 @@ struct CollectionView: View {
             AppRouter.shared.place = nil
             path = NavigationPath()
             fill = BoxFill()
+            pick = TeamPick()
         }
         .onChange(of: visit?.id) { _, id in
             fill = BoxFill()
+            pick = TeamPick()
             stopSelecting()
             guard id != nil else { return }
             AppRouter.shared.place = nil
@@ -201,7 +206,7 @@ struct CollectionView: View {
         } actions: {
             if selecting {
                 Button("Done") { stopSelecting() }
-            } else if fill.active {
+            } else if busy {
                 // Only marking now.
             } else if combined {
                 Menu {
@@ -226,7 +231,11 @@ struct CollectionView: View {
             let ids = slots.entries.map(\.id).filter(fill.marked.contains)
             BoxFill.add(ids, isShiny: mode.isShiny, game: game, date: date, existing: Set(byPokemon.keys), in: context)
         })
-        .tabBarHidden(selecting || fill.active, otherwise: .visible)
+        .modifier(TeamPickControls(pick: $pick) {
+            // Shiny or normal, whichever there is; the shown kind first.
+            TeamPick.members($0) { place in byPokemon[place] ?? allRecords.filter { slots.slot(of: $0) == place } }
+        })
+        .tabBarHidden(busy, otherwise: .visible)
         .modifier(QuickActionHost())
         .appSheet(item: $adding) {
             CatchFormView(request: CatchRequest(pokemonID: $0.pokemonID, shiny: $0.shiny))
@@ -273,7 +282,7 @@ struct CollectionView: View {
                     .accessibilityLabel("Close \(visit.title)")
                 } else {
                     #if os(iOS)
-                    ScopeMenu(scopeRaw: scope, profiles: profiles, creating: $creatingProfile, chip: true).disabled(fill.active || selecting)
+                    ScopeMenu(scopeRaw: scope, profiles: profiles, creating: $creatingProfile, chip: true).disabled(busy)
                     #endif
                 }
                 let only = f.status == .needsEvolution
@@ -315,7 +324,7 @@ struct CollectionView: View {
                         boxesCombined = $0 == "all"
                         if $0 != "all" { modeRaw = $0 }
                     }))
-                    .disabled(fill.active || selecting)
+                    .disabled(busy)
             }
         }
         .padding(.bottom, 34)
@@ -341,6 +350,7 @@ struct CollectionView: View {
                         selecting = true
                     }
                 }
+                Button("New Team", systemImage: "person.3") { withAnimation(.snappy) { pick.active = true } }
                 FormSlotMenu()
                 if layout == .boxes {
                     Section("Boxes") {
@@ -354,7 +364,7 @@ struct CollectionView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("View")
-            .disabled(fill.active || selecting)
+            .disabled(busy)
         }
         .padding(.bottom, 10)
     }
@@ -365,7 +375,7 @@ struct CollectionView: View {
         let recs = byPokemon[e.id] ?? []
         let waiting = recs.isEmpty ? to[e.id] ?? [] : []
         let caught = filled ?? !recs.isEmpty
-        let marked = selecting ? selection.contains(e.id) : fill.active && recs.isEmpty && fill.marked.contains(e.id)
+        let marked = selecting ? selection.contains(e.id) : pick.active ? pick.places.contains(e.id) : fill.active && recs.isEmpty && fill.marked.contains(e.id)
         return DexState(caught: caught,
                         shiny: caught || marked || !waiting.isEmpty ? mode.isShiny || (recs + waiting).contains(where: \.isShiny) : false,
                         waiting: !waiting.isEmpty, evolves: recs.contains(where: \.isWaitingToEvolve), marked: marked)
@@ -375,6 +385,8 @@ struct CollectionView: View {
     @ViewBuilder private func link(_ e: PokemonEntry, _ byPokemon: [Int: [CaughtRecord]], radius: CGFloat, @ViewBuilder label: () -> some View) -> some View {
         if selecting {
             Button { if selection.remove(e.id) == nil { selection.insert(e.id) } } label: { label() }.buttonStyle(OpenRowStyle())
+        } else if pick.active {
+            Button { pick.toggle(e.id) } label: { label() }.buttonStyle(OpenRowStyle())
         } else {
             PaneLink(value: e) { label() }.buttonStyle(OpenRowStyle()).roundedPreview(radius).quickMenu(e.id, catches: byPokemon[e.id] ?? [])
         }
@@ -429,7 +441,7 @@ struct CollectionView: View {
             link(e, byPokemon, radius: 16) { CollectionCard(entry: e, state: s, records: recs, waiting: recs.isEmpty ? waiting[e.id] ?? [] : []) }
                 .overlay(alignment: .trailing) {
                     Group {
-                        if selecting {
+                        if selecting || pick.active {
                             round(s.marked ? "checkmark" : "circle", on: s.marked).allowsHitTesting(false)
                         } else if recs.isEmpty {
                             Button { adding = AddKind(shiny: mode.isShiny, pokemonID: e.id) } label: { round("plus") }

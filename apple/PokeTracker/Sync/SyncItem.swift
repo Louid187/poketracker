@@ -26,7 +26,11 @@ enum SyncError: Error {
 }
 
 struct SyncItem: Codable {
-    enum Kind: String, Codable { case hunt, record, plan, filter, preference, profile, wish, bingo }
+    enum Kind: String, Codable { case hunt, record, plan, filter, preference, profile, wish, bingo, team
+        /// Newer than protocol 4: only sent to devices that say they know it.
+        var isAnnounced: Bool { self == .team }
+        static let announced = ["team"]
+    }
     var kind: Kind
     var id: UUID
     var version: VersionVector
@@ -62,6 +66,7 @@ struct SyncItem: Codable {
             case .profile: payload = try Backup.encoder.encode(c.decode(Backup.ProfileDTO.self, forKey: .payload))
             case .wish: payload = try Backup.encoder.encode(c.decode(Backup.WishDTO.self, forKey: .payload))
             case .bingo: payload = try Backup.encoder.encode(c.decode(Backup.BingoDTO.self, forKey: .payload))
+            case .team: payload = try Backup.encoder.encode(c.decode(Backup.TeamDTO.self, forKey: .payload))
             }
         }
         try validate()
@@ -84,6 +89,7 @@ struct SyncItem: Codable {
         case .profile: try c.encode(Backup.decoder.decode(Backup.ProfileDTO.self, from: payload), forKey: .payload)
         case .wish: try c.encode(Backup.decoder.decode(Backup.WishDTO.self, from: payload), forKey: .payload)
         case .bingo: try c.encode(Backup.decoder.decode(Backup.BingoDTO.self, from: payload), forKey: .payload)
+        case .team: try c.encode(Backup.decoder.decode(Backup.TeamDTO.self, from: payload), forKey: .payload)
         }
     }
 
@@ -121,6 +127,7 @@ struct SyncItem: Codable {
             let card = try Backup.decoder.decode(Backup.BingoDTO.self, from: payload)
             guard card.isValid else { throw SyncError.invalidItem }
             embedded = card.id
+        case .team: embedded = try Backup.decoder.decode(Backup.TeamDTO.self, from: payload).id
         }
         guard embedded == id else { throw SyncError.invalidItem }
     }
@@ -138,7 +145,7 @@ struct SyncItem: Codable {
             var record = try Backup.decoder.decode(Backup.ShinyDTO.self, from: payload)
             record.id = newID
             data = try Backup.encoder.encode(record)
-        case .plan, .filter, .preference, .profile, .wish, .bingo: throw SyncError.invalidItem
+        case .plan, .filter, .preference, .profile, .wish, .bingo, .team: throw SyncError.invalidItem
         }
         return SyncItem(kind: kind, id: newID, version: [device.uuidString: 1], payload: data)
     }
@@ -149,6 +156,8 @@ struct SyncItem: Codable {
 struct SyncInventory: Codable {
     var items: [String: VersionVector] = [:]
     var tombstones: [String: VersionVector] = [:]
+    /// The announced kinds the other device knows.
+    var kinds: Set<String> = []
 
     init(_ snapshot: [String: SyncItem] = [:]) {
         for (key, item) in snapshot {
@@ -158,6 +167,7 @@ struct SyncInventory: Codable {
     }
 
     func needs(_ item: SyncItem) -> Bool {
+        guard !item.kind.isAnnounced || kinds.contains(item.kind.rawValue) else { return false }
         let known = items[item.key] ?? tombstones[item.key] ?? [:]
         return !known.covers(item.version)
     }

@@ -32,7 +32,7 @@ final class LiveSyncTests: XCTestCase {
 
         init() throws {
             defaults = try XCTUnwrap(UserDefaults(suiteName: id.uuidString))
-            let container = try ModelContainer(for: Hunt.self, CaughtRecord.self, RoutePlan.self, GameProfile.self, Wish.self, BingoCard.self, SyncMeta.self,
+            let container = try ModelContainer(for: Hunt.self, CaughtRecord.self, RoutePlan.self, GameProfile.self, Wish.self, BingoCard.self, Team.self, SyncMeta.self,
                                                configurations: ModelConfiguration(isStoredInMemoryOnly: true))
             context = ModelContext(container)
             store = SyncStore(context: context, device: id, defaults: defaults)

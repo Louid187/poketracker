@@ -4,13 +4,14 @@ import Foundation
 struct GlobalSearch: Sendable {
     /// In the order of the page; also decides between equally good results.
     enum Kind: Int, CaseIterable, Sendable {
-        case pokemon, hunts, catches, saveFiles, wishes, plans, places, moves, items, abilities
+        case pokemon, hunts, catches, saveFiles, teams, wishes, plans, places, moves, items, abilities
         var name: String {
             switch self {
             case .pokemon: "Pokémon"
             case .hunts: "Hunts"
             case .catches: "Catches"
             case .saveFiles: "Save Files"
+            case .teams: "Teams"
             case .wishes: "Wishlist"
             case .plans: "Plans"
             case .places: "Places"
@@ -186,7 +187,7 @@ struct GlobalSearch: Sendable {
 
     /// Your own things, with every text you can write.
     @MainActor
-    static func own(hunts: [Hunt], records: [CaughtRecord], profiles: [GameProfile], wishes: [Wish], plans: [RoutePlan]) -> [Entry] {
+    static func own(hunts: [Hunt], records: [CaughtRecord], profiles: [GameProfile], wishes: [Wish], plans: [RoutePlan], teams: [Team] = []) -> [Entry] {
         func names(_ id: Int) -> [String] {
             guard let e = Pokedex.shared.entry(id) else { return [] }
             return e.displayName == e.englishName ? [e.displayName] : [e.displayName, e.englishName]
@@ -206,6 +207,9 @@ struct GlobalSearch: Sendable {
         }
         out += profiles.map { p in
             Entry(.saveFiles, .own(p.id), names: [p.displayName, p.game.name, p.game.englishName, p.trainer.name ?? "", p.trainer.id ?? ""])
+        }
+        out += teams.map { t in
+            Entry(.teams, .own(t.id), names: [t.displayName] + t.members.flatMap { [$0.nickname ?? ""] + names($0.pokemon) } + [t.game.name, t.game.englishName])
         }
         out += wishes.map { w in Entry(.wishes, .own(w.id), names: w.lists, notes: [w.notes]) }.filter { !$0.names.isEmpty || !$0.notes.isEmpty }
         out += plans.map { p in

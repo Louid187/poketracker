@@ -5,7 +5,7 @@ import XCTest
 @MainActor
 final class SyncTests: XCTestCase {
     private func peer() throws -> (ModelContext, SyncStore) {
-        let container = try ModelContainer(for: Hunt.self, CaughtRecord.self, RoutePlan.self, GameProfile.self, Wish.self, BingoCard.self, SyncMeta.self,
+        let container = try ModelContainer(for: Hunt.self, CaughtRecord.self, RoutePlan.self, GameProfile.self, Wish.self, BingoCard.self, Team.self, SyncMeta.self,
                                            configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let context = ModelContext(container)
         return (context, SyncStore(context: context, device: UUID()))

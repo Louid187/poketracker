@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.9.6
+Up to date as of 0.9.7
 
 ## Global Search
 - **Pull down** at the top of any page until the bar turns white, then let go, also on a hunt's counter. Pages that a pull down closes, such as Settings and forms, don't have it. On the Mac also **View → Global Search** (Shift-Command-F).
@@ -416,6 +416,22 @@ A run belongs to a save file. Start it there with **⋯ → New Run**; after tha
 - **Soul Link**: enter your partner's name and game. Every place has two halves, **You** and your partner; you type in both. If one half was missed or is lost, the pair is lost. The rule
   **No Shared Types** marks pairs whose types are already in the team. Connecting two devices comes later.
 - **Delete Run** keeps its Pokémon in your collection. Runs are in backups and sync.
+
+## Team Builder
+Open it from the Dex's tools. **New Team** asks for a name, a save file (optional) and otherwise the game.
+
+- **Team page**: one row per Pokémon with its moves; the ones you haven't caught are grey. The big number is how many types the team's moves hit hard. **Types** below shows what every
+  type does to each Pokémon (**Defense**) and what its own moves do to every type (**Attack**). Green is good for you, red is bad, empty is normal.
+- **A Pokémon**: tap a row, or **Add Pokémon**. Only moves it can learn in that game are offered. **Use My Catch** fills in level, nature, ability, item, moves, IVs, EVs, nickname and gender from
+  one of your catches; what the catch doesn't know stays as it is.
+- **From the Collection**: **New Team** is in the view menu beside the search, and in a save file's **⋯** menu. Tap up to six Pokémon, then **New Team**. Caught ones bring their level, moves and other
+  details along, the others are planned. A tap on one at the bottom takes it out again. With several catches of a Pokémon, the one with moves or a level is used. In a save file the team is
+  linked to it right away.
+- **In a save file**: every save file has one current team, with a tile above What's Missing. **Still to Get** says what to evolve, or the earliest place to find the Pokémon or an earlier
+  stage of it. **Still to Learn** lists the moves your catches don't know yet; tick one to put it on the catch. With several teams, choose the current one in the team's **⋯** menu.
+- **Import**: paste a team from Pokémon Showdown. Anything the app doesn't know is named and left out. **Export** in the **⋯** menu copies or shares the team as Showdown text, also for a
+  single Pokémon and for the team of a Nuzlocke (**⋯ → Export Team**).
+- A planned Pokémon never counts as caught. Teams are in backups and sync; devices with an older version don't get them.
 
 ## Wishlist and Bingo
 Open it from the Hunts **+** menu (**Wishlist & Bingo**) or the Wishlist tile on the Hunts screen.

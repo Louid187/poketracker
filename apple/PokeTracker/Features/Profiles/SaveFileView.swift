@@ -65,9 +65,13 @@ struct ProfileDexView: View {
     @State private var showingFilter = false
     @State private var editing = false
     @State private var newRun: Run.Kind?
+    @Query private var teams: [Team]
     @State private var search = ""
     @FocusState private var searching: Bool
     @State private var fill = BoxFill()
+    @State private var pick = TeamPick()
+    /// Marking Pokémon: nothing else can be changed.
+    private var busy: Bool { fill.active || pick.active }
     /// The box on screen.
     @State private var box: Int?
     @Environment(\.paneOpener) private var opener
@@ -122,10 +126,17 @@ struct ProfileDexView: View {
         } content: {
             // Below the lowest point of the colors.
             Color.clear.frame(height: 14)
-            if !fill.active {
+            if !busy {
                 if let run = profile.run {
                     PaneLink(value: RunRoute(profileID: profile.id)) {
                         tile(run.name, "\(run.alive.count) alive · \(run.graveyard.count) lost", run.isSoulLink ? "link" : "heart.fill", .red)
+                    }
+                    .buttonStyle(OpenRowStyle()).padding(.bottom, 8)
+                }
+                if let team = Team.current(of: profile.id, in: teams) {
+                    PaneLink(value: TeamRoute.save(profile.id)) {
+                        let there = TeamProgress.owners(team, allRecords).count
+                        tile(team.displayName, "\(there) of \(team.members.count) in your team", "person.3.fill", .cyan)
                     }
                     .buttonStyle(OpenRowStyle()).padding(.bottom, 8)
                 }
@@ -138,7 +149,7 @@ struct ProfileDexView: View {
                 grid(dex: dex, progress: progress, bySpecies: bySpecies, waiting: to)
             }
         } actions: {
-            if !fill.active {
+            if !busy {
                 Menu {
                     let goals = DexGoal.choices(for: profile.game)
                     if goals.count > 1 {
@@ -164,6 +175,7 @@ struct ProfileDexView: View {
                     if profile.run == nil {
                         Button("New Run", systemImage: "heart") { newRun = .nuzlocke }
                     }
+                    Button("New Team", systemImage: "person.3") { withAnimation(.snappy) { pick.active = true } }
                     Button("Edit Profile", systemImage: "slider.horizontal.3") { editing = true }
                 } label: {
                     Label("Profile", systemImage: "ellipsis")
@@ -174,8 +186,16 @@ struct ProfileDexView: View {
             let ids = dex.species.filter { fill.marked.contains($0) && !taken.contains($0) }.map { dex.pokemonID($0) }
             BoxFill.add(ids, isShiny: mode.isShiny, game: game, date: date, profile: profile, existing: [], in: context)
         })
-        .tabBarHidden(fill.active)
-        .navigationBarBackButtonHidden(fill.active)
+        .modifier(TeamPickControls(pick: $pick, profileID: profile.id) {
+            TeamPick.members($0, pokemonID: { FormList.source(dex.pokemonID($0)) }) { s in
+                // Shiny or normal, whichever there is; the shown kind first.
+                let own = group(allRecords.filter { $0.profileID == profile.id && $0.currentlyIn == nil }, dex)[s] ?? []
+                let shown = own.filter { r in only.map { r.isShiny == $0.isShiny } ?? true }
+                return shown.isEmpty ? own : shown
+            }
+        })
+        .tabBarHidden(busy)
+        .navigationBarBackButtonHidden(busy)
         .appSheet(isPresented: $showingFilter) { 
             FilterSheet(filter: filter, mode: mode, inSaveFile: true, types: profile.cover.flatMap(Pokedex.shared.entry)?.types ?? ["normal"]) { f in
                 dex.species.count { visible($0, progress, bySpecies, dex, f) }
@@ -186,6 +206,7 @@ struct ProfileDexView: View {
         .modifier(QuickActionHost())
         .onChange(of: profile.id) { _, _ in
             fill = BoxFill()
+            pick = TeamPick()
             box = nil
             search = ""
         }
@@ -197,7 +218,7 @@ struct ProfileDexView: View {
         let shinies = combined ? p.dex.species.filter { bySpecies[$0]?.contains { $0.isShiny && $0.currentlyIn == nil } ?? false }.count : 0
         return VStack(alignment: .leading, spacing: 10) {
             if let scope {
-                scope.disabled(fill.active)
+                scope.disabled(busy)
             } else {
                 OpenChip { Label(profile.displayName, systemImage: "gamecontroller.fill") }
             }
@@ -233,7 +254,7 @@ struct ProfileDexView: View {
                     boxesCombined = $0 == "all"
                     if $0 != "all" { modeRaw = $0 }
                 }))
-                .disabled(fill.active)
+                .disabled(busy)
         }
         .padding(.bottom, 34)
     }
@@ -276,7 +297,7 @@ struct ProfileDexView: View {
             }
         }
         .buttonStyle(OpenRowStyle())
-        .disabled(fill.active)
+        .disabled(busy)
         .padding(.bottom, 10)
     }
 
@@ -318,7 +339,7 @@ struct ProfileDexView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("View")
-            .disabled(fill.active)
+            .disabled(busy)
         }
         .padding(.bottom, 10)
     }
@@ -332,7 +353,7 @@ struct ProfileDexView: View {
         let id = dex.pokemonID(s)
         let state = progress.state(s), here = (bySpecies[s] ?? []).filter { $0.currentlyIn == nil }
         let coming = state == .owned ? [] : to[s] ?? []
-        let marked = fill.active && !taken.contains(s) && fill.marked.contains(s)
+        let marked = pick.active ? pick.places.contains(s) : fill.active && !taken.contains(s) && fill.marked.contains(s)
         let missing = state == .missing && coming.isEmpty && !marked
         let exclusive = missing ? Availability.shared.exclusiveTo(species: Pokedex.shared.species(of: s), missingFrom: profile.game) : []
         let outside = missing && profile.isOutside(s)
@@ -375,7 +396,9 @@ struct ProfileDexView: View {
     }
 
     @ViewBuilder private func link(_ s: Int, _ dex: RegionalDex, _ progress: ProfileProgress, _ catches: [CaughtRecord], radius: CGFloat, @ViewBuilder label: () -> some View) -> some View {
-        if let route = route(s, dex) {
+        if pick.active {
+            Button { pick.toggle(s) } label: { label() }.buttonStyle(OpenRowStyle())
+        } else if let route = route(s, dex) {
             PaneLink(value: route) { label() }
                 .buttonStyle(OpenRowStyle())
                 .roundedPreview(radius)

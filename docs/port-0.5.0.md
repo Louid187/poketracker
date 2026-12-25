@@ -1,6 +1,6 @@
 # Porting 0.5.0 and 0.6.0 to Windows and Android (on the PC)
 
-Up to date as of 0.9.6. For the coding agent on the Windows PC, and for you.
+Up to date as of 0.9.7. For the coding agent on the Windows PC, and for you.
 
 iOS 0.5.0 is released (`v0.5.0`, IPA attached). 0.5.0 is a major feature release, so Windows and
 Android get it too: port everything to the Flutter app in `flutter/`, then attach the Windows zip
@@ -479,6 +479,16 @@ No format, backup or sync change. Reference `Models/Safari.swift`, `Features/Dex
 - A Pokémon: chance to catch, Per Ball, Flees, Balls Left, Turn, one button per throw with its chance and BEST on the best, what the Pokémon does after it, Caught (opens the catch form with game and Safari Ball) and Fled (Undo), Best Pattern / Next, Turns, Compared, Where.
 - HeartGold and SoulSilver: Blocks with − and + and Days Since Placed.
 - The visit is saved per game and device (`safariVisits`), Test Mode has its own. Work out the chances in the background: HeartGold has about 150 Pokémon.
+
+### 3.41 iOS 0.9.7 (Team Builder)
+Backup `teams`, sync kind `team` with `kinds` in the summary (`shared/formats/README.md` → Teams, `sync.md` → Announced kinds); protocol stays 4. Reference `Models/Team.swift`, `Models/Showdown.swift`,
+`Features/Teams/`; mirror `TeamTests.swift`.
+- Dex → Tools → Pokémon → **Team Builder**: list with New Team and Import, team page (rows with four moves in type colors, types hit hard, Defense / Attack table with always six columns), form for one Pokémon, Showdown import and export.
+- **New Team from the Collection** (`Features/Teams/TeamPick.swift`): in the view menu (grid, list, boxes) and always in a save file's menu. Pick up to six (a seventh is ignored), six places and New Team
+  at the bottom; layout, All / Shiny / Normal and Fill Boxes are off meanwhile, search and filter work. The form shows the six. Catch taken: with moves, then with a level, then the first; the shown
+  kind (shiny or normal) first, otherwise the other. Game: the one most catches are from. Nothing picked = an empty team.
+- Save file: tile above What's Missing; its page with Still to Get and Still to Learn. Nuzlocke: Export Team in the menu.
+- Global Search: Teams, by name, Pokémon and nickname. Trash with Undo; deleting a save file unlinks its teams.
 
 ## 4. Tests (offline only)
 Mirror the Swift tests in `apple/PokeTrackerTests/ProfileTests.swift` and the updated

@@ -217,6 +217,10 @@ Play a save file as a run, with your rules, your team and a graveyard, alone or 
 
 The best throw every turn, with your balls counted, and the blocks for HeartGold and SoulSilver. [What's in it](changelog.md#v0.9.6)
 
+### 0.9.7 · Team Builder
+
+Build teams with moves and a type table, link one to your playthrough, and import and export Pokémon Showdown. [What's in it](changelog.md#v0.9.7)
+
 </div>
 
 <div class="tl next" markdown>
@@ -238,7 +242,7 @@ Planned, but not for the next versions, and in no fixed order.
 
 - **Playing a story**: your team, a story checklist, and the next battle
 - **Your games**: a shelf of the games you own, linked to your save files
-- **Battling and training**: a team builder, a damage calculator, IV and EV training, a breeding planner, Pokémon Showdown import and export, and Pokémon Champions
+- **Battling and training**: a damage calculator, a breeding planner, and Pokémon Champions
 - **New games**: Pokémon Winds and Waves, once they're out
 - **Other ways to play**: Pokémon GO and trading cards
 - **More devices**: Apple Watch

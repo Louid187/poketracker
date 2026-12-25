@@ -1,7 +1,7 @@
 # The Dex
 
 Four views, picked at the top of the tab: **Pokémon**, **Places**, **Moves** and **Items**. The tools button at the top opens the **Tools** screen, as a list or as tiles. It has the running event, the
-[Effectiveness](#effectiveness) chart, the chart of all **Natures**, [Abilities](#abilities), the [IV Calculator](#iv-calculator), [EV Training](#ev-training), [Version Exclusives](#version-exclusives), **Catch Chance**, the [Safari Zone](#safari-zone), the **Egg Helper**, **Sandwich** recipes, [Donuts](../hunting/tools.md#donuts), the [events](#events) and the [odds calculator](../hunting/tools.md#odds-calculator).
+[Effectiveness](#effectiveness) chart, the chart of all **Natures**, [Abilities](#abilities), the [IV Calculator](#iv-calculator), [EV Training](#ev-training), [Version Exclusives](#version-exclusives), **Catch Chance**, the [Safari Zone](#safari-zone), the [Team Builder](#team-builder), the **Egg Helper**, **Sandwich** recipes, [Donuts](../hunting/tools.md#donuts), the [events](#events) and the [odds calculator](../hunting/tools.md#odds-calculator).
 
 ## Search everything
 
@@ -123,6 +123,16 @@ In the tools, for every Safari Zone and the Great Marsh from Ruby to SoulSilver.
 - In HeartGold and SoulSilver, **Blocks** shows which blocks a Pokémon needs. Enter how many you placed and how many days ago.
 
 Brilliant Diamond and Shining Pearl aren't covered, because nobody has published how theirs works.
+
+## Team Builder
+
+Plan as many teams as you like, each with up to six Pokémon. Start one with **New Team** in the tool, or right from the Collection or a save file.
+
+- **Add Pokémon** with their moves, level, ability, item, nature, EVs and IVs. Only moves they can learn in your game are offered. **Use My Catch** fills in what you know of a catch.
+- The big number is how many types the team hits hard. **Types** shows every weakness and resistance (**Defense**) and what the moves do to each type (**Attack**).
+- **Pokémon Showdown**: **Import** reads a pasted team, **Export** in the **⋯** menu copies or shares yours.
+
+Pokémon you haven't caught are planned. They're grey and never count as caught. How a team helps you while you play is under [Save files](../collection/save-files.md#your-team).
 
 ## Events
 

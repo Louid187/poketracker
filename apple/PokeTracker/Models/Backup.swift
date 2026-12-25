@@ -105,6 +105,8 @@ struct Backup: Codable {
     /// Wishlist and bingo cards (0.6.0+).
     var wishes: [WishDTO]?
     var bingoCards: [BingoDTO]?
+    /// Teams of the Team Builder.
+    var teams: [TeamDTO]?
     /// Encounters and time per day and hunt (0.6.1+), for Done Today.
     var huntDays: [HuntDayDTO]?
 
@@ -114,6 +116,28 @@ struct Backup: Codable {
         var pokemonID: Int
         var encounters: Int
         var seconds: Double
+    }
+
+    struct TeamDTO: Codable {
+        var id: UUID
+        var name: String
+        var game: String
+        /// The save file it belongs to, omitted without one.
+        var profile: UUID?
+        /// Omitted when it isn't its save file's current team.
+        var currentSince: Date?
+        var members: [TeamMember]
+        var createdAt: Date
+
+        init(_ t: Team) {
+            id = t.id; name = t.name; game = t.gameRaw; profile = t.profileID; currentSince = t.currentSince
+            members = t.members; createdAt = t.createdAt
+        }
+
+        func apply(to t: Team) {
+            t.id = id; t.name = name; t.gameRaw = game; t.profileID = profile; t.currentSince = currentSince
+            t.members = members; t.createdAt = createdAt
+        }
     }
 
     struct WishDTO: Codable {
@@ -220,7 +244,8 @@ struct Backup: Codable {
     }
 
     init(hunts: [Hunt], shinies: [CaughtRecord], plans: [RoutePlan] = [], profiles: [GameProfile] = [],
-         wishes: [Wish] = [], bingoCards: [BingoCard] = [], huntDays: [HuntDay] = []) {
+         wishes: [Wish] = [], bingoCards: [BingoCard] = [], huntDays: [HuntDay] = [], teams: [Team] = []) {
+        self.teams = teams.isEmpty ? nil : teams.map(TeamDTO.init)
         self.huntDays = huntDays.isEmpty ? nil : huntDays.map {
             HuntDayDTO(day: $0.day, huntID: $0.huntID, pokemonID: $0.pokemonID, encounters: $0.encounters, seconds: $0.seconds)
         }
@@ -372,6 +397,13 @@ struct Backup: Codable {
             let card = BingoCard(name: c.name, size: c.size, cells: c.cells)
             c.apply(to: card)
             context.insert(card)
+            added += 1
+        }
+        let existingTeams = Set(try context.fetch(FetchDescriptor<Team>()).map(\.id))
+        for t in teams ?? [] where !existingTeams.contains(t.id) {
+            let team = Team(name: t.name, game: .scarlet)
+            t.apply(to: team)
+            context.insert(team)
             added += 1
         }
         // The day log comes along quietly: a day already logged here for that hunt is kept.

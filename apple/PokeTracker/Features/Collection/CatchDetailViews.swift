@@ -132,7 +132,7 @@ struct CatchDetailsView: View {
 }
 
 /// The items of a game, balls and TMs left out.
-private struct HeldItemPicker: View {
+struct HeldItemPicker: View {
     let game: Game
     let types: [String]
     @Binding var selection: Int?
@@ -162,10 +162,12 @@ private struct HeldItemPicker: View {
 }
 
 /// The moves of a game: first what the Pokémon learns there.
-private struct CatchMovePicker: View {
+struct CatchMovePicker: View {
     let pokemonID: Int?
     let game: Game
     let taken: Set<Int>
+    /// Without what it can't learn there, as far as that is known.
+    var onlyOwn = false
     @Binding var selection: Int?
     @Environment(\.dismiss) private var dismiss
     @State private var search = ""
@@ -181,7 +183,8 @@ private struct CatchMovePicker: View {
         }
         ChoicePage(title: "Move", types: pokemonID.flatMap(Pokedex.shared.entry)?.types ?? ["normal"], prompt: "Move", search: $search) {
             section(pokemonID.map { Pokedex.shared.name($0) } ?? "", shown.filter { own.contains($0.id) })
-            section(own.isEmpty ? "Moves" : "Other Moves", shown.filter { !own.contains($0.id) })
+            // Smeargle can sketch any move.
+            if !onlyOwn || own.isEmpty || pokemonID == 235 { section(own.isEmpty ? "Moves" : "Other Moves", shown.filter { !own.contains($0.id) }) }
         } actions: {
             Button("Clear") { selection = nil; dismiss() }.disabled(selection == nil)
         }

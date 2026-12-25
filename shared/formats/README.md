@@ -17,6 +17,7 @@ Written and read by Settings → Backup. Source: `Backup.swift`.
 | `profiles` | [Profile]? | game profiles (0.5.0): id, game, name, createdAt, registered ([Int], species ids), newOnly?, goal?, machines? ([String]), trainer?, asRegion?, cover?, run? |
 | `wishes` | [Wish]? | wishlist (0.6.0): id, pokemonID, game?, priority, notes, createdAt, ball?, lists? |
 | `bingoCards` | [BingoCard]? | bingo cards (0.6.0): id, name, size, cells, game?, countFrom?, createdAt |
+| `teams` | [Team]? | teams (0.9.7), see Teams |
 | `huntDays` | [HuntDay]? | day log for Done Today (0.6.1): `day` ("YYYY-MM-DD", device calendar), `huntID`, `pokemonID`, `encounters`, `seconds`; at most one per day and hunt |
 
 Added in 0.5.0 (all optional, absent = not set):
@@ -206,6 +207,15 @@ A profile's optional `run` is its Nuzlocke or Soul Link. Omitted until one was s
 - **Alive** = caught, not lost, and in a Soul Link the partner's half isn't `missed` or `none`. Losing one half loses the pair. Only the living are in the team.
 - **No Duplicates** counts the whole evolution family of every caught Pokémon, lost ones too.
 - **Next place**: the route numbered one higher than the last route met, if the game has it and it is free. There is no list of the story's order.
+
+## Teams (0.9.7)
+`{id, name, game, profile?, currentSince?, members, createdAt}`. `name` may be empty (shown as "Team"). `profile`: the save file it belongs to; its `game` is then the
+profile's. `currentSince`: when it became the save file's team. The current team of a save file is the one with the latest `currentSince`, without any the newest one.
+- `members`, up to six in order: `{id, pokemon, nickname?, shiny?, gender?, level?, nature?, ability?, item?, moves?, ivs?, evs?, tera?, record?}`. Values and ids are those of a Record's
+  battle details; `tera` is a type or `stellar`; `record` the catch it was filled in from.
+- A member is **not** a catch and never counts as one. It is in the team once the collection (in the save file, if there is one) has a catch that is this Pokémon now and hasn't moved
+  to another game or HOME, shiny if the member is; every catch counts for one member.
+- A deleted save file leaves its teams behind without `profile`.
 
 ## Safari Zones (`shared/data/safari.json`, 0.9.5)
 Built by `tools/build_safari.py`; read by the Safari Zone tool (0.9.6). The Pokémon decides whether it flees **before** a throw counts, so a throw only changes the next turn. `games`: game id → `{rules, pokemon}`, `pokemon`: Pokémon id → `[catch rate, flee rate]`

@@ -46,9 +46,11 @@ enum ProfileActions {
         let id = profile.id
         let records = (try? context.fetch(FetchDescriptor<CaughtRecord>(predicate: #Predicate { $0.profileID == id }))) ?? []
         let hunts = (try? context.fetch(FetchDescriptor<Hunt>(predicate: #Predicate { $0.profileID == id }))) ?? []
-        let kept = Trash.keep(profile, in: context, linkedIDs: records.map(\.id) + hunts.map(\.id))
+        let teams = (try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.profileID == id }))) ?? []
+        let kept = Trash.keep(profile, in: context, linkedIDs: records.map(\.id) + hunts.map(\.id) + teams.map(\.id))
         records.forEach { $0.profileID = nil }
         hunts.forEach { $0.profileID = nil }
+        teams.forEach { $0.profileID = nil }
         context.delete(profile)
         try? context.save()
         TrashUndo.shared.offer(kept.map { [$0] } ?? [])

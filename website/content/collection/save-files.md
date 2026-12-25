@@ -70,6 +70,15 @@ Tap **What's Missing** in a save file. In the **Shiny** view it shows the shinie
 **TMs** in a save file is a checklist of every TM in that game, with the place to get it. Tap the circle to tick one off, or the row to see the move.
 The buttons at the top show all, the missing ones or those you have. Beside the search you can sort by place and switch to tiles.
 
+## Your team
+
+Open **⋯ → New Team**, tap up to six Pokémon and choose **New Team** at the bottom. The team belongs to the save file, with its own tile above What's Missing.
+
+- **Still to Get** says what to evolve, or the earliest place to find a Pokémon.
+- **Still to Learn** lists the moves your catches don't know yet. Tick one once it's learned.
+
+More about teams: [Team Builder](../dex/dex.md#team-builder).
+
 ## Nuzlocke and Soul Link
 
 Play a save file as a challenge: open **⋯ → New Run** and choose **Nuzlocke** or **Soul Link** and your rules. A tile in the save file opens the run.

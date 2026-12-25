@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Everything behind the Dex's tools button.
 enum DexTool: String, CaseIterable, Identifiable {
-    case effectiveness, natures, abilities, ivs, training
+    case effectiveness, natures, abilities, ivs, training, teams
     case exclusives, catchChance, safari, eggs, odds
     case sandwich, donuts, events
 
@@ -12,7 +12,7 @@ enum DexTool: String, CaseIterable, Identifiable {
         var id: String { rawValue }
         var tools: [DexTool] {
             switch self {
-            case .pokemon: [.effectiveness, .natures, .abilities, .ivs, .training]
+            case .pokemon: [.effectiveness, .natures, .abilities, .ivs, .training, .teams]
             case .catching: [.exclusives, .catchChance, .safari, .eggs, .odds]
             case .games: [.sandwich, .donuts, .events]
             }
@@ -28,6 +28,7 @@ enum DexTool: String, CaseIterable, Identifiable {
         case .abilities: "Abilities"
         case .ivs: "IV Calculator"
         case .training: "EV Training"
+        case .teams: "Team Builder"
         case .exclusives: "Version Exclusives"
         case .catchChance: "Catch Chance"
         case .safari: "Safari Zone"
@@ -46,6 +47,7 @@ enum DexTool: String, CaseIterable, Identifiable {
         case .abilities: "sparkles"
         case .ivs: "chart.bar.xaxis"
         case .training: "dumbbell.fill"
+        case .teams: "person.3.fill"
         case .exclusives: "square.split.2x1.fill"
         case .catchChance: "circle.circle"
         case .safari: "binoculars.fill"
@@ -65,6 +67,7 @@ enum DexTool: String, CaseIterable, Identifiable {
         case .abilities: "psychic"
         case .ivs: "water"
         case .training: "fighting"
+        case .teams: "flying"
         case .exclusives: "dragon"
         case .catchChance: "electric"
         case .safari: "rock"
@@ -83,6 +86,7 @@ enum DexTool: String, CaseIterable, Identifiable {
         case .abilities: .abilities
         case .ivs: .statCheck(nil, nil)
         case .training: .training
+        case .teams: .teams
         case .exclusives: .exclusives
         case .catchChance: .choose(.catchChance)
         case .safari: .safari
@@ -99,6 +103,7 @@ extension EnvironmentValues { @Entry var openDexTools: () -> Void = {} }
 /// The Dex's tools: the running event, then a list in three groups, or tiles (user, 2026-12-24: idea 3 with the tiles of idea 1).
 struct ToolsView: View {
     @Query private var records: [CaughtRecord]
+    @Query private var teams: [Team]
     @AppStorage("toolTiles") private var tiles = false
     @AppStorage("lastGame") private var lastGameRaw = Game.scarlet.rawValue
     @AppStorage(RunningEvents.dismissedKey) private var dismissed = ""
@@ -155,6 +160,7 @@ struct ToolsView: View {
             guard let pair = VersionPair.start(Game(rawValue: lastGameRaw)) else { return nil }
             let missing = Set(pair.games.flatMap { Availability.shared.exclusives(of: $0) }).subtracting(records.map(\.currentPokemonID)).count
             return missing > 0 ? "\(missing) missing" : nil
+        case .teams: return teams.isEmpty ? nil : teams.count == 1 ? "1 team" : "\(teams.count) teams"
         case .events: return running > 0 ? "\(running) running now" : nil
         default: return nil
         }

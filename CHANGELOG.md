@@ -1,6 +1,14 @@
 # Changelog
 
-## [Unreleased]
+## [0.9.7] – 2026-12-25
+
+### Added
+- **Team Builder** in the Dex tools: as many teams as you like, each with up to six Pokémon, their moves, level, ability, item, nature, EVs and IVs. Only moves the Pokémon can learn in that game are offered, and **Use My Catch** fills in the rest from a catch.
+- The team page shows every moveset, how many types the team hits hard, and a **type table** for defense and attack.
+- **Link a team to a save file**: it shows who is in your team already, where to get the others as early as possible, and which moves they still have to learn.
+- **New Team in the Collection** and in save files: tap up to six Pokémon, and what you know of your catches is filled in.
+- **Pokémon Showdown**: paste a team to import it, and export a whole team, a single Pokémon or the team of a Nuzlocke.
+- Teams are in backups, sync and Global Search. Your other devices need this version to show them.
 
 ## [0.9.6] – 2026-12-25
 

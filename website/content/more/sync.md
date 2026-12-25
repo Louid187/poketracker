@@ -23,7 +23,7 @@ You only do this once per device. A new device is linked to all the others in th
 | Hunts, counts and running timers | Sprites and game data |
 | Catches and tags | Color or No Color, app icon and layout |
 | Save files, wishes and bingo cards | Active filters |
-| Route plans | Done Today |
+| Route plans and teams | Done Today |
 | Saved filters | Update settings |
 
 Changes arrive within about a second. If a device was offline, open the app on both to catch up.

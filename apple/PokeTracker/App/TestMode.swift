@@ -17,7 +17,7 @@ enum AppData {
     static var defaults: UserDefaults { isTest ? testDefaults : .standard }
 
     static let models: [any PersistentModel.Type] = [
-        Hunt.self, CaughtRecord.self, RoutePlan.self, GameProfile.self, Wish.self, BingoCard.self,
+        Hunt.self, CaughtRecord.self, RoutePlan.self, GameProfile.self, Wish.self, BingoCard.self, Team.self,
         HuntDay.self, TrashItem.self, SyncMeta.self
     ]
 

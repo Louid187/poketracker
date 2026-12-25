@@ -144,7 +144,7 @@ final class WishlistTests: XCTestCase {
         let data = try Backup(hunts: [], shinies: [record], wishes: [wish], bingoCards: [card]).data()
         XCTAssertTrue(String(decoding: data, as: UTF8.self).contains(#""tags" : ["#))
         let container = try ModelContainer(for: Hunt.self, CaughtRecord.self, RoutePlan.self, GameProfile.self,
-                                           Wish.self, BingoCard.self,
+                                           Wish.self, BingoCard.self, Team.self,
                                            configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let context = ModelContext(container)
         XCTAssertEqual(try Backup.load(data).restore(into: context), 3)
