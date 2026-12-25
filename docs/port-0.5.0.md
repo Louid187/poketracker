@@ -1,6 +1,6 @@
 # Porting 0.5.0 and 0.6.0 to Windows and Android (on the PC)
 
-Up to date as of 0.9.4. For the coding agent on the Windows PC, and for you.
+Up to date as of 0.9.5. For the coding agent on the Windows PC, and for you.
 
 iOS 0.5.0 is released (`v0.5.0`, IPA attached). 0.5.0 is a major feature release, so Windows and
 Android get it too: port everything to the Flutter app in `flutter/`, then attach the Windows zip
@@ -462,6 +462,16 @@ Sync protocol unchanged (4), no new backup fields. New data file `shared/data/te
 - **Luck**: `Luck.ranking`, `oneIn`, `chance`, `isAtLeast`. Luckiest used the fewest encounters before. Outbreaks in Legends: Arceus show "≥" / "≤": a reset has several Pokémon, and their number isn't known. Never guess it.
 - **Stats tiles** `unluckiest` and `ranking`, not on the usual page.
 - **What's New** as a row in Settings, with **Older Versions** (every section of the bundled changelog).
+
+### 3.39 iOS 0.9.5 (Nuzlocke and Soul Link)
+Sync protocol unchanged (4). Optional Profile field `run`: read `shared/formats/README.md` → Runs and the paragraph in `sync.md` first, and keep it even before the screens are ported.
+- Reference `Models/Run.swift`, `Features/Runs/RunView.swift`, `Features/Runs/RunForms.swift`; mirror `RunTests.swift`.
+- **Start**: ⋯ → New Run in a save file, only while it has none. Then a tile above What's Missing and TMs. A deleted run stays as one without `kind`.
+- **Team page**: numbers at the top, team, Next Place, the tiles Places, Graveyard and Rules, box. Hold a Pokémon for the menu. Every change offers Undo; undoing a new encounter also takes back the catch it made.
+- **Encounter form**: Lives Here comes first for a new one and last when editing. Lost opened from there saves what was changed first.
+- **Soul Link**: pair cards with both halves, the partner's typed in. No connection between players yet.
+- Lost Pokémon stay in the collection. Rules only mark things, they never refuse anything.
+- New data file `safari.json`, for a later tool. No screen uses it.
 
 ## 4. Tests (offline only)
 Mirror the Swift tests in `apple/PokeTrackerTests/ProfileTests.swift` and the updated

@@ -209,6 +209,10 @@ Move, resize, remove and add tiles right on the Stats page. [What's in it](chang
 
 Make and edit route plans in the app, see the names of moves, items, places and more in your language, and find out how rare your luckiest shiny was. [What's in it](changelog.md#v0.9.4)
 
+### 0.9.5 · Nuzlocke and Soul Link
+
+Play a save file as a run, with your rules, your team and a graveyard, alone or with a partner. [What's in it](changelog.md#v0.9.5)
+
 </div>
 
 <div class="tl next" markdown>
@@ -218,6 +222,8 @@ Make and edit route plans in the app, see the names of moves, items, places and 
 
 - **The app in your language**: its own buttons and menus too, after everything from the games.
 - **A server** that keeps your devices in sync
+- **Soul Link together**: both players' devices connected, so nobody types in the other side
+- **Safari Zone Helper**: whether to throw a ball, bait or a rock
 </div>
 
 <div class="tl future" markdown>
@@ -227,7 +233,7 @@ Make and edit route plans in the app, see the names of moves, items, places and 
 
 Planned, but not for the next versions, and in no fixed order.
 
-- **Playing a story**: your team, a story checklist, the next battle, and a Nuzlocke mode
+- **Playing a story**: your team, a story checklist, and the next battle
 - **Your games**: a shelf of the games you own, linked to your save files
 - **Battling and training**: a team builder, a damage calculator, IV and EV training, a breeding planner, Pokémon Showdown import and export, and Pokémon Champions
 - **New games**: Pokémon Winds and Waves, once they're out

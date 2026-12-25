@@ -64,6 +64,7 @@ struct ProfileDexView: View {
     @AppStorage("profileParts") private var turnedParts = ""
     @State private var showingFilter = false
     @State private var editing = false
+    @State private var newRun: Run.Kind?
     @State private var search = ""
     @FocusState private var searching: Bool
     @State private var fill = BoxFill()
@@ -121,7 +122,15 @@ struct ProfileDexView: View {
         } content: {
             // Below the lowest point of the colors.
             Color.clear.frame(height: 14)
-            if !fill.active { tools(total) }
+            if !fill.active {
+                if let run = profile.run {
+                    PaneLink(value: RunRoute(profileID: profile.id)) {
+                        tile(run.name, "\(run.alive.count) alive · \(run.graveyard.count) lost", run.isSoulLink ? "link" : "heart.fill", .red)
+                    }
+                    .buttonStyle(OpenRowStyle()).padding(.bottom, 8)
+                }
+                tools(total)
+            }
             controls
             if layout == .boxes {
                 pager(dex: dex, progress: progress, bySpecies: bySpecies, waiting: to, taken: taken, proxy)
@@ -152,6 +161,9 @@ struct ProfileDexView: View {
                         .pickerStyle(.menu)
                     }
                     Toggle("Missing Only", systemImage: "circle.dashed", isOn: $missingOnly)
+                    if profile.run == nil {
+                        Button("New Run", systemImage: "heart") { newRun = .nuzlocke }
+                    }
                     Button("Edit Profile", systemImage: "slider.horizontal.3") { editing = true }
                 } label: {
                     Label("Profile", systemImage: "ellipsis")
@@ -170,6 +182,7 @@ struct ProfileDexView: View {
             }
         }
         .appSheet(isPresented: $editing) { ProfileEditView(profile: profile, onDelete: onDelete) }
+        .appSheet(item: $newRun) { RunSettingsView(profile: profile, kind: $0) }
         .modifier(QuickActionHost())
         .onChange(of: profile.id) { _, _ in
             fill = BoxFill()

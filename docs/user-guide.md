@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.9.4
+Up to date as of 0.9.5
 
 ## Global Search
 - **Pull down** at the top of any page until the bar turns white, then let go, also on a hunt's counter. Pages that a pull down closes, such as Settings and forms, don't have it. On the Mac also **View → Global Search** (Shift-Command-F).
@@ -396,6 +396,22 @@ fine). If you already logged catches from that game, it offers to add them.
   in the other game's color
   with the version that can (e.g. **Shield** in a Sword profile); tap it for the details. Based on
   the encounter data.
+
+## Nuzlocke and Soul Link
+A run belongs to a save file. Start it there with **⋯ → New Run**; after that a tile above What's Missing opens it. One run per save file.
+
+- **Rules**: First Encounter Only, Fainted Is Lost, Nicknames for All, No Duplicates and Shinies Always Count are on at first. **Level Cap** asks for the level; everyone above it
+  shows theirs in red. Change the cap after every Gym with **Rules** or **⋯ → Edit Run**. The app doesn't know the caps or the order of the story. Your rules are a reminder: nothing is refused.
+- **New Encounter**: tap the place at the top to choose it (or type your own), then **Caught**, **Missed** or **None** (nobody met). **Lives Here** shows the Pokémon of the place with their
+  rates; the menu beside it switches between ways such as Walking and Surfing. **Have It** marks families you already caught, when No Duplicates is on. **Other** is for everyone else.
+- A caught Pokémon becomes a normal catch in the save file. If you added it before, **Use My Catch** links that one instead.
+- **Next Place** offers the route after your last one, if it's still free.
+- **Team and Box**: up to six in the team. Hold a Pokémon to move it, or to mark it as lost. Tap it to edit it, open its **Catch Details** or delete it.
+- **Lost**: to a trainer, in the wild or otherwise, with name, level, place and a note, all optional. It goes to the **Graveyard** and stays in your collection. **Bring Back** undoes it later.
+- **Places** lists every first encounter.
+- **Soul Link**: enter your partner's name and game. Every place has two halves, **You** and your partner; you type in both. If one half was missed or is lost, the pair is lost. The rule
+  **No Shared Types** marks pairs whose types are already in the team. Connecting two devices comes later.
+- **Delete Run** keeps its Pokémon in your collection. Runs are in backups and sync.
 
 ## Wishlist and Bingo
 Open it from the Hunts **+** menu (**Wishlist & Bingo**) or the Wishlist tile on the Hunts screen.

@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.9.4
+Up to date as of 0.9.5
 
 ## Architecture
 - SwiftUI, iOS 18+ (iPhone only, portrait) and macOS 15+. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -509,6 +509,19 @@ Every version: a GitHub Release `vX.Y.Z` with the IPA (and the Mac zip, Windows 
 version's CHANGELOG section as the notes. The app's update notice depends on the asset being there.
 IPA: `zsh tools/package_ios.sh` (no certificate, Flarestore signs it); previous IPAs go to `ipas/archive/`.
 Mac: `zsh tools/package_mac.sh`, see `docs/workflow.md`.
+
+## Nuzlocke and Soul Link (0.9.5)
+- `Models/Run.swift`: the run is JSON in `GameProfile.runData` (format: `shared/formats/README.md` → Runs), so it is one field for sync and backups. Catches are normal Records; an encounter only links to
+  one by id, and works on without it. `GameProfile.run` is nil for a deleted run, `savedRun` still has it so the deletion syncs.
+- `EncounterFile.ways(at:)` groups what lives at a place by way, with the best rate under any condition; so rates of one way can add up to more than 100 %.
+- `Features/Runs/`: `RunView` (team, places, graveyard) and `RunForms` (encounter, lost, rules). All changes go through `RunActions`, which offers Undo.
+- No data for the order of the story or level caps: no source. `nextPlace` only counts route numbers.
+
+## Safari data (0.9.5)
+`python3 -I tools/build_safari.py <folder> --fetch` writes `shared/data/safari.json`; run it after rebuilding encounters. No screen uses it yet. Rates and formulas come from the games' reconstructed code:
+[pokeruby](https://github.com/pret/pokeruby), [pokeemerald](https://github.com/pret/pokeemerald), [pokefirered](https://github.com/pret/pokefirered), [pokediamond](https://github.com/pret/pokediamond),
+[pokeplatinum](https://github.com/pret/pokeplatinum), [pokeheartgold](https://github.com/pret/pokeheartgold). Days of the Johto blocks: [Serebii](https://www.serebii.net/heartgoldsoulsilver/safarizone.shtml).
+Bait and mud do the opposite in Sinnoh and Johto; that is in the code, not a mistake. Missing: BDSP (no published code).
 
 ## Plans made in the app (0.9.4)
 - `Models/PlanMaker.swift`: `EncounterFile.spots` lists what is missing at each place with the best way to get it. `PlanRoute` keeps the order and gives every Pokémon to the first stop that has it; `filled` picks the place with the most new Pokémon again

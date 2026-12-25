@@ -70,6 +70,20 @@ Tap **What's Missing** in a save file. In the **Shiny** view it shows the shinie
 **TMs** in a save file is a checklist of every TM in that game, with the place to get it. Tap the circle to tick one off, or the row to see the move.
 The buttons at the top show all, the missing ones or those you have. Beside the search you can sort by place and switch to tiles.
 
+## Nuzlocke and Soul Link
+
+Play a save file as a challenge: open **⋯ → New Run** and choose **Nuzlocke** or **Soul Link** and your rules. A tile in the save file opens the run.
+
+1. Tap **New Encounter** or the **Next Place** and choose where you are.
+2. Tap the Pokémon you met first. The ones that live there are shown with their rates.
+3. Choose **Caught**, **Missed** or **None**. A caught one joins your team, and is a normal catch in your collection.
+
+When one faints, hold it and choose **Lost**. It moves to the **Graveyard**, but stays in your collection. **Bring Back** undoes a mistake.
+
+With a **Level Cap**, everyone above it shows their level in red. You enter the cap yourself and raise it as you go.
+
+In a **Soul Link**, every place links your Pokémon with your partner's. If one is lost, so is the other. For now you enter both sides yourself.
+
 ## How it fits with your collection
 
 A catch in a save file is a normal catch, so it also counts in your whole collection and in Stats. It doesn't work the other way round:

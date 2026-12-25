@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.9.5] – 2026-12-25
+
+### Added
+- **Nuzlocke**: start a run in a save file with **⋯ → New Run**. It shows your team of six, the box, the next place, and how many are alive and lost. Choose your own rules, such as First Encounter Only, No Duplicates or a level cap you enter yourself.
+- **First encounters**: choose the place and tap what you met from the Pokémon that live there, with their rates. Caught, Missed or None. What you catch goes into your collection like any other catch, or you use one you already added.
+- **Places** lists every first encounter of the run, and the **Graveyard** everyone you lost, with who beat them. Lost Pokémon stay in your collection.
+- **Soul Link**: the same with a partner. Every place links two Pokémon, and losing one loses both. For now you enter your partner's side yourself.
+
 ## [0.9.4] – 2026-12-25
 
 ### Added

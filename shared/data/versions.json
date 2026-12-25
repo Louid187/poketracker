@@ -1,6 +1,6 @@
 {
  "format": 1,
- "revision": 23,
+ "revision": 24,
  "date": "2026-12-25",
  "files": {
   "ability-kinds.json": "9cc9fc143ebc9f15bdc826af591c3fa90ec24cfc8b4b838adfff15d7b7abf1ed",
@@ -122,6 +122,7 @@
   "regional-dexes.json": "43e210e5b3d4c3c070c5fd43b736e9b27b6bbcbc2debafd9df4f57209f890d53",
   "ribbons.json": "6d3e8ce4de3e1a55fccbc592f72ac9fe743db0eb10b7980e1ba20181d6c962f0",
   "running.json": "5eb46b0f78302c33be399cac98c362c4f368c2e61906df06a84acb92da7ce880",
+  "safari.json": "1a7810688c0d84de3d9d2fad0511cee9d1316e8bdba006c89aad64f0505bed4c",
   "sandwiches.json": "92ef6e81f1022f22077dc2ba3a1a0fae6b8ff91d0b3a81169b966c4c9f0f71b0",
   "shiny-locks.json": "2cb73730ae2b94ead18f5dd610009c31f9e1d062a7ea07a1f4d33ffab67ef3cf",
   "terms.json": "e6249701e1d1af9bdf891d91d32d211b4bf4a394370506a35139696cef37af0b",

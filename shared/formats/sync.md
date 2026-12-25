@@ -262,6 +262,9 @@ Profile payloads may carry `asRegion` and `cover` (see README.md), normal fields
 
 Record payloads may carry `evs` (see README.md), a normal field like `ivs`: missing = keep the local value, only `evs` in `cleared` empties it.
 
+Profile payloads may carry `run` (0.9.5, see README.md → Runs), one field: a run is played on one device at a time. Missing = keep the local value; one that only one side
+has is kept and is never a conflict. A deleted run is sent as a run without `kind`.
+
 Wish payloads may carry `lists` (see README.md), one field. Missing = keep the local value; in a merge, one that only one side has is kept and is never
 a conflict.
 

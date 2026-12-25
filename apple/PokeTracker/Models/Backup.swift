@@ -181,6 +181,8 @@ struct Backup: Codable {
         var cover: Int?
         /// 0.8.5, omitted until used; `{}` once cleared.
         var trainer: TrainerInfo?
+        /// 0.9.5, omitted until used; without `kind` once deleted.
+        var run: Run?
 
         init(_ p: GameProfile) {
             id = p.id; game = p.gameRaw; name = p.name; createdAt = p.createdAt
@@ -191,6 +193,7 @@ struct Backup: Codable {
             asRegion = p.asRegionRaw
             cover = p.coverRaw
             trainer = p.savedTrainer
+            run = p.savedRun
         }
 
         func apply(to p: GameProfile) {
@@ -203,6 +206,7 @@ struct Backup: Codable {
             p.asRegionRaw = asRegion ?? p.asRegionRaw
             p.coverRaw = cover ?? p.coverRaw
             if let trainer { p.savedTrainer = trainer }
+            if let run { p.savedRun = run }
         }
     }
 

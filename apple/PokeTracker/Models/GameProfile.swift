@@ -23,6 +23,8 @@ final class GameProfile {
     var coverRaw: Int?
     /// JSON of `TrainerInfo` (0.8.5); read it through `trainer`.
     var trainerData: Data = Data()
+    /// JSON of `Run` (0.9.5): a Nuzlocke or Soul Link; read it through `run`.
+    var runData: Data = Data()
 
     init(game: Game, name: String) {
         self.id = UUID()

@@ -40,6 +40,7 @@ extension View {
     func missingDestinations() -> some View {
         navigationDestination(for: MissingRoute.self) { MissingView(route: $0) }
             .navigationDestination(for: MissingPlaceRoute.self) { MissingPlaceView(route: $0) }
+            .navigationDestination(for: RunRoute.self) { RunRouteView(route: $0) }
     }
 
     func factDestinations() -> some View {

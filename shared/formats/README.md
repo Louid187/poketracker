@@ -14,7 +14,7 @@ Written and read by Settings → Backup. Source: `Backup.swift`.
 | `hunts` | [Hunt] | id, pokemonID, game, method, settings, encounters, phaseStartEncounters, chain, increment, startedAt, lastEncounterAt?, elapsedSeconds, completedAt?, notes, lastShinyElapsed?, areaName?, slots?, onHoldSince?, profileID? |
 | `shinies` | [Record] | every caught Pokémon, shiny or not (`isShiny`); id, pokemonID, game, method?, encounters, totalHuntEncounters, oddsLabel, date, elapsedSeconds, huntID?, isPhase, nickname, notes, needsEvolution?, dateUnknown?, durationUnknown?, phaseOfPokemonID?, shinyCharm?, evolvedToPokemonID?, currentlyIn?, foundByChance?, speciesEncounters?, profileID?, ball?, gender?, tags?, oddsSoFar?, level?, nature?, ability?, heldItem?, moves?, ivs?, evs?, evolvesTo? |
 | `plans` | [Plan]? | id, file (a plan file, below), importedAt, checked (tick keys), profileIDs? ([UUID], 0.7.9) |
-| `profiles` | [Profile]? | game profiles (0.5.0): id, game, name, createdAt, registered ([Int], species ids), newOnly?, goal?, machines? ([String]), trainer?, asRegion?, cover? |
+| `profiles` | [Profile]? | game profiles (0.5.0): id, game, name, createdAt, registered ([Int], species ids), newOnly?, goal?, machines? ([String]), trainer?, asRegion?, cover?, run? |
 | `wishes` | [Wish]? | wishlist (0.6.0): id, pokemonID, game?, priority, notes, createdAt, ball?, lists? |
 | `bingoCards` | [BingoCard]? | bingo cards (0.6.0): id, name, size, cells, game?, countFrom?, createdAt |
 | `huntDays` | [HuntDay]? | day log for Done Today (0.6.1): `day` ("YYYY-MM-DD", device calendar), `huntID`, `pokemonID`, `encounters`, `seconds`; at most one per day and hunt |
@@ -189,6 +189,35 @@ A profile is one save file of one game. Rules every app follows:
     has there. Offered when it's more than the regional Dex.
 - Apps before 0.7.4 only know `newOnly`, so write both: `goal: "new"` with `newOnly: true`; any other goal with `newOnly: false` if
   it was true. Reading: `newOnly: true` wins over `goal`; `goal: "new"` without it, or a goal the game doesn't have, means `regional`.
+
+### Runs (0.9.5)
+A profile's optional `run` is its Nuzlocke or Soul Link. Omitted until one was started; a deleted one stays as a run without `kind`
+(`{"encounters": [], "rules": [], "team": []}`), so other devices delete it too. Missing in a payload = keep the local value. One run per profile.
+- `kind`: `nuzlocke` or `soulLink`.
+- `rules`: ids of the rules that are on, sorted: `first`, `faint`, `nicknames`, `duplicates`, `shinies`, `levelCap`, `noItems`, `setMode`, `types` (only
+  offered in a Soul Link). A new run starts with the first five. `cap`: the level, only used while `levelCap` is on.
+- `encounters`, oldest first: `{id, place, result, pokemon?, record?, lost?, partner?}`. `place` is the English name from the encounter file, or typed.
+  `result`: `caught`, `missed` or `none` (nothing was met). `pokemon`: the id it was met as. `record`: the id of its normal catch in the profile; nickname, level,
+  gender and what it is now come from there. Without the record the encounter stays, with `pokemon`.
+  - `lost`: `{to: trainer | wild | other, name?, level?, place?, note?}`. Dying only marks it here: the catch stays in the collection.
+  - `partner` (Soul Link): `{result, pokemon?, nickname?, level?}`, the partner's half of the pair, typed in by the user. Missing = not typed in yet.
+- `team`: ids of up to six encounters.
+- `partner`: `{name, game}`, kept when the kind is changed to `nuzlocke`.
+- **Alive** = caught, not lost, and in a Soul Link the partner's half isn't `missed` or `none`. Losing one half loses the pair. Only the living are in the team.
+- **No Duplicates** counts the whole evolution family of every caught Pokémon, lost ones too.
+- **Next place**: the route numbered one higher than the last route met, if the game has it and it is free. There is no list of the story's order.
+
+## Safari Zones (`shared/data/safari.json`, 0.9.5)
+Built by `tools/build_safari.py`; no app reads it yet (for the Safari Zone Helper). `games`: game id → `{rules, pokemon}`, `pokemon`: Pokémon id → `[catch rate, flee rate]`
+(only `[catch rate]` in Hoenn, where everyone starts the same). `rules` says how a throw works per set of games:
+- `balls`: how many you get. `scale` `[a, b]` (Hoenn, Kanto): the game's catch factor = rate × a / b, rounded down.
+- `hoenn`: flee factor `startFlee`, chance per turn = factor × `fleePercent` %, at most `max`. Going near adds `nearCatch` and `nearFlee` (first, second, … time). A Pokéblock lowers the flee factor
+  (`pokeblock`: by how much it likes it; first, second, third block).
+- `kanto`: flee factor from the flee rate, at least `minFlee`, chance = factor × `fleePercent` %. A rock multiplies it by `rockFlee` (at most `max`), bait divides it by `baitFlee`, for `turns` turns.
+- `sinnoh`, `johto`: catch and flee rate each have a stage from −6 to +6; `stages` are the multipliers `[numerator, denominator]`. `bait` and `mud`: what `always` changes and what
+  changes in `oftenPercent` % of throws. The two are swapped between Sinnoh and Johto. Flee chance per turn = (flee rate × stage + 1) / 255.
+- `johto` (top level): the Safari Zone's `blocks` per type, the most you can place, the `days` after which blocks of a type count more, and the area sets.
+- Brilliant Diamond and Shining Pearl are missing: there is no source for how theirs works.
 
 ## Dex goals (`shared/data/dex-goals.json`, version 1, 0.7.4)
 Hand-kept. `national`: game id → last National Dex number. `charm`: game id → `national`, `regional` or a section id.

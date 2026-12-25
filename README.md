@@ -136,6 +136,8 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 - **Game profiles**: one per save file, with that game's regional Dex, Owned and Registered progress, and a goal: the
   regional Dex, the Shiny Charm, one part of it, only the generation's new Pokémon, or the National Dex.
   Catches in a profile count towards the whole collection.
+- **Nuzlocke and Soul Link** (0.9.5): a run per save file with your own rules, the team, first encounters by place, a level cap and a graveyard.
+  In a Soul Link every place links your Pokémon with your partner's; you enter both sides.
 
 ### Route plans
 - **Make your own** (0.9.4): tap the places in your order, or let the app fill the route. Edit any plan, also one from an AI.
