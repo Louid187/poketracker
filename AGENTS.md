@@ -367,6 +367,10 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
     Connection: direct at home or over Tailscale, later the sync server with encrypted runs. Proposed, not decided. Still missing: story order of places and level caps (no source).
   - **Zygarde as an app icon: shipped in 0.9.8 on iOS, Mac and Android** (Windows has one fixed icon) (user, 2026-12-25: "Add to the notes for the next patch and also on android and windows to add zygarde as app icon"): on iOS, Windows and Android, shiny
     and drawn like the others (`docs/technical.md`, App icons). "Do all forms": four icons, 50% (718), 10% (10181), Complete (10120) and Mega (10301).
+  - **For the next patch** (user, 2026-12-25; not built yet):
+    - "Setting to disable swipe to global search, will be prompted if i have search as 5th icon": a switch that turns pulling down for Global Search off.
+      When Search is picked as the tab bar's fifth button, the app asks whether to turn it off. The pull stays on until the user says so.
+    - "Github link on the bottom of settings to the newest release": opens https://github.com/Louid187/poketracker/releases/latest.
   - **Custom Page** (user, 2026-12-25: "note for later: Custom Page: Pin a page of choosing to the fifth button, or any button in that way"): any page pinned to the
     tab bar's fifth button, or to another button, so it opens as its own page there. The extra button's shortcuts (see Customize) are the start of it. No version yet.
   - **The UI in other languages** (user, 2026-12-25: "Translating UI will come later"): no version yet. Everything from the games is translated since 0.9.4.

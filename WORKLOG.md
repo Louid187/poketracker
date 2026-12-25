@@ -53,6 +53,10 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] The Mac app crashed when the moves of a Pokémon were opened: a window takes only one search field in its toolbar. The page has its own now (`LearnsetView`).
 
 ## 2026-12-25 · Mac · Claude (Opus 5.6)
+- Notes only, nothing built: two wishes for the next patch are in the roadmap in `AGENTS.md` ("For the next patch"): a setting that turns pulling down for
+  Global Search off, and a link to the newest release at the bottom of Settings.
+
+## 2026-12-25 · Mac · Claude (Opus 5.6)
 - Pulled the port. The test the PC named is right and passes: iOS falls back to the fewest encounters. New small point in Open for PC.
 - The docs say what Customize has on Android and Windows, and are online.
 
