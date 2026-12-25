@@ -108,7 +108,7 @@ struct HuntCounterView: View {
             }
         }
         .appSheet(isPresented: $showingEdit) { HuntEditView(hunt: hunt, onDelete: { dismiss() }) }
-        .sensoryFeedback(.impact(weight: .light), trigger: tapCount)
+        .countFeedback(tapCount)
         .onDisappear {
             TrashUndo.shared.isOverHunt = false
             try? context.save()
@@ -400,6 +400,7 @@ struct HuntPill<Label: View>: View {
 struct HuntBlocks: View {
     let hunt: Hunt
     @Query private var days: [HuntDay]
+    @AppStorage(HuntBox.key) private var boxesRaw = ""
 
     init(hunt: Hunt) {
         self.hunt = hunt
@@ -411,22 +412,46 @@ struct HuntBlocks: View {
         TimelineView(.periodic(from: .now, by: 10)) { ctx in
             let history = hunt.targetHistory ?? hunt.history
             let pace = hunt.isActive && !hunt.isOnHold ? HuntPace.of(hunt, days: days, now: ctx.date) : nil
-            HStack(spacing: 6) {
-                if let target = hunt.targetOdds { block(target.label, "Target") } else { block(hunt.odds.label, "Odds") }
-                block(Format.percent(history.chanceNow), "by Now")
-                // Running hunts show it on the timer button.
-                if !hunt.isActive || hunt.isOnHold { block(Format.duration(hunt.elapsed(at: ctx.date)), "Time") }
-                if let pace {
-                    block(Format.number(Int(pace.perHour.rounded())), "per Hour")
-                    ForEach([0.5, 0.9], id: \.self) { chance in
-                        block(pace.secondsLeft(to: chance, history: history).map { Format.hours($0) } ?? "Reached", "to \(Int(chance * 100)) %")
-                    }
+            HuntBlockRows(blocks: shown.compactMap { box in
+                func left(_ chance: Double) -> (String, String)? {
+                    pace.map { ($0.secondsLeft(to: chance, history: history).map { Format.hours($0) } ?? "Reached", "to \(Int(chance * 100)) %") }
                 }
-            }
+                switch box {
+                case .odds: return hunt.targetOdds.map { ($0.label, "Target") } ?? (hunt.odds.label, "Odds")
+                case .now: return (Format.percent(history.chanceNow), "by Now")
+                case .hour: return pace.map { (Format.number(Int($0.perHour.rounded())), "per Hour") }
+                case .half: return left(0.5)
+                case .most: return left(0.9)
+                case .time: return (Format.duration(hunt.elapsed(at: ctx.date)), "Time")
+                case .today:
+                    let today = HuntDay.key(ctx.date)
+                    return (Format.number(days.filter { $0.day == today }.reduce(0) { $0 + $1.encounters }), "Today")
+                }
+            })
         }
     }
 
-    private func block(_ value: String, _ title: String) -> some View { HuntBlock(value: value, title: title) }
+    private var shown: [HuntBox] {
+        let list = PartList<HuntBox>(raw: boxesRaw).shown
+        // Running hunts show it on the timer button.
+        guard !hunt.isActive || hunt.isOnHold, !list.contains(.time) else { return list }
+        return Array(list.prefix(2)) + [.time] + list.dropFirst(2)
+    }
+}
+
+/// Beside each other, in two rows when there are more than five.
+struct HuntBlockRows: View {
+    let blocks: [(value: String, title: String)]
+    var body: some View {
+        let half = blocks.count > 5 ? (blocks.count + 1) / 2 : blocks.count
+        VStack(spacing: 6) {
+            row(blocks.prefix(half))
+            if half < blocks.count { row(blocks.dropFirst(half)) }
+        }
+    }
+    private func row(_ list: ArraySlice<(value: String, title: String)>) -> some View {
+        HStack(spacing: 6) { ForEach(Array(list), id: \.title) { HuntBlock(value: $0.value, title: $0.title) } }
+    }
 }
 
 /// A number with what it is below, on the hunt screens.

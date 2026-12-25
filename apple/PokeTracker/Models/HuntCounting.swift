@@ -20,6 +20,16 @@ enum HuntCounting {
         hunt.startTimer()
     }
 
+    /// Counts and saves, and says which milestone that reached.
+    static func tap(_ hunt: Hunt, pokemonID: Int? = nil, in context: ModelContext) -> HuntMilestone? {
+        let before = hunt.milestones
+        add(to: hunt, pokemonID: pokemonID, in: context)
+        let new = hunt.milestones.subtracting(before)
+        try? context.save()
+        NotificationCenter.default.post(name: Achievements.checkNotification, object: nil)
+        return HuntMilestone.all.last(where: new.contains)
+    }
+
     private static func taps(_ defaults: UserDefaults) -> AreaTaps {
         FilterStore.decode(defaults.string(forKey: AreaTaps.key) ?? "", as: AreaTaps.self) ?? AreaTaps()
     }

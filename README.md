@@ -152,6 +152,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
   need, and mark an earlier stage as caught. Export a plan to Obsidian as Markdown with nested checkboxes.
 
 ### Stats and more
+- **Customize** (0.9.8, iPhone): your own tab bar, shortcuts, start page, page colors, page layouts, counting and swipes.
 - **Your own Stats page** (0.9.3): move, resize, remove and add tiles right on the page.
 - **Luck Ranking** (0.9.4): how rare every shiny was, from the luckiest to the unluckiest.
 - **Stats**: shinies by game and method, average encounters and hunt time, luckiest and longest

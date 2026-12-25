@@ -121,6 +121,13 @@ struct TeamListView: View {
             }
         } actions: { EmptyView() }
         .teamSheets($sheet)
+        .onChange(of: AppRouter.shared.action, initial: true) {
+            switch AppRouter.shared.take(.teams) {
+            case .newTeam: sheet = .new(nil)
+            case .importTeam: sheet = .importing(nil)
+            default: break
+            }
+        }
     }
 
     private func button(_ title: String, _ symbol: String, _ action: @escaping () -> Void) -> some View {

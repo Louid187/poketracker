@@ -44,7 +44,7 @@ struct DexPage<Content: View, Beside: View, Actions: View>: View {
     @FocusState private var searching: Bool
 
     var body: some View {
-        OpenPage(title: "Dex", types: [mode.type], barTitle: mode.name, bigTitle: "Dex", find: { searching = true }) {
+        OpenPage(title: "Dex", types: PageColors.shared.types(.dex, [mode.type]), barTitle: mode.name, bigTitle: "Dex", find: { searching = true }) {
             VStack(spacing: 10) {
                 HStack(spacing: 6) {
                     ForEach(DexMode.allCases) { m in
@@ -76,7 +76,7 @@ struct DexPage<Content: View, Beside: View, Actions: View>: View {
     }
 
     /// Black text on the bright colors.
-    private var ink: Bool { PokemonType.isBright(mode.type) }
+    private var ink: Bool { PokemonType.isBright(PageColors.shared.types(.dex, [mode.type])[0]) }
     private var text: Color { AppLook.shared.colored ? Color(white: ink ? 0 : 1) : .primary }
     private var chosenText: Color { AppLook.shared.colored ? Color(white: ink ? 1 : 0) : .black }
 }

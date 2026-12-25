@@ -8,6 +8,7 @@ struct DexView: View {
     @State private var path = NavigationPath()
     @AppStorage("dexFilter") private var filterRaw = ""
     @State private var showingFilter = false
+    @State private var sheet: DexTool?
     @Query private var records: [CaughtRecord]
 
     var body: some View {
@@ -21,6 +22,11 @@ struct DexView: View {
                 }
             }
             .environment(\.openDexTools) { path = NavigationPath([FactRoute.tools]) }
+            .onChange(of: AppRouter.shared.action, initial: true) {
+                guard case .tool(let name) = AppRouter.shared.take(.dex), let tool = DexTool(rawValue: name) else { return }
+                if let route = tool.route { path = NavigationPath([route]) } else { sheet = tool }
+            }
+            .appSheet(item: $sheet) { ToolSheet(tool: $0) }
             .appSheet(isPresented: $showingFilter) { DexFilterSheet(filter: filter, count: { rows($0).count }) }
         }
     }
@@ -42,7 +48,7 @@ struct DexView: View {
 }
 
 /// The pages opened from the Dex.
-private struct DexDestinations: ViewModifier {
+struct DexDestinations: ViewModifier {
     func body(content: Content) -> some View {
         content
             .factDestinations()
@@ -68,6 +74,7 @@ struct PokemonPageView: View {
     @State private var prefill: HuntPrefill?
     @State private var wishing: WishAsk?
     @AppStorage(WishLists.emptyKey) private var emptyLists = ""
+    @AppStorage(PokemonPart.key) private var partsRaw = ""
     @State private var opened = false
     @Query private var records: [CaughtRecord]
     @Query private var wishes: [Wish]
@@ -136,29 +143,21 @@ struct PokemonPageView: View {
                     EmptyView()
                 }
             }
-            // The user's order (2026-12-23), chosen on a mockup page.
             EvolveSection(waiting: waiting, sheetScheme: systemScheme)
             saveFileSection
             if entry.id == SpindaSpots.pokemonID { SpotsGallery(records: records) }
-            catchesSection
-            BattleSection(entry: entry, form: figure, profile: profile)
-            let chain = evolutionChain
-            if chain.count > 1, entry.evolves != false {
-                let steps = Evolutions.shared.steps(in: chain.map(\.dex), game: profile?.game)
-                EntrySection("Evolutions") {
-                    if let line = EvolutionLine(steps, dexOf: { Pokedex.shared.entry($0)?.dex }), line.stages.count == chain.count {
-                        evolutionLine(line, chain)
-                        EvolutionSteps(steps: line.rest)
-                    } else {
-                        pokemonStrip(chain.map(sameForm))
-                        EvolutionSteps(steps: steps)
-                    }
+            // The usual order is the user's (2026-12-23), chosen on a mockup page.
+            ForEach(PartList<PokemonPart>(raw: partsRaw).shown, id: \.self) { part in
+                switch part {
+                case .catches: catchesSection
+                case .battle: BattleSection(entry: entry, form: figure, profile: profile)
+                case .evolutions: evolutionSection
+                case .details: DetailsSection(entry: entry, form: figure, game: profile?.game, profileID: profileID)
+                case .entry: DexEntrySection(entry: entry, game: profile?.game)
+                case .odds: BestOddsSection(entry: entry, preferred: profile?.game) { prefill = HuntPrefill(pokemonID: entry.id, game: $0, method: $1) }
+                case .places: whereSection
                 }
             }
-            DetailsSection(entry: entry, form: figure, game: profile?.game, profileID: profileID)
-            DexEntrySection(entry: entry, game: profile?.game)
-            BestOddsSection(entry: entry, preferred: profile?.game) { prefill = HuntPrefill(pokemonID: entry.id, game: $0, method: $1) }
-            whereSection
         }
         .scrollContentBackground(.hidden)
         .environment(\.entryTint, TypeShade.pageLabel(shown.types.first ?? "normal"))
@@ -185,6 +184,22 @@ struct PokemonPageView: View {
             guard !opened else { return }
             opened = true
             shiny = startShiny ?? records.contains { $0.currentPokemonID == entry.id && $0.isShiny }
+        }
+    }
+
+    @ViewBuilder private var evolutionSection: some View {
+        let chain = evolutionChain
+        if chain.count > 1, entry.evolves != false {
+            let steps = Evolutions.shared.steps(in: chain.map(\.dex), game: profile?.game)
+            EntrySection("Evolutions") {
+                if let line = EvolutionLine(steps, dexOf: { Pokedex.shared.entry($0)?.dex }), line.stages.count == chain.count {
+                    evolutionLine(line, chain)
+                    EvolutionSteps(steps: line.rest)
+                } else {
+                    pokemonStrip(chain.map(sameForm))
+                    EvolutionSteps(steps: steps)
+                }
+            }
         }
     }
 

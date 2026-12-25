@@ -85,6 +85,7 @@ final class TestMode {
         UserDefaults.standard.set(on, forKey: AppData.testKey)
         isOn = on
         AppLook.shared.reload()
+        PageColors.shared.reload()
     }
 
     /// Deletes everything in test mode, its sync link included.
@@ -95,6 +96,7 @@ final class TestMode {
         AppData.testDefaults.removePersistentDomain(forName: AppData.testSuite)
         AppData.copySettings()
         AppLook.shared.reload()
+        PageColors.shared.reload()
         generation += 1
     }
 }

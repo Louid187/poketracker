@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.9.7
+Up to date as of 0.9.8
 
 ## Architecture
 - SwiftUI, iOS 18+ (iPhone only, portrait) and macOS 15+. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -530,6 +530,22 @@ Bait and mud do the opposite in Sinnoh and Johto; that is in the code, not a mis
 - Hoenn: a first Pokéblock it is curious about takes all 3 off the flee factor, and with 0 it never flees. One it likes more leaves 1. That is how the games' code works.
 - Kanto: bait and rocks last 2 to 6 turns and add up to 6. The catch factor goes back to normal after being angry, but not after eating.
 - Shown chances assume the best throw every turn; Compared shows every first throw followed by the best play, and throwing only balls. Tests: `SafariTests`.
+
+## Tab bar (0.9.8)
+`TabBarLayout` (saved as `tabBar`, empty = the default) drives `BarTabs`, a native `TabView`; iPhone only. What SwiftUI can't do goes through `TabMenus`, which finds the `UITabBarController`:
+- Both `UITab.image` and `selectedImage` are set there. After a change they're set a few times with new pictures, since a moved tab otherwise keeps the icon of its old place.
+- The color of the chosen tab's name is set on the bar, not with `.tint`: that would go on to every page and its buttons. SwiftUI puts the app's color back whenever it likes, so `TintWatch`, an empty view in the bar, hears of it and sets it again.
+- The extra button is a tab that must never open: `TabGate` sits in front of SwiftUI's delegate, says no and runs the action.
+- Hold menus are own context menus. Tabs are found by their place, since their names are empty on a real iPhone.
+- `TabBarState.hiding` switches the strip off on pages that hide the tab bar; iOS would keep showing it.
+- Codes: `TB1-`, ten digits, five symbols, the order, then own colors. The order of `TabSymbol` is part of them: only add at the end.
+
+## Customize (0.9.8)
+`Models/Customizing.swift` holds every choice with its key; all per device and read through `AppData.defaults`, so Test Mode has its own.
+- `PartList` is an order saved as `tiles,active,-plans`: a minus hides, unknown parts are dropped, parts of a newer version come in after the one they usually follow. Empty = the default. Change it in one assignment: it's saved with every change.
+- A page's own color stands where a type name would (`#rrggbb`), so `TypeShade` and the facets work out its shades.
+- `AxisPan` is a pan that only begins along one axis, for dragging rows and swiping hunts inside a scrolling page.
+- App icon shortcuts arrive in `SceneDelegate`, also when they start the app; `AppRouter` keeps the shortcut until the tabs are there.
 
 ## Teams (0.9.7)
 - `Models/Team.swift`: `Team` keeps its members as JSON, one field for sync. `TeamTypes` works out the table (only abilities that stop a type completely count, such as Levitate, not ones that halve it, such as Thick Fat; Hidden Power, set damage and status moves don't hit

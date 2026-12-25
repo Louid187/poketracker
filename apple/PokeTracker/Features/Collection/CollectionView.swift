@@ -68,6 +68,8 @@ struct CollectionView: View {
     /// Boxes show shiny and normal catches together, like the Dex in the games.
     @AppStorage("boxesCombined") private var boxesCombined = true
     @State private var adding: AddKind?
+    /// Asked for from the tab bar, also in a save file.
+    @State private var asked: CatchRequest?
     #if os(macOS)
     @Query(sort: \RoutePlan.importedAt, order: .reverse) private var plans: [RoutePlan]
     @AppStorage(CurrentPlan.key) private var chosenPlan = ""
@@ -125,6 +127,21 @@ struct CollectionView: View {
             path = NavigationPath()
             fill = BoxFill()
             pick = TeamPick()
+        }
+        .appSheet(item: $asked) { CatchFormView(request: $0) }
+        .onChange(of: AppRouter.shared.action, initial: true) {
+            switch AppRouter.shared.take(.collection) {
+            case .addCatch: asked = CatchRequest(shiny: false, profile: profile)
+            case .addShiny: asked = CatchRequest(shiny: true, profile: profile)
+            case .fillBoxes:
+                AppRouter.shared.visit = nil
+                path = NavigationPath()
+                pick = TeamPick()
+                stopSelecting()
+                layoutRaw = CollectionLayout.boxes.rawValue
+                withAnimation(.snappy) { fill = BoxFill(active: true) }
+            default: break
+            }
         }
         .onChange(of: visit?.id) { _, id in
             fill = BoxFill()
@@ -259,7 +276,7 @@ struct CollectionView: View {
     }
 
     /// Green for normal, yellow for shiny, as everywhere.
-    private var colors: [String] { combined ? ["grass", "electric"] : [mode.isShiny ? "electric" : "grass"] }
+    private var colors: [String] { PageColors.shared.types(.collection, combined ? ["grass", "electric"] : [mode.isShiny ? "electric" : "grass"]) }
 
     private func top(byPokemon: [Int: [CaughtRecord]], waiting: [Int: [CaughtRecord]]) -> some View {
         let f = filter.wrappedValue

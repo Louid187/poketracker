@@ -82,6 +82,14 @@ struct StatsView: View {
                 }
             }
             .appSheet(isPresented: $showingRecap) { YearRecapView() }
+            .onChange(of: AppRouter.shared.action, initial: true) {
+                switch AppRouter.shared.take(.stats) {
+                case .goals: path = NavigationPath([StatsRoute.goals])
+                case .calendar: path = NavigationPath([StatsRoute.calendar])
+                case .year: showingRecap = true
+                default: break
+                }
+            }
         }
     }
 

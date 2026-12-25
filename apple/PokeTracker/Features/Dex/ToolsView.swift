@@ -98,6 +98,18 @@ enum DexTool: String, CaseIterable, Identifiable {
     }
 }
 
+/// The tools that open as a sheet.
+struct ToolSheet: View {
+    let tool: DexTool
+    var body: some View {
+        switch tool {
+        case .effectiveness: EffectivenessView()
+        case .natures: NaturesView()
+        default: OddsCalculatorView()
+        }
+    }
+}
+
 extension EnvironmentValues { @Entry var openDexTools: () -> Void = {} }
 
 /// The Dex's tools: the running event, then a list in three groups, or tiles (user, 2026-12-24: idea 3 with the tiles of idea 1).
@@ -136,13 +148,7 @@ struct ToolsView: View {
                 }
             }
         } actions: { EmptyView() }
-        .appSheet(item: $sheet) { tool in
-            switch tool {
-            case .effectiveness: EffectivenessView()
-            case .natures: NaturesView()
-            default: OddsCalculatorView()
-            }
-        }
+        .appSheet(item: $sheet) { ToolSheet(tool: $0) }
     }
 
     @ViewBuilder private func link(_ tool: DexTool, @ViewBuilder label: () -> some View) -> some View {

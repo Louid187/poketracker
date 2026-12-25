@@ -1,5 +1,27 @@
 # Changelog
 
+## [Unreleased]
+
+## [0.9.8] – 2026-12-25
+
+### Added
+- **Customize** in Settings, on iPhone: make the tab bar your own, with a preview at the bottom while you choose. Start from a ready-made one, or drag the tabs into another order and pick an icon and color for each.
+- **Your hunt above the tabs**: the count with **+1** on every page (iOS 26.1 or newer). It can show the timer, the chance so far or your route plan instead, or nothing.
+- **An extra button** beside the tabs: Search, Count +1, New Hunt or any other shortcut.
+- Also for the tab bar: a **Teams tab**, a dot or number for active hunts, and a bar that shrinks while you scroll.
+- **Share your tab bar**: copy yours, or paste a friend's.
+- **Customize the rest of the app**, too. Customize opens on tiles, one per topic:
+  - **Tab Shortcuts**: what shows when you hold a tab, up to five in your order, also a save file, route plan or Dex tool. Tapping the open tab again can open one as well.
+  - **App Icon Shortcuts**: up to four when you hold the app's icon on the Home Screen.
+  - **Start Page**: open PokeTracker on any tab or right in your current hunt.
+  - **Page Colors**: your own color for each main page.
+  - **Hunts Page**, **Hunt Screen** and **Pokémon Page**: move the parts, hide what you don't need. The hunt screen can also show the time hunted and today's encounters.
+  - **Counting**: vibration, a click sound, and the steps new hunts count in.
+  - **Hunt Swipes**: swipe a hunt left to undo the last count, right to start or pause the timer, or pick something else.
+
+### Changed
+- The tab bar has new icons, one color per tab and a search button. **Classic** in Customize brings the old icons back.
+
 ## [0.9.7] – 2026-12-25
 
 ### Added

@@ -140,6 +140,14 @@ private struct TrashTile: View {
 struct UndoBar: ViewModifier {
     @Environment(\.modelContext) private var context
     private let undo = TrashUndo.shared
+    /// Above the tab bar and its strip.
+    private var bottom: CGFloat {
+        #if os(iOS)
+        TabBarState.shared.showsStrip ? 120 : 64
+        #else
+        64
+        #endif
+    }
 
     func body(content: Content) -> some View {
         content
@@ -156,7 +164,7 @@ struct UndoBar: ViewModifier {
                     .background(.regularMaterial, in: Capsule())
                     .shadow(radius: 8, y: 2)
                     .padding(.horizontal, 20)
-                    .padding(undo.isOverHunt ? .top : .bottom, undo.isOverHunt ? 88 : 64)
+                    .padding(undo.isOverHunt ? .top : .bottom, undo.isOverHunt ? 88 : bottom)
                     .transition(.move(edge: undo.isOverHunt ? .top : .bottom).combined(with: .opacity))
                 }
             }

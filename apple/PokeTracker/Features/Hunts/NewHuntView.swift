@@ -212,6 +212,7 @@ struct NewHuntView: View {
         charmGamesRaw = games.sorted().joined(separator: ",")
 
         let hunt = Hunt(pokemonID: pokemonID, game: game, method: method, settings: settings)
+        hunt.increment = CountStep.start(hunt.increment)
         // Numbers typed before Carry Over was switched off don't count.
         if !carryOver {
             startEncounters = 0

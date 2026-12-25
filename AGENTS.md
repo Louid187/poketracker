@@ -333,6 +333,8 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
 - **0.9.7: shipped on iOS and Mac (2026-12-25)** (user, 2026-12-25: "How about a new tool: team builder. You could link a team to a playthrough. With showdown import and export", then "also add a way to add a team from the
   collection screen"): moves in rows with a type table below, any number of teams, one current team per save file, New Team also in the Collection and save files. Planned Pokémon never count as caught. New sync kind `team`,
   only sent to devices that announce it; sync protocol unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.41.
+- **0.9.8: Customize, shipped on iOS and Mac (2026-12-25; Customize is iPhone only)** (user, 2026-12-25: "I really like the idea of customizing the app as much as possible", "Make it easily accessible and understandable for end users", "The task is finished when a normal user
+  will be able to understand the menu"): Settings → Customize, with the user's own mix as the default. "all of them. when tapping customize there will be sub-menu tiles": tab bar, tab and app icon shortcuts, start page, page colors, Hunts page, hunt screen, counting, swipes and Pokémon page. Plain words and pictures for every option there. Only Apple's own bar. No format or protocol change. Port notes: `docs/port-0.5.0.md` section 3.42.
 - **Plan of the next updates** (agreed with the user, 2026-12-22; public at `website/content/reference/roadmap.md`: update that page with
   every release and every change of plan, without dates for what's coming):
   - **0.8.0: Finish the Pokédex** (user, 2026-12-22; replaces "Stay up to date"). Windows and Android include this in 0.8.6.
@@ -363,6 +365,8 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
     collection, battling and training, Winds and Waves, GO, cards, Watch, sync server.
   - **Soul Link between two devices** (later; the runs themselves shipped in 0.9.5): only the run is shared, with a code, never through device linking (that merges whole collections); each player writes only their own side.
     Connection: direct at home or over Tailscale, later the sync server with encrypted runs. Proposed, not decided. Still missing: story order of places and level caps (no source).
+  - **Custom Page** (user, 2026-12-25: "note for later: Custom Page: Pin a page of choosing to the fifth button, or any button in that way"): any page pinned to the
+    tab bar's fifth button, or to another button, so it opens as its own page there. The extra button's shortcuts (see Customize) are the start of it. No version yet.
   - **The UI in other languages** (user, 2026-12-25: "Translating UI will come later"): no version yet. Everything from the games is translated since 0.9.4.
   - **Ten ideas for new Dex tools** (2026-12-25, the last two from the user): Color Finder, Time Machine, Safari, Life Size, Shiny Eye, 1,000 Hunters, Pokémon Detective, Connections, Safari Zone Helper (shipped in 0.9.6), Interactive Maps
     (user: "big feature"). On the private page https://claude.ai/artifact/YB9MbaBijuEAeGMfwb97YA (collection `ideas`: the user's rating, priority and notes). Not decided; don't build before the user picks.

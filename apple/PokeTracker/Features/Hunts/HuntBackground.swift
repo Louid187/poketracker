@@ -22,7 +22,8 @@ extension PokemonType {
         case "dark": 0x705746
         case "steel": 0xB7B7CE
         case "fairy": 0xD685AD
-        default: 0x888888
+        // A page's own color.
+        default: (type.hasPrefix("#") ? UInt32(type.dropFirst(), radix: 16) : nil) ?? 0x888888
         }
     }
 

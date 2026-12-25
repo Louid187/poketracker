@@ -34,6 +34,11 @@ struct HuntsView: View {
     @AppStorage(HuntMilestone.enabledKey) private var milestonesOn = true
     @State private var milestone: HuntMilestone?
     @State private var milestoneCount = 0
+    @AppStorage(HuntsPart.key) private var partsRaw = ""
+    @AppStorage(HuntsTile.current) private var showsCurrent = true
+    /// Asked for by a swipe.
+    @State private var finding: Hunt?
+    @State private var changing: Hunt?
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage("collectionMode") private var modeRaw = CollectionMode.shiny.rawValue
 
@@ -59,43 +64,44 @@ struct HuntsView: View {
         let openPlans = planState.filter { !$0.1 }.map(\.0)
         let donePlans = planState.filter { $0.1 }.map(\.0)
         PaneStack(tab: .hunts, path: $path, destinations: HuntsDestinations(path: $path, mode: CollectionMode(rawValue: modeRaw) ?? .shiny)) {
-            let current = current
+            let current = showsCurrent ? current : nil
             let others = active.filter { $0.id != current?.id }
-            OpenPage(title: "Hunts", types: current.flatMap { Pokedex.shared.entry($0.pokemonID)?.types } ?? ["psychic"], leading: settingsButton) {
+            OpenPage(title: "Hunts", types: PageColors.shared.types(.hunts, current.flatMap { Pokedex.shared.entry($0.pokemonID)?.types } ?? ["psychic"]), leading: settingsButton) {
                 if let current {
                     CurrentHuntTop(hunt: current, count: { count(current, $0) }) {
                         if current.isTimerRunning { current.pauseTimer() } else { current.startTimer() }
                         try? context.save()
                     }
                     .contextMenu { huntMenu(current) }
+                    .modifier(HuntSwiping { swipe(current, $0) })
                 } else {
                     OpenTitle("Hunts").padding(.bottom, 34)
                 }
             } content: {
                 // Below the lowest point of the colors.
                 Color.clear.frame(height: 14)
-                if active.isEmpty { OpenButton("Start a Hunt", systemImage: "scope") { showingNew = true }.padding(.bottom, 14) }
-                if !others.isEmpty {
-                    VStack(spacing: 10) {
-                        ForEach(others) { hunt in
-                            HuntCard(hunt: hunt) { count(hunt, $0) }.contextMenu { huntMenu(hunt) }
+                ForEach(PartList<HuntsPart>(raw: partsRaw).shown, id: \.self) { part in
+                    switch part {
+                    case .active: activeHunts(others)
+                    case .tiles:
+                        HuntTiles(profile: cardProfile, profiles: profiles, records: allRecords, games: playedGames, wishes: wishes, cards: bingoCards)
+                    case .plans:
+                        if !openPlans.isEmpty {
+                            DexHeading(title: Text("Plans"))
+                            ForEach(openPlans) { row($0, caught) }
+                        }
+                    case .completed:
+                        if !completed.isEmpty || !donePlans.isEmpty {
+                            DexHeading(title: Text("Completed"), count: completed.count + donePlans.count)
+                            ForEach(donePlans) { row($0, caught) }
+                            ForEach(completed) { row($0) }
+                        }
+                    case .onHold:
+                        if !onHold.isEmpty {
+                            DexHeading(title: Text("On Hold"), count: onHold.count)
+                            ForEach(onHold) { hunt in row(hunt).opacity(0.45).contextMenu { huntMenu(hunt) } }
                         }
                     }
-                    .padding(.bottom, 14)
-                }
-                HuntTiles(profile: cardProfile, profiles: profiles, records: allRecords, games: playedGames, wishes: wishes, cards: bingoCards)
-                if !openPlans.isEmpty {
-                    DexHeading(title: Text("Plans"))
-                    ForEach(openPlans) { row($0, caught) }
-                }
-                if !completed.isEmpty || !donePlans.isEmpty {
-                    DexHeading(title: Text("Completed"), count: completed.count + donePlans.count)
-                    ForEach(donePlans) { row($0, caught) }
-                    ForEach(completed) { row($0) }
-                }
-                if !onHold.isEmpty {
-                    DexHeading(title: Text("On Hold"), count: onHold.count)
-                    ForEach(onHold) { hunt in row(hunt).opacity(0.45).contextMenu { huntMenu(hunt) } }
                 }
             } actions: {
                 Button { show(DayRoute.today) } label: { Label("Done Today", systemImage: "checkmark.seal") }
@@ -114,7 +120,7 @@ struct HuntsView: View {
             .onChange(of: path.isEmpty) { if path.isEmpty { chooseCurrent() } }
             .onChange(of: open.count) { chooseCurrent() }
             .onChange(of: scenePhase) { if scenePhase == .active { chooseCurrent() } }
-            .sensoryFeedback(.impact(weight: .light), trigger: counted)
+            .countFeedback(counted)
             .appSheet(isPresented: $showingSettings) { SettingsView() }
             .appSheet(isPresented: $showingRequest) { PlanRequestView() }
             .appSheet(isPresented: $showingPaste) {
@@ -125,6 +131,8 @@ struct HuntsView: View {
                 NewHuntView()
             }
             .appSheet(item: $prefill) { NewHuntView(prefill: $0) }
+            .appSheet(item: $finding) { FoundShinyView(hunt: $0) }
+            .appSheet(item: $changing) { HuntEditView(hunt: $0, onDelete: {}) }
             .appSheet(isPresented: $editingPresets) {
                 NavigationStack {
                     PresetListView(done: { editingPresets = false })
@@ -145,12 +153,49 @@ struct HuntsView: View {
                 guard let hunt = AppRouter.shared.take() else { return }
                 show(hunt)
             }
+            .onChange(of: AppRouter.shared.action, initial: true) {
+                switch AppRouter.shared.take(.hunts) {
+                case .newHunt: showingNew = true
+                case .newPlan: showingNewPlan = true
+                case .today: show(DayRoute.today)
+                case .wishlist: show(WishlistRoute.list)
+                case .save(let id): if let profile = profiles.first(where: { $0.id == id }) { show(profile) }
+                case .plan(let id): if let plan = plans.first(where: { $0.id == id }) { show(plan) }
+                default: break
+                }
+            }
             .alert("Can't Import", isPresented: Binding(get: { importError != nil }, set: { if !$0 { importError = nil } })) {
                 Button("OK") { importError = nil }
             } message: {
                 Text(importError ?? "")
             }
         }
+    }
+
+    @ViewBuilder private func activeHunts(_ others: [Hunt]) -> some View {
+        if active.isEmpty { OpenButton("Start a Hunt", systemImage: "scope") { showingNew = true }.padding(.bottom, 14) }
+        if !others.isEmpty {
+            VStack(spacing: 10) {
+                ForEach(others) { hunt in
+                    HuntCard(hunt: hunt) { count(hunt, $0) }.contextMenu { huntMenu(hunt) }.modifier(HuntSwiping { swipe(hunt, $0) })
+                }
+            }
+            .padding(.bottom, 14)
+        }
+    }
+
+    private func swipe(_ hunt: Hunt, _ swipe: HuntSwipe) {
+        switch swipe {
+        case .none: break
+        // Which Pokémon of an area it was is chosen on its page.
+        case .count: if hunt.isArea, hunt.slots.count > 1 { show(hunt) } else { count(hunt, hunt.isArea ? hunt.slots.first?.pokemonID : nil) }
+        case .undo: if HuntCounting.canTakeBack(from: hunt) { withAnimation(.snappy) { HuntCounting.takeBack(from: hunt) } }
+        case .timer: if hunt.isTimerRunning { hunt.pauseTimer() } else { hunt.startTimer() }
+        case .hold: withAnimation { hunt.setOnHold(true) }
+        case .found: finding = hunt
+        case .edit: changing = hunt
+        }
+        try? context.save()
     }
 
     private func chooseCurrent() { currentID = Hunt.current(in: active)?.id }
@@ -239,16 +284,12 @@ struct HuntsView: View {
     }
 
     private func count(_ hunt: Hunt, _ pokemonID: Int? = nil) {
-        let before = hunt.milestones
-        withAnimation(.snappy) { HuntCounting.add(to: hunt, pokemonID: pokemonID, in: context) }
+        let new = withAnimation(.snappy) { HuntCounting.tap(hunt, pokemonID: pokemonID, in: context) }
         counted += 1
-        let new = hunt.milestones.subtracting(before)
-        if milestonesOn, let top = HuntMilestone.all.last(where: new.contains) {
-            withAnimation(.bouncy) { milestone = top }
+        if milestonesOn, let new {
+            withAnimation(.bouncy) { milestone = new }
             milestoneCount += 1
         }
-        try? context.save()
-        NotificationCenter.default.post(name: Achievements.checkNotification, object: nil)
     }
 }
 

@@ -1,7 +1,39 @@
 # Settings
 
-Open them with the gear at the top left of the Hunts tab. On the Mac they are at the bottom of the sidebar, or press Command-comma. Six tiles show what's
+Open them with the gear at the top left of the Hunts tab. On the Mac they are at the bottom of the sidebar, or press Command-comma. Tiles show what's
 behind them, the switches are below.
+
+## Customize
+
+On iPhone, make the app your own. Customize opens on tiles, one per topic, and **Back to Default** on each page starts that page over.
+
+### Tab Bar
+
+The bar at the bottom of the page shows every change right away.
+
+- **Ready-Made**: six finished bars to start from. **Classic** has the icons from before.
+- **Your Tabs**: drag a tab to move it, tap it to choose its icon and color below. **Show Names** and **Show a Teams Tab** are under it.
+- **Icon Style**: One Color, Full Color, Full Color When Open (white until you open the tab) or Simple.
+- **Colors**: One per Tab, Same for All, or Like the Pages (the color of the page you're on). **Color Only the Open Tab** leaves the others white.
+- **Above the Tabs**: the count, timer or chance of your hunt with **+1**, or your route plan. With several active hunts it's the one you counted last;
+  hold it to switch. It disappears while no hunt is active, and on a hunt's own page. Needs iOS 26.1.
+- **Extra Button**: Search, Count +1, New Hunt, another shortcut under **Other**, or none. Five fit in the bar, so the Teams tab and the extra button switch each other off.
+- **Active Hunts on the Hunts Tab**: a red dot or their number.
+- **When You Scroll**: the bar keeps its size, or shrinks on the way down or up. Needs iOS 26.
+- **Copy Mine** and **Paste a Friend's** share a bar as a short code. **Back to Default** starts over.
+
+### Shortcuts, pages and hunts
+
+- **Tab Shortcuts**: per tab, up to five shortcuts for holding it. Drag to order them, add from the list, including save files, route plans and Dex tools. **Tap Again** is
+  what a tap on the open tab does on its first page. Holding can be switched off.
+- **App Icon Shortcuts**: up to four, for holding the app's icon on the Home Screen.
+- **Start Page**: the tab the app opens on, or **Current Hunt**.
+- **Page Colors** (only with the Color look): a color for each main page. **Like the Pages** in Tab Bar follows them.
+- **Hunts Page**: drag the parts into your order, tap the eye to hide one. Active hunts always show. The big current hunt and each small tile have a switch.
+- **Hunt Screen**: the boxes under the number, up to seven, in your order.
+- **Counting**: vibration (off, light, strong), a click sound, the steps new hunts count in, and the steps of your active hunts.
+- **Hunt Swipes**: what swiping a hunt on the Hunts page to the left or right does. At first left is Undo Last Count and right is Start or Pause Timer.
+- **Pokémon Page**: the order of its parts, and which to show.
 
 ## Look
 

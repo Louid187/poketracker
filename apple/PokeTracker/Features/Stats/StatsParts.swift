@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The parts the Stats pages share (0.9.0).
 enum StatsLook {
-    static let types = ["electric", "fire"]
+    static var types: [String] { PageColors.shared.types(.stats, ["electric", "fire"]) }
     static let calendar = ["grass", "electric"]
     static let green = Color(red: 0.08, green: 0.42, blue: 0.25)
     static let blue = Color(red: 0.12, green: 0.32, blue: 0.62)

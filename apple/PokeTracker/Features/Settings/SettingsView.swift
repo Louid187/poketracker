@@ -14,6 +14,9 @@ struct SettingsView: View {
     @State private var downloaded = 0
     @State private var message: String?
     @State private var showsNews = false
+    #if os(iOS)
+    @AppStorage(TabBarLayout.key) private var tabBarRaw = ""
+    #endif
     #if os(macOS)
     @AppStorage(MacSettings.menuBarKey, store: .standard) private var menuBar = true
     #endif
@@ -31,6 +34,12 @@ struct SettingsView: View {
                 .padding(.bottom, 34)
             } content: {
                 Color.clear.frame(height: 10)
+                #if os(iOS)
+                NavigationLink { CustomizePage() } label: {
+                    SettingsTile("Customize", "Tab Bar, Shortcuts, Pages and Hunts", color: Color(red: 0.55, green: 0.12, blue: 0.4)) { TabIcons(layout: TabBarLayout(raw: tabBarRaw)).frame(height: 40) }
+                }
+                .buttonStyle(OpenRowStyle()).padding(.bottom, 8)
+                #endif
                 tiles
                 VStack(spacing: 2) {
                     SettingSwitch("Remind Me Before Events End", isOn: $eventReminders)

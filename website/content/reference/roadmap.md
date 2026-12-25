@@ -221,6 +221,10 @@ The best throw every turn, with your balls counted, and the blocks for HeartGold
 
 Build teams with moves and a type table, link one to your playthrough, and import and export Pokémon Showdown. [What's in it](changelog.md#v0.9.7)
 
+### 0.9.8 · Customize
+
+Make the app your own on iPhone: the tab bar, shortcuts, page colors, page layouts, counting and swipes. [What's in it](changelog.md#v0.9.8)
+
 </div>
 
 <div class="tl next" markdown>
@@ -229,6 +233,7 @@ Build teams with moves and a type table, link one to your playthrough, and impor
 ### After 0.9
 
 - **The app in your language**: its own buttons and menus too, after everything from the games.
+- **Custom Page**: pin any page to a button in the tab bar
 - **A server** that keeps your devices in sync
 - **Soul Link together**: both players' devices connected, so nobody types in the other side
 </div>

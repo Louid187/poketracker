@@ -18,6 +18,34 @@ final class AppRouter {
         return hunt
     }
 
+    /// Something a tab opens, asked for from the tab bar or from Settings. The tab takes it once it's there.
+    private(set) var action: BarAction?
+    /// Asked for after this one, by a page it opens.
+    private var next: BarAction?
+    func ask(_ action: BarAction, then next: BarAction? = nil) {
+        self.action = action
+        self.next = next
+    }
+    func take(_ tab: BarTab) -> BarAction? {
+        guard let action, action.tab == tab else { return nil }
+        self.action = next
+        next = nil
+        return action
+    }
+
+    /// A shortcut from the app's icon; the bar does it.
+    private(set) var shortcut: Shortcut?
+    /// The app was opened for something: it doesn't go to the start page's hunt.
+    private(set) var wasAsked = false
+    func run(_ shortcut: Shortcut) {
+        self.shortcut = shortcut
+        wasAsked = true
+    }
+    func takeShortcut() -> Shortcut? {
+        defer { shortcut = nil }
+        return shortcut
+    }
+
     /// The shiny collection opened with a filter from Stats. Your own filter, view and save file stay as they are behind it.
     struct Visit: Identifiable {
         let id = UUID()

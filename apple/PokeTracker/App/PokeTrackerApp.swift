@@ -4,6 +4,7 @@ import SwiftUI
 #if os(iOS)
 @main
 struct PokeTrackerApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     var body: some Scene {
         WindowGroup {
             #if DEBUG
@@ -31,7 +32,9 @@ struct RootView: View {
     private let test: Bool
     @State private var sync: SyncService
     #if os(iOS)
-    @State private var tab = AppTab.hunts
+    @State private var tab: BarTab
+    /// The start page is for opening the app, not for switching to Test Mode and back.
+    private static var started = false
     #else
     @Bindable private var sidebar = SidebarState.shared
     #endif
@@ -43,6 +46,8 @@ struct RootView: View {
         _sync = State(initialValue: MacSession.sync(test: test))
         #else
         _sync = State(initialValue: SyncService(defaults: test ? AppData.testDefaults : .standard, test: test))
+        let start = AppData.defaults.string(forKey: StartPage.key) ?? "", tabs = TabBarLayout(raw: AppData.defaults.string(forKey: TabBarLayout.key) ?? "").tabs
+        _tab = State(initialValue: tabs.contains(StartPage.tab(start)) ? StartPage.tab(start) : .hunts)
         #endif
     }
 
@@ -50,7 +55,7 @@ struct RootView: View {
         #if os(macOS)
         sidebar.tab = new
         #else
-        tab = new
+        tab = new == .hunts ? .hunts : new == .collection ? .collection : new == .dex ? .dex : .stats
         #endif
     }
 
@@ -64,14 +69,7 @@ struct RootView: View {
         }
     }
     #else
-    private var tabs: some View {
-        TabView(selection: $tab) {
-            Tab(AppTab.hunts.name, systemImage: AppTab.hunts.icon, value: AppTab.hunts) { HuntsView() }
-            Tab(AppTab.collection.name, systemImage: AppTab.collection.icon, value: AppTab.collection) { CollectionView() }
-            Tab(AppTab.dex.name, systemImage: AppTab.dex.icon, value: AppTab.dex) { DexView() }
-            Tab(AppTab.stats.name, systemImage: AppTab.stats.icon, value: AppTab.stats) { StatsView() }
-        }
-    }
+    private var tabs: some View { BarTabs(tab: $tab) }
     #endif
 
     var body: some View {
@@ -117,6 +115,16 @@ struct RootView: View {
         .modifier(UndoBar())
         .modifier(SearchHost())
         .onChange(of: AppRouter.shared.requests) { show(.hunts) }
+        #if os(iOS)
+        .onChange(of: AppRouter.shared.action) { _, action in if let action { tab = action.tab } }
+        .onAppear {
+            guard !Self.started else { return }
+            Self.started = true
+            guard AppData.defaults.string(forKey: StartPage.key) == StartPage.hunt, !AppRouter.shared.wasAsked,
+                  let hunt = Hunt.current(in: (try? context.fetch(FetchDescriptor<Hunt>(predicate: #Predicate { $0.completedAt == nil }))) ?? []) else { return }
+            AppRouter.shared.open(hunt)
+        }
+        #endif
         .onChange(of: AppRouter.shared.visit?.id) { _, id in if id != nil { show(.collection) } }
         .achievementPrompts(sync.defaults)
         .updatePrompts()

@@ -1,6 +1,6 @@
 # Porting 0.5.0 and 0.6.0 to Windows and Android (on the PC)
 
-Up to date as of 0.9.7. For the coding agent on the Windows PC, and for you.
+Up to date as of 0.9.8. For the coding agent on the Windows PC, and for you.
 
 iOS 0.5.0 is released (`v0.5.0`, IPA attached). 0.5.0 is a major feature release, so Windows and
 Android get it too: port everything to the Flutter app in `flutter/`, then attach the Windows zip
@@ -489,6 +489,15 @@ Backup `teams`, sync kind `team` with `kinds` in the summary (`shared/formats/RE
   kind (shiny or normal) first, otherwise the other. Game: the one most catches are from. Nothing picked = an empty team.
 - Save file: tile above What's Missing; its page with Still to Get and Still to Learn. Nuzlocke: Export Team in the menu.
 - Global Search: Teams, by name, Pokémon and nickname. Trash with Undo; deleting a save file unlinks its teams.
+
+### 3.42 iOS 0.9.8 (Customize)
+No format, backup or sync change; saved per device (`tabBar`). Reference `Models/TabBarLayout.swift`, `Shared/TabSymbols.swift`, `Features/TabBar/`, `Features/Settings/TabBarPage.swift` and `CustomizePage.swift`, `Models/Customizing.swift`; mirror `TabBarTests.swift` and `CustomizingTests.swift`.
+- Settings → **Customize**, a full-width tile at the top. Same options, words and default as iOS, with the live preview at the bottom. The user's measure: a normal user understands the menu without help.
+- Codes (`TB1-…`) have to be the same on every platform, so a bar can be shared between them.
+- The strip above the tabs: the active hunt counted last, gone without an active hunt and on pages without tabs. The extra button never opens a page of its own.
+- Customize opens on tiles; the tab bar is the first. The others: tab shortcuts (`shortcuts`), app icon shortcuts, start page (`startPage`), page colors (`pageColors`, Color look only), Hunts page (`huntsParts`), hunt screen (`huntBoxes`), counting (vibration, sound, `newHuntStep`), hunt swipes, Pokémon page (`pokemonParts`). Same defaults as iOS; nobody who changes nothing sees a difference, except the two swipes.
+- Android: app icon shortcuts are its own launcher shortcuts. Windows: the taskbar jump list; no vibration, no swipes with the mouse.
+- Android: its own navigation bar with the same options. Windows has a sidebar: order, icons and colors only.
 
 ## 4. Tests (offline only)
 Mirror the Swift tests in `apple/PokeTrackerTests/ProfileTests.swift` and the updated

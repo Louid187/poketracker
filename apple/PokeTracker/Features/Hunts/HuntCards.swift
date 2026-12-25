@@ -207,7 +207,9 @@ struct HuntTiles: View {
     let games: Set<Game>
     let wishes: [Wish]
     let cards: [BingoCard]
-    @AppStorage("huntsProfileCard") private var cardProfileRaw = ""
+    @AppStorage(HuntsTile.save) private var cardProfileRaw = ""
+    @AppStorage(HuntsTile.event) private var showsEvent = true
+    @AppStorage(HuntsTile.wishlist) private var showsWishlist = true
     @AppStorage("bingoCard") private var cardRaw = ""
     @AppStorage(RunningEvents.dismissedKey) private var dismissed = ""
     @AppStorage(EventReminder.key) private var reminders = false
@@ -216,8 +218,8 @@ struct HuntTiles: View {
         let events = RunningEvents.shared.open(games: games, got: RunningEvents.shared.got(records), dismissed: RunningEvents.ids(dismissed))
         HStack(spacing: 8) {
             if let profile { save(profile) }
-            if let item = events.first { event(item, of: events) }
-            if !wishes.isEmpty || !cards.isEmpty { wishlist }
+            if showsEvent, let item = events.first { event(item, of: events) }
+            if showsWishlist, !wishes.isEmpty || !cards.isEmpty { wishlist }
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity)
