@@ -31,7 +31,12 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Rebuilt the Windows and Android screens on the 0.9.0 design and published both builds on `v0.9.0` (user's go-ahead, 2026-12-24).
 - [x] Port 0.9.1 to 0.9.8 together (sections 3.35 to 3.42) and attach the builds to `v0.9.8`.
 - [x] Add **Zygarde** in all four forms as app icons on Windows and Android (user, 2026-12-25): 50% (718), 10% (10181), Complete (10120) and Mega (10301), the same pictures as on iOS. They are drawn: take them from `apple/PokeTracker/Resources/Assets.xcassets/`.
-x- [x] Run `zsh tools/publish_docs.sh`: the changelog now has Windows and Android in 0.9.8.
+- [ ] Luckiest without odds: `ShinyStats` in `StatsView.swift` takes the counted catch with the fewest encounters when no catch has a luck
+  (`ranking.first?.record ?? counted.min…`). `luckiest` in `flutter/lib/models/stats.dart` gives nothing then. Add the fallback in the next version and
+  put the test back to a catch without odds.
+
+## Open for Mac
+- [x] Run `zsh tools/publish_docs.sh`: the changelog now has Windows and Android in 0.9.8.
 - [x] `CollectionTests.testHuntedWithoutCountIsNotRandomAndNotAveraged` expects a luckiest catch that has no odds; since 0.9.4 `Luck.value` gives none. Read from the code, not run. The Flutter test got `oddsLabel` "1/512".
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
 - [x] Coordinate public 0.4.1 release with Windows and Android (published from the PC).
