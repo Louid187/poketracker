@@ -31,10 +31,8 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Rebuilt the Windows and Android screens on the 0.9.0 design and published both builds on `v0.9.0` (user's go-ahead, 2026-12-24).
 - [x] Port 0.9.1 to 0.9.8 together (sections 3.35 to 3.42) and attach the builds to `v0.9.8`.
 - [x] Add **Zygarde** in all four forms as app icons on Windows and Android (user, 2026-12-25): 50% (718), 10% (10181), Complete (10120) and Mega (10301), the same pictures as on iOS. They are drawn: take them from `apple/PokeTracker/Resources/Assets.xcassets/`.
-
-## Open for Mac
-- [ ] Run `zsh tools/publish_docs.sh`: the changelog now has Windows and Android in 0.9.8.
-- [ ] `CollectionTests.testHuntedWithoutCountIsNotRandomAndNotAveraged` expects a luckiest catch that has no odds; since 0.9.4 `Luck.value` gives none. Read from the code, not run. The Flutter test got `oddsLabel` "1/512".
+x- [x] Run `zsh tools/publish_docs.sh`: the changelog now has Windows and Android in 0.9.8.
+- [x] `CollectionTests.testHuntedWithoutCountIsNotRandomAndNotAveraged` expects a luckiest catch that has no odds; since 0.9.4 `Luck.value` gives none. Read from the code, not run. The Flutter test got `oddsLabel` "1/512".
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
 - [x] Coordinate public 0.4.1 release with Windows and Android (published from the PC).
 - [x] Odds tables, method and game lists moved from Swift into `shared/data/odds.json`.
@@ -48,6 +46,10 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] (0.9.2) **Scrolling lags on the iPhone** in the Collection (the global one) with the moving sprites (user, 2026-12-24, on 0.9.0). Fixed with one picture per sprite; measured in the simulator, the user checks it on the iPhone.
 - [x] Next patch: add **Zygarde** in all four forms, shiny, as app icons (user, 2026-12-25): 50% (718), 10% (10181), Complete (10120) and Mega (10301). Draw them like the others, then tell the PC in the worklog.
 - [x] The Mac app crashed when the moves of a Pokémon were opened: a window takes only one search field in its toolbar. The page has its own now (`LearnsetView`).
+
+## 2026-12-25 · Mac · Claude (Opus 5.6)
+- Pulled the port. The test the PC named is right and passes: iOS falls back to the fewest encounters. New small point in Open for PC.
+- The docs say what Customize has on Android and Windows, and are online.
 
 ## 2026-12-25 · PC · Claude (Opus 5.6)
 - Ported 0.9.1 to 0.9.8 to Windows and Android (sections 3.35 to 3.42) and attached both builds to `v0.9.8` (build 14). The tag was not moved.

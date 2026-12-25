@@ -521,7 +521,8 @@ Each device celebrates on its own.
 ## Settings
 Open Settings with the **gear** at the top left of the Hunts screen. Tiles show what's behind them, the switches are below.
 
-- **Customize** (iPhone): tiles, one per topic. **Back to Default** on each page starts that page over. All of it is saved per device.
+- **Customize** (iPhone, Android, Windows): tiles, one per topic. **Back to Default** on each page starts that page over. All of it is saved per device.
+  On Windows, Customize has the order, icons and colors of the sidebar, App Icon Shortcuts (right-click PokeTracker in the taskbar), Start Page, Page Colors, Hunts Page, Hunt Screen, Counting without vibration, and Pokémon Page.
 - **Customize → Tab Bar**: the bar at the bottom of the page shows every change right away.
   - **Ready-Made**: six finished bars to start from. **Classic** has the icons from before.
   - **Your Tabs**: drag a tab to move it, tap it to choose its icon and color below. **Show Names** and **Show a Teams Tab** are under it.

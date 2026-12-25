@@ -5,7 +5,9 @@ behind them, the switches are below.
 
 ## Customize
 
-On iPhone, make the app your own. Customize opens on tiles, one per topic, and **Back to Default** on each page starts that page over.
+On iPhone, Android and Windows, make the app your own. Customize opens on tiles, one per topic, and **Back to Default** on each page starts that page over.
+
+On Windows, Customize has the order, icons and colors of the sidebar, App Icon Shortcuts (right-click PokeTracker in the taskbar), Start Page, Page Colors, Hunts Page, Hunt Screen, Counting without vibration, and Pokémon Page.
 
 ### Tab Bar
 

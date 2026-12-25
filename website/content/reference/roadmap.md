@@ -223,7 +223,7 @@ Build teams with moves and a type table, link one to your playthrough, and impor
 
 ### 0.9.8 · Customize
 
-Make the app your own on iPhone: the tab bar, shortcuts, page colors, page layouts, counting and swipes. [What's in it](changelog.md#v0.9.8)
+Make the app your own: the tab bar, shortcuts, page colors, page layouts, counting and swipes. Windows and Android include everything since 0.9.0. [What's in it](changelog.md#v0.9.8)
 
 </div>
 
