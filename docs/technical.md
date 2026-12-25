@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.9.5
+Up to date as of 0.9.6
 
 ## Architecture
 - SwiftUI, iOS 18+ (iPhone only, portrait) and macOS 15+. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -518,10 +518,18 @@ Mac: `zsh tools/package_mac.sh`, see `docs/workflow.md`.
 - No data for the order of the story or level caps: no source. `nextPlace` only counts route numbers.
 
 ## Safari data (0.9.5)
-`python3 -I tools/build_safari.py <folder> --fetch` writes `shared/data/safari.json`; run it after rebuilding encounters. No screen uses it yet. Rates and formulas come from the games' reconstructed code:
+`python3 -I tools/build_safari.py <folder> --fetch` writes `shared/data/safari.json`; run it after rebuilding encounters. Rates and formulas come from the games' reconstructed code:
 [pokeruby](https://github.com/pret/pokeruby), [pokeemerald](https://github.com/pret/pokeemerald), [pokefirered](https://github.com/pret/pokefirered), [pokediamond](https://github.com/pret/pokediamond),
 [pokeplatinum](https://github.com/pret/pokeplatinum), [pokeheartgold](https://github.com/pret/pokeheartgold). Days of the Johto blocks: [Serebii](https://www.serebii.net/heartgoldsoulsilver/safarizone.shtml).
 Bait and mud do the opposite in Sinnoh and Johto; that is in the code, not a mistake. Missing: BDSP (no published code).
+
+## Safari Zone tool (0.9.6)
+- `Models/Safari.swift`: `SafariOdds` has the rules of one Pokémon in one game, `SafariSolver` (an actor) works out the best throw for every state and number of balls, with at most three throws without a ball in a row (more never helps).
+  `SafariVisit` is the current visit per game (balls, caught, fled, turns, blocks), stored per device in `safariVisits`; not in backups or sync.
+- **The Pokémon decides whether it flees before the throw counts**, in every generation. So bait, mud, rocks and Pokéblocks only help from the next turn on.
+- Hoenn: a first Pokéblock it is curious about takes all 3 off the flee factor, and with 0 it never flees. One it likes more leaves 1. That is how the games' code works.
+- Kanto: bait and rocks last 2 to 6 turns and add up to 6. The catch factor goes back to normal after being angry, but not after eating.
+- Shown chances assume the best throw every turn; Compared shows every first throw followed by the best play, and throwing only balls. Tests: `SafariTests`.
 
 ## Plans made in the app (0.9.4)
 - `Models/PlanMaker.swift`: `EncounterFile.spots` lists what is missing at each place with the best way to get it. `PlanRoute` keeps the order and gives every Pokémon to the first stop that has it; `filled` picks the place with the most new Pokémon again

@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.9.5
+Up to date as of 0.9.6
 
 ## Global Search
 - **Pull down** at the top of any page until the bar turns white, then let go, also on a hunt's counter. Pages that a pull down closes, such as Settings and forms, don't have it. On the Mac also **View → Global Search** (Shift-Command-F).
@@ -327,6 +327,10 @@ shows how many match and closes the filter.
   many you don't have in any game, shiny or not. Counterparts such as Zangoose and Seviper stand side by side. **Missing** hides them once you have both completely, **All** shows everything; complete lines are dimmed. A check marks what you own; tap a Pokémon for its page. Tap a version
   at the top to see only that one, and again for both. For Gold · Silver, Ruby · Sapphire and Diamond · Pearl, **Also in** names the third version if it has it. Left out: Pokémon that the Friend
   Safari, an in-game trade or Dynamax Adventures give both versions, and Pokémon only from events or special raids, such as Walking Wake.
+- **Safari Zone** (tools button): choose the game. The list shows what you're missing there (or **All**), with the chance to catch each Pokémon with 30 balls and the best first throw; the button at the top right sorts. **Balls Left** counts down as you
+  throw, − and + correct it, and **New Visit** starts again with all balls. Tap a Pokémon to play the encounter: tap what you throw, then what the Pokémon does, and the best next throw is marked **BEST**. The number on each throw is the chance to catch it in the end if you
+  go on in the best way. **Caught** opens the catch form with the Safari Ball, **Fled** ends the encounter, and the arrow at the top takes back a turn. **Compared** shows how much each first throw is worth. A Pokémon decides to flee before your throw counts, so bait, mud,
+  rocks and Pokéblocks only help from the next turn on. In HeartGold and SoulSilver, **Blocks** shows what a Pokémon needs: enter how many blocks you placed and how many days ago. Brilliant Diamond and Shining Pearl are missing, because nobody has published how theirs works.
 - **Catch Chance** and **Egg Helper** (tools button): choose a Pokémon first. **Sandwich** opens with every type to choose from.
 - **Donuts** (tools button): see [Donuts](#donuts).
 - **Running Now**, at the top of **Events** (tools button): events and gift codes with their last day. Open one for how to get it and the code, with a copy button. **Add Catch**

@@ -208,11 +208,11 @@ A profile's optional `run` is its Nuzlocke or Soul Link. Omitted until one was s
 - **Next place**: the route numbered one higher than the last route met, if the game has it and it is free. There is no list of the story's order.
 
 ## Safari Zones (`shared/data/safari.json`, 0.9.5)
-Built by `tools/build_safari.py`; no app reads it yet (for the Safari Zone Helper). `games`: game id → `{rules, pokemon}`, `pokemon`: Pokémon id → `[catch rate, flee rate]`
+Built by `tools/build_safari.py`; read by the Safari Zone tool (0.9.6). The Pokémon decides whether it flees **before** a throw counts, so a throw only changes the next turn. `games`: game id → `{rules, pokemon}`, `pokemon`: Pokémon id → `[catch rate, flee rate]`
 (only `[catch rate]` in Hoenn, where everyone starts the same). `rules` says how a throw works per set of games:
 - `balls`: how many you get. `scale` `[a, b]` (Hoenn, Kanto): the game's catch factor = rate × a / b, rounded down.
 - `hoenn`: flee factor `startFlee`, chance per turn = factor × `fleePercent` %, at most `max`. Going near adds `nearCatch` and `nearFlee` (first, second, … time). A Pokéblock lowers the flee factor
-  (`pokeblock`: by how much it likes it; first, second, third block).
+  (`pokeblock`: by how much it likes it; first, second, third block). At 0 it never flees; only a drop past 0 leaves 1.
 - `kanto`: flee factor from the flee rate, at least `minFlee`, chance = factor × `fleePercent` %. A rock multiplies it by `rockFlee` (at most `max`), bait divides it by `baitFlee`, for `turns` turns.
 - `sinnoh`, `johto`: catch and flee rate each have a stage from −6 to +6; `stages` are the multipliers `[numerator, denominator]`. `bait` and `mud`: what `always` changes and what
   changes in `oftenPercent` % of throws. The two are swapped between Sinnoh and Johto. Flee chance per turn = (flee rate × stage + 1) / 255.

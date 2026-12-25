@@ -31,6 +31,7 @@ struct CatchFormView: View {
         var draft = CatchDraft(pokemonID: request.pokemonID, shiny: request.shiny,
                                game: request.profile?.game ?? request.game ?? last, profileID: request.profile?.id)
         if let event = request.event { draft.change(event: event) }
+        if let ball = request.ball { draft.ball = ball }
         self.init(request: request, record: nil, draft: draft, onDelete: { _ in })
     }
 

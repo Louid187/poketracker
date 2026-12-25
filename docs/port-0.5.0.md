@@ -1,6 +1,6 @@
 # Porting 0.5.0 and 0.6.0 to Windows and Android (on the PC)
 
-Up to date as of 0.9.5. For the coding agent on the Windows PC, and for you.
+Up to date as of 0.9.6. For the coding agent on the Windows PC, and for you.
 
 iOS 0.5.0 is released (`v0.5.0`, IPA attached). 0.5.0 is a major feature release, so Windows and
 Android get it too: port everything to the Flutter app in `flutter/`, then attach the Windows zip
@@ -471,7 +471,14 @@ Sync protocol unchanged (4). Optional Profile field `run`: read `shared/formats/
 - **Encounter form**: Lives Here comes first for a new one and last when editing. Lost opened from there saves what was changed first.
 - **Soul Link**: pair cards with both halves, the partner's typed in. No connection between players yet.
 - Lost Pokémon stay in the collection. Rules only mark things, they never refuse anything.
-- New data file `safari.json`, for a later tool. No screen uses it.
+- New data file `safari.json`, used by the tool in 0.9.6.
+
+### 3.40 iOS 0.9.6 (Safari Zone)
+No format, backup or sync change. Reference `Models/Safari.swift`, `Features/Dex/SafariView.swift`; mirror `SafariTests.swift`. Rules: `docs/technical.md` → Safari Zone tool, data: `shared/data/safari.json`.
+- Dex → Tools → Catching → **Safari Zone**. First the zone: missing count, game, balls with − and +, caught, fled, New Visit (with Undo), Missing / All, sort (hardest, easiest, Dex order), search for more than 40 Pokémon. Each row has the chance and the best first throw.
+- A Pokémon: chance to catch, Per Ball, Flees, Balls Left, Turn, one button per throw with its chance and BEST on the best, what the Pokémon does after it, Caught (opens the catch form with game and Safari Ball) and Fled (Undo), Best Pattern / Next, Turns, Compared, Where.
+- HeartGold and SoulSilver: Blocks with − and + and Days Since Placed.
+- The visit is saved per game and device (`safariVisits`), Test Mode has its own. Work out the chances in the background: HeartGold has about 150 Pokémon.
 
 ## 4. Tests (offline only)
 Mirror the Swift tests in `apple/PokeTrackerTests/ProfileTests.swift` and the updated

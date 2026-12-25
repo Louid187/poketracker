@@ -19,7 +19,7 @@ struct DataFiles {
     /// Files built into the app. The rest (encounters, learnsets, item places) is downloaded per game.
     static let bundledNames = ["pokedex", "odds", "regional-dexes", "shiny-locks", "dex-goals", "evolutions", "availability", "balls",
                                "facts", "items", "terms", "prices", "ability-kinds", "donuts", "names", "eggs", "sandwiches", "game-logos", "natures", "ribbons",
-                               "catching", "herba", "events", "forms", "dex-forms", "running"]
+                               "catching", "safari", "herba", "events", "forms", "dex-forms", "running"]
     /// Read once: newer files are used from the next start on, so nothing changes while the app is open.
     static let shared = DataFiles()
     static func url(_ name: String) -> URL? { shared.url(name) }
@@ -82,6 +82,7 @@ struct DataFiles {
         case "prices": return !Prices(data: data).isEmpty
         case "events": return !EventList(data: data).all.isEmpty
         case "running": return (try? JSONSerialization.jsonObject(with: data)) != nil && !RunningEvents(data: data).all.isEmpty
+        case "safari": return (try? decoder.decode(SafariBook.self, from: data))?.games.isEmpty == false
         case "herba": return !Herba(data: data).raids.isEmpty
         default: return (try? JSONSerialization.jsonObject(with: data)) != nil
         }

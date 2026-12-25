@@ -29,7 +29,7 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] Ported 0.8.7 to 0.8.14 (sections 3.25 to 3.32) and attached the builds to `v0.8.14`.
 - [x] Build local Windows and Android candidates for 0.8.15 and 0.9.0 together.
 - [x] Rebuilt the Windows and Android screens on the 0.9.0 design and published both builds on `v0.9.0` (user's go-ahead, 2026-12-24).
-- [ ] Port 0.9.1 to 0.9.5 together (sections 3.35 to 3.39) and attach the builds to `v0.9.5`.
+- [ ] Port 0.9.1 to 0.9.6 together (sections 3.35 to 3.40) and attach the builds to `v0.9.6`.
 
 ## Open for Mac
 - [x] Finalize protocol 2 and fixtures and build iOS 0.4.1.
@@ -44,6 +44,11 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] (0.9.2) Best Odds offers Poké Radar for cave-only Pokémon such as Unown: the encounter data needs to tell grass from caves.
 - [x] (0.9.2) **Scrolling lags on the iPhone** in the Collection (the global one) with the moving sprites (user, 2026-12-24, on 0.9.0). Fixed with one picture per sprite; measured in the simulator, the user checks it on the iPhone.
 - [x] The Mac app crashed when the moves of a Pokémon were opened: a window takes only one search field in its toolbar. The page has its own now (`LearnsetView`).
+
+## 2026-12-25 · Mac · Claude (Opus 5.6)
+- **0.9.6 released** for iPhone and Mac: the Safari Zone tool (zone list, turn by turn page per Pokémon, ball count, Johto blocks). No format, backup or sync change.
+- `safari.json` is unchanged, but its rules are described better in `shared/formats/README.md`: fleeing is decided before the throw counts, and a Pokéblock can bring it to 0.
+- For the PC: port notes in `docs/port-0.5.0.md` section 3.40. Port 0.9.1 to 0.9.6 together and attach the builds to **`v0.9.6`**, now the latest release.
 
 ## 2026-12-25 · Mac · Claude (Opus 5.6)
 - **0.9.5 released** for iPhone and Mac: Nuzlocke and Soul Link per save file. Soul Link has no connection between players yet, both sides are typed in.

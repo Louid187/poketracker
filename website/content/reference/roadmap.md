@@ -213,6 +213,10 @@ Make and edit route plans in the app, see the names of moves, items, places and 
 
 Play a save file as a run, with your rules, your team and a graveyard, alone or with a partner. [What's in it](changelog.md#v0.9.5)
 
+### 0.9.6 · Safari Zone
+
+The best throw every turn, with your balls counted, and the blocks for HeartGold and SoulSilver. [What's in it](changelog.md#v0.9.6)
+
 </div>
 
 <div class="tl next" markdown>
@@ -223,7 +227,6 @@ Play a save file as a run, with your rules, your team and a graveyard, alone or 
 - **The app in your language**: its own buttons and menus too, after everything from the games.
 - **A server** that keeps your devices in sync
 - **Soul Link together**: both players' devices connected, so nobody types in the other side
-- **Safari Zone Helper**: whether to throw a ball, bait or a rock
 </div>
 
 <div class="tl future" markdown>

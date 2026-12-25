@@ -7,7 +7,7 @@ options:
   createIntermediateGroups: true
 settings:
   base:
-    MARKETING_VERSION: 0.9.5
+    MARKETING_VERSION: 0.9.6
     CURRENT_PROJECT_VERSION: 1
     SWIFT_VERSION: "5.0"
     DEVELOPMENT_TEAM: ""
@@ -56,6 +56,8 @@ targets:
         buildPhase: resources
       - path: ../shared/data/ribbons.json
         buildPhase: resources
+        buildPhase: resources
+      - path: ../shared/data/safari.json
         buildPhase: resources
       - path: ../shared/data/catching.json
         buildPhase: resources
@@ -180,6 +182,8 @@ targets:
         buildPhase: resources
       - path: ../shared/data/ribbons.json
         buildPhase: resources
+        buildPhase: resources
+      - path: ../shared/data/safari.json
         buildPhase: resources
       - path: ../shared/data/catching.json
         buildPhase: resources

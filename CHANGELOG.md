@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.9.6] – 2026-12-25
+
+### Added
+- **Safari Zone** in the Dex tools, for Ruby, Sapphire, Emerald, FireRed, LeafGreen, Diamond, Pearl, Platinum, HeartGold and SoulSilver. It lists what you're still missing there, with the chance to catch each Pokémon and the best first throw.
+- Tap a Pokémon to **play the encounter turn by turn**: tap what you throw and how the Pokémon reacts, and see the best next throw, the chance per ball and the chance that it flees. The best pattern and a comparison are below.
+- It **counts your balls**, and how many you caught and how many fled, for the whole visit. **Caught** opens the catch form with the Safari Ball filled in.
+- **HeartGold and SoulSilver**: the blocks a Pokémon needs, how many you placed, and how much they count after some days.
+
 ## [0.9.5] – 2026-12-25
 
 ### Added

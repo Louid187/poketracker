@@ -49,6 +49,7 @@ struct CatchRequest: Identifiable {
     var game: Game?
     /// An event to link (0.8.7).
     var event: String?
+    var ball: String?
     let id = UUID()
 }
 

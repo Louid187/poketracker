@@ -40,7 +40,7 @@ RULES = {
         "balls": 30, "scale": [100, 1275], "startFlee": 3, "fleePercent": 5, "max": 20,
         # Going near, the 1st, 2nd, 3rd and every later time.
         "nearCatch": [4, 3, 2, 1], "nearFlee": [4, 4, 4, 4],
-        # What a Pokéblock takes off flee (not below 1), the 1st, 2nd and every later time, by how it is taken.
+        # What a Pokéblock takes off flee (exactly 0 stays 0 and it never flees, below 0 becomes 1), the 1st, 2nd and every later time, by how it is taken.
         "pokeblock": {"curious": [3, 2, 1], "enthralled": [5, 3, 2], "ignored": [0, 0, 0]},
     },
     "kanto": {

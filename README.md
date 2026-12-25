@@ -138,6 +138,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
   Catches in a profile count towards the whole collection.
 - **Nuzlocke and Soul Link** (0.9.5): a run per save file with your own rules, the team, first encounters by place, a level cap and a graveyard.
   In a Soul Link every place links your Pokémon with your partner's; you enter both sides.
+- **Safari Zone** (0.9.6): the best throw every turn, the chance to catch each Pokémon, your balls counted, and the blocks for HeartGold and SoulSilver.
 
 ### Route plans
 - **Make your own** (0.9.4): tap the places in your order, or let the app fill the route. Edit any plan, also one from an AI.

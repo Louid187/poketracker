@@ -326,8 +326,10 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   **No Pokémon per Reset field** for Legends: Arceus outbreaks: the user can't say how many there were, and outbreaks worked differently with the day one patch. Never guess a number; the app shows "≥" / "≤".
   Sync protocol unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.38.
 - **0.9.5: shipped on iOS and Mac (2026-12-25)** (user, 2026-12-25: "Start doing nuzlocke and soullink while also searching for all data needed for the safari helper"): Nuzlocke and Soul Link as a run per save file, team first,
-  with places, a graveyard and rules that only mark. Soul Link v1 is **without sync** (user): the partner's side is typed in. Safari data gathered in `safari.json`, the helper itself isn't built. Optional Profile field `run`; sync
+  with places, a graveyard and rules that only mark. Soul Link v1 is **without sync** (user): the partner's side is typed in. Safari data gathered in `safari.json` (the tool came in 0.9.6). Optional Profile field `run`; sync
   protocol unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.39.
+- **0.9.6: shipped on iOS and Mac (2026-12-25)** (user, 2026-12-25: "3 as start and when I tap a Pokemon a merge of 1 and 2 opens. I want to track how many balls I have and so on from 1"): the Safari Zone tool: the zone's list first, then one
+  page per Pokémon with the best throw every turn, the balls of the visit and the Johto blocks. The visit is per device. Not for BDSP (no source). No format or protocol change. Port notes: `docs/port-0.5.0.md` section 3.40.
 - **Plan of the next updates** (agreed with the user, 2026-12-22; public at `website/content/reference/roadmap.md`: update that page with
   every release and every change of plan, without dates for what's coming):
   - **0.8.0: Finish the Pokédex** (user, 2026-12-22; replaces "Stay up to date"). Windows and Android include this in 0.8.6.
@@ -359,7 +361,7 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   - **Soul Link between two devices** (later; the runs themselves shipped in 0.9.5): only the run is shared, with a code, never through device linking (that merges whole collections); each player writes only their own side.
     Connection: direct at home or over Tailscale, later the sync server with encrypted runs. Proposed, not decided. Still missing: story order of places and level caps (no source).
   - **The UI in other languages** (user, 2026-12-25: "Translating UI will come later"): no version yet. Everything from the games is translated since 0.9.4.
-  - **Ten ideas for new Dex tools** (2026-12-25, the last two from the user): Color Finder, Time Machine, Safari, Life Size, Shiny Eye, 1,000 Hunters, Pokémon Detective, Connections, Safari Zone Helper, Interactive Maps
+  - **Ten ideas for new Dex tools** (2026-12-25, the last two from the user): Color Finder, Time Machine, Safari, Life Size, Shiny Eye, 1,000 Hunters, Pokémon Detective, Connections, Safari Zone Helper (shipped in 0.9.6), Interactive Maps
     (user: "big feature"). On the private page https://claude.ai/artifact/YB9MbaBijuEAeGMfwb97YA (collection `ideas`: the user's rating, priority and notes). Not decided; don't build before the user picks.
   - **Interactive Maps, how** (user, 2026-12-25: "One standardised format for a map, then you can do the rough sketch, I perfect it manually", then "We do that later"): our own drawn maps in one JSON format, no game pictures. The agent
     sketches, the user perfects each map once. Proposed, not decided: region maps first with a format that allows maps inside places, starting with HeartGold and SoulSilver.

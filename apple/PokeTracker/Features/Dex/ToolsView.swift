@@ -4,7 +4,7 @@ import SwiftUI
 /// Everything behind the Dex's tools button.
 enum DexTool: String, CaseIterable, Identifiable {
     case effectiveness, natures, abilities, ivs, training
-    case exclusives, catchChance, eggs, odds
+    case exclusives, catchChance, safari, eggs, odds
     case sandwich, donuts, events
 
     enum Group: String, CaseIterable, Identifiable {
@@ -13,7 +13,7 @@ enum DexTool: String, CaseIterable, Identifiable {
         var tools: [DexTool] {
             switch self {
             case .pokemon: [.effectiveness, .natures, .abilities, .ivs, .training]
-            case .catching: [.exclusives, .catchChance, .eggs, .odds]
+            case .catching: [.exclusives, .catchChance, .safari, .eggs, .odds]
             case .games: [.sandwich, .donuts, .events]
             }
         }
@@ -30,6 +30,7 @@ enum DexTool: String, CaseIterable, Identifiable {
         case .training: "EV Training"
         case .exclusives: "Version Exclusives"
         case .catchChance: "Catch Chance"
+        case .safari: "Safari Zone"
         case .eggs: "Egg Helper"
         case .odds: "Odds Calculator"
         case .sandwich: "Sandwich"
@@ -47,6 +48,7 @@ enum DexTool: String, CaseIterable, Identifiable {
         case .training: "dumbbell.fill"
         case .exclusives: "square.split.2x1.fill"
         case .catchChance: "circle.circle"
+        case .safari: "binoculars.fill"
         case .eggs: "oval.portrait.fill"
         case .odds: "plus.forwardslash.minus"
         case .sandwich: "fork.knife"
@@ -65,6 +67,7 @@ enum DexTool: String, CaseIterable, Identifiable {
         case .training: "fighting"
         case .exclusives: "dragon"
         case .catchChance: "electric"
+        case .safari: "rock"
         case .eggs: "fairy"
         case .odds: "ghost"
         case .sandwich: "ground"
@@ -82,6 +85,7 @@ enum DexTool: String, CaseIterable, Identifiable {
         case .training: .training
         case .exclusives: .exclusives
         case .catchChance: .choose(.catchChance)
+        case .safari: .safari
         case .eggs: .choose(.eggs)
         case .sandwich: .sandwich
         case .donuts: .donuts

@@ -1,7 +1,7 @@
 # The Dex
 
 Four views, picked at the top of the tab: **Pokémon**, **Places**, **Moves** and **Items**. The tools button at the top opens the **Tools** screen, as a list or as tiles. It has the running event, the
-[Effectiveness](#effectiveness) chart, the chart of all **Natures**, [Abilities](#abilities), the [IV Calculator](#iv-calculator), [EV Training](#ev-training), [Version Exclusives](#version-exclusives), **Catch Chance**, the **Egg Helper**, **Sandwich** recipes, [Donuts](../hunting/tools.md#donuts), the [events](#events) and the [odds calculator](../hunting/tools.md#odds-calculator).
+[Effectiveness](#effectiveness) chart, the chart of all **Natures**, [Abilities](#abilities), the [IV Calculator](#iv-calculator), [EV Training](#ev-training), [Version Exclusives](#version-exclusives), **Catch Chance**, the [Safari Zone](#safari-zone), the **Egg Helper**, **Sandwich** recipes, [Donuts](../hunting/tools.md#donuts), the [events](#events) and the [odds calculator](../hunting/tools.md#odds-calculator).
 
 ## Search everything
 
@@ -111,6 +111,18 @@ In the tools. Pick a pair of games, such as Scarlet · Violet, and see side by s
 - **Missing** hides them once you have both evolution lines completely. **All** shows everything, with a check on what you own.
 - Tap a version at the top to see only that one, and again for both.
 - Tap a Pokémon to open its page.
+
+## Safari Zone
+
+In the tools, for every Safari Zone and the Great Marsh from Ruby to SoulSilver. Pick your game to see what you're missing there, with the chance to catch each Pokémon and the best first throw.
+
+- Tap a Pokémon to play the encounter. Tap what you throw and what the Pokémon does, and the best next throw is marked.
+- Your balls count down as you throw. **New Visit** starts again with all of them.
+- **Caught** opens the catch form with the Safari Ball filled in.
+- A Pokémon decides to flee before your throw counts, so bait, mud, rocks and Pokéblocks only help from the next turn on.
+- In HeartGold and SoulSilver, **Blocks** shows which blocks a Pokémon needs. Enter how many you placed and how many days ago.
+
+Brilliant Diamond and Shining Pearl aren't covered, because nobody has published how theirs works.
 
 ## Events
 

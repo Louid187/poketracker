@@ -30,6 +30,9 @@ enum FactRoute: Hashable {
     /// The events of one game (0.9.0).
     case gameEvents(Game)
     case eggs(PokemonEntry)
+    /// The Safari Zones and the Great Marsh (0.9.6).
+    case safari
+    case safariPokemon(Int, Game)
     /// Choose a Pokémon for a tool first.
     case choose(PokemonTool)
     case event(EventList.Event)
@@ -63,6 +66,8 @@ extension View {
             case .training: TrainingView()
             case .sandwich: SandwichView(types: [])
             case .exclusives: ExclusivesView()
+            case .safari: SafariView()
+            case .safariPokemon(let id, let game): if let entry = Pokedex.shared.entry(id) { SafariPokemonView(entry: entry, game: game) }
             case .donuts: DonutsView()
             case .donutMix(let mix): DonutMixView(start: mix)
             case .gameEvents(let game): GameEventsView(game: game)
