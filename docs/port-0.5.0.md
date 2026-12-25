@@ -499,6 +499,30 @@ No format, backup or sync change; saved per device (`tabBar`). Reference `Models
 - Android: app icon shortcuts are its own launcher shortcuts. Windows: the taskbar jump list; no vibration, no swipes with the mouse.
 - Android: its own navigation bar with the same options. Windows has a sidebar: order, icons and colors only.
 
+**How far each tile goes on Android** (compared with the Flutter code at 0.9.0 on 2026-12-25; read only, nothing built or tried):
+
+| Tile | How far | On Android |
+|---|---|---|
+| Tab Bar | Mostly | See the list below |
+| Tab Shortcuts | Fully | `NavigationBar` has no hold menu: build one. Tap Again is in `onDestinationSelected` with the open tab |
+| App Icon Shortcuts | Mostly | Launcher shortcuts. Some launchers may show fewer than four. The app icon is switched with `activity-alias`, so check that the shortcuts survive a change of icon |
+| Start Page | Fully | A tab, or the current hunt |
+| Page Colors | Fully | Color look only, as on iOS |
+| Hunts Page | Fully | Order and hidden parts of `hunts_screen.dart`; active hunts always show |
+| Hunt Screen | Fully | The boxes under the number, up to seven |
+| Counting | Mostly | Off, light and strong vibration feel different per phone; click sound; steps |
+| Hunt Swipes | Fully | With gesture navigation a swipe from the very edge is Android's back, so start inside the row |
+| Pokémon Page | Fully | Order and hidden parts of `PokemonPage` in `dex.dart` |
+
+Tab Bar in detail:
+- **The same:** ready-made bars, order, names, colors, the dot or number for active hunts, `TB1-…` codes shared with iPhones.
+- **Redraw:** our own icons (Poké Balls, Pokédex, Gym Badge and the rest of `TabSymbols.swift`) with a `CustomPainter`, in line, fill and color. Apple's
+  symbols get the closest Material Symbols; keep the same code numbers.
+- **Build ourselves:** the strip above the tabs, the extra button and the shrinking bar. The strip needs no minimum Android version.
+- **Not possible:** Apple's Liquid Glass. Android keeps its own bar with the colored pill behind the open tab. Full Color When Open works, without the sliding glass.
+
+**Order:** port 0.9.1 to 0.9.7 first, Customize last. The Teams tab needs the Team Builder (0.9.7), and shortcuts to newer Dex tools need those tools.
+
 ## 4. Tests (offline only)
 Mirror the Swift tests in `apple/PokeTrackerTests/ProfileTests.swift` and the updated
 `CollectionTests.swift`, `LiveSyncTests.swift`, `SyncSessionTests.swift`: profile progress, import,

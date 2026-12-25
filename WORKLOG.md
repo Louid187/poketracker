@@ -48,6 +48,11 @@ so the user can tell who did what. Entries before 2026-12-20 evening were all Cl
 - [x] The Mac app crashed when the moves of a Pokémon were opened: a window takes only one search field in its toolbar. The page has its own now (`LearnsetView`).
 
 ## 2026-12-25 · Mac · Claude (Opus 5.6)
+- For the PC: `docs/port-0.5.0.md` section 3.42 now says for every Customize tile how far it can go on Android, what has to be built or redrawn, and what
+  isn't possible. Seven of ten fully, three with small differences. From reading the code only, nothing was tried on Android.
+- Do Customize last, after 0.9.1 to 0.9.7. The four Zygarde app icons belong to 0.9.8 too (`tools/make_flutter_icons.ps1`).
+
+## 2026-12-25 · Mac · Claude (Opus 5.6)
 - The four Zygarde app icons are drawn (`AppIcon-718`, `-10181`, `-10120`, `-10301`) and in the iOS choice. The user had them added to 0.9.8: its iPhone and Mac files were replaced the same day. The tag `v0.9.8` stays on the first build,
   so take the code from `main`.
 - New `tools/draw_icon.swift` draws an icon from a shiny HOME sprite, the same way as all the others.
