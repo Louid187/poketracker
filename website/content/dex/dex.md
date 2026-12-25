@@ -6,7 +6,7 @@ Four views, picked at the top of the tab: **Pokémon**, **Places**, **Moves** an
 ## Search everything
 
 Pull down at the top of any page, even on a hunt's counter, and let go once the bar turns white. A search bar opens at the bottom, and the results appear above it as you type. **Global Search** finds Pokémon, places, moves, items and abilities, and your own hunts, catches, save
-files, wishes and plans, also by nickname, note, tag or trainer. Pokémon names work in every language. On the Mac, Shift-Command-F opens it too.
+files, wishes and plans, also by nickname, note, tag or trainer. The names of Pokémon, moves, items, abilities and places work in every language. On the Mac, Shift-Command-F opens it too.
 
 ## Pokémon
 

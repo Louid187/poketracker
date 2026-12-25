@@ -50,7 +50,7 @@ struct MoveTableRow: View {
         .minimumScaleFactor(0.7)
         .contentShape(.rect)
         .accessibilityElement()
-        .accessibilityLabel([label, move.name, move.type.capitalized, move.kind.name].filter { !$0.isEmpty }.joined(separator: ", "))
+        .accessibilityLabel([label, move.name, Terms.type(move.type), move.kind.name].filter { !$0.isEmpty }.joined(separator: ", "))
         .accessibilityValue([("Power", move.power), ("Accuracy", move.accuracy), ("PP", move.pp)]
             .compactMap { name, v in v.map { "\(name) \($0)" } }.joined(separator: ", "))
     }
@@ -145,7 +145,7 @@ struct LearnsetView: View {
                 rows(shown.rows, shown.way, game)
             }
         } else {
-            let found = sections.map { s in (way: s.way, rows: s.rows.filter { Facts.shared.move($0.move)?.name.matchesSearch(search) == true }) }
+            let found = sections.map { s in (way: s.way, rows: s.rows.filter { Facts.shared.move($0.move).map { $0.name.matchesSearch(search, or: $0.english) } == true }) }
                 .filter { !$0.rows.isEmpty }
             ForEach(found, id: \.way) { s in
                 EntryLabel(s.way.name).padding(.top, 8)

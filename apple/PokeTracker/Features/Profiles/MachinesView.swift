@@ -90,7 +90,8 @@ struct MachinesView: View {
         case .have: if !have.contains(name) { return false }
         }
         guard !search.isEmpty, let m = data.machines[name] else { return true }
-        return ([name, Facts.shared.move(m.m)?.name ?? ""] + m.places).contains { $0.matchesSearch(search) }
+        let move = Facts.shared.move(m.m)
+        return ([name, move?.name ?? "", move?.english ?? ""] + m.places + m.places.map { Terms.place($0) }).contains { $0.matchesSearch(search) }
     }
 
     @ViewBuilder private func list(_ rows: [MachinePlace.Row], _ data: ItemPlaces, _ profile: GameProfile, _ have: Set<String>) -> some View {
@@ -107,7 +108,7 @@ struct MachinesView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 Image(systemName: p.isShop ? "cart.fill" : "mappin.circle.fill").foregroundStyle(p.isShop ? Color.gold : .green)
-                Text(p.name).font(.title3.bold()).lineLimit(2).minimumScaleFactor(0.8)
+                Text(Terms.place(p.name)).font(.title3.bold()).lineLimit(2).minimumScaleFactor(0.8)
                 Spacer(minLength: 8)
                 Text(shownRaw == Shown.all.rawValue ? "\(p.rows.count { have.contains($0.name) }) / \(p.rows.count)" : "\(p.rows.count)")
                     .font(.headline.monospacedDigit()).foregroundStyle(.secondary)
@@ -159,7 +160,7 @@ struct MachinesView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(MachinePlace.number(r.name)).font(.title2.bold().monospacedDigit()).frame(height: 28)
                     Text(move.name).font(.subheadline.bold()).frame(height: 20)
-                    Text(Prices.shared.label(machine: r.name, in: profile.game) ?? r.detail ?? machine.places.first.map { MachinePlace.split($0).place } ?? "")
+                    Text(Prices.shared.label(machine: r.name, in: profile.game) ?? r.detail ?? machine.places.first.map { Terms.place(MachinePlace.split($0).place) } ?? "")
                         .font(.caption).opacity(0.85).frame(height: 16)
                 }
                 .lineLimit(1).minimumScaleFactor(0.75)
@@ -240,7 +241,7 @@ struct MachinePlace: Identifiable {
 
     /// Every place in one line, without the prices.
     static func text(_ m: ItemPlaces.Machine) -> String {
-        m.places.map { let p = split($0); return p.priced ? p.place : $0 }.joined(separator: " · ")
+        m.places.map { let p = split($0); return Terms.place(p.priced ? p.place : $0) }.joined(separator: " · ")
     }
 
     /// "TM05" → "05"; "HM01" stays, so it isn't taken for a TM.

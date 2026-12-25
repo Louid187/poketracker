@@ -167,7 +167,8 @@ final class Items {
     }
     struct Item: Identifiable, Hashable {
         let id: Int
-        let name: String
+        let english: String
+        var name: String { Terms.current?.items[String(id)] ?? english }
         let kind: Kind
         let text: String
         /// Games with a known place, oldest first.
@@ -186,7 +187,7 @@ final class Items {
         let f = data.flatMap { try? JSONDecoder().decode(File.self, from: $0) }
         let games = (f?.games ?? []).map(Game.init(rawValue:))
         all = (f?.items ?? []).map { r in
-            Item(id: r.id, name: r.n, kind: r.k, text: r.d, games: r.g.compactMap { games.indices.contains($0) ? games[$0] : nil })
+            Item(id: r.id, english: r.n, kind: r.k, text: r.d, games: r.g.compactMap { games.indices.contains($0) ? games[$0] : nil })
         }
         byID = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
     }

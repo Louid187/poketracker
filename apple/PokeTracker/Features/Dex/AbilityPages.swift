@@ -71,7 +71,7 @@ struct AbilityListView: View {
 
     var body: some View {
         let order = AbilityOrder(rawValue: orderRaw) ?? .name
-        let shown = Facts.shared.abilityNames.filter { search.isEmpty || $0.name.matchesSearch(search) }
+        let shown = Facts.shared.abilityNames.filter { search.isEmpty || $0.name.matchesSearch(search, or: $0.english) }
         // By kind, the tiles of the kinds come first.
         let overview = order == .kind && search.isEmpty
         OpenPage(title: "Abilities", types: [abilityType], find: { searching = true }) {
@@ -124,7 +124,7 @@ struct AbilityKindView: View {
     @AppStorage("abilityTiles") private var tiles = false
 
     var body: some View {
-        let shown = Facts.shared.abilityNames.filter { AbilityKind.of($0.id) == kind && (search.isEmpty || $0.name.matchesSearch(search)) }
+        let shown = Facts.shared.abilityNames.filter { AbilityKind.of($0.id) == kind && (search.isEmpty || $0.name.matchesSearch(search, or: $0.english)) }
         OpenPage(title: kind.name, types: [kind.type], find: { searching = true }) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline) {
@@ -263,7 +263,7 @@ struct AbilityView: View {
         } content: {
             Color.clear.frame(height: 10)
             if let game { game.nameText.font(.headline).openRow() }
-            Text(ability?.d ?? "").font(.title3.weight(.medium)).padding(.bottom, 6)
+            GameText(kind: .ability, id: id, english: ability?.d ?? "").font(.title3.weight(.medium)).padding(.bottom, 6)
             if !all.isEmpty {
                 DexHeading(title: Text("Pokémon"), count: all.count)
                 if hidden > 0, hidden < all.count {

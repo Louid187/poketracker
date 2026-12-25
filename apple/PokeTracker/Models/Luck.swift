@@ -25,6 +25,32 @@ enum Luck {
         return value(encounters: r.encounters, odds: odds)
     }
 
+    /// The shinies that have a luck, luckiest first.
+    static func ranking(_ records: [CaughtRecord]) -> [(record: CaughtRecord, luck: Double)] {
+        records.compactMap { r in value(r).map { (r, $0) } }.sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0.date > $1.0.date }
+    }
+
+    /// A reset in Legends: Arceus shows several Pokémon, nobody knows how many it was: the real chance was at least this high.
+    static func isAtLeast(_ r: CaughtRecord) -> Bool {
+        r.game == .legendsArceus && ["massOutbreak", "massiveMassOutbreak"].contains(r.methodRaw ?? "")
+    }
+
+    /// How rare a find this lucky is, or a hunt this unlucky: "1 in 2,048".
+    static func oneIn(_ r: CaughtRecord) -> String? {
+        guard let v = value(r) else { return nil }
+        let rare = v >= 0.5 ? 1 - v : v
+        guard rare > 0 else { return nil }
+        return (isAtLeast(r) && v >= 0.5 ? "≤ " : "") + "1 in \(Format.number(Int((1 / rare).rounded())))"
+    }
+
+    /// The chance to have it by then: "0.05 %", for a reset with several Pokémon "≥ 1.3 %".
+    static func chance(_ r: CaughtRecord) -> String? {
+        guard let v = value(r) else { return nil }
+        let c = 1 - v
+        let text = c < 0.01 && c > 0 ? (c * 100).formatted(.number.precision(.significantDigits(1...2)).locale(Locale(identifier: "en_US"))) + " %" : Format.percent(c)
+        return (isAtLeast(r) ? "≥ " : "") + text
+    }
+
     /// Average luck over the shinies that have one.
     static func average(_ records: [CaughtRecord]) -> Double? {
         let values = records.compactMap(value)

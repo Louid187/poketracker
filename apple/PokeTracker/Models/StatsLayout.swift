@@ -29,7 +29,10 @@ struct StatsLayout: Equatable {
     enum Kind: String, CaseIterable {
         case today, achievements, calendar, goals, year
         case unique, phases, active, luck, average, normal
-        case luckiest, longest, games, places, methods, balls, types
+        case luckiest, longest, unluckiest, ranking, games, places, methods, balls, types
+
+        /// Not on the usual page.
+        var isExtra: Bool { [.balls, .types, .unluckiest, .ranking].contains(self) }
 
         var title: String {
             switch self {
@@ -46,6 +49,8 @@ struct StatsLayout: Equatable {
             case .normal: "Normal"
             case .luckiest: "Luckiest"
             case .longest: "Longest"
+            case .unluckiest: "Unluckiest"
+            case .ranking: "Luck Ranking"
             case .games: "By Game"
             case .places: "Where They Are Now"
             case .methods: "By Method"
@@ -68,6 +73,8 @@ struct StatsLayout: Equatable {
             case .normal: "square.grid.3x3.fill"
             case .luckiest: "trophy.fill"
             case .longest: "hourglass"
+            case .unluckiest: "cloud.rain.fill"
+            case .ranking: "list.number"
             case .games: "gamecontroller.fill"
             case .places: "map.fill"
             case .methods: "chart.bar.fill"
@@ -82,8 +89,8 @@ struct StatsLayout: Equatable {
             switch self {
             case .today, .achievements, .goals, .year: .half
             case .unique, .phases, .active, .luck, .average, .normal: .small
-            case .calendar, .luckiest, .longest: .wide
-            case .games, .places, .methods, .balls, .types: .large
+            case .calendar, .luckiest, .longest, .unluckiest: .wide
+            case .ranking, .games, .places, .methods, .balls, .types: .large
             }
         }
     }
@@ -105,7 +112,7 @@ struct StatsLayout: Equatable {
     static let key = "statsLayout"
     var tiles: [Tile]
 
-    static let usual = StatsLayout(tiles: Kind.allCases.filter { $0 != .balls && $0 != .types }.map { Tile($0) })
+    static let usual = StatsLayout(tiles: Kind.allCases.filter { !$0.isExtra }.map { Tile($0) })
 
     init(tiles: [Tile]) { self.tiles = tiles }
 

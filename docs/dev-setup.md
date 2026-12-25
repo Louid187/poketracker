@@ -1,6 +1,6 @@
 # Development setup: two machines
 
-Up to date as of 0.9.3.
+Up to date as of 0.9.4.
 
 ## Repo layout
 

@@ -20,7 +20,7 @@ struct MoveView: View {
                 Section {
                     if let group { group.list.namesText().font(.headline).openRow() }
                     bars(move).openRow(6)
-                    Text(move.text).openRow(6)
+                    GameText(kind: .move, id: id, english: move.text).openRow(6)
                     let reach = Facts.shared.reach(of: move, generation: group?.list.first?.generation ?? Facts.newestGeneration)
                     if !reach.isEmpty {
                         DexHeading(title: Text("Effectiveness"))

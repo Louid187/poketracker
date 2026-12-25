@@ -13,7 +13,7 @@ struct Training {
         /// The ones that give them, most common first.
         let pokemon: [Int]
         var id: String { "\(location)|\(area)|\(method)" }
-        var title: String { area.isEmpty ? location : "\(location) · \(area)" }
+        var title: String { area.isEmpty ? Terms.place(location) : "\(Terms.place(location)) · \(area)" }
     }
 
     var spots: [Spot] = []

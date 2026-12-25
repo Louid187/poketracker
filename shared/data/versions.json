@@ -1,7 +1,7 @@
 {
  "format": 1,
- "revision": 22,
- "date": "2026-12-24",
+ "revision": 23,
+ "date": "2026-12-25",
  "files": {
   "ability-kinds.json": "9cc9fc143ebc9f15bdc826af591c3fa90ec24cfc8b4b838adfff15d7b7abf1ed",
   "availability.json": "894a251c3ba75e6440feb3bf76d764c0ce607151e1edfed0d88a8aece63926a6",
@@ -124,6 +124,7 @@
   "running.json": "5eb46b0f78302c33be399cac98c362c4f368c2e61906df06a84acb92da7ce880",
   "sandwiches.json": "92ef6e81f1022f22077dc2ba3a1a0fae6b8ff91d0b3a81169b966c4c9f0f71b0",
   "shiny-locks.json": "2cb73730ae2b94ead18f5dd610009c31f9e1d062a7ea07a1f4d33ffab67ef3cf",
+  "terms.json": "e6249701e1d1af9bdf891d91d32d211b4bf4a394370506a35139696cef37af0b",
   "transfers.json": "bbfcba82ff37167290b0d3ae1dbc29f51e3011801d17090e395ebefd55a1d6fe"
  }
 }

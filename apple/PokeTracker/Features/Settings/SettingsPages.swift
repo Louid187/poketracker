@@ -35,7 +35,7 @@ struct LookPage: View {
                 .disabled(downloader.isRunning).opacity(downloader.isRunning ? 0.5 : 1)
             DexHeading(title: Text("App Icon"))
             AppIconGrid()
-            DexHeading(title: Text("Pokémon Names"))
+            DexHeading(title: Text("Names"))
             WrapLayout(spacing: 6) {
                 language("English", PokemonNames.english)
                 ForEach(names.languages, id: \.code) { language($0.name, $0.code) }
@@ -342,12 +342,12 @@ struct DownloadsPage: View {
                     }
                     .padding(.top, 10)
                 }
-                if have > 0 || DexEntryStore.shared.hasFiles { button("Delete Game Data", "trash", red: true) { deletingData = true } }
+                if have > 0 || DexEntryStore.shared.hasFiles || GameTexts.shared.hasFiles { button("Delete Game Data", "trash", red: true) { deletingData = true } }
             }
         }
         .id(refresh)
         .confirmationDialog("Delete all downloaded game data?", isPresented: $deletingData, titleVisibility: .visible) {
-            Button("Delete", role: .destructive) { encounters.deleteAll(); data.deleteAll(); DexEntryStore.shared.deleteAll(); refresh += 1 }
+            Button("Delete", role: .destructive) { encounters.deleteAll(); data.deleteAll(); GameTexts.shared.deleteAll(); DexEntryStore.shared.deleteAll(); refresh += 1 }
         }
         .background {
             Color.clear.confirmationDialog("Delete all downloaded \(deletingSprites?.name ?? "") sprites?", isPresented: Binding(

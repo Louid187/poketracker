@@ -7,7 +7,7 @@ options:
   createIntermediateGroups: true
 settings:
   base:
-    MARKETING_VERSION: 0.9.3
+    MARKETING_VERSION: 0.9.4
     CURRENT_PROJECT_VERSION: 1
     SWIFT_VERSION: "5.0"
     DEVELOPMENT_TEAM: ""
@@ -43,6 +43,8 @@ targets:
       - path: ../shared/data/prices.json
         buildPhase: resources
       - path: ../shared/data/names.json
+        buildPhase: resources
+      - path: ../shared/data/terms.json
         buildPhase: resources
       - path: ../shared/data/eggs.json
         buildPhase: resources
@@ -165,6 +167,8 @@ targets:
       - path: ../shared/data/prices.json
         buildPhase: resources
       - path: ../shared/data/names.json
+        buildPhase: resources
+      - path: ../shared/data/terms.json
         buildPhase: resources
       - path: ../shared/data/eggs.json
         buildPhase: resources

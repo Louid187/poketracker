@@ -149,11 +149,18 @@ struct GlobalSearch: Sendable {
             out.append(Entry(.pokemon, .id(e.id), names: e.displayName == e.englishName ? [e.displayName] : [e.displayName, e.englishName], foreign: foreign))
         }
         out += DexForms.shared.all.map { Entry(.pokemon, .id($0.id), names: $0.displayName == $0.englishName ? [$0.displayName] : [$0.displayName, $0.englishName]) }
-        out += placeNames(files).map { Entry(.places, .place($0.name, $0.games), names: [$0.name]) }
-        out += Facts.shared.moves.map { Entry(.moves, .id($0.id), names: [$0.name]) }
-        out += Items.shared.all.map { Entry(.items, .id($0.id), names: [$0.name]) }
-        out += Facts.shared.abilityNames.map { Entry(.abilities, .id($0.id), names: [$0.name]) }
+        out += placeNames(files).map { p in entry(.places, .place(p.name, p.games), p.name, Terms.place(p.name), p.name, \.places) }
+        out += Facts.shared.moves.map { entry(.moves, .id($0.id), String($0.id), $0.name, $0.english, \.moves) }
+        out += Items.shared.all.map { entry(.items, .id($0.id), String($0.id), $0.name, $0.english, \.items) }
+        out += Facts.shared.abilityNames.map { entry(.abilities, .id($0.id), String($0.id), $0.name, $0.english, \.abilities) }
         return out
+    }
+
+    /// With its name in the chosen language, in English and in all the others.
+    private static func entry(_ kind: Kind, _ target: Target, _ key: String, _ name: String, _ english: String,
+                              _ table: KeyPath<Terms.Language, [String: String]>) -> Entry {
+        let own = name == english ? [name] : [name, english]
+        return Entry(kind, target, names: own, foreign: Terms.foreign(key, table, without: own))
     }
 
     /// Only the names of a file's locations: much less than the whole file.
@@ -198,13 +205,13 @@ struct GlobalSearch: Sendable {
             return Entry(.catches, .own(r.id), names: own, notes: [r.notes])
         }
         out += profiles.map { p in
-            Entry(.saveFiles, .own(p.id), names: [p.displayName, p.game.name, p.trainer.name ?? "", p.trainer.id ?? ""])
+            Entry(.saveFiles, .own(p.id), names: [p.displayName, p.game.name, p.game.englishName, p.trainer.name ?? "", p.trainer.id ?? ""])
         }
         out += wishes.map { w in Entry(.wishes, .own(w.id), names: w.lists, notes: [w.notes]) }.filter { !$0.names.isEmpty || !$0.notes.isEmpty }
         out += plans.map { p in
             let f = p.file
             let stops = f.steps.flatMap(\.stops)
-            return Entry(.plans, .own(p.id), names: [f.title, f.gameValue?.name ?? ""],
+            return Entry(.plans, .own(p.id), names: [f.title, f.gameValue?.name ?? "", f.gameValue?.englishName ?? ""],
                          notes: [f.note ?? ""] + f.steps.flatMap { [$0.title, $0.note ?? ""] }
                             + stops.flatMap { [$0.title, $0.note ?? ""] + $0.tasks + $0.items.compactMap(\.note) })
         }

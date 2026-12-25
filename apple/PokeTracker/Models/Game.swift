@@ -18,7 +18,9 @@ enum Game: String, CaseIterable, Identifiable, Codable {
     var id: String { rawValue }
 
     // Everything below comes from shared/data/odds.json (OddsTable).
-    var name: String { OddsTable.game(self).name }
+    /// In the language of the Pokémon names (0.9.4).
+    var name: String { Terms.current?.games[rawValue] ?? englishName }
+    var englishName: String { OddsTable.game(self).name }
 
     var generation: Int { OddsTable.game(self).generation }
 

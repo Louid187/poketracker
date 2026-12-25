@@ -24,7 +24,7 @@ again next time. You can switch the check off under **Settings → Check for Upd
 
     Open the new APK. It installs over the old app and keeps your data.
 
-After an update, **What's New** shows the changes of every version since your last one.
+After an update, **What's New** shows the changes of every version since your last one. **Settings → What's New** opens it again.
 
 !!! warning "Don't delete the app first"
 

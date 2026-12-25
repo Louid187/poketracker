@@ -1,6 +1,6 @@
 # User guide
 
-Up to date as of 0.9.3
+Up to date as of 0.9.4
 
 ## Global Search
 - **Pull down** at the top of any page until the bar turns white, then let go, also on a hunt's counter. Pages that a pull down closes, such as Settings and forms, don't have it. On the Mac also **View → Global Search** (Shift-Command-F).
@@ -450,12 +450,13 @@ brings back your own filter, view and save file.
 Totals, phases, unique Pokémon, total encounters and time (all hunts plus shinies added by hand),
 average encounters per shiny (chance finds and 0-encounter hunts left out), average hunt time
 (time since the previous shiny of the hunt; chance finds and No Duration left out), luckiest and longest finds (tap one to
-open that catch), and shinies per game and per method.
+open that catch). Luckiest goes by the odds, not by the count: "1 in 2,048" is how rare such a find is. In Legends: Arceus outbreaks one reset shows several Pokémon, so it
+says "≥" or "≤", and shinies per game and per method.
 
 **Edit the page** with the pencil at the top right:
 - **Move**: hold a tile and drag it. The page scrolls along at the top and bottom.
 - **Resize**: drag the corner of a tile, or tap it for the next size: Small, Medium, Wide, Large. Tiles that are only a number have no Large.
-- **Remove** with the minus, and bring back anything under **Add**, also **By Ball** and **By Type**. Removing a pinned goal's own tile unpins the goal.
+- **Remove** with the minus, and bring back anything under **Add**, also **By Ball**, **By Type**, **Unluckiest** and **Luck Ranking** (tap it for all your shinies, luckiest first). Removing a pinned goal's own tile unpins the goal.
 - **Change** at the top: the big number (Shinies, Unique Shinies, Encounters, Time Hunted, Normal, Luck) and the Pokémon beside it (Latest Shiny, Luckiest, Longest).
 - **Reset** brings the usual page back. The page is saved on this device only. Tiles with nothing to show yet only appear while editing.
 
@@ -490,8 +491,9 @@ Open Settings with the **gear** at the top left of the Hunts screen. Six tiles s
   - **Sprites**: Pokémon HOME (3D renders), Pixel (classic in-game sprites), B/W (Black/White), or Moving (Black/White). Newer Pokémon have Black/White
     sprites made by fans. Pokémon you don't have yet stay still, and so does everything while **Reduce Motion** is on in iOS.
   - **App Icon**: pick one of 17 shiny Pokémon icons. iOS confirms the change with a message.
-  - **Pokémon Names**: the language of Pokémon names, on this device. The rest of the app
-    stays English. A few forms have no translated name and keep the English one. Plan requests always use English names.
+  - **Names**: the language of everything from the games, on this device: Pokémon, moves, abilities, items, balls, natures, types, egg groups, games, regions and places. The app's own words
+    stay English. What has no translated name keeps the English one, such as a few forms, many places (above all in the newest games), ribbons and marks. What a move, ability or item does downloads when you
+    open its page. Plan requests always use English names.
   - **Game Logos**: logos for the 11 games that have a freely licensed one (Gold, Silver,
     Ruby, Sapphire, Emerald, FireRed, LeafGreen, Colosseum, Platinum, Shining Pearl, Legends: Arceus). Off: every game shows
     its box-art Pokémon.
@@ -517,7 +519,7 @@ Open Settings with the **gear** at the top left of the Hunts screen. Six tiles s
   **Later** (asks again next launch). Off: no checks for updates or new data.
 - **Test Mode**: see [Test Mode](#test-mode).
 - **Menu Bar Counter** (Mac only): the count of the current hunt in the menu bar.
-- **What's New**: the first time you open a new version, a page shows what changed since your last one. A plus is something new, a tool something fixed.
+- **What's New**: the first time you open a new version, a page shows what changed since your last one. In Settings you can open it again, and **Older Versions** shows all of them. A plus is something new, a tool something fixed.
 
 ## Trash
 Deleting a hunt, catch, route plan, profile, wish or bingo card shows an **Undo** bar for a few seconds and
@@ -566,6 +568,19 @@ If a device was offline when it unlinked, remove its old entry on a remaining de
 linking it again. Keep separate backups since deletions travel between linked devices.
 
 ## Route plans
+
+**Make one yourself: + → New Plan.** Choose the game and tap the places in the order you want to visit them; each gets its number, and a second tap takes it out. A place shows how many Pokémon you're still missing there, without
+those an earlier stop already has. **Fill for Me** chooses the places: **Fewest Places** for a short route, **Best Rates** to meet every Pokémon where it's most common. It only plans what you can meet, get as a gift or trade for at a place. Safari Zones are
+used for what no other place has. Add evolving and breeding yourself. **Make Plan** opens it.
+
+**Edit any plan** with the pencil at the top, also one from an AI:
+- Drag the handle to move a step or a stop, also into another step. Hold and drag a Pokémon to move it, also to another stop. In a long plan the stops are folded: tap the arrow to open one.
+- The minus removes something. **+** adds Pokémon: those you're missing at that place come first, **All Pokémon** has the rest.
+- Tap a Pokémon to choose how you get it (Catch, Breed, Evolve, Trade, …), its game, whether it's a **Helper**, and a note.
+- **Task**, **Note**, **Add Stop** (a place, or a stop of your own), **Add Step** and **Also Allowed** games.
+- The check saves, the X drops your changes. What you've ticked stays ticked.
+
+**Or let an AI research the route:**
 
 Plans live in the **Plans** section of the Hunts screen, as cards in the game's color with the next stop, your progress and the next Pokémon to get.
 

@@ -13,6 +13,7 @@ struct SettingsView: View {
     @Query(filter: #Predicate<SyncMeta> { $0.pending != nil }) private var conflicts: [SyncMeta]
     @State private var downloaded = 0
     @State private var message: String?
+    @State private var showsNews = false
     #if os(macOS)
     @AppStorage(MacSettings.menuBarKey, store: .standard) private var menuBar = true
     #endif
@@ -48,6 +49,11 @@ struct SettingsView: View {
                     TestModeSwitch(sync: sync) { dismiss() }
                 }
                 .padding(.top, 14)
+                Button { showsNews = true } label: {
+                    HStack { Text("What's New"); Spacer(); Image(systemName: "chevron.right").font(.subheadline.bold()).opacity(0.5) }
+                        .font(.headline).frame(minHeight: 42).contentShape(.rect)
+                }
+                .buttonStyle(OpenRowStyle())
                 HStack {
                     Text("PokeTracker \(Self.version)")
                     Spacer()
@@ -59,6 +65,10 @@ struct SettingsView: View {
             }
             .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
                 Button("OK") { message = nil }
+            }
+            .appSheet(isPresented: $showsNews) {
+                let v = UpdateCheck.appVersion
+                WhatsNewView(version: v, blocks: Changelog.blocks(Changelog.section(for: v, in: Changelog.bundled()) ?? ""), showsOlder: true)
             }
             .onAppear { downloaded = SpriteStore.shared.downloadedCount(style: style) }
         }

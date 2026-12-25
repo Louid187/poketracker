@@ -110,7 +110,7 @@ Made by Hunts → + → Plan Request and given to Claude. Fields: `game`, `gameN
 (an example plan file). Contains no encounter data: the agent researches the route itself.
 
 ## Plan file
-Returned by the agent and imported by the app. Source: `RoutePlan.swift` (`PlanFile`).
+Returned by the agent and imported by the app, or made in the app (New Plan, Edit Plan; 0.9.4). Always in English. Source: `RoutePlan.swift` (`PlanFile`).
 
 ```
 { title, game, scope?, allowedGames?: [String], note?,
@@ -361,6 +361,10 @@ compared without the Friend Safari, and Black 2/White 2 without the Pokémon beh
 `languages[]`: `{code, name, species, forms}`. `species`: national dex number → name (complete). `forms`: Pokémon id →
 form name; missing = the English form. Shown as "Name (Form)". English stays in `pokedex.json`.
 `categories` (0.8.13, optional): national dex number → category in that language; English is `k` in `facts.json`.
+
+## Names from the games (`shared/data/terms.json`, 0.9.4)
+Built by `tools/build_terms.py`. `languages[]`: `{code, name, moves, abilities, items, balls, natures, types, eggGroups, games, regions, places, stats, characteristics?}`. Each table goes from our id (as text) to the name;
+`regions` and `places` go from the English name. `stats` is a list in the order of `facts.json`, `characteristics` has the five texts per stat. A missing entry = show the English name. English isn't in the file.
 
 ## Sandwiches (`shared/data/sandwiches.json`, 0.6.2)
 `minutes`; `recipes`: type → list, easiest first, of `{fillings: [{name, servings, pieces}], seasonings: [name]}`. `pieces` is

@@ -321,6 +321,10 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
   have their own screen, a list with a button for tiles (user: "3 with toggle to show tiles like in 1"). No format or protocol change. Port notes: `docs/port-0.5.0.md` section 3.36.
 - **0.9.3: shipped on iOS (2026-12-24)**: Customize Stats (user, 2026-12-24: "Let's only do customize stats for this update. I want 7, but with each tile resizable as well"): edited right on the page, saved per
   device. No Mac build for this version (user: "skip mac"); the next release has one again. No format or protocol change. Port notes: `docs/port-0.5.0.md` section 3.37.
+- **0.9.4: shipped on iOS and Mac (2026-12-25)** (user, 2026-12-25: "do all of them for 0.9.4"): Luckiest by odds (it took the fewest encounters before) with Unluckiest and Luck Ranking tiles, What's New in Settings, self-made plans
+  (New Plan by tapping the route, with Fill for Me; the pencil edits any plan, also one from an AI), and everything from the games except the UI in eight more languages (`terms.json`), with Global Search in all of them.
+  **No Pokémon per Reset field** for Legends: Arceus outbreaks: the user can't say how many there were, and outbreaks worked differently with the day one patch. Never guess a number; the app shows "≥" / "≤".
+  Sync protocol unchanged (4). Port notes: `docs/port-0.5.0.md` section 3.38.
 - **Plan of the next updates** (agreed with the user, 2026-12-22; public at `website/content/reference/roadmap.md`: update that page with
   every release and every change of plan, without dates for what's coming):
   - **0.8.0: Finish the Pokédex** (user, 2026-12-22; replaces "Stay up to date"). Windows and Android include this in 0.8.6.
@@ -353,6 +357,11 @@ Was "ShinyTracker" (`app.louid.shinytracker`) up to 0.0.1; renamed and generaliz
     catches and dying only marks them; Nuzlocke first, Soul Link on top (two players, pairs by place). Only the run is shared, with a code, never through device linking (that merges whole collections); each player
     writes only their own side. Connection: direct at home or over Tailscale, later the sync server with encrypted runs. Missing data: story order of places, level caps. The numbered ideas are on the
     design page (`nuzlocke`, `soullink`).
+  - **The UI in other languages** (user, 2026-12-25: "Translating UI will come later"): no version yet. Everything from the games is translated since 0.9.4.
+  - **Ten ideas for new Dex tools** (2026-12-25, the last two from the user): Color Finder, Time Machine, Safari, Life Size, Shiny Eye, 1,000 Hunters, Pokémon Detective, Connections, Safari Zone Helper, Interactive Maps
+    (user: "big feature"). On the private page https://claude.ai/artifact/YB9MbaBijuEAeGMfwb97YA (collection `ideas`: the user's rating, priority and notes). Not decided; don't build before the user picks.
+  - **Interactive Maps, how** (user, 2026-12-25: "One standardised format for a map, then you can do the rough sketch, I perfect it manually", then "We do that later"): our own drawn maps in one JSON format, no game pictures. The agent
+    sketches, the user perfects each map once. Proposed, not decided: region maps first with a format that allows maps inside places, starting with HeartGold and SoulSilver.
   - **Showdown import and export** (user, 2026-12-24): on the goals page, no version yet. A catch or a team as Pokémon Showdown text, both ways.
   - **1.0 is the "feature complete for now" release, not the final one** (user, 2026-12-22): updates go on after it. Never call it final.
     Don't plan the way there yet. After 0.9 comes 0.10.

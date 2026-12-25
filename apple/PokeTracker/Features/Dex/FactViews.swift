@@ -279,7 +279,7 @@ struct BattleSection: View {
                         Text(Facts.shared.ability(a.id)?.n ?? "")
                         if a.hidden { Text("Hidden").font(.caption).foregroundStyle(.secondary) }
                     }
-                    Text(Facts.shared.ability(a.id)?.d ?? "").font(.caption).foregroundStyle(.secondary)
+                    GameText(kind: .ability, id: a.id, english: Facts.shared.ability(a.id)?.d ?? "").font(.caption).foregroundStyle(.secondary)
                 }
                 .entryChild()
             }
@@ -562,7 +562,7 @@ struct MoveListView: View {
 
     var body: some View {
         let shown = Facts.shared.moves.filter {
-            (search.isEmpty || $0.name.matchesSearch(search))
+            (search.isEmpty || $0.name.matchesSearch(search, or: $0.english))
                 && (type.isEmpty || $0.type == type) && (kindRaw.isEmpty || $0.kind.rawValue == kindRaw)
         }
         let columns = MoveColumns(shown)
@@ -580,7 +580,7 @@ struct MoveListView: View {
             Menu {
                 Picker("Type", selection: $type) {
                     Text("All Types").tag("")
-                    ForEach(Facts.shared.types(), id: \.self) { Text($0.capitalized).tag($0) }
+                    ForEach(Facts.shared.types(), id: \.self) { Text(Terms.type($0)).tag($0) }
                 }
                 .pickerStyle(.menu)
                 Picker("Kind", selection: $kindRaw) {

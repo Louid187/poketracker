@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 /// Everything the tiles count.
@@ -19,7 +20,9 @@ struct StatsData {
         switch kind {
         case .luck: Luck.average(records) == nil
         case .average: stats.averageSeconds == nil
-        case .luckiest, .longest: stats.luckiest == nil
+        case .luckiest, .longest: stats.longest == nil
+        case .unluckiest: stats.unluckiest == nil
+        case .ranking: stats.ranking.isEmpty
         case .places: stats.byLocation.isEmpty
         case .games, .methods, .balls, .types: rows(kind!).isEmpty
         default: false
@@ -57,7 +60,7 @@ struct StatsData {
             return ShinyStats.byType(shinies).map { t in
                 var f = CollectionFilter()
                 f.types = [t.0]
-                return Row(id: t.0, name: Text(t.0.capitalized), count: t.1, color: PokemonType.color(t.0), title: t.0.capitalized, filter: f)
+                return Row(id: t.0, name: Text(Terms.type(t.0)), count: t.1, color: PokemonType.color(t.0), title: t.0.capitalized, filter: f)
             }
         default: return []
         }
@@ -155,8 +158,10 @@ struct StatsTileView: View {
             case .calendar: PaneLink(value: StatsRoute.calendar) { calendar }
             case .goals: PaneLink(value: StatsRoute.goals) { goal(data.pinned) }
             case .year: Button(action: recap) { year }
-            case .luckiest: record("Luckiest", data.stats.luckiest)
-            case .longest: record("Longest", data.stats.unluckiest)
+            case .luckiest: record("Luckiest", data.stats.luckiest, byLuck: true)
+            case .longest: record("Longest", data.stats.longest)
+            case .unluckiest: record("Unluckiest", data.stats.unluckiest, byLuck: true)
+            case .ranking: PaneLink(value: StatsRoute.luck) { ranking }
             case .games, .places, .methods, .balls, .types: list(tile.kind!)
             case .unique, .phases, .active, .luck, .average, .normal: number(tile.kind!)
             case nil:
@@ -330,22 +335,23 @@ struct StatsTileView: View {
 
     // MARK: Records
 
-    @ViewBuilder private func record(_ title: String, _ r: CaughtRecord?) -> some View {
+    @ViewBuilder private func record(_ title: String, _ r: CaughtRecord?, byLuck: Bool = false) -> some View {
         if let r {
-            let unit = r.encounters == 1 ? "Encounter" : "Encounters"
+            let count = r.encounters == 1 ? "Encounter" : "Encounters", rare = byLuck ? Luck.oneIn(r) : nil
+            let value = rare ?? Format.number(r.encounters), unit = rare == nil ? count : "\(Format.number(r.encounters)) at \(r.oddsLabel)"
             PaneLink(value: r) {
                 if size == .wide {
-                    PokemonFactCard(title, record: r, value: Format.number(r.encounters), unit: unit)
+                    PokemonFactCard(title, record: r, value: value, unit: unit)
                 } else {
                     StatsBox(title: title, minHeight: height) {
                         switch size {
                         case .small:
                             SpriteView(record: r).frame(width: 40, height: 40)
-                            Text(Format.number(r.encounters)).font(.headline.monospacedDigit())
+                            Text(value).font(.headline.monospacedDigit())
                         case .half:
                             HStack(spacing: 6) {
                                 SpriteView(record: r).frame(width: 62, height: 62)
-                                VStack(alignment: .leading, spacing: 0) { big(Format.number(r.encounters), 28); Text(unit).font(.caption.bold()).opacity(0.8) }
+                                VStack(alignment: .leading, spacing: 0) { big(value, 28); Text(unit).font(.caption.bold()).opacity(0.8) }
                             }
                             Text(r.displayName).font(.headline)
                         default:
@@ -353,7 +359,7 @@ struct StatsTileView: View {
                                 SpriteView(record: r).frame(width: 140, height: 130)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(r.displayName).font(.title2.bold())
-                                    big(Format.number(r.encounters), 44)
+                                    big(value, 44)
                                     Text(unit).font(.caption.bold()).opacity(0.8)
                                     Text(r.game.name).font(.subheadline.bold()).opacity(0.8)
                                 }
@@ -366,6 +372,22 @@ struct StatsTileView: View {
         } else {
             StatsBox(title, StatsLook.gray, size == .wide ? 70 : height) { Text("–").font(.title.bold()) }
         }
+    }
+
+    private var ranking: some View {
+        StatsBox("Luck Ranking", StatsLook.gray, height) {
+            let list = data.stats.ranking
+            if list.isEmpty { Text("–").font(.title.bold()) }
+            ForEach(Array(list.prefix(size == .small ? 1 : size == .half ? 2 : size == .wide ? 3 : 8).enumerated()), id: \.element.record.id) { i, r in
+                if size == .small {
+                    SpriteView(record: r.record).frame(width: 40, height: 40)
+                    Text(Luck.chance(r.record) ?? "").font(.headline.monospacedDigit())
+                } else {
+                    LuckRow(place: i + 1, record: r.record, compact: size == .half)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Lists
@@ -412,6 +434,45 @@ struct StatsTileView: View {
             }
             .padding(.vertical, size == .large ? 6 : 0)
         }
+    }
+}
+
+/// A shiny's place in the Luck Ranking, with the chance to have it by then.
+struct LuckRow: View {
+    let place: Int
+    let record: CaughtRecord
+    var compact = false
+    var body: some View {
+        HStack(spacing: 10) {
+            if !compact { Text("\(place)").font(.headline.monospacedDigit()).opacity(0.6).frame(minWidth: 26, alignment: .trailing) }
+            SpriteView(record: record).frame(width: compact ? 30 : 40, height: compact ? 30 : 40)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(record.displayName).font(compact ? .subheadline.bold() : .headline)
+                if !compact { Text("\(Format.number(record.encounters)) at \(record.oddsLabel)").font(.caption.bold()).opacity(0.7) }
+            }
+            Spacer(minLength: 6)
+            Text(Luck.chance(record) ?? "").font((compact ? Font.subheadline.bold() : .headline).monospacedDigit()).layoutPriority(1)
+        }
+        .lineLimit(1).minimumScaleFactor(0.65)
+    }
+}
+
+/// Every hunted shiny from the luckiest to the unluckiest.
+struct LuckRankingView: View {
+    @Query private var records: [CaughtRecord]
+    var body: some View {
+        let list = Luck.ranking(records)
+        OpenPage(title: "Luck Ranking", types: StatsLook.types) {
+            Text("Luck Ranking").font(.system(size: 42, weight: .black)).lineLimit(1).minimumScaleFactor(0.6).padding(.bottom, 34)
+        } content: {
+            Color.clear.frame(height: 10)
+            LazyVStack(spacing: 2) {
+                ForEach(Array(list.enumerated()), id: \.element.record.id) { i, r in
+                    PaneLink(value: r.record) { LuckRow(place: i + 1, record: r.record).padding(.vertical, 6).contentShape(.rect) }
+                        .buttonStyle(OpenRowStyle())
+                }
+            }
+        } actions: { EmptyView() }
     }
 }
 

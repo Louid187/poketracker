@@ -53,7 +53,7 @@ struct EffectivenessView: View {
                                         .background(PokemonType.color(t), in: .rect(cornerRadius: 4))
                                 }
                                 .opacity(target == nil || target == t ? 1 : 0.35)
-                                .accessibilityLabel("Target \(t.capitalized)")
+                                .accessibilityLabel("Target \(Terms.type(t))")
                                 .accessibilityAddTraits(target == t ? .isSelected : [])
                             }
                         }
@@ -64,7 +64,7 @@ struct EffectivenessView: View {
                                         .background(PokemonType.color(a), in: .rect(cornerRadius: 4))
                                 }
                                 .opacity(attack == nil || attack == a ? 1 : 0.35)
-                                .accessibilityLabel("\(a.capitalized) Attack")
+                                .accessibilityLabel("\(Terms.type(a)) Attack")
                                 .accessibilityAddTraits(attack == a ? .isSelected : [])
                                 ForEach(types, id: \.self) { t in field(a, t, cell) }
                             }
@@ -99,7 +99,7 @@ struct EffectivenessView: View {
     }
 
     private func name(_ t: String) -> some View {
-        Text(t.capitalized).font(.system(size: 10.5, weight: .bold)).lineLimit(1).minimumScaleFactor(0.8)
+        Text(Terms.type(t)).font(.system(size: 10.5, weight: .bold)).lineLimit(1).minimumScaleFactor(0.8)
             .foregroundStyle(PokemonType.textColor(t))
     }
 
@@ -121,7 +121,7 @@ struct EffectivenessView: View {
                 .contentShape(.rect)
         }
         .opacity(on ? 1 : 0.22)
-        .accessibilityLabel("\(a.capitalized) on \(t.capitalized), \(Facts.factorLabel(f))")
+        .accessibilityLabel("\(Terms.type(a)) on \(Terms.type(t)), \(Facts.factorLabel(f))")
     }
 }
 

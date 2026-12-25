@@ -368,7 +368,7 @@ struct EncounterPlace: Identifiable, Hashable {
         let conditions: [String]
     }
     var id: String { "\(location)|\(area)|\(method)" }
-    var title: String { area.isEmpty ? location : "\(location) · \(area)" }
+    var title: String { area.isEmpty ? Terms.place(location) : "\(Terms.place(location)) · \(area)" }
     /// Empty when the level isn't known (Scarlet/Violet outbreaks).
     var levels: String { maxLevel == 0 ? "" : minLevel == maxLevel ? "Lv. \(minLevel)" : "Lv. \(minLevel)–\(maxLevel)" }
 }

@@ -179,7 +179,7 @@ extension Game {
                 .filter { $0.isLetter || $0.isNumber }
         }
         let key = squash(text)
-        return allCases.first { squash($0.rawValue) == key || squash($0.name) == key }
+        return allCases.first { squash($0.rawValue) == key || squash($0.englishName) == key || squash($0.name) == key }
     }
 }
 
@@ -335,7 +335,7 @@ struct PlanRequest: Codable {
         let gens = generations.sorted()
         let scope = gens.count > 1 && gens == Array(gens.first!...gens.last!)
             ? "Gen \(gens.first!)–\(gens.last!)" : "Gen " + gens.map(String.init).joined(separator: ", ")
-        return PlanRequest(game: game.rawValue, gameName: game.name, scope: scope,
+        return PlanRequest(game: game.rawValue, gameName: game.englishName, scope: scope,
                            allowedGames: allowed.filter { $0 != game }.map(\.name),
                            missing: pool.filter { !caught.contains($0.id) }.map(mon),
                            owned: pool.filter { caught.contains($0.id) }.map(mon),

@@ -116,7 +116,7 @@ struct DonutsView: View {
                     HStack(spacing: 10) {
                         BerryImage(berry: l.berry).frame(width: 34, height: 34)
                         Text("\(l.count)×").monospacedDigit().foregroundStyle(Color.gold)
-                        Text(l.berry.n).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(l.berry.name).lineLimit(1).minimumScaleFactor(0.7)
                     }
                     .font(.headline)
                 }
@@ -197,7 +197,7 @@ struct DonutStars: View {
 
 struct BerryImage: View {
     let berry: DonutBook.Berry
-    private static let items = Dictionary(Items.shared.all.map { ($0.name, $0) }, uniquingKeysWith: { a, _ in a })
+    private static let items = Dictionary(Items.shared.all.map { ($0.english, $0) }, uniquingKeysWith: { a, _ in a })
 
     var body: some View {
         if let item = Self.items[berry.pictureName] { ItemImage(item: item) } else { Image(systemName: "leaf.fill").accessibilityHidden(true) }
@@ -257,7 +257,7 @@ struct DonutMixView: View {
                 }
                 .buttonStyle(OpenRowStyle())
                 .offset(x: cos(angle.radians) * 84, y: sin(angle.radians) * 84)
-                .accessibilityLabel("Remove \(berry.n)")
+                .accessibilityLabel("Remove \(berry.name)")
             }
             VStack(spacing: 0) {
                 Text("\(mix.stars)").font(.title.bold().monospacedDigit())

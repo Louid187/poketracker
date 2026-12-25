@@ -78,7 +78,7 @@ struct CatchPageView: View {
         if r.encounters > 0 { out.append((Format.number(r.encounters), "Encounters")) }
         if !r.oddsLabel.isEmpty { out.append((r.oddsText, "Odds")) }
         // The chance of having found it by then.
-        if let luck = Luck.value(r) { out.append((Format.percent(1 - luck), "Chance")) }
+        if let chance = Luck.chance(r) { out.append((chance, "Chance")) }
         if let time = r.knownDuration { out.append((Format.duration(time), "Time")) }
         return out
     }

@@ -2,6 +2,25 @@ import XCTest
 @testable import PokeTracker
 
 final class StatsLayoutTests: XCTestCase {
+    /// 2 outbreak resets are far less rare than 2 random encounters (user, 2026-12-25).
+    func testLuckGoesByOdds() {
+        func shiny(_ id: Int, _ n: Int, _ odds: String) -> CaughtRecord {
+            let r = CaughtRecord(pokemonID: id, game: .legendsArceus, method: .randomEncounter)
+            r.encounters = n; r.oddsLabel = odds
+            return r
+        }
+        let psyduck = shiny(54, 2, "1/158"), wild = shiny(16, 2, "1/4096"), long = shiny(1, 3000, "1/4096"), unlucky = shiny(4, 1000, "1/158")
+        psyduck.methodRaw = "massOutbreak"
+        let s = ShinyStats(records: [psyduck, wild, long, unlucky], hunts: [])
+        XCTAssertEqual(s.ranking.map(\.record.pokemonID), [16, 54, 1, 4])
+        XCTAssertEqual(s.luckiest?.pokemonID, 16)
+        XCTAssertEqual(s.unluckiest?.pokemonID, 4)
+        XCTAssertEqual(s.longest?.pokemonID, 1)
+        XCTAssertEqual(Luck.oneIn(wild), "1 in \(Format.number(2048))")
+        XCTAssertTrue(Luck.oneIn(psyduck)!.hasPrefix("≤ 1 in "))
+        XCTAssertTrue(Luck.chance(psyduck)!.hasPrefix("≥ "))
+    }
+
     func testSavedAndRead() {
         XCTAssertEqual(StatsLayout(raw: ""), .usual)
         var l = StatsLayout(raw: "")
@@ -14,7 +33,7 @@ final class StatsLayoutTests: XCTestCase {
         // Everything removed stays that way; unknown and double tiles are left out.
         XCTAssertEqual(StatsLayout(raw: StatsLayout(tiles: []).raw).tiles, [])
         XCTAssertEqual(StatsLayout(raw: "1;later=h,today=w,today=s,phases=l").tiles, [.init(.today, .wide)])
-        XCTAssertEqual(StatsLayout.usual.missing, [.balls, .types])
+        XCTAssertEqual(StatsLayout.usual.missing, [.unluckiest, .ranking, .balls, .types])
     }
 
     func testPinnedGoals() {

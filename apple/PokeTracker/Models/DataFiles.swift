@@ -18,7 +18,7 @@ struct DataFiles {
     static let format = 1
     /// Files built into the app. The rest (encounters, learnsets, item places) is downloaded per game.
     static let bundledNames = ["pokedex", "odds", "regional-dexes", "shiny-locks", "dex-goals", "evolutions", "availability", "balls",
-                               "facts", "items", "prices", "ability-kinds", "donuts", "names", "eggs", "sandwiches", "game-logos", "natures", "ribbons",
+                               "facts", "items", "terms", "prices", "ability-kinds", "donuts", "names", "eggs", "sandwiches", "game-logos", "natures", "ribbons",
                                "catching", "herba", "events", "forms", "dex-forms", "running"]
     /// Read once: newer files are used from the next start on, so nothing changes while the app is open.
     static let shared = DataFiles()

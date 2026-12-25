@@ -1,6 +1,6 @@
 # Technical notes
 
-Up to date as of 0.9.3
+Up to date as of 0.9.4
 
 ## Architecture
 - SwiftUI, iOS 18+ (iPhone only, portrait) and macOS 15+. Project defined in `apple/project.yml` (XcodeGen). Repo layout and the two-machine setup: `docs/dev-setup.md`.
@@ -477,6 +477,12 @@ None were cooked in the game. Outbreak rolls match
 uses `PokemonNames.shared`; `englishName` is for plan requests. All 1,025 species have a name in every
 language; German lacks 10 form names, Spanish, Italian and Korean 31 each (the English one is shown).
 
+## Names from the games (0.9.4)
+`python3 -I tools/build_terms.py <pokeapi-csv-dir>` writes `shared/data/terms.json` (eight languages) from PokeAPI's name tables; run it after the facts, items and encounter tools. `Terms` looks names up in the language of
+`PokemonNames.shared`, and `name` on moves, items, balls, natures, games and so on goes through it; the `english…` properties are for data, plan files and matching. `SortedNames` keeps one sorted list per language.
+- Without a source, so still English: ribbons and marks, leveling rates, encounter methods and conditions, weather, and many places (Legends: Arceus and Z-A above all; Chinese has the fewest).
+- `GameTexts` downloads what a move, ability or item does from PokeAPI into Application Support/GameTexts. These texts are Nintendo's and never go into the repo.
+
 ## Game logos (0.6.2)
 `shared/data/game-logos.json`: 11 files from Wikimedia Commons marked public domain there (simple text logos, still
 trademarks), checked 2026-12-21, downloaded at run time through `Special:FilePath`. Left out: combined logos (Black/White,
@@ -503,6 +509,11 @@ Every version: a GitHub Release `vX.Y.Z` with the IPA (and the Mac zip, Windows 
 version's CHANGELOG section as the notes. The app's update notice depends on the asset being there.
 IPA: `zsh tools/package_ios.sh` (no certificate, Flarestore signs it); previous IPAs go to `ipas/archive/`.
 Mac: `zsh tools/package_mac.sh`, see `docs/workflow.md`.
+
+## Plans made in the app (0.9.4)
+- `Models/PlanMaker.swift`: `EncounterFile.spots` lists what is missing at each place with the best way to get it. `PlanRoute` keeps the order and gives every Pokémon to the first stop that has it; `filled` picks the place with the most new Pokémon again
+  and again (Fewest Places) or the one with the best rate per Pokémon (Best Rates). Special ways and Safari Zones are only used for what is left.
+- `PlanDraft` is the plan while it's edited, with ids of its own. Ticks of tasks and helpers are stored by position, so `checked` writes them anew.
 
 ## Route plans (0.3.0)
 - `Models/RoutePlan.swift`: `PlanFile` (steps → stops → `items` / `tasks` / `sources` / `unverified`),

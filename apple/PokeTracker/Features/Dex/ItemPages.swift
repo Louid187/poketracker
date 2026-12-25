@@ -30,7 +30,7 @@ extension Items.Kind {
         case .z: "Pikanium Z"
         case .other: "Escape Rope"
         }
-        return Items.shared.all.first { $0.name == name }
+        return Items.shared.all.first { $0.english == name }
     }
 }
 
@@ -42,7 +42,7 @@ struct ItemListView: View {
     var body: some View {
         let game = Game(rawValue: gameRaw)
         let byKind = Dictionary(grouping: Items.shared.all.filter {
-            (search.isEmpty || $0.name.matchesSearch(search)) && (game == nil || $0.games.contains(game!))
+            (search.isEmpty || $0.name.matchesSearch(search, or: $0.english)) && (game == nil || $0.games.contains(game!))
         }, by: \.kind)
         let kinds = Items.Kind.allCases.filter { byKind[$0] != nil }
         DexPage(mode: .items, search: $search, prompt: "Item") {
@@ -78,7 +78,7 @@ struct ItemKindView: View {
     var body: some View {
         let game = Game(rawValue: gameRaw)
         let shown = Items.shared.all.filter {
-            $0.kind == kind && (search.isEmpty || $0.name.matchesSearch(search)) && (game == nil || $0.games.contains(game!))
+            $0.kind == kind && (search.isEmpty || $0.name.matchesSearch(search, or: $0.english)) && (game == nil || $0.games.contains(game!))
         }
         OpenPage(title: kind.name, types: [kind.type], find: { searching = true }) {
             VStack(alignment: .leading, spacing: 10) {
@@ -246,8 +246,8 @@ struct ItemView: View {
             } content: {
                 // Below the lowest point of the colors.
                 Color.clear.frame(height: 12)
-                if !item.text.isEmpty { Text(item.text).font(.title3.weight(.medium)).padding(.bottom, 6) }
-                evolutions(Evolutions.shared.steps(with: item.name))
+                if !item.text.isEmpty { GameText(kind: .item, id: id, english: item.text).font(.title3.weight(.medium)).padding(.bottom, 6) }
+                evolutions(Evolutions.shared.steps(with: item.english))
                 if !games.isEmpty {
                     DexHeading(title: Text("Where to Get"))
                     gameMenu(groups, games)
@@ -339,7 +339,7 @@ struct ItemView: View {
         HStack(spacing: 12) {
             Image(systemName: icon).foregroundStyle(color).frame(width: 24)
                 .accessibilityLabel(icon.hasPrefix("cart") ? "Shop" : "Found")
-            Text(text).fontWeight(.medium)
+            Text(Terms.place(text)).fontWeight(.medium)
             Spacer(minLength: 0)
             if here.count < all.count { here.namesText().font(.subheadline) }
         }

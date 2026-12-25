@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+## [0.9.4] – 2026-12-25
+
+### Added
+- **New Plan**: make a route plan yourself. Choose the game and tap the places in the order you want to visit them, or let **Fill for Me** choose them, with the fewest places or the best rates. Every place shows the Pokémon you're still missing there.
+- **Edit any plan**, also one from an AI: the pencil on a plan lets you move, add, rename and remove steps, stops, Pokémon, tasks and notes. What you've ticked stays ticked.
+- **Game names in your language**: with another language chosen in Settings, moves, abilities, items, balls, natures, types, egg groups, games, regions and many places have their name from that language too, and what a move, ability or item does is
+  downloaded in it. The app's own buttons stay English.
+- **Global Search in every language** for moves, items, abilities and places, whatever language you chose.
+- Two new tiles for Stats: **Unluckiest** and **Luck Ranking**, with all your shinies from the luckiest to the unluckiest.
+- **What's New** in Settings shows the changes again, also those of older versions.
+
+### Changed
+- Luckiest and Unluckiest show how rare the find was, such as "1 in 2,048". Outbreaks in Legends: Arceus say "≥" or "≤", because one reset shows several Pokémon.
+- The setting **Pokémon Names** is now **Names**.
+
+### Fixed
+- **Luckiest** went by the fewest encounters and ignored the odds, so an easy find could beat a much rarer one.
+
 ## [0.9.3] – 2026-12-24
 
 ### Added

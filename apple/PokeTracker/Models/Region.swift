@@ -4,7 +4,7 @@ import Foundation
 enum Region: String, CaseIterable, Identifiable, Hashable {
     case paldea, hisui, galar, alola, kalos, unova, sinnoh, orre, hoenn, johto, kanto
     var id: String { rawValue }
-    var name: String { rawValue.capitalized }
+    var name: String { Terms.current?.regions[rawValue] ?? rawValue.capitalized }
 
     /// Its games, newest first; versions with the same places are one set.
     var sets: [[Game]] {

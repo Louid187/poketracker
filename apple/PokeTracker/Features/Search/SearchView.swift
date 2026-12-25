@@ -37,11 +37,8 @@ struct SearchView: View {
             try? await Task.sleep(for: .milliseconds(600))
             if !Task.isCancelled, state.path.isEmpty { searching = true }
         }
-        .task {
+        .task(id: PokemonNames.shared.code) {
             searching = true
-            // Both are made on first use, which must not happen on two threads.
-            _ = Facts.shared.moves
-            _ = Facts.shared.abilityNames
             let files = EncounterStore.shared.urls
             facts = await Task.detached(priority: .userInitiated) { GlobalSearch.facts(places: files) }.value
         }
@@ -346,7 +343,7 @@ struct SearchView: View {
 
     private func title(_ hit: GlobalSearch.Hit) -> String {
         switch hit.target {
-        case .place(let name, _): return name
+        case .place(let name, _): return Terms.place(name)
         case .id(let id):
             switch hit.kind {
             case .pokemon: return pokemon(hit)?.displayName ?? ""

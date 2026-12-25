@@ -2,11 +2,13 @@ import Foundation
 
 struct Nature: Decodable, Identifiable, Hashable {
     let id: String
-    let name: String
+    let english: String
+    var name: String { Terms.current?.natures[id] ?? english }
     /// Index of the stat that is 10 % higher or lower; nil for the neutral ones.
     let up: Int?
     let down: Int?
 
+    private enum CodingKeys: String, CodingKey { case id, english = "name", up, down }
     private struct File: Decodable {
         let natures: [Nature]
         /// Since 0.8.11.
@@ -16,7 +18,8 @@ struct Nature: Decodable, Identifiable, Hashable {
 
     static let all: [Nature] = file?.natures ?? []
     /// "Likes to run": per stat, by the highest IV modulo 5.
-    static let characteristics: [[String]] = file?.characteristics ?? []
+    static var characteristics: [[String]] { Terms.current?.characteristics ?? englishCharacteristics }
+    private static let englishCharacteristics: [[String]] = file?.characteristics ?? []
 
     static func named(_ id: String?) -> Nature? { id.flatMap { id in all.first { $0.id == id } } }
 

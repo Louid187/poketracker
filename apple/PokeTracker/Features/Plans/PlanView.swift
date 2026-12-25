@@ -50,6 +50,7 @@ struct PlanView: View {
     @State private var unfolded: Set<Int> = []
     /// The step shown in place of the plan beside the Collection.
     @State private var inside: Int?
+    @State private var editing = false
     /// How to take back what was just ticked here, by Pokémon. After 10 seconds a tap asks first.
     @State private var undos: [Int: (added: TrashUndo.Added?, until: Date)] = [:]
     private let store = EncounterStore.shared
@@ -60,7 +61,9 @@ struct PlanView: View {
     }
 
     var body: some View {
-        if let inside {
+        if editing {
+            PlanEditor(plan: plan) { withAnimation(.snappy) { editing = false } }
+        } else if let inside {
             PlanView(plan: plan, step: inside, close: { self.inside = nil }, path: $path).id(inside)
         } else {
             page
@@ -114,6 +117,7 @@ struct PlanView: View {
                         Label("Plan", systemImage: "map")
                     }
                 }
+                Button("Edit Plan", systemImage: "pencil") { edit() }
                 Menu {
                     if let url = markdownFile(file: file, progress: progress) {
                         ShareLink(item: url) { Label("Export for Obsidian", systemImage: "doc.text") }
@@ -124,6 +128,8 @@ struct PlanView: View {
             }
         }
         .animation(.snappy, value: done)
+        // A new plan without stops starts here.
+        .onAppear { if step == nil, file.steps.allSatisfy(\.stops.isEmpty) { edit() } }
         .onChange(of: done) {
             undos = undos.filter { progress.caught.contains($0.key) }
         }
@@ -152,6 +158,13 @@ struct PlanView: View {
                 }
             }
         }
+    }
+
+    private func edit() {
+        // Which stops are open goes by their place in the plan.
+        opened = [:]
+        unfolded = []
+        editing = true
     }
 
     /// What a tap on this row's checkbox can ask.
@@ -300,7 +313,7 @@ struct PlanView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Next Stop").font(.caption.bold()).foregroundStyle(Color.gold)
                 HStack(spacing: 6) {
-                    Text(stop.title).font(.title.bold()).accessibilityAddTraits(.isHeader)
+                    Text(Terms.place(stop.title)).font(.title.bold()).accessibilityAddTraits(.isHeader)
                     if stop.unverified { UnverifiedBadge() }
                 }
                 stopContent(next, rows: rows)
@@ -400,7 +413,7 @@ struct PlanView: View {
             Button { withAnimation(.snappy) { opened[id] = !isOpen } } label: {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(stop.title).font(isOpen ? .title2.bold() : .headline).multilineTextAlignment(.leading)
+                        Text(Terms.place(stop.title)).font(isOpen ? .title2.bold() : .headline).multilineTextAlignment(.leading)
                         if stop.unverified { UnverifiedBadge() }
                         if isNext { Text("Next").font(.caption.bold()).foregroundStyle(Color.gold) }
                         Spacer(minLength: 0)
@@ -620,7 +633,7 @@ private struct PlanPlaceLine: View {
     let alone: Bool
 
     var body: some View {
-        let location = PlanPlaces.StopName(stop).matches(place) ? "" : place.location
+        let location = PlanPlaces.StopName(stop).matches(place) ? "" : Terms.place(place.location)
         let here = [location, place.area, place.method, place.levels.replacingOccurrences(of: " ", with: "\u{a0}")] + place.conditions + (place.rate == nil ? place.best?.conditions ?? [] : [])
         VStack(alignment: .leading, spacing: 1) {
             line(here, rate: alone ? nil : place.rate ?? place.best?.rate)

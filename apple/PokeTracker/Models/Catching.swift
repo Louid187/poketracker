@@ -284,8 +284,8 @@ struct CatchChance {
 
     /// The balls you can throw in a game: Poké Ball first, then in the order of the ball list.
     static func balls(in game: Game) -> [Ball] {
-        let names = Set(Items.shared.all.filter { $0.kind == .balls && $0.games.contains(game) }.map(\.name))
-        return Ball.all.filter { names.contains($0.name) }
+        let names = Set(Items.shared.all.filter { $0.kind == .balls && $0.games.contains(game) }.map(\.english))
+        return Ball.all.filter { names.contains($0.english) }
     }
 
     /// Games where it can be met: the save file's first, then the newest.

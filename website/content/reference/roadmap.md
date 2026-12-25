@@ -205,6 +205,10 @@ One search over Pokémon, places, moves, items and everything of your own, wild 
 
 Move, resize, remove and add tiles right on the Stats page. [What's in it](changelog.md#v0.9.3)
 
+### 0.9.4 · Your own plans, in every language
+
+Make and edit route plans in the app, see the names of moves, items, places and more in your language, and find out how rare your luckiest shiny was. [What's in it](changelog.md#v0.9.4)
+
 </div>
 
 <div class="tl next" markdown>
@@ -212,6 +216,7 @@ Move, resize, remove and add tiles right on the Stats page. [What's in it](chang
 
 ### After 0.9
 
+- **The app in your language**: its own buttons and menus too, after everything from the games.
 - **A server** that keeps your devices in sync
 </div>
 

@@ -69,12 +69,12 @@ struct RegionView: View {
                 games.namesText().font(.headline).padding(.bottom, 6)
             }
             if versions.count == games.count {
-                let places = VersionPlaces(versions: versions).places.filter { search.isEmpty || $0.name.matchesSearch(search) }
+                let places = VersionPlaces(versions: versions).places.filter { search.isEmpty || Terms.place($0.name).matchesSearch(search, or: $0.name) }
                 if places.isEmpty { ContentUnavailableView("No Locations", systemImage: "map") }
                 ForEach(places) { p in
                     PaneLink(value: PlaceRoute(game: p.games[0], location: p.name, together: p.games)) {
                         HStack(spacing: 10) {
-                            Text(p.name).fontWeight(.medium).multilineTextAlignment(.leading)
+                            Text(Terms.place(p.name)).fontWeight(.medium).multilineTextAlignment(.leading)
                             Spacer(minLength: 0)
                             if p.games.count < games.count { p.games.namesText().font(.subheadline) }
                             OpenArrow()
@@ -137,9 +137,9 @@ struct LocationView: View {
         let key = "\(shown)-\(table?.id ?? "")"
         let current = chosen[key] ?? table?.defaultChoice ?? [:]
         let rows = table?.all(chosen: current) ?? (now: [], other: [])
-        OpenPage(title: route.location, types: [DexMode.places.type]) {
+        OpenPage(title: Terms.place(route.location), types: [DexMode.places.type]) {
             VStack(alignment: .leading, spacing: 8) {
-                OpenTitle(route.location)
+                OpenTitle(Terms.place(route.location))
                 HStack(spacing: 8) {
                     if let region = Region.allCases.first(where: { $0.games.contains(route.game) }) {
                         Text(region.name).font(.headline).opacity(0.7).fixedSize()
@@ -182,11 +182,11 @@ struct LocationView: View {
     private func areaMenu(_ areas: [String], _ shown: String) -> some View {
         Menu {
             Picker("Area", selection: Binding(get: { shown }, set: { area = $0 })) {
-                ForEach(areas, id: \.self) { Text($0.isEmpty ? route.location : $0).tag($0) }
+                ForEach(areas, id: \.self) { Text($0.isEmpty ? Terms.place(route.location) : $0).tag($0) }
             }
         } label: {
             HStack(spacing: 5) {
-                Text(shown.isEmpty ? route.location : shown).lineLimit(1)
+                Text(shown.isEmpty ? Terms.place(route.location) : shown).lineLimit(1)
                 Image(systemName: "chevron.up.chevron.down").font(.caption.bold())
             }
             .font(.subheadline.weight(.semibold))

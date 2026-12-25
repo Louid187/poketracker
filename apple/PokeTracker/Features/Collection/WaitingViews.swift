@@ -150,7 +150,7 @@ struct EvolutionSteps: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text("\(Pokedex.shared.name(step.from)) → \(Pokedex.shared.name(step.to))").font(.subheadline.weight(.medium))
                 ForEach(step.ways, id: \.how) { way in
-                    (way.games.isEmpty ? Text(way.how) : Text("\(way.how) (\(way.games.namesText()))"))
+                    (way.games.isEmpty ? Text(Terms.step(way.how)) : Text("\(Terms.step(way.how)) (\(way.games.namesText()))"))
                         .font(.subheadline).foregroundStyle(.secondary)
                 }
             }

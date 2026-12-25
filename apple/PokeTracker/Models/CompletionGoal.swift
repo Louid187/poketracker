@@ -63,7 +63,7 @@ struct CompletionGoal: Identifiable, Hashable {
         case .types(let types):
             return types.map { t in
                 let r = mine.first { pokedex.entry($0.spriteID)?.types.contains(t) ?? false }
-                return Item(id: t, name: t.capitalized, sprite: r?.spriteID, type: t, done: r != nil)
+                return Item(id: t, name: Terms.type(t), sprite: r?.spriteID, type: t, done: r != nil)
             }
         case .forms(let id):
             let have = Set(mine.filter { $0.currentPokemonID == id }.compactMap(\.form))

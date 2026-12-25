@@ -12,10 +12,16 @@ struct DonutBook: Decodable {
         let c: Int
         var id: String { n }
         var isHyper: Bool { n.hasPrefix("Hyper ") }
-        /// "Tanga"
-        var short: String { n.replacingOccurrences(of: "Hyper ", with: "").replacingOccurrences(of: " Berry", with: "") }
         /// The item with its picture: Hyper Berries look like the usual ones.
-        var pictureName: String { short + " Berry" }
+        var pictureName: String { n.replacingOccurrences(of: "Hyper ", with: "") }
+        /// In the chosen language; Hyper stays, it has no translated name.
+        var name: String { translated.map { (isHyper ? "Hyper " : "") + $0 } ?? n }
+        /// "Tanga"
+        var short: String { translated ?? pictureName.replacingOccurrences(of: " Berry", with: "") }
+        private var translated: String? {
+            guard let language = Terms.current, let item = Items.shared.all.first(where: { $0.english == pictureName }) else { return nil }
+            return language.items[String(item.id)]
+        }
     }
 
     let flavors: [String]

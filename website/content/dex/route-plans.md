@@ -1,14 +1,32 @@
 # Route plans
 
-A route plan is a checklist that takes you through a game to catch everything you're missing. The app writes the request, an AI chat such as Claude
-researches the route, and the app turns the answer into a checklist.
+A route plan is a checklist that takes you through a game to catch everything you're missing. Make it yourself, or let an AI chat such as Claude research the route.
 
-## Get a plan
+## Make your own
+
+1. On **Hunts**, choose **+ → New Plan** and pick the game.
+2. Tap the places in the order you want to visit them. Each shows how many Pokémon you're still missing there. Or tap **Fill for Me**: **Fewest Places** makes a short route, **Best Rates** sends you
+   where every Pokémon is most common.
+3. Tap **Make Plan**.
+
+Fill for Me plans what you can catch, get as a gift or trade for at a place. Add evolving and breeding yourself.
+
+## Let an AI research it
 
 1. On **Hunts**, choose **+ → Plan Request**. Pick the game and the generations. Each shows how many Pokémon you're missing.
 2. Under **Also Allowed**, choose other games the route may use, such as Omega Ruby alongside Alpha Sapphire.
 3. Share or copy the request into the chat. It contains the Pokémon you have and miss, and the instructions.
 4. Copy the answer, then choose **+ → Paste Plan**. A file works too: **+ → Import Plan File**.
+
+## Change a plan
+
+The pencil at the top of a plan edits it, no matter who made it. Your ticks stay.
+
+- **Drag the handle** to move a step or a stop. Hold and drag a Pokémon to move it, also to another stop.
+- **The minus** removes, **+** adds. When you add Pokémon, those you're missing at that place come first.
+- **Tap a Pokémon** to choose how you get it, its game, a note, or that it's only a helper.
+- Add tasks, notes, stops and steps, and choose the games the route may use.
+- In a long plan the stops are folded. Tap the arrow to open one.
 
 ## Work through it
 
@@ -28,6 +46,6 @@ switches to the **Route Line**, which shows the whole plan as one line. Tap a st
 
 !!! warning "Check before a long trip"
 
-    The route comes from an AI and can be wrong. Compare places and methods with the sources, or with [the Dex](dex.md).
+    A route from an AI can be wrong. Compare places and methods with the sources, or with [the Dex](dex.md).
 
 **… → Export for Obsidian** saves the plan as Markdown with checkboxes.

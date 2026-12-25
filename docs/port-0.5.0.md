@@ -1,6 +1,6 @@
 # Porting 0.5.0 and 0.6.0 to Windows and Android (on the PC)
 
-Up to date as of 0.9.3. For the coding agent on the Windows PC, and for you.
+Up to date as of 0.9.4. For the coding agent on the Windows PC, and for you.
 
 iOS 0.5.0 is released (`v0.5.0`, IPA attached). 0.5.0 is a major feature release, so Windows and
 Android get it too: port everything to the Flutter app in `flutter/`, then attach the Windows zip
@@ -450,6 +450,18 @@ Reference: `Models/StatsLayout.swift`, `Features/Stats/StatsTiles.swift`, `Stats
 - Tiles: the kinds in `StatsLayout.Kind`, plus `goal/<goal id>` for each pinned goal after the first (for all of them without the Goals tile). `balls` and `types` are new and not on the usual page. Number tiles have no large size.
 - `statsTopNumber` and `statsTopPokemon`: the big number and the Pokémon at the top.
 - Editing: pencil / checkmark, hold and drag to move (the page scrolls at its edges), corner to resize by dragging or tapping, minus, Add, Change, Reset. Pulling down doesn't open the search while editing.
+
+### 3.38 iOS 0.9.4 (own plans, names in every language, luck)
+Sync protocol unchanged (4), no new backup fields. New data file `shared/data/terms.json` (revision 23, format in `shared/formats/README.md`).
+- **New Plan**: reference `Models/PlanMaker.swift` (`PlanSpot`, `PlanRoute`), `Features/Plans/NewPlanView.swift`, tests in `PlanMakerTests.swift`. In the + menu of Hunts. Places come from the encounter files with what's missing in the Normal
+  collection; each Pokémon goes to the first chosen stop that has it. Raids, outbreaks, swarms, the Poké Radar, in-game trades and Safari Zones are only used for what no other place has. The result is a normal plan file with one step "Route".
+- **Edit Plan**: `PlanDraft` and `Features/Plans/PlanEditor.swift`, for every plan. Ticks of tasks and helpers are stored by position (`step.stop.tN`), so saving has to move them with their rows. More than six stops start folded.
+- **Names**: `Models/Terms.swift`. The setting for Pokémon names now covers everything from the games; its stored key is unchanged. Lists sort by the shown name. Descriptions of moves, abilities and items download from PokeAPI when a page opens
+  (`GameTexts`) and never go into the repo. Plan files and requests stay English; stop titles are only shown translated.
+- **Global Search** finds moves, items, abilities and places in all languages, whatever is chosen.
+- **Luck**: `Luck.ranking`, `oneIn`, `chance`, `isAtLeast`. Luckiest used the fewest encounters before. Outbreaks in Legends: Arceus show "≥" / "≤": a reset has several Pokémon, and their number isn't known. Never guess it.
+- **Stats tiles** `unluckiest` and `ranking`, not on the usual page.
+- **What's New** as a row in Settings, with **Older Versions** (every section of the bundled changelog).
 
 ## 4. Tests (offline only)
 Mirror the Swift tests in `apple/PokeTrackerTests/ProfileTests.swift` and the updated

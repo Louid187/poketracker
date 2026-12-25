@@ -107,7 +107,7 @@ struct TypeBadge: View {
     var large = false
 
     var body: some View {
-        Text(type.capitalized)
+        Text(Terms.type(type))
             .font(large ? .subheadline.bold() : .caption.bold())
             .foregroundStyle(PokemonType.textColor(type))
             .padding(.horizontal, large ? 11 : 8)

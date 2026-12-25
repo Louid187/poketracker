@@ -40,6 +40,7 @@ final class Facts {
     struct Move: Identifiable, Hashable {
         let id: Int
         let name: String
+        let english: String
         let type: String
         let kind: MoveClass
         let power: Int?
@@ -112,7 +113,7 @@ final class Facts {
         let l: [Int]
     }
 
-    static let statNames = ["HP", "Attack", "Defense", "Sp. Atk", "Sp. Def", "Speed"]
+    static var statNames: [String] { Terms.current?.stats ?? ["HP", "Attack", "Defense", "Sp. Atk", "Sp. Def", "Speed"] }
     static let newestGeneration = 9
     /// Up to Generation 3 the type decided whether a move was physical.
     private static let oldPhysical: Set<String> = ["normal", "fighting", "flying", "poison", "ground", "rock", "bug", "ghost", "steel"]
@@ -129,7 +130,11 @@ final class Facts {
     private let groupOf: [Game: Int]
     private let heldGames: [Game?]
     /// Egg groups by name.
-    let eggGroups: [(id: Int, name: String)]
+    var eggGroups: [(id: Int, name: String)] {
+        guard let own = Terms.current?.eggGroups else { return englishEggGroups }
+        return englishEggGroups.map { (id: $0.id, name: own[String($0.id)] ?? $0.name) }.sorted { $0.name < $1.name }
+    }
+    private let englishEggGroups: [(id: Int, name: String)]
     private let growthRates: [String: String]
 
     init(data: Data? = DataFiles.url("facts").flatMap { try? Data(contentsOf: $0) }) {
@@ -146,7 +151,7 @@ final class Facts {
         rawMoves = byID(f?.moves)
         heldGames = (f?.games ?? []).map(Game.init(rawValue:))
         growthRates = f?.growthRates ?? [:]
-        eggGroups = byID(f?.eggGroups).map { (id: $0.key, name: $0.value) }.sorted { $0.name < $1.name }
+        englishEggGroups = byID(f?.eggGroups).map { (id: $0.key, name: $0.value) }.sorted { $0.name < $1.name }
         groupOf = Dictionary((f?.groups ?? []).enumerated().flatMap { i, g in g.list.map { ($0, i) } }, uniquingKeysWith: { a, _ in a })
     }
 
@@ -184,10 +189,18 @@ final class Facts {
         return out
     }
 
-    func ability(_ id: Int) -> Ability? { abilities[id] }
+    func ability(_ id: Int) -> Ability? {
+        abilities[id].map { a in Terms.current?.abilities[String(id)].map { Ability(n: $0, d: a.d, g: a.g) } ?? a }
+    }
 
     /// Every ability in name order.
-    lazy var abilityNames: [(id: Int, name: String)] = abilities.map { (id: $0.key, name: $0.value.n) }.sorted { $0.name < $1.name }
+    var abilityNames: [(id: Int, name: String, english: String)] {
+        sortedAbilities.list {
+            let own = Terms.current?.abilities
+            return abilities.map { (id: $0.key, name: own?[String($0.key)] ?? $0.value.n, english: $0.value.n) }.sorted { $0.name < $1.name }
+        }
+    }
+    private let sortedAbilities = SortedNames<(id: Int, name: String, english: String)>()
 
     // MARK: Catching, breeding and training (0.8.0)
 
@@ -371,12 +384,14 @@ final class Facts {
         }
         var kind = m.c
         if let game, game.generation < 4, kind != .status { kind = Self.oldPhysical.contains(type) ? .physical : .special }
-        return Move(id: id, name: m.n, type: type, kind: kind, power: power, accuracy: accuracy, pp: pp, priority: m.o ?? 0,
+        return Move(id: id, name: Terms.current?.moves[String(id)] ?? m.n, english: m.n, type: type, kind: kind, power: power, accuracy: accuracy, pp: pp, priority: m.o ?? 0,
                     chance: chance == 0 ? nil : chance, text: m.d, groups: m.l)
     }
 
     /// Every move in name order, with today's values.
-    lazy var moves: [Move] = rawMoves.keys.compactMap { move($0) }.sorted { $0.name < $1.name }
+    var moves: [Move] { sortedMoves.list { rawMoves.keys.compactMap { move($0) }.sorted { $0.name < $1.name } } }
+    private let sortedMoves = SortedNames<Move>()
+    var englishMoves: [(id: Int, name: String)] { rawMoves.map { (id: $0.key, name: $0.value.n) } }
 
     // MARK: Learnsets
 

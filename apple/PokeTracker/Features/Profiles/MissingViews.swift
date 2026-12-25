@@ -214,7 +214,7 @@ struct MissingView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Best Place").font(.headline).foregroundStyle(.secondary)
             HStack(alignment: .firstTextBaseline) {
-                Text(best.name).font(.title.bold()).lineLimit(2).minimumScaleFactor(0.7)
+                Text(Terms.place(best.name)).font(.title.bold()).lineLimit(2).minimumScaleFactor(0.7)
                 Spacer(minLength: 8)
                 Text("\(best.count) Pokémon").font(.headline.monospacedDigit()).foregroundStyle(.green).fixedSize()
             }
@@ -237,7 +237,7 @@ struct MissingView: View {
     private func placeCard(_ name: String, _ species: [Int], _ dex: RegionalDex) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(name).font(.title3.bold()).lineLimit(1).minimumScaleFactor(0.7)
+                Text(Terms.place(name)).font(.title3.bold()).lineLimit(1).minimumScaleFactor(0.7)
                 Spacer(minLength: 8)
                 Text("\(species.count)").font(.title3.bold().monospacedDigit()).foregroundStyle(.green)
                 OpenArrow()
@@ -271,7 +271,7 @@ struct MissingView: View {
                 if let records = waiting[s] {
                     waitingCard(s, records, dex)
                 } else if let g = ready[s] {
-                    MissingCard(species: s, dex: dex, route: route, text: "\(Pokedex.shared.name(g.source)) · \(g.how)", icon: "arrow.up", value: "Evolve")
+                    MissingCard(species: s, dex: dex, route: route, text: "\(Pokedex.shared.name(g.source)) · \(Terms.step(g.how))", icon: "arrow.up", value: "Evolve")
                 } else if let way = special[s] {
                     MissingCard(species: s, dex: dex, route: route, text: way.text, icon: way.icon, value: way.name)
                 } else {
@@ -366,7 +366,7 @@ struct MissingView: View {
         if !gaps.isEmpty {
             DexHeading(title: Text(title), count: gaps.count)
             ForEach(gaps) { g in
-                MissingCard(species: g.target, dex: dex, route: route, text: g.how, source: (id: g.source, shiny: route.shiny, count: g.count))
+                MissingCard(species: g.target, dex: dex, route: route, text: Terms.step(g.how), source: (id: g.source, shiny: route.shiny, count: g.count))
             }
         }
     }
@@ -382,10 +382,10 @@ struct MissingPlaceView: View {
     var body: some View {
         if let (profile, dex, missing, _, _) = route.missing.state(profiles, allRecords), let file = store.file(profile.game) {
             let here = file.missing(missing, at: route.location).sorted { Self.top($0.places) > Self.top($1.places) }
-            OpenPage(title: route.location, types: profile.cover.flatMap(Pokedex.shared.entry)?.types ?? ["normal"]) {
+            OpenPage(title: Terms.place(route.location), types: profile.cover.flatMap(Pokedex.shared.entry)?.types ?? ["normal"]) {
                 VStack(alignment: .leading, spacing: 10) {
                     OpenChip { Label(profile.displayName, systemImage: "gamecontroller.fill") }
-                    OpenTitle(route.location)
+                    OpenTitle(Terms.place(route.location))
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text("\(here.count)").font(.system(size: 56, weight: .heavy, design: .rounded).monospacedDigit())
                         Text("missing").font(.title3.bold()).opacity(0.75)
@@ -537,7 +537,7 @@ private struct WildCard: View {
     var body: some View {
         let place = place ?? file.commonest(species)
         MissingCard(species: species, dex: dex, route: route,
-                    text: place.map { ([$0.location, $0.method] + $0.conditions).joined(separator: " · ") } ?? "", icon: place == nil ? nil : "leaf.fill",
+                    text: place.map { ([Terms.place($0.location), $0.method] + $0.conditions).joined(separator: " · ") } ?? "", icon: place == nil ? nil : "leaf.fill",
                     value: place?.rate.map(PokemonPageView.rateText))
             .onAppear { if self.place == nil { self.place = place } }
     }

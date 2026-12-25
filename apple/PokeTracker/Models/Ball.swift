@@ -31,9 +31,11 @@ enum Gender: String, CaseIterable, Identifiable, Codable {
 /// A Poké Ball from shared/data/balls.json.
 struct Ball: Decodable, Identifiable, Hashable {
     let id: String
-    let name: String
+    let english: String
+    var name: String { Terms.current?.balls[id] ?? english }
     /// Path of its image in github.com/PokeAPI/sprites.
     let sprite: String
+    private enum CodingKeys: String, CodingKey { case id, english = "name", sprite }
 
     var remoteURL: URL { URL(string: "https://raw.githubusercontent.com/PokeAPI/sprites/master/\(sprite)")! }
 

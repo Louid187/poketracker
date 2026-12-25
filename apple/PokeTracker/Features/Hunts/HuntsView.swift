@@ -20,6 +20,7 @@ struct HuntsView: View {
     @State private var counted = 0
     @State private var showingSettings = false
     @State private var showingRequest = false
+    @State private var showingNewPlan = false
     @State private var importingPlan = false
     @State private var showingPaste = false
     @State private var importError: String?
@@ -117,14 +118,9 @@ struct HuntsView: View {
             .appSheet(isPresented: $showingSettings) { SettingsView() }
             .appSheet(isPresented: $showingRequest) { PlanRequestView() }
             .appSheet(isPresented: $showingPaste) {
-                PlanPasteView { file in
-                    let plan = RoutePlan(file: file)
-                    context.insert(plan)
-                    plan.linkOnlyProfiles(in: context)
-                    try? context.save()
-                    show(plan)
-                }
+                PlanPasteView(onImport: add)
             }
+            .appSheet(isPresented: $showingNewPlan) { NewPlanView(onMake: add) }
             .appSheet(isPresented: $showingNew) {
                 NewHuntView()
             }
@@ -178,12 +174,21 @@ struct HuntsView: View {
             }
             Button("Wishlist & Bingo", systemImage: "star") { show(WishlistRoute.list) }
             Divider()
+            Button("New Plan", systemImage: "map") { showingNewPlan = true }
             Button("Paste Plan", systemImage: "doc.on.clipboard") { showingPaste = true }
             Button("Import Plan File", systemImage: "square.and.arrow.down") { importingPlan = true }
             Button("Plan Request", systemImage: "square.and.arrow.up") { showingRequest = true }
         } label: {
             Label("Add", systemImage: "plus")
         }
+    }
+
+    private func add(_ file: PlanFile) {
+        let plan = RoutePlan(file: file)
+        context.insert(plan)
+        plan.linkOnlyProfiles(in: context)
+        try? context.save()
+        show(plan)
     }
 
     private func row(_ hunt: Hunt) -> some View {

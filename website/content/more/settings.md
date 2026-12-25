@@ -9,7 +9,7 @@ behind them, the switches are below.
   your device, light or dark.
 - **Sprites**: Pokémon HOME (3D), Pixel, like in the older games, or the sprites of Black and White, still or moving.
 - **App Icon**: 17 shiny Pokémon to choose from.
-- **Pokémon Names**: the language of Pokémon names. The rest of the app stays English.
+- **Names**: the language of Pokémon, moves, abilities, items, games, places and everything else from the games. The app's own buttons stay English, and so does what has no translated name.
 - **Game Logos**: real logos for the 11 games that have a freely licensed one. The other games show their box-art Pokémon.
 
 ## Hunting
@@ -44,6 +44,6 @@ unchanged.
 - Sync works too, but only with other devices in Test Mode.
 - **Delete Test Data** empties it.
 
-The version is at the bottom of Settings.
+**What's New** opens the changes of this version again, and **Older Versions** shows all of them. The version is at the bottom of Settings.
 
 See also: [Sync](sync.md), [Backup and trash](backup.md).

@@ -7,7 +7,7 @@ enum SearchText {
     /// Lowercase without accents, spaces and punctuation; ♀ and ♂ stay.
     static func plain(_ text: String) -> String {
         if let known = cache.object(forKey: text as NSString) { return known as String }
-        let folded = text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil).lowercased()
+        let folded = text.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil).lowercased()
         let plain = folded.filter { $0.isLetter || $0.isNumber || $0 == "♀" || $0 == "♂" }
         cache.setObject(plain as NSString, forKey: text as NSString)
         return plain
@@ -36,6 +36,9 @@ enum SearchText {
 }
 
 extension String {
+    /// Finds a name in the chosen language or in English.
+    func matchesSearch(_ search: String, or english: String) -> Bool { matchesSearch(search) || english != self && english.matchesSearch(search) }
+
     /// Every word of the search is in the text, in any order. An empty search matches.
     func matchesSearch(_ search: String) -> Bool {
         if localizedCaseInsensitiveContains(search) { return true }

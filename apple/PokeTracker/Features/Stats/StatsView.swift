@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-enum StatsRoute: Hashable { case today, calendar, achievements, goals }
+enum StatsRoute: Hashable { case today, calendar, achievements, goals, luck }
 
 /// The pages opened from Stats.
 private struct StatsDestinations: ViewModifier {
@@ -13,6 +13,7 @@ private struct StatsDestinations: ViewModifier {
                 case .calendar: HuntingCalendarView()
                 case .achievements: AchievementsView()
                 case .goals: GoalsView()
+                case .luck: LuckRankingView()
                 }
             }
             .navigationDestination(for: CompletionGoal.self) { GoalView(goal: $0) }
@@ -145,7 +146,7 @@ struct StatsView: View {
         let face: CaughtRecord? = switch topFace {
         case .latest: d.shinies.filter { !$0.dateUnknown }.max { $0.date < $1.date } ?? d.shinies.last
         case .luckiest: s.luckiest
-        case .longest: s.unluckiest
+        case .longest: s.longest
         }
         return VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .bottom) {
@@ -199,8 +200,12 @@ struct ShinyStats {
     let totalSeconds: Double
     /// Average time per shiny, over shinies with a known hunt time.
     let averageSeconds: Double?
+    /// By their odds, not by their encounters.
     let luckiest: CaughtRecord?
     let unluckiest: CaughtRecord?
+    let ranking: [(record: CaughtRecord, luck: Double)]
+    /// The most encounters.
+    let longest: CaughtRecord?
     let byGame: [(Game, Int)]
     let byMethod: [(String, Int)]
     /// Shinies per current place; empty while none has been moved.
@@ -227,8 +232,11 @@ struct ShinyStats {
         let timed = records.compactMap(\.knownDuration)
         averageSeconds = timed.isEmpty ? nil : timed.reduce(0, +) / Double(timed.count)
         averageEncounters = counted.isEmpty ? nil : counted.reduce(0) { $0 + $1.encounters } / counted.count
-        luckiest = counted.min { $0.encounters < $1.encounters }
-        unluckiest = counted.max { $0.encounters < $1.encounters }
+        ranking = Luck.ranking(counted)
+        // Without known odds, fewer encounters are all there is to go by.
+        luckiest = ranking.first?.record ?? counted.min { $0.encounters < $1.encounters }
+        unluckiest = ranking.last.flatMap { $0.luck < 0.5 ? $0.record : nil }
+        longest = counted.max { $0.encounters < $1.encounters }
 
         byGame = Dictionary(grouping: records, by: \.game)
             .map { ($0.key, $0.value.count) }

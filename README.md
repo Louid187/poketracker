@@ -60,7 +60,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 - **Large sprites** (0.8.8): normal and shiny, or male and female, side by side with a line to drag. **Possible Parents** for every egg move.
 - **Moves and items**: what a move or item does in each game, who learns it, what it costs and where to get it.
 - **Version Exclusives** (0.9.1): what only one of two versions has, side by side, and what you're still missing.
-- **Global Search** (0.9.2): pull down on any page to search everything at once, also your nicknames, notes and tags, and Pokémon names in other languages.
+- **Global Search** (0.9.2): pull down on any page to search everything at once, also your nicknames, notes and tags, and names in other languages.
 - **TM checklist** in game profiles, and the whole **type chart** for any generation.
 - **What's Missing for shinies** (0.8.9): every shiny a save file still needs, with the best method and one tap to start the hunt.
 - **What's Missing** in game profiles: the places with Pokémon you still need, what you can get by evolving, and what you only get once, from eggs or by trading.
@@ -93,7 +93,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 - **Hunting calendar**: a year of hunting at a glance.
 - **Trash with undo**: anything deleted can be restored for 30 days.
 - **Share card**: a picture of a catch, with its ball, to send around.
-- **Pokémon names** in eight more languages.
+- **Everything from the games in eight more languages** (0.9.4): Pokémon, moves, abilities, items, games and many places. The app itself is in English.
 - **Donuts** for Legends: Z-A (0.9.0): best recipes for shinies, Alphas and more, or your own mix with exact chances.
 - **Sandwich helper** for Scarlet/Violet with recipes, odds, a 30-minute timer and the raids that drop Herba Mystica.
 
@@ -138,6 +138,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
   Catches in a profile count towards the whole collection.
 
 ### Route plans
+- **Make your own** (0.9.4): tap the places in your order, or let the app fill the route. Edit any plan, also one from an AI.
 - Make a **plan request** for a game: it lists the Pokémon you're missing and the games the route
   may use (e.g. Omega Ruby alongside Alpha Sapphire). Give it to Claude, which researches the route.
 - **Paste or import the plan** it returns: steps, stops, a checkbox for every Pokémon and task,
@@ -148,6 +149,7 @@ discovery off after linking. See the [sync guide](docs/user-guide.md#local-sync)
 
 ### Stats and more
 - **Your own Stats page** (0.9.3): move, resize, remove and add tiles right on the page.
+- **Luck Ranking** (0.9.4): how rare every shiny was, from the luckiest to the unluckiest.
 - **Stats**: shinies by game and method, average encounters and hunt time, luckiest and longest
   hunts, where your Pokémon are now, your **luck**, and a **Year in Shinies** recap.
 - **Sprites** from [PokeAPI/sprites](https://github.com/PokeAPI/sprites), downloaded on demand

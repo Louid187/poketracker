@@ -207,12 +207,16 @@ struct UpdatePrompts: ViewModifier {
 
 struct WhatsNewView: View {
     let version: String
-    let blocks: [Changelog.Block]
+    var blocks: [Changelog.Block]
+    /// Opened from Settings: every version is there too.
+    var showsOlder = false
+    @State private var all: [Changelog.Block]?
     @Environment(\.dismiss) private var dismiss
 
     /// The block's kind of change, from the heading above it.
     private var rows: [(block: Changelog.Block, heading: String)] {
         var heading = ""
+        let blocks = all ?? blocks
         // The newest version already stands big at the top.
         let shown = blocks.first?.kind == .version && blocks.first?.text == version ? blocks.dropFirst() : blocks[...]
         return shown.map { b in
@@ -235,7 +239,7 @@ struct WhatsNewView: View {
                 .padding(.bottom, 34)
             } content: {
                 Color.clear.frame(height: 6)
-                ForEach(rows, id: \.block.id) { row in
+                LazyVStack(alignment: .leading, spacing: 0) { ForEach(rows, id: \.block.id) { row in
                     switch row.block.kind {
                     case .version:
                         Text(row.block.text).font(.title.bold()).padding(.top, 22)
@@ -250,6 +254,11 @@ struct WhatsNewView: View {
                     case .text:
                         Text(markdown(row.block.text)).padding(.vertical, 6)
                     }
+                } }
+                if showsOlder, all == nil {
+                    Button("Older Versions") { all = Changelog.news(since: "0", current: version, in: Changelog.bundled()) }
+                        .font(.headline).frame(maxWidth: .infinity, minHeight: 48)
+                        .background(Color.box(0.1), in: .rect(cornerRadius: 14)).padding(.top, 20)
                 }
             } actions: {
                 Button("Done", systemImage: "xmark") { dismiss() }
