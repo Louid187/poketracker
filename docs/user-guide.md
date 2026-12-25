@@ -549,7 +549,7 @@ Open Settings with the **gear** at the top left of the Hunts screen. Tiles show 
     same layouts in the plain look of iOS, light or dark like the device.
   - **Sprites**: Pokémon HOME (3D renders), Pixel (classic in-game sprites), B/W (Black/White), or Moving (Black/White). Newer Pokémon have Black/White
     sprites made by fans. Pokémon you don't have yet stay still, and so does everything while **Reduce Motion** is on in iOS.
-  - **App Icon**: pick one of 17 shiny Pokémon icons. iOS confirms the change with a message.
+  - **App Icon**: pick one of 21 shiny Pokémon icons. iOS confirms the change with a message.
   - **Names**: the language of everything from the games, on this device: Pokémon, moves, abilities, items, balls, natures, types, egg groups, games, regions and places. The app's own words
     stay English. What has no translated name keeps the English one, such as a few forms, many places (above all in the newest games), ribbons and marks. What a move, ability or item does downloads when you
     open its page. Plan requests always use English names.

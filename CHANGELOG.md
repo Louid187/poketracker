@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added
+- **Zygarde app icons**: four new ones in Settings → Look, shiny Zygarde as 50%, 10%, Complete and Mega.
+
 ## [0.9.8] – 2026-12-25
 
 ### Added

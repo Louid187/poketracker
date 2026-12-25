@@ -92,7 +92,8 @@ extension PokemonNames {
 
 /// Alternate app icons bundled in the asset catalog (AppIcon-<pokemon id>).
 enum AppIcon {
-    static let pokemon = [130, 6, 25, 94, 133, 149, 150, 151, 197, 249, 384, 445, 448, 658, 700, 1007, 1008]
+    static let pokemon = [130, 6, 25, 94, 133, 149, 150, 151, 197, 249, 384, 445, 448, 658, 700,
+                          718, 10181, 10120, 10301, 1007, 1008]
     /// The primary icon (shiny Gyarados).
     static let standard = 130
 

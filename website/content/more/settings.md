@@ -40,7 +40,7 @@ The bar at the bottom of the page shows every change right away.
 - **Color** or **No Color**, for the whole app. Color shows every screen in the colors of its Pokémon. No Color keeps the same layouts in the plain look of
   your device, light or dark.
 - **Sprites**: Pokémon HOME (3D), Pixel, like in the older games, or the sprites of Black and White, still or moving.
-- **App Icon**: 17 shiny Pokémon to choose from.
+- **App Icon**: 21 shiny Pokémon to choose from.
 - **Names**: the language of Pokémon, moves, abilities, items, games, places and everything else from the games. The app's own buttons stay English, and so does what has no translated name.
 - **Game Logos**: real logos for the 11 games that have a freely licensed one. The other games show their box-art Pokémon.
 

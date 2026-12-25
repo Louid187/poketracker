@@ -102,7 +102,7 @@ HOME has no picture of Cosplay Pikachu, and no real shiny one of Pikachu in a ca
 - Primary `AppIcon` (shiny Gyarados) plus `AppIcon-<id>` alternates, all included via
   `ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS`. Switched with `setAlternateIconName`.
 - Icons are 1024 px: the shiny HOME render (from the sprites clone) at 820 px on a radial purple
-  gradient with three gold sparkles, drawn by a small CoreGraphics Swift script. About 15 MB in total.
+  gradient with three gold sparkles, drawn by `tools/draw_icon.swift` (sprite in, icon out). The choice is `AppIcon.pokemon`. About 15 MB in total.
 
 ## Odds
 
