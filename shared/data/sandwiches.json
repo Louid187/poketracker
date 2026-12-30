@@ -1,0 +1,2171 @@
+{
+ "about": "Scarlet/Violet sandwiches (creative mode) that give Sparkling, Title and Encounter Power Lv. 3 for one type, for 30 minutes. Easiest first. pieces = pieces of one serving left on the bread.",
+ "sources": [
+  "https://github.com/cecilbowen/pokemon-sandwich-simulator (recipes and their results)",
+  "https://www.serebii.net/scarletviolet/sandwich.shtml (what the powers do)",
+  "https://www.videogameschronicle.com/guide/shiny-sandwich-pokemon-scarlet-and-violet-all-shiny-sandwich-recipes/ (cross-check)"
+ ],
+ "minutes": 30,
+ "recipes": {
+  "normal": [
+   {
+    "fillings": [
+     {
+      "name": "Chorizo",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Salty Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Rice",
+      "servings": 1,
+      "pieces": 1
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Salty Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Rice",
+      "servings": 1,
+      "pieces": 1
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Spicy Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Tofu",
+      "servings": 3,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Sour Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Tofu",
+      "servings": 3,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Sour Herba Mystica",
+     "Spicy Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Tofu",
+      "servings": 3,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Sour Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Tofu",
+      "servings": 3,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Bitter Herba Mystica"
+    ]
+   }
+  ],
+  "fire": [
+   {
+    "fillings": [
+     {
+      "name": "Basil",
+      "servings": 1,
+      "pieces": 4
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Sweet Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Red Bell Pepper",
+      "servings": 3,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Spicy Herba Mystica",
+     "Sweet Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Red Bell Pepper",
+      "servings": 3,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Spicy Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Red Bell Pepper",
+      "servings": 3,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Bitter Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Red Bell Pepper",
+      "servings": 3,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Sweet Herba Mystica",
+     "Sweet Herba Mystica"
+    ]
+   }
+  ],
+  "water": [
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Salty Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 4,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Salty Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 4,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Salty Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 4,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Bitter Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 4,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Sweet Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 4,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Sweet Herba Mystica"
+    ]
+   }
+  ],
+  "electric": [
+   {
+    "fillings": [
+     {
+      "name": "Yellow Bell Pepper",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Spicy Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Yellow Bell Pepper",
+      "servings": 3,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Spicy Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Yellow Bell Pepper",
+      "servings": 3,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Bitter Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Yellow Bell Pepper",
+      "servings": 3,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Sour Herba Mystica",
+     "Sour Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Yellow Bell Pepper",
+      "servings": 3,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Sour Herba Mystica",
+     "Spicy Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Yellow Bell Pepper",
+      "servings": 3,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Sweet Herba Mystica",
+     "Sweet Herba Mystica"
+    ]
+   }
+  ],
+  "grass": [
+   {
+    "fillings": [
+     {
+      "name": "Lettuce",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Sour Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Lettuce",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Sweet Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Lettuce",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Sweet Herba Mystica",
+     "Sweet Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Lettuce",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Spicy Herba Mystica",
+     "Sweet Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Lettuce",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Spicy Herba Mystica",
+     "Spicy Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Lettuce",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Bitter Herba Mystica"
+    ]
+   }
+  ],
+  "ice": [
+   {
+    "fillings": [
+     {
+      "name": "Klawf Stick",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Salty Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Klawf Stick",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Sweet Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Klawf Stick",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Spicy Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Klawf Stick",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Salty Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Klawf Stick",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Bitter Herba Mystica"
+    ]
+   }
+  ],
+  "fighting": [
+   {
+    "fillings": [
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Salty Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 4,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Sweet Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 4,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Spicy Herba Mystica",
+     "Sweet Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 4,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Sweet Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 4,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Bitter Herba Mystica"
+    ]
+   }
+  ],
+  "poison": [
+   {
+    "fillings": [
+     {
+      "name": "Noodles",
+      "servings": 1,
+      "pieces": 1
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Salty Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Green Bell Pepper",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Salty Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Green Bell Pepper",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Sweet Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Green Bell Pepper",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Sour Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Green Bell Pepper",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Salty Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Green Bell Pepper",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Spicy Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Green Bell Pepper",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Spicy Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Green Bell Pepper",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Bitter Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Green Bell Pepper",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Spicy Herba Mystica",
+     "Spicy Herba Mystica"
+    ]
+   }
+  ],
+  "ground": [
+   {
+    "fillings": [
+     {
+      "name": "Ham",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Salty Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Ham",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Sweet Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Ham",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Sour Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Ham",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Salty Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Ham",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Bitter Herba Mystica"
+    ]
+   }
+  ],
+  "flying": [
+   {
+    "fillings": [
+     {
+      "name": "Prosciutto",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Salty Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Prosciutto",
+      "servings": 3,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Sour Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Prosciutto",
+      "servings": 3,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Sweet Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Prosciutto",
+      "servings": 3,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Sweet Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Prosciutto",
+      "servings": 3,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Bitter Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Prosciutto",
+      "servings": 3,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Spicy Herba Mystica"
+    ]
+   }
+  ],
+  "psychic": [
+   {
+    "fillings": [
+     {
+      "name": "Onion",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Salty Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Onion",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Salty Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Onion",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Sweet Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Onion",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Sour Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Onion",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Spicy Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Onion",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Salty Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Onion",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Bitter Herba Mystica"
+    ]
+   }
+  ],
+  "bug": [
+   {
+    "fillings": [
+     {
+      "name": "Potato Salad",
+      "servings": 1,
+      "pieces": 1
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Salty Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cherry Tomatoes",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Salty Herba Mystica"
+    ]
+   }
+  ],
+  "rock": [
+   {
+    "fillings": [
+     {
+      "name": "Jalapeño",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Salty Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Bacon",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Salty Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Bacon",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Sweet Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Bacon",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Sour Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Bacon",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Spicy Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Bacon",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Spicy Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Bacon",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Sour Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Bacon",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Bitter Herba Mystica"
+    ]
+   }
+  ],
+  "ghost": [
+   {
+    "fillings": [
+     {
+      "name": "Red Onion",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Salty Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Red Onion",
+      "servings": 3,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Sour Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Red Onion",
+      "servings": 3,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Sweet Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Red Onion",
+      "servings": 3,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Salty Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Red Onion",
+      "servings": 3,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Bitter Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Red Onion",
+      "servings": 3,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Spicy Herba Mystica",
+     "Spicy Herba Mystica"
+    ]
+   }
+  ],
+  "dragon": [
+   {
+    "fillings": [
+     {
+      "name": "Avocado",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Salty Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Avocado",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Spicy Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Avocado",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Spicy Herba Mystica",
+     "Sweet Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Avocado",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Spicy Herba Mystica",
+     "Spicy Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Avocado",
+      "servings": 3,
+      "pieces": 3
+     },
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Bitter Herba Mystica"
+    ]
+   }
+  ],
+  "dark": [
+   {
+    "fillings": [
+     {
+      "name": "Smoked Fillet",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Sweet Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Smoked Fillet",
+      "servings": 3,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Spicy Herba Mystica"
+    ]
+   }
+  ],
+  "steel": [
+   {
+    "fillings": [
+     {
+      "name": "Hamburger",
+      "servings": 1,
+      "pieces": 1
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Sweet Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Hamburger",
+      "servings": 3,
+      "pieces": 1
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Sweet Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Hamburger",
+      "servings": 3,
+      "pieces": 1
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Sweet Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Hamburger",
+      "servings": 3,
+      "pieces": 1
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Salty Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Hamburger",
+      "servings": 3,
+      "pieces": 1
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Spicy Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Hamburger",
+      "servings": 3,
+      "pieces": 1
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Bitter Herba Mystica"
+    ]
+   }
+  ],
+  "fairy": [
+   {
+    "fillings": [
+     {
+      "name": "Tomato",
+      "servings": 1,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Salty Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Tomato",
+      "servings": 3,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Salty Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Tomato",
+      "servings": 3,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Sweet Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Tomato",
+      "servings": 3,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Salty Herba Mystica",
+     "Spicy Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Tomato",
+      "servings": 3,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Salty Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Tomato",
+      "servings": 3,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Bitter Herba Mystica",
+     "Bitter Herba Mystica"
+    ]
+   },
+   {
+    "fillings": [
+     {
+      "name": "Cucumber",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Pickle",
+      "servings": 1,
+      "pieces": 3
+     },
+     {
+      "name": "Tomato",
+      "servings": 3,
+      "pieces": 3
+     }
+    ],
+    "seasonings": [
+     "Sour Herba Mystica",
+     "Spicy Herba Mystica"
+    ]
+   }
+  ]
+ }
+}

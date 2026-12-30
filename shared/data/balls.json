@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "balls": [
+    {
+      "id": "poke",
+      "name": "Poké Ball",
+      "sprite": "sprites/items/poke-ball.png"
+    },
+    {
+      "id": "great",
+      "name": "Great Ball",
+      "sprite": "sprites/items/great-ball.png"
+    },
+    {
+      "id": "ultra",
+      "name": "Ultra Ball",
+      "sprite": "sprites/items/ultra-ball.png"
+    },
+    {
+      "id": "master",
+      "name": "Master Ball",
+      "sprite": "sprites/items/master-ball.png"
+    },
+    {
+      "id": "premier",
+      "name": "Premier Ball",
+      "sprite": "sprites/items/premier-ball.png"
+    },
+    {
+      "id": "safari",
+      "name": "Safari Ball",
+      "sprite": "sprites/items/safari-ball.png"
+    },
+    {
+      "id": "net",
+      "name": "Net Ball",
+      "sprite": "sprites/items/net-ball.png"
+    },
+    {
+      "id": "dive",
+      "name": "Dive Ball",
+      "sprite": "sprites/items/dive-ball.png"
+    },
+    {
+      "id": "nest",
+      "name": "Nest Ball",
+      "sprite": "sprites/items/nest-ball.png"
+    },
+    {
+      "id": "repeat",
+      "name": "Repeat Ball",
+      "sprite": "sprites/items/repeat-ball.png"
+    },
+    {
+      "id": "timer",
+      "name": "Timer Ball",
+      "sprite": "sprites/items/timer-ball.png"
+    },
+    {
+      "id": "luxury",
+      "name": "Luxury Ball",
+      "sprite": "sprites/items/luxury-ball.png"
+    },
+    {
+      "id": "dusk",
+      "name": "Dusk Ball",
+      "sprite": "sprites/items/dusk-ball.png"
+    },
+    {
+      "id": "heal",
+      "name": "Heal Ball",
+      "sprite": "sprites/items/heal-ball.png"
+    },
+    {
+      "id": "quick",
+      "name": "Quick Ball",
+      "sprite": "sprites/items/quick-ball.png"
+    },
+    {
+      "id": "cherish",
+      "name": "Cherish Ball",
+      "sprite": "sprites/items/cherish-ball.png"
+    },
+    {
+      "id": "fast",
+      "name": "Fast Ball",
+      "sprite": "sprites/items/fast-ball.png"
+    },
+    {
+      "id": "level",
+      "name": "Level Ball",
+      "sprite": "sprites/items/level-ball.png"
+    },
+    {
+      "id": "lure",
+      "name": "Lure Ball",
+      "sprite": "sprites/items/lure-ball.png"
+    },
+    {
+      "id": "heavy",
+      "name": "Heavy Ball",
+      "sprite": "sprites/items/heavy-ball.png"
+    },
+    {
+      "id": "love",
+      "name": "Love Ball",
+      "sprite": "sprites/items/love-ball.png"
+    },
+    {
+      "id": "friend",
+      "name": "Friend Ball",
+      "sprite": "sprites/items/friend-ball.png"
+    },
+    {
+      "id": "moon",
+      "name": "Moon Ball",
+      "sprite": "sprites/items/moon-ball.png"
+    },
+    {
+      "id": "sport",
+      "name": "Sport Ball",
+      "sprite": "sprites/items/sport-ball.png"
+    },
+    {
+      "id": "park",
+      "name": "Park Ball",
+      "sprite": "sprites/items/park-ball.png"
+    },
+    {
+      "id": "dream",
+      "name": "Dream Ball",
+      "sprite": "sprites/items/dream-ball.png"
+    },
+    {
+      "id": "beast",
+      "name": "Beast Ball",
+      "sprite": "sprites/items/beast-ball.png"
+    },
+    {
+      "id": "strange",
+      "name": "Strange Ball",
+      "sprite": "sprites/items/strange-ball.png"
+    },
+    {
+      "id": "hisuiPoke",
+      "name": "Poké Ball (Hisui)",
+      "sprite": "sprites/items/lapoke-ball.png"
+    },
+    {
+      "id": "hisuiGreat",
+      "name": "Great Ball (Hisui)",
+      "sprite": "sprites/items/lagreat-ball.png"
+    },
+    {
+      "id": "hisuiUltra",
+      "name": "Ultra Ball (Hisui)",
+      "sprite": "sprites/items/laultra-ball.png"
+    },
+    {
+      "id": "feather",
+      "name": "Feather Ball",
+      "sprite": "sprites/items/lafeather-ball.png"
+    },
+    {
+      "id": "wing",
+      "name": "Wing Ball",
+      "sprite": "sprites/items/lawing-ball.png"
+    },
+    {
+      "id": "jet",
+      "name": "Jet Ball",
+      "sprite": "sprites/items/lajet-ball.png"
+    },
+    {
+      "id": "heavyHisui",
+      "name": "Heavy Ball (Hisui)",
+      "sprite": "sprites/items/laheavy-ball.png"
+    },
+    {
+      "id": "leaden",
+      "name": "Leaden Ball",
+      "sprite": "sprites/items/laleaden-ball.png"
+    },
+    {
+      "id": "gigaton",
+      "name": "Gigaton Ball",
+      "sprite": "sprites/items/lagigaton-ball.png"
+    },
+    {
+      "id": "origin",
+      "name": "Origin Ball",
+      "sprite": "sprites/items/laorigin-ball.png"
+    }
+  ]
+}

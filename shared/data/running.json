@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "checked": "2026-12-23",
+  "items": [
+    {
+      "id": "za-shiny-xerneas-2026",
+      "title": "Shiny Xerneas",
+      "games": ["legendsZA"],
+      "pokemon": 716,
+      "shiny": true,
+      "event": "9-za-all-1613-716s",
+      "how": "Mystery Gift, Get with Code",
+      "code": "CELEBRATE30TH",
+      "start": "2026-11-12T00:00:00Z",
+      "end": "2027-01-07T23:59:00Z",
+      "sources": ["https://www.serebii.net/events/serialcode.shtml", "https://www.theclick.gg/pokemon-legends-z-a-mystery-gift-codes/"]
+    },
+    {
+      "id": "za-shiny-yveltal-2026",
+      "title": "Shiny Yveltal",
+      "games": ["legendsZA"],
+      "pokemon": 717,
+      "shiny": true,
+      "event": "9-za-all-1614-717s",
+      "how": "Mystery Gift, Get with Code",
+      "code": "ENJ0YH0L1DAYS",
+      "start": "2026-12-10T00:00:00Z",
+      "end": "2027-02-04T23:59:00Z",
+      "sources": ["https://www.serebii.net/events/serialcode.shtml", "https://game8.co/games/Pokemon-Legends-Z-A/archives/638378"]
+    },
+    {
+      "id": "za-poke-ball-vivillon-2026",
+      "title": "Poké Ball Pattern Vivillon",
+      "games": ["legendsZA"],
+      "pokemon": 666,
+      "event": "9-za-all-1616-666",
+      "how": "Mystery Gift, Get via Internet",
+      "start": "2026-11-06T00:00:00Z",
+      "end": "2027-02-26T01:59:00Z",
+      "sources": ["https://www.serebii.net/events/serialcode.shtml", "https://www.theclick.gg/pokemon-legends-z-a-mystery-gift-codes/"]
+    },
+    {
+      "id": "za-items-prepar1ng",
+      "title": "5 Max Revives, 10 Full Restores and 10 Ultra Balls",
+      "games": ["legendsZA"],
+      "how": "Mystery Gift, Get with Code",
+      "code": "PREPAR1NG",
+      "start": "2025-12-05T00:00:00Z",
+      "end": "2027-03-31T23:59:00Z",
+      "sources": ["https://www.pockettactics.com/pokemon-legends-z-a/mystery-gift-codes", "https://beebom.com/pokemon-legends-za-mystery-gift-codes/"]
+    },
+    {
+      "id": "sv-walking-wake-2026-12",
+      "title": "Walking Wake",
+      "games": ["scarlet"],
+      "pokemon": 1009,
+      "how": "5★ Tera Raid Battles, one per save file",
+      "start": "2026-12-04T00:00:00Z",
+      "end": "2027-01-07T23:59:00Z",
+      "sources": ["https://www.serebii.net/news/2026/December.shtml", "https://nintendosoup.com/pokemon-scarlet-violet-walking-wake-and-iron-leaves-december-2026-tera-raid-event-now-live/"]
+    },
+    {
+      "id": "sv-iron-leaves-2026-12",
+      "title": "Iron Leaves",
+      "games": ["violet"],
+      "pokemon": 1010,
+      "how": "5★ Tera Raid Battles, one per save file",
+      "start": "2026-12-04T00:00:00Z",
+      "end": "2027-01-07T23:59:00Z",
+      "sources": ["https://www.serebii.net/news/2026/December.shtml", "https://nintendosoup.com/pokemon-scarlet-violet-walking-wake-and-iron-leaves-december-2026-tera-raid-event-now-live/"]
+    }
+  ]
+}
