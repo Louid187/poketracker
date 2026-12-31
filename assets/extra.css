@@ -21,3 +21,19 @@
 
 /* Buttons that wrap on phones keep a gap. */
 .md-typeset .md-button { margin: 0 .2rem .4rem 0; }
+
+/* Map progress */
+.md-typeset .ms { font-weight: 700; font-size: .9rem; }
+.md-typeset .ms-y { color: #2e7d32; }
+.md-typeset .ms-h { color: #9a5b00; }
+.md-typeset .ms-n { color: var(--md-default-fg-color--light); }
+[data-md-color-scheme="slate"] .ms-y { color: #7bd182; }
+[data-md-color-scheme="slate"] .ms-h { color: #ffc53d; }
+.md-typeset .gd { display: inline-block; width: .55rem; height: .55rem; margin-right: .3rem; border-radius: 50%; box-shadow: 0 0 0 .05rem var(--md-default-fg-color--lighter); }
+.md-typeset .gn { white-space: nowrap; }
+.md-typeset .map-table table:not([class]) td, .md-typeset .map-table table:not([class]) th { padding: .5rem .6rem; vertical-align: middle; }
+@media (max-width: 44em) {
+  .md-typeset .map-table table:not([class]) { font-size: .58rem; }
+  .md-typeset .map-table table:not([class]) th { min-width: 0; }
+  .md-typeset .map-table table:not([class]) td, .md-typeset .map-table table:not([class]) th { padding: .45rem .22rem; }
+}
