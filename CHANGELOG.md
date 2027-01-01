@@ -22,6 +22,9 @@
 - **Line Up**: the colored speck between two rows is gone.
 - Darmanitan in the Desert Resort of Black 2 and White 2 is one of N's Pokémon and can't be shiny; it's no longer listed as a normal encounter.
 
+### Known problems
+- **The maps are still a work in progress** and inaccurate in places. They get better over time, without an app update.
+
 ## [0.9.13] – 2026-12-30
 
 ### Added
