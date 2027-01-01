@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.9.14] – 2027-01-01
+
+### Added
+- **Custom Page**: give any tab except Hunts a page of your choice, such as a save file, a route plan, a tool or one Pokémon. In Customize → Tab Bar, tap a tab and choose **Page This Tab Opens**, or switch on **Show a Tab for Any Page**.
+- **Soul Link together**: connect the devices of both players over the same Wi-Fi, so each of you only enters your own half. Tap **Partner** in the run on both devices, compare the code, done. This has nothing to do with linking your own devices: only the run is shared.
+- **Damage Calculator** in the Dex tools: two Pokémon, every damaging move and what it does, from Generation 2 to Scarlet and Violet. Take Pokémon from your teams, and set weather, stat changes, burns, screens and more.
+- **Breeding Planner** in the Dex tools: choose two parents and what you want, and see the chance per egg, how many eggs it takes, and what to change to make it more likely. From Generation 3 on.
+- **My Games** in the Dex tools: the Pokémon games and consoles you own, from Red and Blue to today, as a shelf, as covers or by console.
+  - **Tick Games** adds many at once, and **Add From Your Save Files** adds the games you already play.
+  - Every copy has its own page: cartridge or digital, box, manual, condition, language, price, note and the save files on it. Mark missing ones with **Want It**.
+  - It's in your backups, syncs between your devices, and deleted copies go to the trash.
+- **Secret Pokémon**, a new game in the Dex tools for 1 to 4 players: get one of 24 clues at random, such as Weight, Egg Group or five words of its Dex entry. Guess a Pokémon, see what is right, and go on with the next clue.
+- **Dream World giveaways** in the event list: 45 from Generation 5, such as the Level 100 Arceus. The Dream Ball is now offered for Black, White, Black 2 and White 2.
+- **Dream World Pokémon** under Places in Unova and on each Pokémon's page: 240 in eight areas, marked as closed since January 2014. They don't count as still missing places.
+- **Pokéwalker and Dream Radar**: all 27 courses with their Pokémon, steps and Watts for HeartGold and SoulSilver, and the 26 Pokémon of Dream Radar for Black 2 and White 2.
+- **N's Pokémon** in Black 2 and White 2, the **Spiky-eared Pichu**, Regirock, Regice and Registeel in Platinum, and Magearna in Sun and Moon, each with what it needs.
+- **HeartGold and SoulSilver maps, redrawn**: cliffs, ledges and hills have the heights of the game, and cities, routes, rooms, people and things were drawn again, much closer to the original. New are the last buildings, such as the Pokémon League, the Bell Tower and its roof, the Battle Frontier and the Pokéathlon Dome. They need this version; older ones keep the maps they have.
+
+### Fixed
+- **Line Up**: the colored speck between two rows is gone.
+- Darmanitan in the Desert Resort of Black 2 and White 2 is one of N's Pokémon and can't be shiny; it's no longer listed as a normal encounter.
+
 ## [0.9.13] – 2026-12-30
 
 ### Added

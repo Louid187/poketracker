@@ -143,12 +143,15 @@ discovery off after linking. See the [docs](https://louid187.github.io/poketrack
   regional Dex, the Shiny Charm, one part of it, only the generation's new Pokémon, or the National Dex.
   Catches in a profile count towards the whole collection.
 - **Nuzlocke and Soul Link** (0.9.5): a run per save file with your own rules, the team, first encounters by place, a level cap and a graveyard.
-  In a Soul Link every place links your Pokémon with your partner's; you enter both sides.
+  In a Soul Link every place links your Pokémon with your partner's. Enter both sides, or connect both players' devices over the same Wi-Fi (0.9.14).
 - **Team Builder** (0.9.7): teams, also made right from the Collection, with moves, items and EVs, a type table, a link to a save file with what's still to get and learn, and Pokémon Showdown import and export.
 - **Maps** (0.9.9): towns, routes and caves, flat or in 3D, with doors to walk through, furnished rooms, your place in the story and the spots where each Pokémon appears.
-- **HeartGold and SoulSilver maps** (0.9.12): 482 maps of Johto and Kanto, the 20 cities in detail, with people who walk around as in the game.
+- **HeartGold and SoulSilver maps** (0.9.12): 482 maps of Johto and Kanto, the 20 cities in detail, with people who walk around as in the game. Redrawn in 0.9.14, much closer to the original, with the real heights of cliffs and hills.
+- **Custom Page** (0.9.14): any page as a tab, such as a save file, a route plan, a tool or one Pokémon.
+- **Damage Calculator** and **Breeding Planner** (0.9.14): what every move does, and the chance per egg for the Pokémon you want.
+- **My Games** (0.9.14): the games and consoles you own, as a shelf, as covers or by console, with condition, price and save files.
 - **Your own Tools page** (0.9.13): favorite tools pinned to the top and shown on Hunts, your own order and categories.
-- **Games** (0.9.12): Color Memory, Drawn from Memory, Nine Boxes, Higher or Lower and Line Up. Your own drawings can be the sprites in the app.
+- **Games** (0.9.12): Color Memory, Drawn from Memory, Nine Boxes, Higher or Lower, Line Up and, from 0.9.14, Secret Pokémon. Your own drawings can be the sprites in the app.
 - **Cries** (0.9.12) on every Pokémon's page, with base friendship, color, shape and habitat.
 - **Must Be** (0.9.11): hunt for a shiny with one gender, nature, form, ability, IVs or mark, with its real odds.
 - **Shinylocke** (0.9.11): a Nuzlocke or Soul Link with shinies only, with a hunt for every place.

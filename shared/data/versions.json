@@ -1,12 +1,13 @@
 {
  "format": 1,
- "revision": 35,
+ "revision": 36,
  "date": "2027-01-01",
  "files": {
   "ability-kinds.json": "9cc9fc143ebc9f15bdc826af591c3fa90ec24cfc8b4b838adfff15d7b7abf1ed",
   "availability.json": "d5ad23df6acf1daf1ccf05ffbaf53117d2b60b2b17cf9315ca7f34d6fecc8c88",
   "balls.json": "74067de644e9d45adbc6bd582407e0fa9f0fbc41b4d4d59dcc31176f9f166199",
   "battle.json": "be45a4bdf726077ca30f0c298cd5c627a4a7e7b3a49bea365d2dba84f4167cd2",
+  "body-parts.json": "3887ae2ca5d46fadc2fbbf2a2fbc2af37b2cf961328038bc15593e737272c7e3",
   "catching.json": "7c975c368d2493ca0d76d9b84fa3dadc6325119e9135e119f18851eb912c5cd7",
   "dex-forms.json": "eb21173bd3b64b2b8c5e10282a160f6eecead5ec9ff204fcc873e3821c5b8098",
   "dex-goals.json": "fb4c4a161b811e04c42c32d3cbc3eb950746aba9d2979349593883ed97e9f730",
